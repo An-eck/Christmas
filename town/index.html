@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Містечко підтримки PawChamp</title>
+<meta name="claude:search" content="Інтерактивне піксельне зимове містечко команди підтримки PawChamp. Сім дерев'яних будиночків-зрубів для команд Reputation, General Support, Dog Experts, AI Automation, Managers і Team Leads, Head of Support та QC, між ними ялинки, гірлянди, собаки, а над містечком пролітає Санта на санях. Клік по будиночку відчиняє двері й веде всередину.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070a22;--ink:#eef1ff;--acc:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Pixelify Sans',system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{position:relative;width:min(100vw,calc(100dvh * 16 / 9));aspect-ratio:16/9}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;background:#070a22}
+.title{position:absolute;left:1.6%;top:2.2%;margin:0;font:700 clamp(13px,2.2vw,26px)/1.1 'Pixelify Sans',system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #1b1f4a;pointer-events:none}
+.labels button{position:absolute;transform:translate(-50%,0);font:700 clamp(10px,1.35vw,16px)/1 'Pixelify Sans',system-ui,sans-serif;color:#1a1430;background:#fff6e0;border:0;border-radius:4px;padding:.35em .6em;min-height:24px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .15s}
+.labels button i{display:inline-block;width:.6em;height:.6em;border-radius:2px;margin-right:.4em;vertical-align:.05em}
+.labels button:hover,.labels button:focus-visible,.labels button.hot{transform:translate(-50%,-3px) scale(1.08);outline:none;box-shadow:0 0 0 3px var(--acc),0 2px 0 rgba(0,0,0,.35)}
+.hide{opacity:0;pointer-events:none;transition:opacity .25s}
+.room{position:absolute;inset:auto 0 6% 0;display:grid;justify-items:center;gap:10px;text-align:center;transition:opacity .3s}
+.room h2{margin:0;font:700 clamp(18px,3vw,36px)/1 'Pixelify Sans',system-ui,sans-serif;color:#fff;text-shadow:0 3px 0 #2a1408}
+.room p{margin:0;font-size:clamp(12px,1.6vw,18px);color:#ffe9c2;text-shadow:0 2px 0 #2a1408}
+.room button{font:700 16px 'Pixelify Sans',system-ui,sans-serif;background:var(--acc);color:#1a1430;border:0;border-radius:6px;padding:10px 20px;min-height:44px;cursor:pointer}
+.room button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.turn{display:none;position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:14px;opacity:.75}
+@media (orientation:portrait) and (max-width:700px){.turn{display:block}}
+</style>
+<div class="stage" id="stage">
+  <canvas id="c" width="384" height="216" aria-label="Піксельне зимове містечко з будиночками команд підтримки PawChamp"></canvas>
+  <p class="title" id="title">Містечко підтримки PawChamp</p>
+  <div class="labels" id="labels"></div>
+  <div class="room hide" id="room"><h2 id="roomName"></h2><p>Скоро тут оселяться колеги з цієї команди 🐾</p><button id="out" type="button">← На вулицю</button></div>
+</div>
+<p class="turn">Поверни телефон горизонтально, так буде більше</p>
+<script>
+{
+const W=384,H=216;
+const DC=document.getElementById('c'),D=DC.getContext('2d');D.imageSmoothingEnabled=false;
+const SC=document.createElement('canvas');SC.width=W;SC.height=H;const S=SC.getContext('2d');
+let seed=2027;
+const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const cl=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,u)=>a+(b-a)*u,seg=(t,a,b)=>cl((t-a)/(b-a),0,1),ez=u=>u<.5?2*u*u:1-((-2*u+2)**2)/2;
+function R(x,y,w,h,c){S.fillStyle=c;S.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function disc(x,y,r,c){for(let dy=-r;dy<=r;dy++){const w=Math.floor(Math.sqrt(r*r-dy*dy));R(x-w,y+dy,2*w+1,1,c)}}
+function sprite(rows,pal,x,y,flip){const w=rows[0].length;rows.forEach((row,r)=>{for(let c=0;c<w;c++){const ch=row[c];if(ch!=='.')R(flip?x+(w-1-c):x+c,y+r,1,1,pal[ch])}})}
+
+/* ---------- teams & houses ---------- */
+const ICON={
+  star:["..#..","#####",".###.",".#.#.","#...#"],
+  headset:[".###.","#...#","#...#","##.##","##.##"],
+  paw:[".#.#.","#...#","..#..",".###.",".###."],
+  robot:["..#..",".###.","#.#.#","#####",".#.#."],
+  chart:["....#","...##","..###",".####","#####"],
+  crown:["#.#.#","#####","#####",".....","#####"],
+  glass:[".###.","#...#","#...#",".###.","....#"]};
+const HOUSES=[
+  {id:'rep',name:'Reputation',col:'#f2c14e',icon:'star',x:96,b:124,w:50,wh:26,rh:19},
+  {id:'head',name:'Head of Support',col:'#ffd166',icon:'crown',x:192,b:124,w:62,wh:30,rh:22,flag:1},
+  {id:'qc',name:'QC',col:'#6fdc8c',icon:'glass',x:288,b:124,w:50,wh:26,rh:19},
+  {id:'gs',name:'General Support',col:'#4ea3f2',icon:'headset',x:48,b:186,w:58,wh:30,rh:22},
+  {id:'dog',name:'Dog Experts',col:'#f25c54',icon:'paw',x:144,b:186,w:58,wh:30,rh:22},
+  {id:'ai',name:'AI Automation',col:'#7bdff2',icon:'robot',x:240,b:186,w:58,wh:30,rh:22},
+  {id:'mgr',name:'Managers & TL',col:'#b388ff',icon:'chart',x:336,b:186,w:58,wh:30,rh:22}];
+HOUSES.forEach(h=>{h.open=0;h.hot=0});
+
+/* ---------- background ---------- */
+const STARS=Array.from({length:110},()=>({x:Math.floor(rnd()*W),y:Math.floor(rnd()*92),b:rnd(),p:rnd()*6.3}));
+const SKY=['#060920','#080c28','#0b1131','#0f163a','#131c45','#18224f','#1e295a','#253166','#2d3a72','#36447e'];
+const hill=x=>Math.round(96-6*Math.sin(x*.03+1)-4*Math.sin(x*.071)-2*Math.sin(x*.17));
+const FOREST=[];for(let x=-4;x<W+6;x+=5+Math.floor(rnd()*5))FOREST.push({x,h:7+Math.floor(rnd()*7)});
+function sky(t){for(let y=0;y<110;y++)R(0,y,W,1,SKY[Math.min(SKY.length-1,Math.floor(y/11))]);
+  for(const s of STARS){S.globalAlpha=cl((.55+.45*Math.sin(t*2+s.p))*(.35+s.b*.65),0,1);R(s.x,s.y,1,1,s.b>.85?'#fff3d0':'#cdd5ff');if(s.b>.95){S.globalAlpha*=.45;R(s.x-1,s.y,3,1,'#cdd5ff');R(s.x,s.y-1,1,3,'#cdd5ff')}}
+  S.globalAlpha=.07;disc(334,26,16,'#f4edcf');S.globalAlpha=.12;disc(334,26,12,'#f4edcf');S.globalAlpha=1;disc(334,26,8,'#f4edcf');R(330,23,3,2,'#ddd3ad');R(336,27,3,2,'#ddd3ad')}
+function land(){for(let x=0;x<W;x++){const t=hill(x);R(x,t,1,H,'#3d4889');R(x,t,1,2,'#7a88c8')}
+  for(const f of FOREST){const b=104;for(let r=0;r<f.h;r++){const hw=r>>1;R(f.x-hw,b-f.h+r,hw*2+1,1,'#1f2b52')}R(f.x,b-f.h,1,1,'#b8c4ea')}
+  for(let y=104;y<H;y++)R(0,y,W,1,y<108?'#b9c4e8':y<114?'#cfd8f2':'#e3e9f8');
+  for(let i=0;i<70;i++){const x=(i*97)%W,y=110+((i*53)%104);R(x,y,1,1,'#ffffff')}}
+function paths(){const c='#c6cfe9',L=(x0,y0,x1,y1,w)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)R(lerp(x0,x1,i/n)-(w>>1),lerp(y0,y1,i/n),w,1,c)};
+  L(14,140,370,140,5);L(14,201,370,201,5);for(const x of [96,192,288]){L(x,125,x,140,4);L(x,140,x,201,4)}for(const x of [48,144,240,336])L(x,187,x,201,4)}
+
+/* ---------- pines & big tree ---------- */
+function pine(x,b,h,deco,t){const ch=h-3,tiers=h>26?4:3,th=ch/tiers;R(x-1,b-3,3,3,'#3a2a24');
+  for(let r=0;r<ch;r++){const ti=Math.floor(r/th),wi=r-ti*th,hw=Math.floor(1+wi*.8+ti*1.7),y=b-3-ch+r;
+    R(x-hw,y,hw*2+1,1,'#163447');R(x-hw,y,Math.ceil(hw*.8),1,'#22495d');if(wi<1.5)R(x-hw,y,hw*2+1,1,'#e1e8f8');
+    if(deco&&wi>th-1.5){for(let k=-hw+1;k<hw;k+=3){const on=Math.sin(t*3+k*1.7+r)>0;R(x+k,y,1,1,on?['#ff5a5a','#ffd166','#6fdc8c','#7bdff2'][Math.abs(k+r)%4]:'#3b4a5a')}}}
+  if(deco){const g=.6+.4*Math.sin(t*4);S.globalAlpha=g*.4;disc(x,b-ch-4,3,'#fff1a8');S.globalAlpha=1;R(x-1,b-ch-5,3,3,'#ffd166');R(x,b-ch-6,1,5,'#ffd166');R(x-2,b-ch-4,5,1,'#ffd166')}
+  else R(x,b-4-ch,1,1,'#e1e8f8')}
+const TREES=[[16,126,24,0],[142,124,26,1],[242,124,26,1],[354,124,24,0],[372,128,18,0],[6,214,34,0],[378,214,34,0]];
+
+/* ---------- cabin ---------- */
+function cabin(h,t){const {x,b,w,wh,rh}=h,x0=Math.round(x-w/2),top=b-wh,ov=5,hw0=Math.round(w/2+ov);
+  S.globalAlpha=.25;R(x0-4,b,w+8,3,'#7a88c8');S.globalAlpha=1;
+  const chx=Math.round(x+w/4-3);R(chx,top-rh-3,6,Math.round(rh*.7)+3,'#5f5a69');for(let y=top-rh-1;y<top-rh*.3;y+=3)R(chx,y,6,1,'#4d4957');R(chx-1,top-rh-4,8,2,'#eef3ff');
+  for(let y=top;y<b;y+=4){R(x0,y,w,4,((y-top)/4)%2?'#74462a':'#7f4e2e');R(x0,y,w,1,'#91603a');R(x0,y+3,w,1,'#4a2b18')}
+  for(let y=top;y<b;y+=4)for(const ex of [x0-2,x0+w-1]){R(ex,y,3,3,'#b07c45');R(ex+1,y+1,1,1,'#7a5230')}
+  const g=.85+.15*Math.sin(t*6+x)*Math.sin(t*2.3),wy=top+Math.round(wh*.3);
+  for(const wx of [x0+4,x0+w-13]){R(wx,wy,9,8,'#3e2415');S.globalAlpha=g;R(wx+1,wy+1,7,6,'#ffc44d');R(wx+2,wy+2,5,4,'#ffe28f');S.globalAlpha=1;R(wx+4,wy+1,1,6,'#3e2415');R(wx+1,wy+4,7,1,'#3e2415');R(wx-1,wy+8,11,1,'#eef3ff')}
+  // door
+  const dx=Math.round(x-5),dy=b-16,o=h.open;
+  R(dx-1,dy-1,12,17,'#3e2415');
+  if(o>0){R(dx,dy,10,16,'#ffb347');R(dx+1,dy+1,8,14,'#ffd27a');R(dx+2,dy+3,6,10,'#fff0b8');const pw=Math.max(1,Math.round(10*(1-o)));R(dx,dy,pw,16,'#4a2a17');
+    S.globalAlpha=.35*o;for(let r=0;r<10;r++)R(dx-r,b+r,10+r*2,1,'#ffd27a');S.globalAlpha=1}
+  else{R(dx,dy,10,16,'#5c351d');R(dx+3,dy,1,16,'#4a2a17');R(dx+6,dy,1,16,'#4a2a17');R(dx+8,dy+8,1,1,'#e9c15c');
+    R(dx+3,dy+2,4,1,h.col);R(dx+3,dy+5,4,1,h.col);R(dx+2,dy+3,1,2,h.col);R(dx+7,dy+3,1,2,h.col);R(dx+4,dy+5,2,1,'#d03a3a')}
+  R(dx-2,b-1,14,1,'#eef3ff');
+  // sign
+  const sy=top+2;R(x-8,sy,16,7,'#3e2415');R(x-7,sy+1,14,5,'#d8b27a');sprite(ICON[h.icon],{'#':h.col==='#ffd166'||h.col==='#f2c14e'?'#b07a12':h.col},x-2,sy+1);
+  // roof
+  for(let i=0;i<rh;i++){const y=top-rh+i,hw=Math.round(hw0*(i+1)/rh);R(x-hw,y,hw*2,1,'#e8eefc');R(x,y,hw,1,'#cbd4ef');if(i===0)R(x-hw,y,hw*2,1,'#ffffff')}
+  R(x-hw0,top-1,hw0*2,2,'#3d2516');for(let k=0;k*5<hw0*2-3;k++)R(x-hw0+2+k*5,top+1,1,1+(k%3),'#cfe2ff');
+  if(h.flag){R(x,top-rh-11,1,11,'#3e2415');const f=Math.round(Math.sin(t*5));R(x+1,top-rh-11,7,2,'#ffd166');R(x+1,top-rh-9+0,7+f,2,'#f2b33d')}
+  for(let k=0;k<6;k++){const ph=(t*.35+k/6+x*.01)%1,s=ph>.5?2:1;S.globalAlpha=.5*(1-ph);R(chx+2+Math.sin(ph*5+k)*2+ph*6,top-rh-6-ph*28,s,s,'#c9d0ea')}S.globalAlpha=1;
+  if(h.hot>0){S.globalAlpha=h.hot*(.5+.5*Math.sin(t*8));for(const [sx,sy2] of [[-hw0+2,-rh-3],[hw0-3,-rh+2],[0,-rh-6]]){R(x+sx,top+sy2,1,3,'#fff6c2');R(x+sx-1,top+sy2+1,3,1,'#fff6c2')}S.globalAlpha=1}}
+
+/* ---------- garlands ---------- */
+const BUL=['#ff5a5a','#ffd166','#6fdc8c','#7bdff2','#ff8fd1'];
+function garland(ax,ay,bx,by,sag,t,sd){const n=Math.max(2,Math.round(Math.abs(bx-ax)));
+  for(let i=0;i<=n;i++){const u=i/n,x=lerp(ax,bx,u),y=lerp(ay,by,u)+sag*Math.sin(u*Math.PI);R(x,y,1,1,'#2b2f45');
+    if(i%4===2){const k=(i/4|0)+sd,on=Math.sin(t*3.2+k*1.9)>-.25,c=BUL[k%BUL.length];if(on){S.globalAlpha=.35;R(x-1,y,3,3,c);S.globalAlpha=1;R(x,y+1,1,1,c)}else R(x,y+1,1,1,'#3b3f55')}}}
+function garlands(t){const eave=h=>h.b-h.wh-1,L=h=>Math.round(h.x-h.w/2)-4,Rt=h=>Math.round(h.x+h.w/2)+3;
+  const back=HOUSES.slice(0,3),front=HOUSES.slice(3);let s=0;
+  for(const row of [back,front])for(let i=0;i<row.length-1;i++)garland(Rt(row[i]),eave(row[i]),L(row[i+1]),eave(row[i+1]),7,t,s+=5)}
+
+/* ---------- dogs ---------- */
+const NODES={};const edge=[];
+function node(id,x,y){NODES[id]={x,y,n:[]}}
+function link(a,b){NODES[a].n.push(b);NODES[b].n.push(a)}
+[14,96,192,288,370].forEach((x,i)=>node('s'+i,x,141));[14,48,96,144,192,240,288,336,370].forEach((x,i)=>node('f'+i,x,202));
+for(let i=0;i<4;i++)link('s'+i,'s'+(i+1));for(let i=0;i<8;i++)link('f'+i,'f'+(i+1));link('s1','f2');link('s2','f4');link('s3','f6');link('s0','f0');link('s4','f8');
+const DOGPAL=[{'#':'#d9a05b','d':'#a8733a','k':'#2a1d14'},{'#':'#2b2630','d':'#f2efe8','k':'#111'},{'#':'#8a5a34','d':'#5e3a20','k':'#1c120c'}];
+const DOGF=[["........#d.","........###","#......###k","d########..","#########..",".#..#..#.#.",".#..#..#.#."],
+            ["........#d.","........###",".#.....###k","d########..","#########..","..#.#..#..#","..#..#.#..#"]];
+const DOGSIT=["........#d.","........###",".......###k","......####.","d#######...","#########..","##.....##.."];
+const DOGS=[0,1,2].map(i=>({x:NODES['f'+(i*3+1)].x,y:202,from:'f'+(i*3+1),to:'f'+(i*3+2),pal:DOGPAL[i],sit:0,spd:22+i*5,ph:rnd()*9}));
+function stepDogs(dt,t){for(const d of DOGS){if(d.sit>0){d.sit-=dt;continue}
+  const B=NODES[d.to],dx=B.x-d.x,dy=B.y-d.y,dist=Math.hypot(dx,dy);
+  if(dist<1){const opts=B.n.filter(n=>n!==d.from);d.from=d.to;d.to=opts.length?opts[Math.floor(rnd()*opts.length)]:d.from;if(rnd()<.25)d.sit=1.5+rnd()*2.5;continue}
+  const v=Math.min(dist,d.spd*dt);d.x+=dx/dist*v;d.y+=dy/dist*v;d.dir=dx>0?1:dx<0?-1:(d.dir||1)}}
+function drawDog(d,t){const flip=(d.dir||1)<0,f=d.sit>0?DOGSIT:DOGF[Math.floor(t*10+d.ph)%2];sprite(f,d.pal,Math.round(d.x)-5,Math.round(d.y)-7,flip)}
+
+/* ---------- santa sleigh ---------- */
+function santa(t){const P=22,u=(t%P)/9;if(u>1)return;const x=Math.round(lerp(-70,W+20,u)),y=Math.round(34+Math.sin(u*Math.PI*2)*6);
+  for(let i=1;i<14;i++){const px=x-i*4,py=y+6+Math.sin((u-i*.01)*Math.PI*2)*6;if(Math.sin(t*9+i)>.2){S.globalAlpha=1-i/14;R(px,py,1,1,i%2?'#fff3b0':'#ffd166')}}S.globalAlpha=1;
+  const lf=Math.floor(t*8)%2;
+  for(const [rx,lead] of [[x+22,0],[x+36,1]]){R(rx,y+2,9,4,'#8a5a34');R(rx+7,y,3,3,'#8a5a34');R(rx+9,y+1,1,1,lead?'#ff3b3b':'#2a1d14');R(rx+7,y-2,1,2,'#d9c7a0');R(rx+9,y-3,1,3,'#d9c7a0');R(rx+6,y-3,1,1,'#d9c7a0');
+    R(rx,y+3,9,1,'#6e4522');R(rx+1,y+6,1,2+lf,'#5e3a20');R(rx+3,y+6,1,3-lf,'#5e3a20');R(rx+6,y+6,1,2+lf,'#5e3a20');R(rx+8,y+6,1,3-lf,'#5e3a20');R(rx,y+2,1,1,'#f2efe8')}
+  for(let i=0;i<16;i++)R(x+12+i,y+3+Math.round(Math.sin(i*.4)),1,1,'#f0c64a');
+  R(x,y-1,5,5,'#9b6a3c');R(x+1,y-2,3,1,'#6e4826');
+  R(x+4,y-2,6,5,'#c62a3a');R(x+6,y-6,3,3,'#f2b48e');R(x+6,y-4,4,3,'#f5f3ef');R(x+5,y-8,4,2,'#c62a3a');R(x+4,y-8,1,1,'#f5f3ef');R(x+5,y-6,4,1,'#f5f3ef');R(x+8,y-5,1,1,'#2a1d14');
+  R(x-1,y+3,15,5,'#c62a3a');R(x-1,y+3,15,1,'#e2495b');R(x+13,y+1,2,4,'#c62a3a');R(x-1,y+5,15,1,'#f0c64a');R(x-2,y+9,17,1,'#f0c64a');R(x+15,y+8,1,1,'#f0c64a');R(x+1,y+8,1,1,'#f0c64a');R(x+11,y+8,1,1,'#f0c64a')}
+
+/* ---------- snow ---------- */
+const FL=Array.from({length:90},()=>({x:rnd()*W,y:rnd()*H,v:6+rnd()*14,p:rnd()*6.3,s:rnd()<.15?2:1}));
+function snow(t){S.fillStyle='#f2f5ff';for(const f of FL){const y=((f.y+f.v*t)%(H+4))-2,x=((f.x+Math.sin(t*.9+f.p)*4)%W+W)%W;S.globalAlpha=.85;S.fillRect(Math.round(x),Math.round(y),f.s,f.s)}S.globalAlpha=1}
+
+/* ---------- interior placeholder ---------- */
+function inside(h,t){
+  for(let y=0;y<H;y+=6){R(0,y,W,6,(y/6)%2?'#6a3f22':'#734528');R(0,y,W,1,'#8a5732');R(0,y+5,W,1,'#4a2b16')}
+  R(0,168,W,48,'#5a3a22');for(let x=0;x<W;x+=24)R(x,168,1,48,'#3e2615');R(0,168,W,2,'#3a2212');
+  R(40,40,70,56,'#3e2415');R(44,44,62,48,'#1a2450');for(let i=0;i<30;i++){const fx=(44+((i*37)%62)),fy=44+((i*23+t*18*(1+i%3))%48);R(fx,fy,1,1,'#ffffff')}R(74,44,2,48,'#3e2415');R(44,67,62,2,'#3e2415');R(38,96,74,3,'#eef3ff');
+  R(260,96,80,72,'#6b6676');R(268,108,64,60,'#2a1810');for(let i=0;i<18;i++){const fx=274+((i*13)%52),fh=10+((Math.sin(t*9+i)*.5+.5)*22);R(fx,168-fh,4,fh,i%3?'#ff9a3c':'#ffd166')}R(256,92,88,6,'#4d4957');
+  for(let x=10;x<W-10;x++){const y=22+Math.round(6*Math.sin((x-10)/(W-20)*Math.PI*3));R(x,y,1,1,'#2b2f45');if(x%6===0){const on=Math.sin(t*3+x)>-.2;R(x,y+1,1,2,on?BUL[(x/6|0)%5]:'#3b3f55')}}
+  R(150,140,90,6,'#8a5530');R(156,146,4,22,'#6b4024');R(230,146,4,22,'#6b4024');
+  R(170,128,14,12,'#ece6da');R(172,126,10,2,'#f6f2ea');R(175,124,4,2,'#6c6458');R(184,130,4,2,'#ece6da');R(166,130,4,5,'#a99f90');
+  for(const cx of [196,206,216,226]){R(cx,136,6,4,'#b3cbc6');R(cx,136,6,1,'#d9e8e5')}
+  for(let k=0;k<5;k++){const ph=(t*.5+k/5)%1;S.globalAlpha=.5*(1-ph);R(186+Math.sin(ph*5+k)*2,126-ph*16,1,1,'#ffffff')}S.globalAlpha=1;
+  R(120,60,24,18,'#3e2415');R(122,62,20,14,'#d8b27a');sprite(ICON[h.icon],{'#':h.col},130,66);
+  S.globalAlpha=.18;disc(300,140,60,'#ffb347');S.globalAlpha=1}
+
+/* ---------- interaction & camera ---------- */
+const labelsEl=document.getElementById('labels'),room=document.getElementById('room'),roomName=document.getElementById('roomName'),title=document.getElementById('title');
+for(const h of HOUSES){const b=document.createElement('button');b.type='button';b.id='lbl-'+h.id;b.innerHTML='<i></i>';b.querySelector('i').style.background=h.col;b.append(h.name);
+  const front=h.b>150,top=front?h.b+3:h.b-h.wh-h.rh-(h.flag?24:13);b.style.left=(h.x/W*100)+'%';b.style.top=(top/H*100)+'%';
+  b.addEventListener('click',()=>enter(h));b.addEventListener('mouseenter',()=>hover=h);b.addEventListener('mouseleave',()=>hover=null);b.addEventListener('focus',()=>hover=h);b.addEventListener('blur',()=>hover=null);
+  labelsEl.append(b);h.el=b}
+let mode='town',mt=0,cur=null,hover=null;
+function hit(px,py){for(const h of [...HOUSES].reverse()){const x0=h.x-h.w/2-5,x1=h.x+h.w/2+5,y0=h.b-h.wh-h.rh,y1=h.b;if(px>=x0&&px<=x1&&py>=y0&&py<=y1)return h}return null}
+function toLocal(e){const r=DC.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
+DC.addEventListener('mousemove',e=>{if(mode!=='town')return;const [x,y]=toLocal(e);hover=hit(x,y);DC.style.cursor=hover?'pointer':'default';HOUSES.forEach(h=>h.el.classList.toggle('hot',h===hover))});
+DC.addEventListener('mouseleave',()=>{hover=null;HOUSES.forEach(h=>h.el.classList.remove('hot'))});
+DC.addEventListener('click',e=>{if(mode!=='town')return;const [x,y]=toLocal(e),h=hit(x,y);if(h)enter(h)});
+function enter(h){if(mode!=='town')return;cur=h;mode='in';mt=0;hover=null;labelsEl.classList.add('hide');title.classList.add('hide')}
+function leave(){if(mode!=='inside')return;mode='out';mt=0;room.classList.add('hide')}
+document.getElementById('out').addEventListener('click',leave);
+addEventListener('keydown',e=>{if(e.key==='Escape')leave()});
+function crop(h,u){const cw=lerp(W,40,u),ch=cw*9/16,cx=lerp(W/2,h.x,u),cy=lerp(H/2,h.b-8,u);return[cl(cx-cw/2,0,W-cw),cl(cy-ch/2,0,H-ch),cw,ch]}
+
+/* ---------- loop ---------- */
+let last=performance.now(),T=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;mt+=dt;const t=T;
+  stepDogs(dt,t);
+  for(const h of HOUSES){h.hot=lerp(h.hot,h===hover?1:0,.2);
+    const target=(cur===h&&(mode==='in'||mode==='inside'))?1:(cur===h&&mode==='out'?1-seg(mt,.8,1.2):0);h.open=lerp(h.open,target,.18);if(h.open<.02)h.open=0}
+  if(mode==='inside'||(mode==='in'&&mt>1.25)||(mode==='out'&&mt<.3)){inside(cur,t);
+    D.drawImage(SC,0,0);let f=0;if(mode==='in')f=1-seg(mt,1.25,1.55);if(mode==='out')f=seg(mt,0,.3);
+    if(mode==='in'&&mt>=1.55){mode='inside';roomName.textContent=cur.name;room.classList.remove('hide');document.getElementById('out').focus({preventScroll:true})}
+    if(f>0){D.globalAlpha=f;D.fillStyle='#000';D.fillRect(0,0,W,H);D.globalAlpha=1}}
+  else{
+    sky(t);santa(t);land();paths();
+    const items=[];for(const [x,b,h,d] of TREES)items.push({y:b,draw:()=>pine(x,b,h,d,t)});for(const h of HOUSES)items.push({y:h.b,draw:()=>cabin(h,t)});for(const d of DOGS)items.push({y:d.y,draw:()=>drawDog(d,t)});
+    items.sort((a,b)=>a.y-b.y);for(const it of items)it.draw();
+    garlands(t);
+    snow(t);
+    let u=0;if(mode==='in')u=ez(seg(mt,.3,1.2));if(mode==='out')u=1-ez(seg(mt,.3,1.1));
+    const [sx,sy,sw,sh]=cur&&u>0?crop(cur,u):[0,0,W,H];
+    D.clearRect(0,0,W,H);D.drawImage(SC,sx,sy,sw,sh,0,0,W,H);
+    let f=0;if(mode==='in')f=seg(mt,1.0,1.25);if(mode==='out')f=1-seg(mt,.3,.6);
+    if(f>0){D.globalAlpha=f;D.fillStyle='#000';D.fillRect(0,0,W,H);D.globalAlpha=1}
+    if(mode==='out'&&mt>1.3){mode='town';labelsEl.classList.remove('hide');title.classList.remove('hide');if(cur)cur.el.focus({preventScroll:true});cur=null}}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
