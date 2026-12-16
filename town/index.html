@@ -24,11 +24,13 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .labels button i{display:inline-block;width:.6em;height:.6em;border-radius:2px;margin-right:.4em;vertical-align:.05em}
 .labels button:hover,.labels button:focus-visible,.labels button.hot{transform:translate(-50%,-3px) scale(1.08);outline:none;box-shadow:0 0 0 3px var(--acc),0 2px 0 rgba(0,0,0,.35)}
 .hide{opacity:0;pointer-events:none;transition:opacity .25s}
-.room{position:absolute;inset:auto 0 6% 0;display:grid;justify-items:center;gap:10px;text-align:center;transition:opacity .3s}
+.room{position:absolute;inset:14% 0 auto 0;display:grid;justify-items:center;gap:10px;text-align:center;transition:opacity .3s}
 .room h2{margin:0;font:700 clamp(18px,3vw,36px)/1 'Pixelify Sans',system-ui,sans-serif;color:#fff;text-shadow:0 3px 0 #2a1408}
 .room p{margin:0;font-size:clamp(12px,1.6vw,18px);color:#ffe9c2;text-shadow:0 2px 0 #2a1408}
 .room button{font:700 16px 'Pixelify Sans',system-ui,sans-serif;background:var(--acc);color:#1a1430;border:0;border-radius:6px;padding:10px 20px;min-height:44px;cursor:pointer}
 .room button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tip{position:absolute;transform:translate(-50%,-100%);background:#1a1430;color:#fff;border:2px solid #fff6e0;border-radius:4px;padding:.3em .55em;font:700 clamp(10px,1.2vw,14px)/1.2 'Pixelify Sans',system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.tip small{display:block;font-weight:500;opacity:.8}
 .turn{display:none;position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:14px;opacity:.75}
 @media (orientation:portrait) and (max-width:700px){.turn{display:block}}
 </style>
@@ -36,7 +38,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
   <canvas id="c" width="384" height="216" aria-label="Піксельне зимове містечко з будиночками команд підтримки PawChamp"></canvas>
   <p class="title" id="title">Містечко підтримки PawChamp</p>
   <div class="labels" id="labels"></div>
-  <div class="room hide" id="room"><h2 id="roomName"></h2><p>Скоро тут оселяться колеги з цієї команди 🐾</p><button id="out" type="button">← На вулицю</button></div>
+  <div class="tip hide" id="tip"></div>
+  <div class="room hide" id="room"><h2 id="roomName"></h2><p id="who"></p><button id="out" type="button">← На вулицю</button></div>
 </div>
 <p class="turn">Поверни телефон горизонтально, так буде більше</p>
 <script>
@@ -63,12 +66,12 @@ const ICON={
 const HOUSES=[
   {id:'mgr',name:'Managers & TL',col:'#b388ff',icon:'chart',x:96,b:124,w:50,wh:26,rh:19},
   {id:'head',name:'Head of Support',col:'#ffd166',icon:'crown',x:192,b:124,w:62,wh:30,rh:22,flag:1},
-  {id:'qc',name:'QC',col:'#6fdc8c',icon:'glass',x:288,b:124,w:50,wh:26,rh:19},
+  {id:'qc',name:'CX',col:'#6fdc8c',icon:'glass',x:288,b:124,w:50,wh:26,rh:19},
   {id:'gs',name:'General Support',col:'#4ea3f2',icon:'headset',x:48,b:186,w:58,wh:30,rh:22},
   {id:'dog',name:'Dog Experts',col:'#f25c54',icon:'paw',x:144,b:186,w:58,wh:30,rh:22},
   {id:'ai',name:'AI Automation',col:'#7bdff2',icon:'robot',x:240,b:186,w:58,wh:30,rh:22},
   {id:'rep',name:'Reputation',col:'#f2c14e',icon:'star',x:336,b:186,w:58,wh:30,rh:22}];
-HOUSES.forEach(h=>{h.open=0;h.hot=0});
+HOUSES.forEach(h=>{h.open=0;h.hot=0;h.doorT=0});
 
 /* ---------- background ---------- */
 const STARS=Array.from({length:110},()=>({x:Math.floor(rnd()*W),y:Math.floor(rnd()*92),b:rnd(),p:rnd()*6.3}));
@@ -162,6 +165,54 @@ function stepDogs(dt,t){for(const d of DOGS){if(d.sit>0){d.sit-=dt;continue}
 function drawDog(d,t){const flip=d.dir<0,f=d.sit>0?DOGSIT:DOGF[Math.floor(t*10+d.ph)%2];sprite(f,d.pal,Math.round(d.x)-5,Math.round(d.y)-7,flip)}
 DOGS.forEach(pickRoute);
 
+/* ---------- agents ---------- */
+const TEAMN={dog:'Dog Experts',gs:'General Support',qc:'CX',mgr:'Managers & TL',ai:'AI Automation',rep:'Reputation',head:'Head of Support'};
+const ROSTER=[['Ashlyn','dog','Dog Expert'],['Teresa','dog','Dog Expert'],['Ave','dog','Dog Expert'],['Lisa','dog','Dog Expert'],['Daimon','dog','Dog Expert',1],
+ ['Dana','gs','General Support'],['Fred','gs','General Support',1],['Dean','gs','General Support',1],
+ ['Bobert','qc','CX',1],['Taylor','qc','CX'],['Ashley','qc','CX Team Lead'],
+ ['Sophia','mgr','Support Manager'],['Melissa','mgr','Support Manager'],['April','mgr','Support Manager'],['Anna','mgr','Team Lead'],['Anastasiia','mgr','Operations Manager'],
+ ['Bohdan','ai','AI Operations Lead',1],['Borys','ai','AI & Automations Operations Manager',1],
+ ['Julie','rep','Reputation'],['Matthew','rep','Reputation',1],['Sarah','rep','Reputation'],['Lily','rep','Reputation'],['Rose','rep','Reputation'],
+ ['Alina','head','Head of Customer Support']];
+const SKINS=['#f2c6a0','#e8b08a','#d79a72','#b97a55','#f5d0b5'],HAIRS=['#2a1d14','#5a3a22','#8a5a34','#c9a25c','#1a1414','#a0522d','#e0c08a'],COATS=['#3b4a7a','#5a3a5a','#2f5a4a','#7a3b3b','#4a4a5a','#6a5232','#2d3f66','#7a5a2a'];
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+const HID=Object.fromEntries(HOUSES.map(h=>[h.id,h]));
+const AGENTS=ROSTER.map(([name,team,role,m])=>{const k=hash(name);return{name,team,role,m:!!m,skin:SKINS[k%5],hair:HAIRS[(k>>3)%7],coat:COATS[(k>>6)%8],style:m?(k>>9)%3:3+(k>>9)%3,hat:(k>>12)%4===0,
+  house:team,state:'in',stay:2+rnd()*18,x:0,y:0,dir:1,route:null,ri:0,acc:0,step:0,spd:15+rnd()*7,wait:0,pauses:null,ph:rnd()*9}});
+function person(a,x,y,f,flip,s=1){const P=(dx,dy,w,h,c)=>R(x+(flip?-dx-w:dx)*s,y+dy*s,w*s,h*s,c),col=HID[a.team].col;
+  const lg=f?[[-1,0],[0,0]]:[[-2,0],[1,0]];P(lg[0][0],-3,1,3,'#26233a');P(lg[1][0],-3,1,3,'#2e2b45');P(lg[0][0],-1,1,1,'#141018');P(lg[1][0],-1,1,1,'#141018');
+  P(-3,-8+(f?1:0),1,4,a.coat);P(-2,-8,5,5,a.coat);P(-2,-8,1,5,'rgba(0,0,0,.25)');P(3,-8+(f?0:1),1,4,a.coat);P(3,-4+(f?0:1),1,1,a.skin);
+  P(-2,-9,5,1,col);P(-2,-8,1,2,col);
+  P(-2,-13,5,4,a.skin);P(1,-11,1,1,'#2a1d14');P(2,-10,1,1,'rgba(220,120,110,.6)');
+  const hr=a.hair;if(a.style===0){P(-2,-14,5,2,hr);P(-2,-13,1,2,hr)}else if(a.style===1){P(-2,-14,5,1,hr);P(-3,-13,2,2,hr)}else if(a.style===2){P(-2,-14,4,2,hr);P(-2,-12,1,1,hr)}
+  else if(a.style===3){P(-2,-14,5,2,hr);P(-3,-13,2,6,hr)}else if(a.style===4){P(-2,-14,5,2,hr);P(-3,-13,2,3,hr);P(-4,-15,2,2,hr)}else{P(-2,-14,5,2,hr);P(-3,-13,1,5,hr);P(-2,-12,1,3,hr)}
+  if(a.hat){P(-2,-15,5,2,col);P(-2,-14,5,1,'rgba(0,0,0,.2)');P(0,-16,1,1,'#ffffff')}}
+function bfs(a,b){const prev={[a]:null},q=[a];while(q.length){const c=q.shift();if(c===b)break;for(const n of NODES[c].n)if(!(n in prev)){prev[n]=c;q.push(n)}}
+  const path=[];for(let c=b;c;c=prev[c])path.unshift(c);return path}
+function routeFor(from,to){const ns=bfs('d'+from,'d'+to);let pts=[],pauses=new Set();
+  for(let i=0;i<ns.length-1;i++){const e=EDGES[ns[i]+'|'+ns[i+1]];if(i>0&&ns[i][0]!=='d'&&rnd()<.3)pauses.add(pts.length);pts=pts.concat(i?e.slice(1):e)}return{pts,pauses}}
+function startTrip(a,to){const h=HID[a.house];h.doorT=1.1;a.state='exit';a.wait=.45;a.to=to;const r=routeFor(a.house,to);a.route=r.pts;a.pauses=r.pauses;a.ri=0;a.acc=0;a.x=h.x;a.y=h.b+1}
+let spawnT=1.5;
+function stepAgents(dt,t){let out=0;for(const a of AGENTS)if(a.state!=='in')out++;
+  spawnT-=dt;if(spawnT<=0&&out<6){spawnT=1.5+rnd()*3.5;const idle=AGENTS.filter(a=>a.state==='in'&&a.stay<=0);if(idle.length){const a=idle[Math.floor(rnd()*idle.length)];
+    let to;if(a.house!==a.team&&rnd()<.6)to=a.team;else{const opts=HOUSES.map(h=>h.id).filter(id=>id!==a.house);to=opts[Math.floor(rnd()*opts.length)]}startTrip(a,to)}}
+  for(const h of HOUSES)if(h.doorT>0)h.doorT-=dt;
+  for(const a of AGENTS){
+    if(a.state==='in'){a.stay-=dt;continue}
+    if(a.state==='exit'){a.wait-=dt;if(a.wait<=0)a.state='walk';continue}
+    if(a.state==='pause'){a.wait-=dt;if(a.wait<=0)a.state='walk';continue}
+    if(a.state==='enter'){a.wait-=dt;if(a.wait<=0){a.state='in';a.house=a.to;a.stay=a.house===a.team?6+rnd()*20:5+rnd()*12}continue}
+    a.acc+=a.spd*dt;
+    while(a.acc>=1&&a.ri<a.route.length-1){a.ri++;a.acc-=1;a.step++;const p=a.route[a.ri];if(a.step%4===0)dep(p.x+(a.step%8?1.2:-1.2),p.y,1.15);
+      if(a.pauses.has(a.ri)){a.pauses.delete(a.ri);a.state='pause';a.wait=.8+rnd()*1.6;a.acc=0;break}}
+    const p=a.route[a.ri];if(Math.abs(p.x-a.x)>.05)a.dir=p.x>a.x?1:-1;a.x=p.x;a.y=p.y;
+    if(a.ri>=a.route.length-1&&a.state==='walk'){a.state='enter';a.wait=.55;HID[a.to].doorT=1.1}}}
+function drawAgent(a,t){if(a.state==='in')return;const flip=a.dir<0;let f=(a.state==='walk')?Math.floor(t*7+a.ph)%2:0,y=Math.round(a.y),x=Math.round(a.x);
+  if(a.state==='exit'){S.globalAlpha=1-seg(a.wait,.05,.45)}
+  if(a.state==='enter'){S.globalAlpha=seg(a.wait,.05,.45);y-=Math.round((1-a.wait/.55)*2)}
+  person(a,x,y,f,flip);S.globalAlpha=1;
+  if(a.state==='pause'){const b=Math.floor(t*3)%2;R(x+2,y-21,7,6,'#ffffff');R(x+3,y-15,1,1,'#ffffff');R(x+5,y-20,1,1,'#1a1430');R(x+6,y-21+1,1,1,'#1a1430');R(x+6,y-19,1,1,'#1a1430');R(x+5,y-18+0,1,1,'#1a1430');if(b)R(x+5,y-16,1,1,'#1a1430')}}
+
 /* ---------- santa sleigh ---------- */
 function santa(t){const P=22,u=(t%P)/9;if(u>1)return;const x=Math.round(lerp(-70,W+20,u)),y=Math.round(34+Math.sin(u*Math.PI*2)*6);
   for(let i=1;i<14;i++){const px=x-i*4,py=y+6+Math.sin((u-i*.01)*Math.PI*2)*6;if(Math.sin(t*9+i)>.2){S.globalAlpha=1-i/14;R(px,py,1,1,i%2?'#fff3b0':'#ffd166')}}S.globalAlpha=1;
@@ -189,21 +240,27 @@ function inside(h,t){
   for(const cx of [196,206,216,226]){R(cx,136,6,4,'#b3cbc6');R(cx,136,6,1,'#d9e8e5')}
   for(let k=0;k<5;k++){const ph=(t*.5+k/5)%1;S.globalAlpha=.5*(1-ph);R(186+Math.sin(ph*5+k)*2,126-ph*16,1,1,'#ffffff')}S.globalAlpha=1;
   R(120,60,24,18,'#3e2415');R(122,62,20,14,'#d8b27a');sprite(ICON[h.icon],{'#':h.col},130,66);
-  S.globalAlpha=.18;disc(300,140,60,'#ffb347');S.globalAlpha=1}
+  S.globalAlpha=.18;disc(300,140,60,'#ffb347');S.globalAlpha=1;
+  const occ=AGENTS.filter(a=>a.state==='in'&&a.house===h.id);occ.forEach((a,i)=>{const n=occ.length,x=Math.round(n<2?130:lerp(24,248,i/(n-1))),bob=Math.round(Math.sin(t*2+i)*.6);person(a,x,198+bob,0,x>190,2)})}
 
 /* ---------- interaction & camera ---------- */
 const labelsEl=document.getElementById('labels'),room=document.getElementById('room'),roomName=document.getElementById('roomName'),title=document.getElementById('title');
 for(const h of HOUSES){const b=document.createElement('button');b.type='button';b.id='lbl-'+h.id;b.innerHTML='<i></i>';b.querySelector('i').style.background=h.col;b.append(h.name);
-  const front=h.b>150,top=front?h.b+3:h.b-h.wh-h.rh-(h.flag?24:13);b.style.left=(h.x/W*100)+'%';b.style.top=(top/H*100)+'%';
+  const front=h.b>150,top=front?206.5:h.b-h.wh-h.rh-(h.flag?24:13);b.style.left=(h.x/W*100)+'%';b.style.top=(top/H*100)+'%';
   b.addEventListener('click',()=>enter(h));b.addEventListener('mouseenter',()=>hover=h);b.addEventListener('mouseleave',()=>hover=null);b.addEventListener('focus',()=>hover=h);b.addEventListener('blur',()=>hover=null);
   labelsEl.append(b);h.el=b}
-let mode='town',mt=0,cur=null,hover=null;
+let mode='town',mt=0,cur=null,hover=null,tipA=null;
 function hit(px,py){for(const h of [...HOUSES].reverse()){const x0=h.x-h.w/2-5,x1=h.x+h.w/2+5,y0=h.b-h.wh-h.rh,y1=h.b;if(px>=x0&&px<=x1&&py>=y0&&py<=y1)return h}return null}
 function toLocal(e){const r=DC.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]}
-DC.addEventListener('mousemove',e=>{if(mode!=='town')return;const [x,y]=toLocal(e);hover=hit(x,y);DC.style.cursor=hover?'pointer':'default';HOUSES.forEach(h=>h.el.classList.toggle('hot',h===hover))});
+const tip=document.getElementById('tip');
+function agentAt(x,y){let best=null;for(const a of AGENTS){if(a.state==='in')continue;if(Math.abs(x-a.x)<=4&&y<=a.y+1&&y>=a.y-16&&(!best||a.y>best.y))best=a}return best}
+DC.addEventListener('mousemove',e=>{if(mode!=='town')return;const [x,y]=toLocal(e);const ag=agentAt(x,y);
+  if(ag){tip.innerHTML='';tip.append(ag.name);const sm=document.createElement('small');sm.textContent=ag.role+' · '+TEAMN[ag.team];tip.append(sm);tip.style.left=(ag.x/W*100)+'%';tip.style.top=((ag.y-17)/H*100)+'%';tip.classList.remove('hide');tipA=ag}else{tip.classList.add('hide');tipA=null}
+  hover=ag?null:hit(x,y);DC.style.cursor=hover?'pointer':'default';HOUSES.forEach(h=>h.el.classList.toggle('hot',h===hover))});
 DC.addEventListener('mouseleave',()=>{hover=null;HOUSES.forEach(h=>h.el.classList.remove('hot'))});
 DC.addEventListener('click',e=>{if(mode!=='town')return;const [x,y]=toLocal(e),h=hit(x,y);if(h)enter(h)});
-function enter(h){if(mode!=='town')return;cur=h;mode='in';mt=0;hover=null;labelsEl.classList.add('hide');title.classList.add('hide')}
+function whoText(){if(!cur)return;const occ=AGENTS.filter(a=>a.state==='in'&&a.house===cur.id);document.getElementById('who').textContent=occ.length?'Зараз тут: '+occ.map(a=>a.name).join(', '):'Зараз нікого немає вдома — всі пішли в гості 🐾'}
+function enter(h){if(mode!=='town')return;tip.classList.add('hide');tipA=null;cur=h;mode='in';mt=0;hover=null;labelsEl.classList.add('hide');title.classList.add('hide')}
 function leave(){if(mode!=='inside')return;mode='out';mt=0;room.classList.add('hide')}
 document.getElementById('out').addEventListener('click',leave);
 addEventListener('keydown',e=>{if(e.key==='Escape')leave()});
@@ -212,16 +269,18 @@ function crop(h,u){const cw=lerp(W,40,u),ch=cw*9/16,cx=lerp(W/2,h.x,u),cy=lerp(H
 /* ---------- loop ---------- */
 let last=performance.now(),T=0,tick=0;trailDraw();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;mt+=dt;const t=T;
-  stepDogs(dt,t);trailTick(dt);if((tick=(tick+1)%3)===0)trailDraw();
+  stepDogs(dt,t);stepAgents(dt,t);trailTick(dt);
+  if(tipA){if(tipA.state==='in'||mode!=='town'){tip.classList.add('hide');tipA=null}else{tip.style.left=(tipA.x/W*100)+'%';tip.style.top=((tipA.y-17)/H*100)+'%'}}if((tick=(tick+1)%3)===0)trailDraw();
   for(const h of HOUSES){h.hot=lerp(h.hot,h===hover?1:0,.2);
-    const target=(cur===h&&(mode==='in'||mode==='inside'))?1:(cur===h&&mode==='out'?1-seg(mt,.8,1.2):0);h.open=lerp(h.open,target,.18);if(h.open<.02)h.open=0}
+    const target=(cur===h&&(mode==='in'||mode==='inside'))?1:(cur===h&&mode==='out'?1-seg(mt,.8,1.2):(h.doorT>0?1:0));h.open=lerp(h.open,target,.25);if(h.open<.02)h.open=0}
   if(mode==='inside'||(mode==='in'&&mt>1.25)||(mode==='out'&&mt<.3)){inside(cur,t);
     D.drawImage(SC,0,0);let f=0;if(mode==='in')f=1-seg(mt,1.25,1.55);if(mode==='out')f=seg(mt,0,.3);
-    if(mode==='in'&&mt>=1.55){mode='inside';roomName.textContent=cur.name;room.classList.remove('hide');document.getElementById('out').focus({preventScroll:true})}
+    if(mode==='inside'&&Math.floor(t*2)!==Math.floor((t-dt)*2))whoText();
+    if(mode==='in'&&mt>=1.55){mode='inside';roomName.textContent=cur.name;whoText();room.classList.remove('hide');document.getElementById('out').focus({preventScroll:true})}
     if(f>0){D.globalAlpha=f;D.fillStyle='#000';D.fillRect(0,0,W,H);D.globalAlpha=1}}
   else{
     sky(t);santa(t);land();paths();
-    const items=[];for(const [x,b,h,d] of TREES)items.push({y:b,draw:()=>pine(x,b,h,d,t)});for(const h of HOUSES)items.push({y:h.b,draw:()=>cabin(h,t)});for(const d of DOGS)items.push({y:d.y,draw:()=>drawDog(d,t)});
+    const items=[];for(const [x,b,h,d] of TREES)items.push({y:b,draw:()=>pine(x,b,h,d,t)});for(const h of HOUSES)items.push({y:h.b,draw:()=>cabin(h,t)});for(const d of DOGS)items.push({y:d.y,draw:()=>drawDog(d,t)});for(const a of AGENTS)if(a.state!=='in')items.push({y:a.y+.5,draw:()=>drawAgent(a,t)});
     items.sort((a,b)=>a.y-b.y);for(const it of items)it.draw();
     garlands(t);
     snow(t);
