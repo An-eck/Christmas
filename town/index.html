@@ -61,13 +61,13 @@ const ICON={
   crown:["#.#.#","#####","#####",".....","#####"],
   glass:[".###.","#...#","#...#",".###.","....#"]};
 const HOUSES=[
-  {id:'rep',name:'Reputation',col:'#f2c14e',icon:'star',x:96,b:124,w:50,wh:26,rh:19},
+  {id:'mgr',name:'Managers & TL',col:'#b388ff',icon:'chart',x:96,b:124,w:50,wh:26,rh:19},
   {id:'head',name:'Head of Support',col:'#ffd166',icon:'crown',x:192,b:124,w:62,wh:30,rh:22,flag:1},
   {id:'qc',name:'QC',col:'#6fdc8c',icon:'glass',x:288,b:124,w:50,wh:26,rh:19},
   {id:'gs',name:'General Support',col:'#4ea3f2',icon:'headset',x:48,b:186,w:58,wh:30,rh:22},
   {id:'dog',name:'Dog Experts',col:'#f25c54',icon:'paw',x:144,b:186,w:58,wh:30,rh:22},
   {id:'ai',name:'AI Automation',col:'#7bdff2',icon:'robot',x:240,b:186,w:58,wh:30,rh:22},
-  {id:'mgr',name:'Managers & TL',col:'#b388ff',icon:'chart',x:336,b:186,w:58,wh:30,rh:22}];
+  {id:'rep',name:'Reputation',col:'#f2c14e',icon:'star',x:336,b:186,w:58,wh:30,rh:22}];
 HOUSES.forEach(h=>{h.open=0;h.hot=0});
 
 /* ---------- background ---------- */
@@ -82,8 +82,7 @@ function land(){for(let x=0;x<W;x++){const t=hill(x);R(x,t,1,H,'#3d4889');R(x,t,
   for(const f of FOREST){const b=104;for(let r=0;r<f.h;r++){const hw=r>>1;R(f.x-hw,b-f.h+r,hw*2+1,1,'#1f2b52')}R(f.x,b-f.h,1,1,'#b8c4ea')}
   for(let y=104;y<H;y++)R(0,y,W,1,y<108?'#b9c4e8':y<114?'#cfd8f2':'#e3e9f8');
   for(let i=0;i<70;i++){const x=(i*97)%W,y=110+((i*53)%104);R(x,y,1,1,'#ffffff')}}
-function paths(){const c='#c6cfe9',L=(x0,y0,x1,y1,w)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)R(lerp(x0,x1,i/n)-(w>>1),lerp(y0,y1,i/n),w,1,c)};
-  L(14,140,370,140,5);L(14,201,370,201,5);for(const x of [96,192,288]){L(x,125,x,140,4);L(x,140,x,201,4)}for(const x of [48,144,240,336])L(x,187,x,201,4)}
+function paths(){S.drawImage(TRC,0,0)}
 
 /* ---------- pines & big tree ---------- */
 function pine(x,b,h,deco,t){const ch=h-3,tiers=h>26?4:3,th=ch/tiers;R(x-1,b-3,3,3,'#3a2a24');
@@ -128,22 +127,40 @@ function garlands(t){const eave=h=>h.b-h.wh-1,L=h=>Math.round(h.x-h.w/2)-4,Rt=h=
   const back=HOUSES.slice(0,3),front=HOUSES.slice(3);let s=0;
   for(const row of [back,front])for(let i=0;i<row.length-1;i++)garland(Rt(row[i]),eave(row[i]),L(row[i+1]),eave(row[i+1]),7,t,s+=5)}
 
-/* ---------- dogs ---------- */
-const NODES={};const edge=[];
+/* ---------- trails (snow wear) ---------- */
+const G=new Float32Array(W*H),TRC=document.createElement('canvas');TRC.width=W;TRC.height=H;const TX=TRC.getContext('2d'),TID=TX.createImageData(W,H);
+function dep(x,y,a){x=Math.round(x);y=Math.round(y);if(y<106||y>=H-1||x<1||x>=W-1)return;const i=y*W+x;G[i]+=a;G[i-1]+=a*.3;G[i+1]+=a*.3;G[i-W]+=a*.18;G[i+W]+=a*.18}
+const blocked=p=>HOUSES.some(h=>p.x>h.x-h.w/2-7&&p.x<h.x+h.w/2+7&&p.y>h.b-h.wh-4&&p.y<h.b+1);
+function trailTick(dt){const k=Math.exp(-dt/240);for(let i=106*W;i<W*H;i++)if(G[i]>.01)G[i]*=k;else G[i]=0}
+function trailDraw(){const d=TID.data;d.fill(0);for(let y=106;y<H;y++)for(let x=0;x<W;x++){const w=G[y*W+x];if(w<.7)continue;const o=(y*W+x)*4;
+  let c=w>6?[186,197,229]:w>2.6?[203,212,238]:[160,174,214];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=w>2.6?255:200}TX.putImageData(TID,0,0)}
+function wiggle(a,b,amp,sv){const dx=b.x-a.x,dy=b.y-a.y,len=Math.max(1,Math.hypot(dx,dy)),nx=-dy/len,ny=dx/len,k=1+Math.floor(len/45),n=Math.ceil(len),pts=[];
+  for(let i=0;i<=n;i++){const u=i/n,env=Math.sin(u*Math.PI),o=amp*env*(Math.sin(u*Math.PI*k+sv)+.45*Math.sin(u*Math.PI*k*2.3+sv*2));pts.push({x:a.x+dx*u+nx*o,y:a.y+dy*u+ny*o})}return pts}
+const NODES={},EDGES={};
 function node(id,x,y){NODES[id]={x,y,n:[]}}
-function link(a,b){NODES[a].n.push(b);NODES[b].n.push(a)}
-[14,96,192,288,370].forEach((x,i)=>node('s'+i,x,141));[14,48,96,144,192,240,288,336,370].forEach((x,i)=>node('f'+i,x,202));
-for(let i=0;i<4;i++)link('s'+i,'s'+(i+1));for(let i=0;i<8;i++)link('f'+i,'f'+(i+1));link('s1','f2');link('s2','f4');link('s3','f6');link('s0','f0');link('s4','f8');
+function link(a,b,amp){NODES[a].n.push(b);NODES[b].n.push(a);const p=wiggle(NODES[a],NODES[b],amp,rnd()*6.3);EDGES[a+'|'+b]=p;EDGES[b+'|'+a]=[...p].reverse()}
+[14,96,192,288,370].forEach((x,i)=>node('s'+i,x,140+Math.round(rnd()*4-2)));[14,48,96,144,192,240,288,336,370].forEach((x,i)=>node('f'+i,x,202+Math.round(rnd()*4-2)));
+for(let i=0;i<4;i++)link('s'+i,'s'+(i+1),4);for(let i=0;i<8;i++)link('f'+i,'f'+(i+1),3.5);
+link('s1','f2',4);link('s2','f4',4);link('s3','f6',4);link('s0','f0',3);link('s4','f8',3);
+HOUSES.forEach(h=>{node('d'+h.id,h.x,h.b+1);const back=h.b<150,near=back?'s'+([96,192,288].indexOf(h.x)+1):'f'+[14,48,96,144,192,240,288,336,370].indexOf(h.x);link('d'+h.id,near,2.5)});
+for(const k in EDGES){if(k.split('|')[0]>k.split('|')[1])continue;const pts=EDGES[k];pts.forEach((p,i)=>{for(const o of [-1,0,1])dep(p.x+o*.9,p.y+(rnd()-.5),.9+rnd()*.6);if(i%3===0)dep(p.x+(i%6?1.5:-1.5),p.y,1.2)})}
+/* ---------- dogs ---------- */
 const DOGPAL=[{'#':'#d9a05b','d':'#a8733a','k':'#2a1d14'},{'#':'#2b2630','d':'#f2efe8','k':'#111'},{'#':'#8a5a34','d':'#5e3a20','k':'#1c120c'}];
 const DOGF=[["........#d.","........###","#......###k","d########..","#########..",".#..#..#.#.",".#..#..#.#."],
             ["........#d.","........###",".#.....###k","d########..","#########..","..#.#..#..#","..#..#.#..#"]];
 const DOGSIT=["........#d.","........###",".......###k","......####.","d#######...","#########..","##.....##.."];
-const DOGS=[0,1,2].map(i=>({x:NODES['f'+(i*3+1)].x,y:202,from:'f'+(i*3+1),to:'f'+(i*3+2),pal:DOGPAL[i],sit:0,spd:22+i*5,ph:rnd()*9}));
+const DOGS=['f1','f4','f7'].map((n,i)=>({node:n,prev:null,next:n,route:[NODES[n]],ri:0,acc:0,x:NODES[n].x,y:NODES[n].y,pal:DOGPAL[i],sit:0,spd:24+i*6,ph:rnd()*9,step:0,dir:1}));
+function pickRoute(d){const N=NODES[d.node];
+  if(rnd()<.3){let tg;for(let k=0;k<12;k++){tg={x:12+rnd()*360,y:rnd()<.5?128+rnd()*22:190+rnd()*22};if(!blocked(tg))break}
+    const out=wiggle(N,tg,3,rnd()*6.3),back=wiggle(tg,N,3,rnd()*6.3);d.route=out.concat(back);d.next=d.node}
+  else{let opts=N.n.filter(n=>n!==d.prev);if(!opts.length)opts=N.n;const nx=opts[Math.floor(rnd()*opts.length)];d.route=EDGES[d.node+'|'+nx];d.prev=d.node;d.next=nx}
+  d.ri=0;d.acc=0}
 function stepDogs(dt,t){for(const d of DOGS){if(d.sit>0){d.sit-=dt;continue}
-  const B=NODES[d.to],dx=B.x-d.x,dy=B.y-d.y,dist=Math.hypot(dx,dy);
-  if(dist<1){const opts=B.n.filter(n=>n!==d.from);d.from=d.to;d.to=opts.length?opts[Math.floor(rnd()*opts.length)]:d.from;if(rnd()<.25)d.sit=1.5+rnd()*2.5;continue}
-  const v=Math.min(dist,d.spd*dt);d.x+=dx/dist*v;d.y+=dy/dist*v;d.dir=dx>0?1:dx<0?-1:(d.dir||1)}}
-function drawDog(d,t){const flip=(d.dir||1)<0,f=d.sit>0?DOGSIT:DOGF[Math.floor(t*10+d.ph)%2];sprite(f,d.pal,Math.round(d.x)-5,Math.round(d.y)-7,flip)}
+  d.acc+=d.spd*dt;while(d.acc>=1&&d.ri<d.route.length-1){d.ri++;d.acc-=1;d.step++;const p=d.route[d.ri];if(d.step%3===0)dep(p.x+(d.step%6?1:-1),p.y,1)}
+  const p=d.route[d.ri],nd=p.x-d.x;if(Math.abs(nd)>.05)d.dir=nd>0?1:-1;d.x=p.x;d.y=p.y;
+  if(d.ri>=d.route.length-1){d.node=d.next;if(rnd()<.25)d.sit=1.5+rnd()*2.5;pickRoute(d)}}}
+function drawDog(d,t){const flip=d.dir<0,f=d.sit>0?DOGSIT:DOGF[Math.floor(t*10+d.ph)%2];sprite(f,d.pal,Math.round(d.x)-5,Math.round(d.y)-7,flip)}
+DOGS.forEach(pickRoute);
 
 /* ---------- santa sleigh ---------- */
 function santa(t){const P=22,u=(t%P)/9;if(u>1)return;const x=Math.round(lerp(-70,W+20,u)),y=Math.round(34+Math.sin(u*Math.PI*2)*6);
@@ -193,9 +210,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape')leave()});
 function crop(h,u){const cw=lerp(W,40,u),ch=cw*9/16,cx=lerp(W/2,h.x,u),cy=lerp(H/2,h.b-8,u);return[cl(cx-cw/2,0,W-cw),cl(cy-ch/2,0,H-ch),cw,ch]}
 
 /* ---------- loop ---------- */
-let last=performance.now(),T=0;
+let last=performance.now(),T=0,tick=0;trailDraw();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;mt+=dt;const t=T;
-  stepDogs(dt,t);
+  stepDogs(dt,t);trailTick(dt);if((tick=(tick+1)%3)===0)trailDraw();
   for(const h of HOUSES){h.hot=lerp(h.hot,h===hover?1:0,.2);
     const target=(cur===h&&(mode==='in'||mode==='inside'))?1:(cur===h&&mode==='out'?1-seg(mt,.8,1.2):0);h.open=lerp(h.open,target,.18);if(h.open<.02)h.open=0}
   if(mode==='inside'||(mode==='in'&&mt>1.25)||(mode==='out'&&mt<.3)){inside(cur,t);
