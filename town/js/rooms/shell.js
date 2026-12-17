@@ -53,15 +53,24 @@ const PAL={
 
 /* ---------- the door on the left wall ---------- */
 const DX0=16,DX1=46,DV=.36;
-function door3d(t){const o=ROOM?ROOM.door||0:0,lw=o<=0?DX1-DX0:Math.round((DX1-DX0)*(1-o));
+function door3d(t){const o=ROOM?ROOM.door||0:0;
+  // frame + the view outside (night sky, snow) through the doorway
   for(let x=DX0-2;x<=DX1+2;x++){const top=Math.round(wy(x,DV))-2,bot=Math.round(yf(x));R(x,top,1,bot-top,'#3e2415')}
-  for(let x=DX0;x<=DX1;x++){const top=Math.round(wy(x,DV)),bot=Math.round(yf(x)),hg=bot-top;
-    R(x,top,1,hg,'#18214d');{const sy0=Math.round(top+hg*.76);R(x,sy0,1,bot-sy0,'#dfe6f7')}
-    if(x<=DX0+lw){const k=x-DX0;R(x,top,1,hg,k%9===0?'#4a2a17':'#5c351d')}}
-  if(o>.05)for(let i=0;i<8;i++){const fx=Math.round(DX0+lw+((i*7.3+t*4)%Math.max(1,DX1-DX0-lw))),fv=DV+.04+((i*.11+t*.25)%.5);R(fx,Math.round(wy(fx,fv)),1,1,'#ffffff')}
-  if(lw>6){const kx=Math.round(DX0+lw-4);R(kx,Math.round(wy(kx,.64)),1,2,'#e9c15c')}
-  if(lw>22){const wx=DX0+Math.round(lw/2),wyy=Math.round(wy(wx,.47));disc(wx,wyy,5,'#2e7a4e');disc(wx,wyy,3,'#5c351d');for(const [bx,by] of [[-4,-2],[3,-3],[-2,4],[4,2],[0,-5]])R(wx+bx,wyy+by,1,1,'#e8414f');R(wx-2,wyy+4,5,2,'#c62a3a')}
-  if(o>.05){S.globalAlpha=.28*o;for(let k=0;k<16;k++){const x=DX0+6+k*2.4;R(x,Math.round(yf(x))+1+k*.4,12-k*.4,2,'#cfd8f2')}S.globalAlpha=1}}
+  for(let x=DX0;x<=DX1;x++){const top=Math.round(wy(x,DV)),bot=Math.round(yf(x)),hg=bot-top;R(x,top,1,hg,'#18214d');const sy0=Math.round(top+hg*.76);R(x,sy0,1,bot-sy0,'#dfe6f7')}
+  if(o>.02)for(let i=0;i<10;i++){const fx=Math.round(DX0+((i*7.3+t*4)%(DX1-DX0))),fv=DV+.04+((i*.11+t*.25)%.5);R(fx,Math.round(wy(fx,fv)),1,1,'#ffffff')}
+  if(o>.02){S.globalAlpha=.28*o;for(let k=0;k<16;k++){const x=DX0+6+k*2.4;R(x,Math.round(yf(x))+1+k*.4,12-k*.4,2,'#cfd8f2')}S.globalAlpha=1}
+  // the leaf: hinged at the far edge (DX1), swinging INTO the room; free edge moves off the wall towards the room
+  const th=o*1.72,cw=Math.cos(th),sw=Math.sin(th),xw=DX1-(DX1-DX0)*cw,xf=xw+sw*18.6*kAt(xw);
+  const hT=wy(DX1,DV),hB=yf(DX1),fT=wy(xw,DV),fB=yf(xw),lo=Math.min(DX1,xf),hi=Math.max(DX1,xf),span=hi-lo;
+  for(let x=Math.floor(lo);x<=Math.ceil(hi);x++){const u=span<.5?1:cl((DX1-x)/(DX1-xf),0,1);if(!(span<.5)&&(x<lo-.5||x>hi+.5))continue;
+    const top=Math.round(lerp(hT,fT,u)),bot=Math.round(lerp(hB,fB,u));const k=Math.round(u*(DX1-DX0));
+    let c=k%9===0?'#4a2a17':'#5c351d';if(o>0)c=sw>.6?(k%9===0?'#5a3520':'#6e4426'):c;R(x,top,1,bot-top,c)}
+  // free-edge thickness, knob, wreath
+  {const ex=Math.round(xf);R(ex,Math.round(fT),1,Math.round(fB-fT),'#3a2112')}
+  const at=(u,v)=>{const x=lerp(DX1,xf,u),y=lerp(lerp(hT,fT,u),lerp(hB,fB,u),v);return[Math.round(x),Math.round(y)]};
+  if(span>6){const [kx,ky]=at(.86,.62);R(kx,ky,1,2,'#e9c15c')}
+  if(span>20){const [wx,wyy]=at(.5,.3),sc=cl(span/30,.3,1);for(let a=0;a<24;a++){const an=a/24*6.283;R(Math.round(wx+Math.cos(an)*5*sc),Math.round(wyy+Math.sin(an)*5),1,1,'#2e7a4e')}
+    for(const [bx,by] of [[-4,-2],[3,-3],[-2,4],[4,2],[0,-5]])R(Math.round(wx+bx*sc),wyy+by,1,1,'#e8414f');R(Math.round(wx-2*sc),wyy+4,Math.max(1,Math.round(5*sc)),2,'#c62a3a')}}
 
 /* ---------- interior ---------- */
 function inside(h,t){const D=ROOMDEF[h.id]||ROOMDEF.def;D.bg(h,t);door3d(t);drawRoom(h,t)}

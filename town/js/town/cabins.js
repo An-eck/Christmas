@@ -11,13 +11,20 @@ function cabin(h,t){const {x,b,w,wh,rh}=h,x0=Math.round(x-w/2),top=b-wh,ov=5,hw0
   // door
   const dx=Math.round(x-5),dy=b-16,o=h.open;
   R(dx-1,dy-1,12,17,'#3e2415');
-  // the door leaf swings on its left hinge: its visible width shrinks from 10px (shut) to 1px (wide open)
-  const pw=Math.max(1,Math.min(10,Math.round(10*(1-o))));
-  if(pw<10){R(dx,dy,10,16,'#ffb347');R(dx+1,dy+1,8,14,'#ffd27a');R(dx+2,dy+3,6,10,'#fff0b8');
+  // door on a left hinge, swinging OUT towards the viewer: the free edge travels left and grows taller (perspective)
+  const th=o*1.95,cw=Math.cos(th),sw=Math.sin(th),xe=dx+10*cw,grow=4.5*sw;
+  if(o>0){R(dx,dy,10,16,'#ffb347');R(dx+1,dy+1,8,14,'#ffd27a');R(dx+2,dy+3,6,10,'#fff0b8');
     S.globalAlpha=.35*o;for(let r=0;r<10;r++)R(dx-r,b+r,10+r*2,1,'#ffd27a');S.globalAlpha=1}
-  R(dx,dy,pw,16,pw<10?'#4f2e19':'#5c351d');
-  if(pw>=4){R(dx+Math.round(pw*.3),dy,1,16,'#4a2a17');R(dx+Math.round(pw*.6),dy,1,16,'#4a2a17');R(dx+pw-2,dy+8,1,1,'#e9c15c')}
-  if(pw===10){R(dx+3,dy+2,4,1,h.col);R(dx+3,dy+5,4,1,h.col);R(dx+2,dy+3,1,2,h.col);R(dx+7,dy+3,1,2,h.col);R(dx+4,dy+5,2,1,'#d03a3a')}
+  if(o<=0){R(dx,dy,10,16,'#5c351d');R(dx+3,dy,1,16,'#4a2a17');R(dx+6,dy,1,16,'#4a2a17');R(dx+8,dy+8,1,1,'#e9c15c');
+    R(dx+3,dy+2,4,1,h.col);R(dx+3,dy+5,4,1,h.col);R(dx+2,dy+3,1,2,h.col);R(dx+7,dy+3,1,2,h.col);R(dx+4,dy+5,2,1,'#d03a3a')}
+  else{const inner=cw<0,x0=Math.min(dx,Math.round(xe)),x1=Math.max(dx,Math.round(xe)),span=Math.max(1,x1-x0);
+    for(let x=x0;x<=x1;x++){const u=cl(Math.abs(x-dx)/Math.max(.5,Math.abs(xe-dx)),0,1),top=Math.round(dy-grow*u*.6),hh=Math.round(16+grow*u);
+      let c=inner?'#7a4a2b':'#5c351d';if(!inner&&span<4)c='#4a2a17';
+      const fu=Math.round(u*3*100)/100;if(span>=4&&(Math.abs(u-.33)<.5/span||Math.abs(u-.66)<.5/span))c=inner?'#6a3f24':'#4a2a17';
+      R(x,top,1,hh,c)}
+    const ex=Math.round(xe),eu=1;R(ex,Math.round(dy-grow*.6),1,Math.round(16+grow),'#3a2112');
+    if(span>=3){const kx=Math.round(lerp(dx,xe,.82));R(kx,Math.round(dy+8-grow*.3),1,1,'#e9c15c')}
+    if(!inner&&span>=7){const wx=Math.round(lerp(dx,xe,.5));R(wx-1,dy+2,3,1,h.col);R(wx-1,dy+5,3,1,h.col)}}
   R(dx-2,b-1,14,1,'#eef3ff');
   // sign
   const sy=top+2;R(x-8,sy,16,7,'#3e2415');R(x-7,sy+1,14,5,'#d8b27a');sprite(ICON[h.icon],{'#':h.col==='#ffd166'||h.col==='#f2c14e'?'#b07a12':h.col},x-2,sy+1);
