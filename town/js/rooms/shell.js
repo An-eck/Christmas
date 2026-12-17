@@ -53,7 +53,7 @@ const PAL={
 
 /* ---------- the door on the left wall ---------- */
 const DX0=16,DX1=46,DV=.36;
-function door3d(t){const o=ROOM?ROOM.door||0:0,lw=(DX1-DX0)*(1-o);
+function door3d(t){const o=ROOM?ROOM.door||0:0,lw=o<=0?DX1-DX0:Math.round((DX1-DX0)*(1-o));
   for(let x=DX0-2;x<=DX1+2;x++){const top=Math.round(wy(x,DV))-2,bot=Math.round(yf(x));R(x,top,1,bot-top,'#3e2415')}
   for(let x=DX0;x<=DX1;x++){const top=Math.round(wy(x,DV)),bot=Math.round(yf(x)),hg=bot-top;
     R(x,top,1,hg,'#18214d');{const sy0=Math.round(top+hg*.76);R(x,sy0,1,bot-sy0,'#dfe6f7')}

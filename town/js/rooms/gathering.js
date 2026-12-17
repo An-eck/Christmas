@@ -107,7 +107,7 @@ function drawRoom(h,t){
   ROOM.seated=new Set(ROOM.list.filter(e=>e.seated).map(e=>e.a.name));ROOM.props=new Set(ROOM.list.filter(e=>e.book).map(e=>'book:'+e.a.name));
   const pending=[...ROOM.sched.values()].some(v=>v>T&&v-T<.35);
   const busyDoor=pending||(ROOM.doorUntil||0)>T||ROOM.list.some(e=>T-e.born<.9||(e.out&&Math.hypot(e.x-RDOOR.x,e.y-RDOOR.y)<30));
-  ROOM.door=lerp(ROOM.door||0,busyDoor?1:0,.2);
+  {const d0=ROOM.door||0;ROOM.door=busyDoor?Math.min(1,d0+dt*5):Math.max(0,d0-dt*3)} // constant-speed swing, ends exactly shut
   // furniture + people + pets, sorted by depth
   const items=D.furn.map(f=>({y:f.y,draw:()=>f.draw(t)}));
   ROOM.list.forEach((e,i)=>{if(e.party&&!e.out){e.box=[e.x-7,e.y-30,e.x+7,e.y];items.push({y:e.y,draw:()=>partyDraw(e,t)});return}if(e.ovr&&!e.out){e.box=[e.x-7,e.y-30,e.x+7,e.y];items.push({y:e.y,draw:()=>(e.ovrDraw||hkScoldDraw)(e,t)});return}let al=cl((T-e.born)/.35,0,1);if(e.out)al=cl(Math.hypot(e.x-RDOOR.x,e.y-RDOOR.y)/12,0,1);
