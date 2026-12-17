@@ -166,16 +166,16 @@ const HOUSE_CLICKS={
   mgr:stdClicks([{box:[156,64,252,106],on:()=>{sfx.click();say('Ще один тікет у «Готово» ✅',204,60)}},{box:[272,52,292,72],on:()=>{tone(1200,.05,'square',.05);tone(900,.05,'square',.05,.5);say('Стендап о 10:00!',282,48)}},{box:[326,60,362,120],on:()=>toggleLights()}]),
   head:[{box:[84,38,148,94],on:()=>cycleWeather()},{box:[296,80,348,139],on:()=>cycleTree()},{gifts:[314,150]},{box:[204,70,296,128],on:()=>toggleLights()},{box:[240,44,260,58],on:()=>{sfx.chime();burst(250,52);say('Найкраща команда підтримки 👑',250,40)}}]};
 
-/* ---------- Head of Support: the "1+1" plaque and Vitalina, who keeps telling everyone she worked there ---------- */
+/* ---------- Head of Support: the "1+1" plaque and Vitaliia, who keeps telling everyone she worked there ---------- */
 const GLYPH={'1':[".#.","##.",".#.",".#.","###"],'+':["...",".#.","###",".#.","..."]};
 function plaque11(){const x=262,y=38,w=28,h=15;
   wallShadow(()=>R(x,y,w,h,'#000'));depthBack(x,y,w,h,2,'#0a1424','#2a3a5a');
-  R(x,y,w,h,'#c9a24e');R(x+1,y+1,w-2,h-2,'#14243a');R(x+1,y+1,w-2,1,'#24385a');
-  let lx=x+3;for(const ch of '1+1'){const g=GLYPH[ch];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(g[r][c]==='#')R(lx+c*2,y+3+r*2,2,2,ch==='+'?'#f0c64a':'#ffffff');lx+=8}
+  R(x,y,w,h,'#9e141b');R(x+1,y+1,w-2,h-2,'#e2242c');R(x+1,y+1,w-2,1,'#f0484f');R(x+1,y+h-2,w-2,1,'#c21a22'); // red like the TV channel logo
+  let lx=x+3;for(const ch of '1+1'){const g=GLYPH[ch];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(g[r][c]==='#')R(lx+c*2,y+3+r*2,2,2,'#ffffff');lx+=8}
   Rh(x+2,y+2,w-4,.5,'#ffffff33')}
 const VITA_PHR=['А я, між іншим, працювала на 1+1! 📺','Колись на 1+1 у нас було так само весело!','Я ж казала, що працювала на 1+1?','На 1+1 такого б не допустили 😌'];
 const VITA_WALK=[[120,188],[168,170],[238,192],[150,206],[204,184],[262,174],[112,172],[240,212]];
-STATIONS.Vitalina={house:'head',x:120,y:188,key:188,box:[112,158,128,188],
+STATIONS.Vitaliia={house:'head',x:120,y:188,key:188,box:[112,158,128,188],
   roam(e,dt){if(e.vw==null){e.vw=0;e.vpause=T+2;e.vtalk=T+3}
     const p=VITA_WALK[e.vw];
     if(T<e.vpause){e.vmov=false}

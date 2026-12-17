@@ -26,4 +26,4 @@ const ROSTER=[['Ashlyn','dog','Dog Expert'],['Teresa','dog','Dog Expert'],['Ave'
  ['Sophia','mgr','Support Manager'],['Melissa','mgr','Support Manager'],['April','mgr','Support Manager'],['Anna','mgr','Team Lead'],['Anastasiia','mgr','Operations Manager'],
  ['Bohdan','ai','AI Operations Lead',1],['Borys','ai','AI & Automations Operations Manager',1],
  ['Julie','rep','Reputation'],['Matthew','rep','Reputation',1],['Sarah','rep','Reputation'],['Lily','rep','Reputation'],['Rose','rep','Reputation'],
- ['Alina','head','Head of Customer Support'],['Vitalina','head','Head of Support Team']];
+ ['Alina','head','Head of Customer Support'],['Vitaliia','head','Head of Support Team']];
