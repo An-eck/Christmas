@@ -10,8 +10,9 @@ function step(dt,t){
   if((tick=(tick+1)%3)===0)trailDraw();
   for(const h of HOUSES){
     h.hot=lerp(h.hot,h===hover?1:0,.2);
-    const target=(cur===h&&(mode==='in'||mode==='inside'))?1:(cur===h&&mode==='out'?1-seg(mt,.8,1.2):(h.doorT>0?1:0));
-    h.open=lerp(h.open,target,.25);if(h.open<.02)h.open=0}
+    // door: constant-speed swing (frame-rate independent); on the way out it shuts while the camera pulls back
+    const target=(cur===h&&(mode==='in'||mode==='inside'))?1:(cur===h&&mode==='out'?(mt<.45?1:0):(h.doorT>0?1:0));
+    h.open=h.open<target?Math.min(target,h.open+dt*6):Math.max(target,h.open-dt*3.5)}
   updateTip();audioTick();searchTick();
   hdBtn.classList.toggle('hide',!(mode==='inside'&&cur&&cur.id==='dog'))}
 

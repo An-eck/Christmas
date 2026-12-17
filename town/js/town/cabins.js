@@ -11,10 +11,13 @@ function cabin(h,t){const {x,b,w,wh,rh}=h,x0=Math.round(x-w/2),top=b-wh,ov=5,hw0
   // door
   const dx=Math.round(x-5),dy=b-16,o=h.open;
   R(dx-1,dy-1,12,17,'#3e2415');
-  if(o>0){R(dx,dy,10,16,'#ffb347');R(dx+1,dy+1,8,14,'#ffd27a');R(dx+2,dy+3,6,10,'#fff0b8');const pw=Math.max(1,Math.round(10*(1-o)));R(dx,dy,pw,16,'#4a2a17');
+  // the door leaf swings on its left hinge: its visible width shrinks from 10px (shut) to 1px (wide open)
+  const pw=Math.max(1,Math.min(10,Math.round(10*(1-o))));
+  if(pw<10){R(dx,dy,10,16,'#ffb347');R(dx+1,dy+1,8,14,'#ffd27a');R(dx+2,dy+3,6,10,'#fff0b8');
     S.globalAlpha=.35*o;for(let r=0;r<10;r++)R(dx-r,b+r,10+r*2,1,'#ffd27a');S.globalAlpha=1}
-  else{R(dx,dy,10,16,'#5c351d');R(dx+3,dy,1,16,'#4a2a17');R(dx+6,dy,1,16,'#4a2a17');R(dx+8,dy+8,1,1,'#e9c15c');
-    R(dx+3,dy+2,4,1,h.col);R(dx+3,dy+5,4,1,h.col);R(dx+2,dy+3,1,2,h.col);R(dx+7,dy+3,1,2,h.col);R(dx+4,dy+5,2,1,'#d03a3a')}
+  R(dx,dy,pw,16,pw<10?'#4f2e19':'#5c351d');
+  if(pw>=4){R(dx+Math.round(pw*.3),dy,1,16,'#4a2a17');R(dx+Math.round(pw*.6),dy,1,16,'#4a2a17');R(dx+pw-2,dy+8,1,1,'#e9c15c')}
+  if(pw===10){R(dx+3,dy+2,4,1,h.col);R(dx+3,dy+5,4,1,h.col);R(dx+2,dy+3,1,2,h.col);R(dx+7,dy+3,1,2,h.col);R(dx+4,dy+5,2,1,'#d03a3a')}
   R(dx-2,b-1,14,1,'#eef3ff');
   // sign
   const sy=top+2;R(x-8,sy,16,7,'#3e2415');R(x-7,sy+1,14,5,'#d8b27a');sprite(ICON[h.icon],{'#':h.col==='#ffd166'||h.col==='#f2c14e'?'#b07a12':h.col},x-2,sy+1);
