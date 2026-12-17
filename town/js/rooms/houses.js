@@ -186,6 +186,30 @@ STATIONS.Vitaliia={house:'head',x:120,y:188,key:188,box:[112,158,128,188],
   draw(e,t){const x=Math.round(e.x),y=Math.round(e.y),talking=T-(e.vsay||-9)<3.2;
     person(e.a,x,y,e.vmov?Math.floor(t*8+e.a.ph)%2:0,(e.dir||1)<0,2,e.vmov?'walk':talking?'give':'idle',t)}};
 
+/* ---------- Head of Support: Nastya, the HR People Partner, at her desk (laptop with eNPS, CVs, 1:1 calendar, a mug) ---------- */
+const HR={x:280,y:204};
+const HR_PHR=['Як ти? Може, 1:1 за какао? ☕','Не забудьте пройти опитування eNPS 😉','Хто вже запланував відпустку? 🏖️','Подарунки від компанії вже в дорозі 🎁','Ви всі — неймовірні 💛','Нагадую: корпоратив у п’ятницю! 🎉','Онбордимо новеньких! 👋'];
+function hrDesk(t){const x0=290,top=HR.y-14;
+  S.globalAlpha=.3;R(x0-2,HR.y+1,50,3,'#000');S.globalAlpha=1;
+  R(x0,top,46,4,'#efe9dd');R(x0,top,46,1,'#ffffff');R(x0,top+4,46,2,'#c9c1b2');R(x0+2,top+6,2,14,'#8a8172');R(x0+42,top+6,2,14,'#8a8172');R(x0+30,top+6,12,10,'#d8d1c2');R(x0+31,top+8,10,1,'#b9b09e');R(x0+31,top+12,10,1,'#b9b09e');
+  // laptop: alternates between an eNPS chart going up and a list of CVs
+  const lx=x0+6,ly=top-12,cv=Math.floor(t/4)%2;R(lx,ly,18,12,'#2a2a33');R(lx+1,ly+1,16,10,cv?'#f4f6fb':'#14243a');
+  if(cv){for(let i=0;i<3;i++){R(lx+2,ly+2+i*3,2,2,['#f0b48a','#c98a65','#e8c29a'][i]);R(lx+5,ly+2+i*3,8,1,'#8a93a8');R(lx+5,ly+3+i*3,5,1,'#c2c8d6')}}
+  else{for(let i=0;i<5;i++){const hh=2+i+Math.round(Math.sin(t*2+i)*.6);R(lx+2+i*3,ly+10-hh,2,hh,i===4?'#6fdc8c':'#7bdff2')}R(lx+2,ly+2,6,1,'#ffffff')}
+  R(lx-2,ly+12,22,2,'#8a8f9c');R(lx-2,ly+12,22,1,'#b8bcc8');
+  // mug with a heart + steam, stack of folders, 1:1 calendar
+  R(x0+28,top-6,5,6,'#ffffff');R(x0+33,top-5,1,3,'#ffffff');R(x0+29,top-4,1,1,'#e8414f');R(x0+30,top-4,1,1,'#e8414f');R(x0+29,top-3,2,1,'#e8414f');
+  for(let k=0;k<3;k++){const ph=(t*.6+k/3)%1;S.globalAlpha=.6*(1-ph);Rh(x0+30+Math.sin(ph*6+k),top-8-ph*8,.5,.5,'#ffffff')}S.globalAlpha=1;
+  for(let i=0;i<4;i++)R(x0+36,top-2-i*2,9,2,['#f2c14e','#4ea3f2','#e8414f','#6fdc8c'][i]);
+  R(x0+40,top-22,10,11,'#ffffff');R(x0+40,top-22,10,3,'#e8414f');R(x0+43,top-17,4,1,'#1a1430');R(x0+42,top-15,6,1,'#1a1430');R(x0+44,top-25,1,3,'#8a8172')}
+HEADFURN.push({y:HR.y-.5,draw:hrDesk});
+STATIONS.Nastya={house:'head',x:HR.x,y:HR.y,key:HR.y,box:[HR.x-8,HR.y-30,HR.x+8,HR.y],
+  draw(e,t){const a=e.a,{x,y}=HR;if(e.hrT==null)e.hrT=T+2;
+    if(T>=e.hrT){e.hrT=T+8+Math.random()*5;e.hrSay=T;speak('nastya',pickOne(HR_PHR),x,y-48,3.2)}
+    const talking=T-(e.hrSay||-9)<3.2;
+    R(x-6,y-4,14,3,'#3a4a6a');R(x-6,y-4,14,1,'#5a6a8e');R(x-8,y-18,3,15,'#3a4a6a');R(x,y-1,2,8,'#2a2a33');R(x-4,y+7,10,1,'#2a2a33');
+    person(a,x,y,0,!talking?false:true,2,talking?'give':'type',t);R(x+4,y,2,8,'#2e2b45');R(x+4,y+8,4,2,'#141018')}};
+
 /* ======================= Reputation corners: Lily reads, Sarah does diamond painting, Matthew plays Hamlet ======================= */
 // front-facing armchair (the same shape as Ave's), dy shifts it up; arms=true draws only the arms (they go over the sitter)
 function armchairFront(x,dy,c,cd,cl,arms){const Y=v=>v+dy;
