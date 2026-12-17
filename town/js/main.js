@@ -13,12 +13,13 @@ function step(dt,t){
     // door: constant-speed swing (frame-rate independent); on the way out it shuts while the camera pulls back
     const target=(cur===h&&(mode==='in'||mode==='inside'))?1:(cur===h&&mode==='out'?(mt<.45?1:0):(h.doorT>0?1:0));
     h.open=h.open<target?Math.min(target,h.open+dt*6):Math.max(target,h.open-dt*3.5)}
+  XT.hot=lerp(XT.hot,XT.over?1:0,.2);
   updateTip();audioTick();searchTick();
   hdBtn.classList.toggle('hide',!(mode==='inside'&&cur&&cur.id==='dog'))}
 
 /* ---------- street ---------- */
 function drawTown(t){
-  sky(t);santa(t);layer('land',()=>{land();hillDraw()});paths();glitter(t);for(const p of SP.ice)ice(p,t);
+  sky(t);santa(t);layer('land',()=>{land();hillDraw()});paths();xtreeStreet(t);glitter(t);for(const p of SP.ice)ice(p,t);
   const items=[];for(const [x,b,h,d] of TREES)items.push({y:b,draw:()=>pine(x,b,h,d,t)});for(const h of HOUSES)items.push({y:h.b,draw:()=>cabin(h,t)});for(const d of DOGS)items.push({y:d.y,draw:()=>drawDog(d,t)});for(const a of AGENTS)if(a.state!=='in')items.push({y:a.y+.5,draw:()=>drawAgent(a,t)});for(const p of SP.drift)items.push({y:p.y+.6,draw:()=>drift(p)});items.push({y:SP.bench.y-1.5,draw:benchDraw});for(const sm of SNOWMEN)items.push({y:sm.p.y+.2,draw:()=>snowmanDraw(sm)});
   items.sort((a,b)=>a.y-b.y);for(const it of items)it.draw();
   drawFX(t);drawBubbles(t);garlands(t);snow(t);todWash();drawFocus(t);
@@ -44,7 +45,7 @@ function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;mt+=dt;
   step(dt,T);
   const showRoom=mode==='inside'||(mode==='in'&&mt>1.25)||(mode==='out'&&mt<.3);
-  if(showRoom)drawInterior(T,dt);else drawTown(T);
+  if(PZ.mode!=='off')plazaFrame(dt,T);else if(showRoom)drawInterior(T,dt);else drawTown(T);
   speechTick();
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);

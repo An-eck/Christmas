@@ -37,11 +37,12 @@ function hideTip(){tip.classList.add('hide');tipA=null;tipR=null}
 /* ---------- pointer ---------- */
 function pointAt(e){
   const [x,y]=toLocal(e);
+  if(PZ.mode!=='off'){if(PZ.mode==='on')plazaPoint(x,y);return false}
   if(mode==='inside'){const en=entryAt(x,y);if(en){if(tipR!==en){tipA=null;fillTip(en.a);tipR=en}placeTipR(en)}else if(tipR)hideTip();DC.style.cursor=roomCursor(x,y)?'pointer':'default';return !!en}
   if(mode!=='town')return false;
   const ag=agentAt(x,y);
   if(ag){if(tipA!==ag){tipR=null;fillTip(ag);tipA=ag}placeTipA(ag)}else if(tipA)hideTip();
-  hover=ag?null:hit(x,y);DC.style.cursor=hover||ag||dogAt(x,y)||sunAt(x,y)?'pointer':'default';HOUSES.forEach(h=>h.el.classList.toggle('hot',h===hover));
+  hover=ag?null:hit(x,y);XT.over=!ag&&!hover&&xtHit(x,y);DC.style.cursor=hover||ag||XT.over||dogAt(x,y)||sunAt(x,y)?'pointer':'default';HOUSES.forEach(h=>h.el.classList.toggle('hot',h===hover));
   return !!ag}
 DC.addEventListener('mousemove',pointAt);
 DC.addEventListener('mouseleave',()=>{hideTip();hover=null;HOUSES.forEach(h=>h.el.classList.remove('hot'))});
@@ -49,12 +50,14 @@ DC.addEventListener('mouseleave',()=>{hideTip();hover=null;HOUSES.forEach(h=>h.e
 let tappedPerson=false;
 DC.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;tappedPerson=pointAt(e);clearTimeout(tipTimer);if(tappedPerson)tipTimer=setTimeout(hideTip,2800)});
 DC.addEventListener('click',e=>{const [x,y]=toLocal(e);tappedPerson=false;
+  if(PZ.mode!=='off'){if(PZ.mode==='on')plazaClick(x,y);return}
   if(mode==='inside'){roomClick(x,y);return}
   if(mode!=='town')return;
   if(sunAt(x,y)){cycleTOD();return}
   const ag=agentAt(x,y);if(ag){clickStreetAgent(ag);return}
   const d=dogAt(x,y);if(d){clickStreetDog(d);return}
-  const h=hit(x,y);if(h)enter(h)});
+  const h=hit(x,y);if(h){enter(h);return}
+  if(xtHit(x,y))openPlaza()});
 document.getElementById('snd').addEventListener('click',()=>setSound(!SND.on));
 // HD experiment toggle (only visible in the Dog Experts room)
 const hdBtn=document.getElementById('hdbtn');
