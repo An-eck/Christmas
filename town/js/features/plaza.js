@@ -46,7 +46,7 @@ function walkPath(p,dt,mult=1){if(!p.path)return true;const q=p.path[p.pi],dx=q.
 function pzSetup(){PZ.people=AGENTS.map(a=>{const left=rnd()<.5;return{a,x:left?-16-rnd()*40:W+16+rnd()*40,y:180+rnd()*30,dir:left?1:-1,act:null,idle:rnd()*1.2,pose:'walk',moving:false,held:null,got:null,gotT:-9,bub:null,bubT:0,spd:44+rnd()*16,ph:rnd()*9,hop:0}});
   PZ.people.forEach(p=>{const s=randSpot(.6,1);pzRoute(p,s.x,s.y);p.act={k:'arrive'}});
   PZ.dogs=[0,1,2].map(i=>({x:i===1?W+12:-12,y:192+i*7,pal:DOGPAL[i],dir:i===1?-1:1,rest:0,bed:-1,spd:50+i*8,ph:rnd()*9,path:null,petBy:null}));
-  PZ.fx=[];PZ.rockets=[];PZ.balls=[];PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide')}
+  PG.fill(0);PZ.fx=[];PZ.rockets=[];PZ.balls=[];PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide')}
 function openPlaza(){if(mode!=='town'||PZ.mode!=='off')return;hideTip();hover=null;PZ.mode='in';PZ.mt=0;labelsEl.classList.add('hide');title.classList.add('hide');pzSetup()}
 function closePlaza(){if(PZ.mode!=='on')return;PZ.mode='out';PZ.mt=0;pzEl.classList.add('hide');pzTitle.classList.add('hide');PZ.round=false}
 document.getElementById('pzBack').addEventListener('click',closePlaza);
@@ -55,73 +55,102 @@ document.getElementById('pzBack').addEventListener('click',closePlaza);
   b.addEventListener('mouseenter',()=>XT.over=true);b.addEventListener('mouseleave',()=>XT.over=false);labelsEl.append(b)}
 addEventListener('keydown',e=>{if(e.key==='Escape')closePlaza()});
 
-/* ---------- people in the plaza: a little life of their own ---------- */
+/* ---------- people in the plaza: always busy, never just standing ---------- */
 const GIFTC=[['#e8414f','#ffd166'],['#3a6fd0','#ffffff'],['#6fdc8c','#e8414f'],['#ffd166','#3a6fd0'],['#ff8fd1','#ffffff'],['#b388ff','#ffd166']];
-const free=p=>!p.act||p.act.k==='wander'||p.act.k==='look'||p.act.k==='circle';
 function pzSay(p,b,d){p.bub=b;p.bubT=T+d}
-function partner(p,f){const c=PZ.people.filter(q=>q!==p&&free(q)&&(!f||f(q)));c.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));return c[Math.floor(rnd()*Math.min(4,c.length))]||null}
-function pickActivity(p){
-  const roll=rnd();
-  if(roll<.16){const q=partner(p);if(q){p.act={k:'chat',q,t:0};q.act={k:'held',by:p};pzRoute(p,q.x+(p.x<q.x?-16:16)*dsc(q.y)/2,q.y);return}}
-  else if(roll<.30){const q=partner(p,q=>Math.abs(q.y-p.y)<26);if(q){p.act={k:'balls',q,t:0,n:0};q.act={k:'held',by:p};const side=p.x<q.x?-1:1,sx=cl(q.x+side*(46+rnd()*20),14,370);pzRoute(p,sx,q.y+(rnd()-.5)*8);return}}
-  else if(roll<.40){const d=PZ.dogs.find(d=>!d.petBy&&d.bed<0);if(d){d.petBy=p;p.act={k:'pet',d,t:0};pzRoute(p,d.x+(p.x<d.x?-12:12),d.y);return}}
-  else if(roll<.48&&PZ.snowmen.filter(s=>s.r<4.5).length<1&&PZ.snowmen.length<4){const s=randSpot(.62,.95);const sm={x:s.x,y:s.y,r:0,head:0,nose:0};PZ.snowmen.push(sm);p.act={k:'snowman',sm,t:0,ph:0};pzRoute(p,s.x-12,s.y);return}
-  else if(roll<.54){const q=partner(p);if(q){p.act={k:'selfie',q,t:0};q.act={k:'held',by:p};pzRoute(p,q.x+(p.x<q.x?-12:12)*dsc(q.y)/2,q.y);return}}
-  else if(roll<.62){p.act={k:'look',t:0,d:2+rnd()*2.5};p.dir=p.x<PT.x?1:-1;return}
-  else if(roll<.80){const [nx,ny]=nrm(p.x,p.y);const a0=Math.atan2(ny,nx),r=Math.max(BLK+.14,Math.min(.95,Math.hypot(nx,ny))),da=(rnd()<.5?-1:1)*(1.2+rnd()*2.4),n=Math.ceil(Math.abs(da)/.22);
-    p.path=[];for(let i=1;i<=n;i++){const q=fromN(a0+da*i/n,r);q.x=cl(q.x,12,372);q.y=cl(q.y,146,212);p.path.push(q)}p.pi=0;p.act={k:'circle'};return}
-  const s=randSpot();pzRoute(p,s.x,s.y);p.act={k:'wander'}}
-function throwAt(a,b){a.dir=b.x>a.x?1:-1;a.pose='throw';a.poseT=T+.35;const sa=dsc(a.y),sb=dsc(b.y);PZ.balls.push({x0:a.x+(a.dir)*4*sa,y0:a.y-12*sa,x1:b.x,y1:b.y-9*sb,t0:T,d:.55,h:12,to:b})}
+const solo=p=>!p.act||['wander','run','circle'].includes(p.act.k);
+function partner(p,f){const c=PZ.people.filter(q=>q!==p&&solo(q)&&!q.poseT&&(!f||f(q)));c.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));return c[Math.floor(rnd()*Math.min(5,c.length))]||null}
+function okSpot(x,y){const [nx,ny]=nrm(x,y);if(Math.hypot(nx,ny)>=BLK+.08)return{x:cl(x,14,370),y:cl(y,148,210)};const a=Math.atan2(ny,nx),q=fromN(a,BLK+.14);return{x:cl(q.x,14,370),y:cl(q.y,148,210)}}
+// two people walk TOWARDS each other and meet half-way; nobody waits on the spot
+function pairUp(p,q,kind){const m=okSpot((p.x+q.x)/2,(p.y+q.y)/2),s=dsc(m.y),gap=(kind==='balls'?30+rnd()*14:6.5)*s,left=p.x<=q.x;
+  const M={kind,p,q,n:0,t:0,go:0};p.act={k:'pair',M,me:'p',arrived:0};q.act={k:'pair',M,me:'q',arrived:0};
+  pzRoute(p,cl(m.x+(left?-gap:gap),14,370),m.y);pzRoute(q,cl(m.x+(left?gap:-gap),14,370),m.y+(kind==='balls'?(rnd()-.5)*12:0))}
+function stroll(M){const s=randSpot(.55,1);pzRoute(M.p,s.x,s.y);M.kind='stroll';M.t=0;M.talk=0}
+function endPair(M){for(const r of [M.p,M.q]){r.act=null;r.idle=.05+rnd()*.25;r.path=null}}
+function throwAt(a,b){a.dir=b.x>a.x?1:-1;a.poseT=T+.35;const sa=dsc(a.y),sb=dsc(b.y);PZ.balls.push({x0:a.x+a.dir*4*sa,y0:a.y-12*sa,x1:b.x,y1:b.y-9*sb,t0:T,d:.55,h:12,to:b})}
+function pickActivity(p){const r=rnd();
+  if(r<.15){const q=partner(p);if(q){pairUp(p,q,'hug');return}}
+  if(r<.32){const q=partner(p);if(q){pairUp(p,q,'chat');return}}
+  if(r<.47){const q=partner(p,q=>Math.abs(q.y-p.y)<30);if(q){pairUp(p,q,'balls');return}}
+  if(r<.54){const q=partner(p);if(q){pairUp(p,q,'selfie');return}}
+  if(r<.63){const d=PZ.dogs.find(d=>!d.petBy&&d.rest<=0);if(d){d.petBy=p;p.act={k:'pet',d,t:0,rt:0};return}}
+  if(r<.70&&PZ.snowmen.filter(s=>!s.nose).length<1&&PZ.snowmen.length<4){const s=randSpot(.62,.95);const sm={x:s.x,y:s.y,r:0,head:0,nose:0};PZ.snowmen.push(sm);p.act={k:'snowman',sm,t:0,ph:0};pzRoute(p,s.x-14,s.y);return}
+  if(r<.84){const [nx,ny]=nrm(p.x,p.y);const a0=Math.atan2(ny,nx),rr=Math.max(BLK+.14,Math.min(.97,Math.hypot(nx,ny)+(rnd()-.5)*.2)),da=(rnd()<.5?-1:1)*(1.4+rnd()*2.6),n=Math.ceil(Math.abs(da)/.22);
+    p.path=[];for(let i=1;i<=n;i++){const q=fromN(a0+da*i/n,rr);q.x=cl(q.x,12,372);q.y=cl(q.y,146,212);p.path.push(q)}p.pi=0;p.act={k:'circle'};return}
+  const s=randSpot();pzRoute(p,s.x,s.y);p.act={k:rnd()<.35?'run':'wander'}}
+function stepPair(p,dt){const A=p.act,M=A.M,o=A.me==='p'?M.q:M.p,lead=A.me==='p';
+  if(o.act!==(lead?M.q.act:M.p.act)||!o.act||o.act.M!==M){p.act=null;p.idle=.1;return}
+  if(M.kind==='stroll'){ // walking together, chatting on the go
+    if(lead){p.pose='walk';M.t+=dt;if(M.t>M.talk){M.talk=M.t+1.1;pzSay(rnd()<.5?p:o,['dots','smile','heart','dots'][Math.floor(rnd()*4)],1)}if(walkPath(p,dt*.8)){endPair(M)}}
+    else{const s=dsc(o.y),tx=o.x-(o.dir||1)*11*s,ty=o.y+2;const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);if(d>1){const sp=Math.min(d,p.spd*.85*(.45+.55*s/2)*dt*(d>14?1.4:1));p.x+=dx/d*sp;p.y+=dy/d*sp;p.moving=true;p.dir=o.dir||1;p.pose='walk'}else{p.moving=false;p.pose='idle'}}
+    return}
+  if(!A.arrived){p.pose='walk';if(walkPath(p,dt)){A.arrived=1;M.n++}return}
+  p.moving=false;
+  if(M.n<2){p.pose='idle';p.dir=o.x>p.x?1:-1;return}   // the other one is a step away
+  if(lead)M.t+=dt;const t=M.t;p.dir=o.x>p.x?1:-1;
+  if(M.kind==='hug'){p.pose='hug';if(lead&&!M.b){M.b=1;pzSay(p,'heart',1.3);pzSay(o,'heart',1.3)}if(lead&&t>1.4)stroll(M);return}
+  if(M.kind==='chat'){p.pose='idle';if(lead&&!M.b){M.b=1;pzSay(p,'dots',.9)}if(lead&&t>.9){pzSay(o,'smile',.9);stroll(M)}return}
+  if(M.kind==='selfie'){if(lead){p.pose=t<.9?'phone':'thumb';if(t>.9&&!M.f){M.f=1;PZ.flash={x:(p.x+o.x)/2,y:p.y-14*dsc(p.y),t0:T};pzSay(p,'thumb',.8);pzSay(o,'thumb',.8)}if(t>1.8)stroll(M)}else p.pose=t<.9?'idle':'thumb';return}
+  if(M.kind==='balls'){ // throw, dodge sideways, throw back...
+    p.pose='idle';if(!lead)return;
+    if(t>.2+M.go*.8&&M.go<6){const th=M.go%2?o:p,tg=M.go%2?p:o;throwAt(th,tg);
+      const s=dsc(tg.y),dy=(rnd()<.5?-1:1)*(4+rnd()*5),ny=cl(tg.y+dy,148,210);pzRoute(tg,cl(tg.x+(rnd()-.5)*8*s,14,370),ny);tg.dodge=1;M.go++}
+    for(const r of [p,o])if(r.dodge&&r.path){r.pose='walk';walkPath(r,dt*1.5)}else r.dodge=0;
+    if(t>5.4){pzSay(p,'smile',1);pzSay(o,'smile',1);stroll(M)}return}}
 function stepPerson(p,dt){const A=p.act;
-  if(p.poseT&&T<p.poseT)return;   // short animation (a throw) still playing
-  if(!A){p.pose='idle';p.moving=false;p.idle-=dt;if(p.idle<=0){p.idle=.3+rnd()*1.2;pickActivity(p)}return}
+  if(p.poseT&&T<p.poseT){p.moving=false;return}p.poseT=0;
+  if(!A){p.pose='idle';p.moving=false;p.idle-=dt;if(p.idle<=0){p.idle=.05+rnd()*.2;pickActivity(p)}return}
   const k=A.k;
-  if(k==='arrive'||k==='wander'||k==='circle'){p.pose='walk';if(walkPath(p,dt)){p.act=null;p.idle=k==='arrive'?.2+rnd()*.8:.4+rnd()*1.8}return}
-  if(k==='look'){p.pose='idle';p.moving=false;A.t+=dt;if(A.t>A.d)p.act=null;return}
-  if(k==='held'){const by=A.by;if(!by.act||by.act.q!==p){p.act=null;return}
-    // walk towards whoever is coming (meet half-way), then wait for them facing them
-    const d=Math.hypot(by.x-p.x,by.y-p.y),near=(by.act.k==='balls'?60:26)*dsc(p.y)/2;
-    if(by.path&&d>near+10){A.rt=(A.rt||0)-dt;if(A.rt<=0||!p.path){A.rt=.6;pzRoute(p,lerp(p.x,by.x,.45),lerp(p.y,by.y,.45))}p.pose='walk';if(walkPath(p,dt*.8))p.path=null;
-      if(by.path&&by.path.length){const l=by.path[by.path.length-1];if(Math.hypot(l.x-p.x,l.y-p.y)>near+6){pzRoute(by,p.x+(by.x<p.x?-1:1)*near,p.y)}}}
-    else{p.path=null;p.pose='idle';p.moving=false;p.dir=by.x>p.x?1:-1}return}
-  if(k==='chat'||k==='selfie'){const q=A.q;if(p.path){p.pose='walk';walkPath(p,dt);return}A.t+=dt;p.dir=q.x>p.x?1:-1;q.dir=-p.dir;p.pose='idle';
-    if(k==='chat'){if(A.t<.1){pzSay(p,'dots',1.1);}if(A.t>1.2&&!A.s2){A.s2=1;pzSay(q,'smile',1.2)}if(A.t>2.5&&!A.s3){A.s3=1;pzSay(p,rnd()<.5?'heart':'smile',1.2)}if(A.t>3.8){p.act=null;q.act=null;p.idle=.5}}
-    else{if(A.t<1.1)p.pose='phone';else if(!A.fl){A.fl=1;PZ.flash={x:(p.x+q.x)/2,y:p.y-14*dsc(p.y),t0:T}}if(A.t>1.1){p.pose='thumb';q.pose='thumb';pzSay(p,'thumb',.3);pzSay(q,'thumb',.3)}if(A.t>2.6){p.act=null;q.act=null;q.pose='idle'}}return}
-  if(k==='balls'){const q=A.q;if(p.path){p.pose='walk';walkPath(p,dt);return}A.t+=dt;p.pose='idle';p.dir=q.x>p.x?1:-1;q.dir=-p.dir;
-    if(A.t>.3+A.n*.9&&A.n<6){A.n%2?throwAt(q,p):throwAt(p,q);A.n++}if(A.t>6.2){pzSay(p,'smile',1);pzSay(q,'smile',1);p.act=null;q.act=null;p.idle=.6}return}
-  if(k==='pet'){const d=A.d;if(p.path){p.pose='walk';if(walkPath(p,dt)){p.dir=d.x>p.x?1:-1}return}A.t+=dt;p.pose='pet';d.rest=Math.max(d.rest,.2);d.dir=p.x>d.x?1:-1;if(A.t<.1)pzSay(p,'heart',2.4);
-    if(A.t>2.6){d.petBy=null;d.rest=0;p.act=null;p.idle=.4}return}
-  if(k==='snowman'){const sm=A.sm;if(p.path){p.pose='walk';walkPath(p,dt);return}A.t+=dt;
-    if(A.ph===0){p.pose='push';p.dir=1;p.x+=dt*4;sm.r=Math.min(4.5,1+A.t*1.2);sm.x=p.x+6*dsc(p.y)/2+sm.r;if(A.t>3){A.ph=1;A.t=0}}
-    else if(A.ph===1){p.pose='give';if(A.t>.6){sm.head=1;A.ph=2;A.t=0}}
-    else if(A.ph===2){p.pose='give';if(A.t>.6){sm.nose=1;A.ph=3;A.t=0;pzSay(p,'heart',1.4)}}
-    else{p.pose='thumb';if(A.t>1.4){p.act=null;p.idle=.5}}return}
+  if(k==='arrive'||k==='wander'||k==='circle'||k==='run'){p.pose='walk';if(walkPath(p,dt,k==='run'?1.7:1)){p.act=null;p.idle=.05+rnd()*.3}return}
+  if(k==='pair'){stepPair(p,dt);return}
+  if(k==='pet'){const d=A.d;A.rt-=dt;const s=dsc(d.y),dist=Math.hypot(d.x-p.x,d.y-p.y);
+    if(dist>14*s/2+4&&!A.t){if(A.rt<=0||!p.path){A.rt=.4;pzRoute(p,d.x+(p.x<d.x?-10:10)*s/2,d.y)}p.pose='walk';walkPath(p,dt,1.3);if(dist<40)d.rest=Math.max(d.rest,.3);return}
+    A.t+=dt;p.pose='pet';p.moving=false;p.dir=d.x>p.x?1:-1;d.rest=.2;d.dir=-p.dir;if(A.t<dt*1.5)pzSay(p,'heart',1.8);if(A.t>1.9){d.petBy=null;d.rest=0;p.act=null;p.idle=.05}return}
+  if(k==='snowman'){const sm=A.sm;if(p.path){p.pose='walk';walkPath(p,dt);return}A.t+=dt;p.moving=false;
+    if(A.ph===0){p.pose='push';p.dir=1;p.x+=dt*5;p.moving=true;sm.r=Math.min(4.5,1+A.t*1.2);sm.x=p.x+6*dsc(p.y)/2+sm.r;if(A.t>3){A.ph=1;A.t=0}}
+    else if(A.ph===1){p.pose='give';if(A.t>.5){sm.head=1;A.ph=2;A.t=0}}
+    else if(A.ph===2){p.pose='give';if(A.t>.5){sm.nose=1;A.ph=3;A.t=0;pzSay(p,'heart',1)}}
+    else{p.act=null;p.idle=.05}return}
   if(k==='gift'){if(A.ph==='pile'){p.pose=p.held?'carry':'walk';if(walkPath(p,dt)){A.ph='take';A.t=0}return}
-    if(A.ph==='take'){A.t+=dt;p.pose='pet';if(A.t>.45){p.held=GIFTC[Math.floor(rnd()*GIFTC.length)];A.ph='to';A.rt=0}return}
+    if(A.ph==='take'){A.t+=dt;p.pose='pet';p.moving=false;if(A.t>.45){p.held=GIFTC[Math.floor(rnd()*GIFTC.length)];A.ph='to';A.rt=0}return}
     if(A.ph==='to'){const q=A.list[A.i];A.rt-=dt;if(A.rt<=0||!p.path){A.rt=.5;pzRoute(p,q.x+(p.x<q.x?-14:14)*dsc(q.y)/2,q.y)}p.pose='carry';
       if(walkPath(p,dt)&&Math.hypot(p.x-q.x,p.y-q.y)<22*dsc(q.y)/2+6){A.ph='give';A.t=0}return}
-    if(A.ph==='give'){const q=A.list[A.i];A.t+=dt;p.pose='give';p.dir=q.x>p.x?1:-1;if(A.t>.35&&p.held){q.got=p.held;q.gotT=T;pzSay(q,'heart',1.6);p.held=null;pzSay(p,'smile',1)}
-      if(A.t>.8){A.i++;if(A.i>=A.list.length){p.act=null;p.idle=.4}else{A.ph='pile';const g=giftSpot();pzRoute(p,g.x,g.y)}}return}}}
+    if(A.ph==='give'){const q=A.list[A.i];A.t+=dt;p.pose='give';p.moving=false;p.dir=q.x>p.x?1:-1;if(A.t>.35&&p.held){q.got=p.held;q.gotT=T;pzSay(q,'heart',1.6);p.held=null;pzSay(p,'smile',1)}
+      if(A.t>.8){A.i++;if(A.i>=A.list.length){p.act=null;p.idle=.05}else{A.ph='pile';const g=giftSpot();pzRoute(p,g.x,g.y)}}return}}
+  p.act=null}
 function giftSpot(){return{x:PT.x-44+rnd()*88,y:PT.b+18+rnd()*5}}
-function startGifts(){if(PZ.round)stopRound();const P=PZ.people;
-  for(const p of P){if(p.act&&p.act.q&&p.act.q.act&&p.act.q.act.k==='held')p.act.q.act=null}
+function startGifts(){if(PZ.round)stopRound();const P=PZ.people;for(const d of PZ.dogs)d.petBy=null;
   for(const p of P){const n=2+Math.floor(rnd()*2),list=[];for(let k=0;k<40&&list.length<n;k++){const q=P[Math.floor(rnd()*P.length)];if(q!==p&&!list.includes(q))list.push(q)}
-    p.act={k:'gift',ph:'pile',list,i:0,t:0};p.held=null;const g=giftSpot();pzRoute(p,g.x,g.y);p.idle=0}}
-function startRound(){PZ.round=true;PZ.roundA=0;PZ.roundGo=false;for(const p of PZ.people){p.act={k:'ring'};p.held=null;p.path=null}for(const d of PZ.dogs)d.petBy=null;pzTitle.classList.remove('hide');PZ.lastFw=-9}
-function stopRound(){PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide');for(const p of PZ.people){p.act=null;p.idle=rnd()*1.5}}
+    p.act={k:'gift',ph:'pile',list,i:0,t:0};p.held=null;p.poseT=0;const g=giftSpot();pzRoute(p,g.x,g.y);p.idle=0}}
+function startRound(){PZ.round=true;PZ.roundA=0;PZ.roundGo=false;for(const p of PZ.people){p.act={k:'ring'};p.held=null;p.path=null;p.poseT=0}for(const d of PZ.dogs)d.petBy=null;pzTitle.classList.remove('hide');PZ.lastFw=-9}
+function stopRound(){PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide');for(const p of PZ.people){p.act=null;p.idle=rnd()*.4}}
 function ringPos(i,n){const a=PZ.roundA+i/n*Math.PI*2;return{x:PC.x+Math.cos(a)*PC.rx*.68,y:PC.y-2+Math.sin(a)*PC.ry*.92,a}}
 function stepPeople(dt){const P=PZ.people,n=P.length;
   if(PZ.round){if(!PZ.roundGo&&P.every((p,i)=>{const r=ringPos(i,n);return Math.hypot(p.x-r.x,p.y-r.y)<4}))PZ.roundGo=true;
     if(PZ.roundGo)PZ.roundA+=dt*.32;
-    P.forEach((p,i)=>{const r=ringPos(i,n);if(PZ.roundGo){p.x=lerp(p.x,r.x,.3);p.y=lerp(p.y,r.y,.3);p.dir=Math.sin(r.a)>0?-1:1;p.moving=true;p.pose='walk'}
-      else{const dx=r.x-p.x,dy=r.y-p.y,d=Math.hypot(dx,dy),sp=p.spd*1.3*dt;if(d>sp){p.x+=dx/d*sp;p.y+=dy/d*sp;p.dir=dx>0?1:-1;p.moving=true;p.pose='walk'}else{p.x=r.x;p.y=r.y;p.moving=false;p.pose='idle'}}});return}
-  for(const p of P)stepPerson(p,dt);
-  // snowballs in flight
-  PZ.balls=PZ.balls.filter(b=>{if(T-b.t0>=b.d){PZ.fx.push({x:b.x1,y:b.y1,vx:0,vy:0,t0:T,c:'#ffffff',splat:1});pzSay(b.to,'ex',.6);return false}return true})}
-function stepDogsPZ(dt){for(const d of PZ.dogs){if(d.petBy){if(d.rest>0)d.rest-=dt;continue}
+    P.forEach((p,i)=>{const r=ringPos(i,n);if(PZ.roundGo){const ox=p.x,oy=p.y;p.x=lerp(p.x,r.x,.3);p.y=lerp(p.y,r.y,.3);trackSteps(p,ox,oy);p.dir=Math.sin(r.a)>0?-1:1;p.moving=true;p.pose='walk'}
+      else{const dx=r.x-p.x,dy=r.y-p.y,d=Math.hypot(dx,dy),sp=p.spd*1.3*dt;if(d>sp){const ox=p.x,oy=p.y;p.x+=dx/d*sp;p.y+=dy/d*sp;trackSteps(p,ox,oy);p.dir=dx>0?1:-1;p.moving=true;p.pose='walk'}else{p.x=r.x;p.y=r.y;p.moving=false;p.pose='idle'}}});return}
+  for(const p of P){const ox=p.x,oy=p.y;stepPerson(p,dt);trackSteps(p,ox,oy)}
+  PZ.balls=PZ.balls.filter(b=>{if(T-b.t0>=b.d){PZ.fx.push({x:b.x1,y:b.y1,vx:0,vy:0,t0:T,c:'#ffffff'});for(let i=0;i<6;i++)PZ.fx.push({x:b.x1,y:b.y1,vx:(rnd()-.5)*40,vy:-rnd()*30,t0:T,c:'#ffffff'});pzSay(b.to,'ex',.6);return false}return true})}
+/* ---------- dogs: zoomies all over the plaza, laps round the tree, chasing each other, the odd nap ---------- */
+function stepDogsPZ(dt){for(const d of PZ.dogs){const ox=d.x,oy=d.y;
+  if(d.petBy){if(d.rest>0)d.rest-=dt;else if(d.path)walkPath(d,dt*.6);trackSteps(d,ox,oy,1);continue}
   if(d.rest>0){d.rest-=dt;if(d.rest<=0&&d.bed>=0)d.bed=-1;continue}
-  if(!d.path){if(rnd()<.3){const bi=Math.floor(rnd()*BEDS.length);if(!PZ.dogs.some(o=>o!==d&&o.bed===bi)){d.bed=bi;pzRoute(d,BEDS[bi].x,BEDS[bi].y-1)}else{const s=randSpot();pzRoute(d,s.x,s.y)}}else{const s=randSpot(.5,1);pzRoute(d,s.x,s.y)}}
-  if(walkPath(d,dt)){if(d.bed>=0)d.rest=3+rnd()*5;else d.rest=rnd()<.4?.6+rnd()*1.4:0}}}
+  if(d.chase){const o=d.chase;d.ct-=dt;const dx=o.x-d.x,dy=o.y-d.y,dd=Math.hypot(dx,dy);if(dd>6){const sp=d.spd*1.5*(.45+.55*dsc(d.y)/2)*dt;d.x+=dx/dd*sp;d.y+=dy/dd*sp;d.dir=dx>0?1:-1;d.moving=true}if(d.ct<=0)d.chase=null;trackSteps(d,ox,oy,1);continue}
+  if(!d.path){const r=rnd();
+    if(r<.12){const bi=Math.floor(rnd()*BEDS.length);if(!PZ.dogs.some(o=>o!==d&&o.bed===bi)){d.bed=bi;pzRoute(d,BEDS[bi].x,BEDS[bi].y-1)}}
+    else if(r<.42){const [nx,ny]=nrm(d.x,d.y),a0=Math.atan2(ny,nx),rr=Math.max(BLK+.12,Math.min(1,Math.hypot(nx,ny))),da=(rnd()<.5?-1:1)*(2+rnd()*3.5),n=Math.ceil(Math.abs(da)/.2);d.path=[];for(let i=1;i<=n;i++){const q=fromN(a0+da*i/n,rr);q.x=cl(q.x,10,374);q.y=cl(q.y,146,212);d.path.push(q)}d.pi=0}
+    else if(r<.6){const o=PZ.dogs.find(o=>o!==d&&!o.petBy&&o.rest<=0);if(o){d.chase=o;d.ct=2+rnd()*2;continue}}
+    if(!d.path&&!d.chase){const s=randSpot(.4+rnd()*.2,1.05);pzRoute(d,s.x,s.y)}}
+  if(walkPath(d,dt,1+rnd()*.0)){if(d.bed>=0)d.rest=3+rnd()*4;else if(rnd()<.15)d.rest=.4+rnd()*.6}
+  trackSteps(d,ox,oy,1)}}
+/* ---------- snow: footprints that turn into trodden paths, and fill in again when nobody walks there ---------- */
+const PG=new Float32Array(W*H),PTRC=document.createElement('canvas');PTRC.width=W;PTRC.height=H;const PTX=PTRC.getContext('2d'),PTID=PTX.createImageData(W,H);let pzTick=0;
+function pzDep(x,y,a,s){x=Math.round(x);y=Math.round(y);if(y<142||y>=H-1||x<1||x>=W-1)return;const i=y*W+x;PG[i]+=a;PG[i-1]+=a*.3;PG[i+1]+=a*.3;if(s>1.4){PG[i-W]+=a*.2;PG[i+W]+=a*.2;PG[i+2]+=a*.15}}
+function trackSteps(p,ox,oy,dog){const d=Math.hypot(p.x-ox,p.y-oy);if(d<=0)return;p.stepAcc=(p.stepAcc||0)+d;const s=dsc(p.y),stride=(dog?2.2:3.2)*s;
+  while(p.stepAcc>=stride){p.stepAcc-=stride;p.stepN=(p.stepN||0)+1;const side=(p.stepN%2?1:-1)*(dog?.6:1)*s;pzDep(p.x+side*.3,p.y+side*.25,dog?.8:1.1,s)}}
+function pzTrail(dt){const k=Math.exp(-dt/150);for(let i=142*W;i<W*H;i++)if(PG[i]>.01)PG[i]*=k;else PG[i]=0;
+  if((pzTick=(pzTick+1)%3)===0){const d=PTID.data;d.fill(0);for(let y=142;y<H;y++)for(let x=0;x<W;x++){const w=PG[y*W+x];if(w<.7)continue;const o=(y*W+x)*4,c=w>6?[180,191,226]:w>2.6?[200,209,236]:[156,170,212];d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=w>2.6?255:210}PTX.putImageData(PTID,0,0)}}
 
 /* ---------- drawing the plaza ---------- */
 const PSTARS=Array.from({length:160},()=>({x:Math.floor(rnd()*W),y:Math.floor(rnd()*120),b:rnd(),p:rnd()*6.3}));
@@ -177,7 +206,7 @@ function hands(t){if(!PZ.roundGo)return;const P=PZ.people,n=P.length;for(let i=0
   // hands behind the tree are hidden by it: only draw pairs that are in front of the trunk line or away from it
   if((p.y<PT.b||q.y<PT.b)&&Math.abs((ax+bx)/2-PT.x)<60)continue;
   for(let k=0;k<=10;k++){const u=k/10;R(Math.round(lerp(ax,bx,u)),Math.round(lerp(ay,by,u)+Math.sin(u*Math.PI)*1.5),1,1,k<5?p.a.coat:q.a.coat)}}}
-function drawPlaza(t,dt){pzBack(t);fireworks(t,dt);
+function drawPlaza(t,dt){pzBack(t);S.drawImage(PTRC,0,0,W,H);fireworks(t,dt);
   const items=[{y:PT.b,draw:()=>{pzTree(t);pzGifts(t);pzSacks()}}];for(const bd of BEDS)items.push({y:bd.y-2,draw:()=>pzBeds(bd)});for(const sm of PZ.snowmen)items.push({y:sm.y,draw:()=>pzSnowman(sm)});
   for(const p of PZ.people)items.push({y:p.y+.1,draw:()=>pzPerson(p,t)});for(const d of PZ.dogs)items.push({y:d.y+.2,draw:()=>pzDog(d,t)});
   items.sort((a,b)=>a.y-b.y);for(const it of items)it.draw();hands(t);
@@ -197,7 +226,7 @@ function sfxSafe(k){try{if(typeof sfx!=='undefined'&&sfx[k])sfx[k]()}catch(e){}}
 /* ---------- frame (called from the main loop instead of town/room drawing) ---------- */
 function treeCrop(u){const cw=lerp(W,56,u),ch=cw*9/16,cx=lerp(W/2,XT.x,u),cy=lerp(H/2,XT.b-XT.h*.5,u);return[cl(cx-cw/2,0,W-cw),cl(cy-ch/2,0,H-ch),cw,ch]}
 function plazaFrame(dt,t){PZ.mt+=dt;const m=PZ.mode,mt=PZ.mt;
-  if(m==='on'||(m==='in'&&mt>1.1)||(m==='out'&&mt<.35)){if(m!=='out'){stepPeople(dt);stepDogsPZ(dt)}drawPlaza(t,dt);
+  if(m==='on'||(m==='in'&&mt>1.1)||(m==='out'&&mt<.35)){if(m!=='out'){stepPeople(dt);stepDogsPZ(dt);pzTrail(dt)}drawPlaza(t,dt);
     const f=m==='in'?1-seg(mt,1.1,1.5):m==='out'?seg(mt,0,.35):0;fade(f);
     if(m==='in'&&mt>=1.5){PZ.mode='on';pzEl.classList.remove('hide');document.getElementById('pzBack').focus({preventScroll:true})}return}
   drawTown(t);let u=m==='in'?ez(seg(mt,.1,1.0)):1-ez(seg(mt,.35,1.2));const [sx,sy,sw,sh]=treeCrop(u);
