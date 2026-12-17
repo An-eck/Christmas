@@ -38,7 +38,7 @@ const GSD_RUN=[[
  ".....T.TT....T.TT...",
  "......TT......TT....",
  "......T.T.....T.T..."]];
-function shepherd(p,e,t){const x=Math.round(p.x),y=Math.round(p.y);
+function shepherd(p,e,t){if(!p.moving&&typeof gsdDraw==='function'&&gsdDraw(p,e,t))return;const x=Math.round(p.x),y=Math.round(p.y);
   if(p.moving){const f=GSD_RUN[Math.floor(t*12)%2];spr(f,GSD,x-20,y-20,2,p.dir<0)}
   else{const pet=e.seated,bob=pet?Math.round((Math.sin(t*5)+1)*.5):0;spr(GSD_SIT,GSD,x-16,y-28+bob,2,false);{const hx=x-16,hy=y-28+bob;R(hx+25,hy-3,6,3,'#c62a3a');R(hx+29,hy-5,4,3,'#c62a3a');R(hx+33,hy-6,3,3,'#f5f3ef');R(hx+23,hy,10,2,'#f5f3ef')}
     if(pet){if(Math.floor(t*1.5)%3===0)sprite(ICO.heart,{'#':'#e8414f'},x+4,y-40)}}
@@ -87,13 +87,4 @@ function deskArt(){const N=40;
   {const d=DESK(1);R(d.fx+1,d.fy2+3,2,d.floor-d.fy2-3,'#2a2a33');R(d.bx-4,d.by+3,2,d.floor-d.by-6,'#22222a');R(d.fx+1,d.fy2+12,Math.round(d.bx-d.fx-4),1,'#2a2a33')}
   // light wooden top + front edge
   for(let i=0;i<=N;i++){const d=DESK(i/N);for(let k=0;k<=30;k++){const u=k/30;R(lerp(d.fx,d.bx,u),lerp(d.fy2,d.by,u),1,1,u<.08?'#e0c495':'#c9a77a')}R(d.fx,d.fy2+1,1,2,'#a8865a')}}
-function wallDesk(t){const on=ROOM&&ROOM.seated&&ROOM.seated.has('Ashlyn');
-  layer('desk',deskArt);
-  sideMonitor(on,t);
-  // keyboard near the front edge, mouse, mug, candy cane
-  for(let k=0;k<9;k++){const p=onTop(.56+k*.02,.18);R(p.x,p.y-1,3,1,k%3===0&&on&&Math.floor(t*9+k)%2?'#9aa8ff':'#2b2d31')}
-  {const p=onTop(.86,.2);R(p.x,p.y-1,2,1,'#2b2d31')}
-  {const p=onTop(.95,.55);R(p.x,p.y-4,4,4,'#e9dcc3');R(p.x+4,p.y-3,1,2,'#e9dcc3');if(on)for(let k=0;k<3;k++){const ph=(t*.6+k/3)%1;S.globalAlpha=.6*(1-ph);R(p.x+1+Math.sin(ph*6+k),p.y-5-ph*8,1,1,'#ffffff')}S.globalAlpha=1}
-  {const p=onTop(.08,.6);R(p.x,p.y-8,1,8,'#f5f3ef');R(p.x+1,p.y-9,2,1,'#e8414f');R(p.x+3,p.y-8,1,2,'#f5f3ef');R(p.x,p.y-6,1,1,'#e8414f');R(p.x,p.y-3,1,1,'#e8414f')}
-  // PC tower on the floor under the near end, with a slow RGB strip
-  {const x=338,b=200;R(x,b-15,8,15,'#1d1d24');R(x,b-15,8,1,'#3a3a46');R(x+1,b-13,6,1,'#2a2a33');const hue=(t*60)%360;R(x+6,b-12,1,10,`hsl(${hue},90%,60%)`);R(x+2,b-4,2,1,on?'#6fdc8c':'#2a4a3a')}}
+// the things on the desk (keyboard, mouse, mug, candy cane, PC tower) are drawn by dxDesk() in dog-interactive.js

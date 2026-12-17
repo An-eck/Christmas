@@ -34,7 +34,9 @@ function drawTown(t){
 /* ---------- inside a house ---------- */
 function drawInterior(t,dt){
   if(!ROOM||ROOM.h!==cur){endRoom();summon(cur)}
-  inside(cur,t);D.drawImage(SC,0,0,DC.width,DC.height);
+  const fz=ROOM.fz&&T<ROOM.fz.until?ROOM.fz:null;
+  if(fz){const real=T;T=fz.at;inside(cur,T);T=real}else inside(cur,t);
+  D.drawImage(SC,0,0,DC.width,DC.height);
   if(mode==='inside'&&Math.floor(t*2)!==Math.floor((t-dt)*2))whoText();
   if(mode==='in'&&mt>=1.55){mode='inside';roomName.textContent=cur.name;whoText();room.classList.remove('hide');document.getElementById('out').focus({preventScroll:true})}
   fade(mode==='in'?1-seg(mt,1.25,1.55):mode==='out'?seg(mt,0,.3):0)}

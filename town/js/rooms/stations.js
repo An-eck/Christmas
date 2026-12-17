@@ -22,7 +22,7 @@ const ELL=p=>({x:190+56*Math.cos(p),y:184+13*Math.sin(p)});
 function smallDog(p,e,t){if(e.fleeAt){const u=((e.rt||0)-e.fleeAt)/1.3;if(u>=1)return;S.globalAlpha*=cl((1-u)*4,0,1)}const pal=p.pal||DOGPAL[0],f=DOGF[Math.floor(t*12)%2];spr(f,pal,Math.round(p.x)-11,Math.round(p.y)-14,2,p.dir<0)}
 const STATIONS={
   Ashlyn:{house:'dog',x:318,y:184,key:184,box:[310,150,328,184],
-    pet:{get x(){return hkAway('Ashlyn')?306:290},get y(){return hkAway('Ashlyn')?208:183},draw:shepherd},
+    pet:{get x(){const f=gsdFetch();return f?f.x:hkAway('Ashlyn')?306:290},get y(){const f=gsdFetch();return f?f.y:hkAway('Ashlyn')?208:183},draw:shepherd},
     draw(e,t){const a=e.a,x=318,y=178,P=(dx,dy,w,h,c)=>R(x+dx*2,y+dy*2,w*2,h*2,c);
       person(a,x,y,0,false,2,'type',t);
       P(2,0,1,2,'#2e2b45');P(2,2,2,1,'#141018');

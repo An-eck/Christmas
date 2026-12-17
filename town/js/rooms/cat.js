@@ -3,13 +3,13 @@
 'use strict';
 const CATC={G:'#e8893a',D:'#c0601e',L:'#f5aa5c',W:'#f7f2e8',P:'#f2a0a8',E:'#2c3a14'};
 const CATBED={x:134,y:94},CATSOFA={x:170,y:134};
-const CAT={st:'bed',t0:0,room:null,patting:false,heartT:-9,box:[0,0,0,0]};
+const CAT={st:'bed',t0:0,room:null,patting:false,heartT:-9,box:[0,0,0,0],watchUntil:0,checkUntil:0};
 function catGo(s){CAT.st=s;CAT.t0=T}
 function olyaSitting(){if(!ROOM||ROOM.h.id!=='dog')return null;return ROOM.list.find(e=>e.a.name==='Teresa'&&!e.out&&e.sitT&&!e.ovr&&!e.party)||null}
 function catTick(){
   if(CAT.room!==ROOM){CAT.room=ROOM;catGo('bed')}
   const te=olyaSitting(),u=T-CAT.t0;
-  if(CAT.st==='bed'&&te&&T-te.sitT>1.2)catGo('stretch');
+  if(CAT.st==='bed'&&te&&T-te.sitT>1.2&&T>CAT.checkUntil)catGo('stretch');
   else if(CAT.st==='stretch'&&u>1.1)catGo('jump');
   else if(CAT.st==='jump'&&u>.75)catGo('turn');
   else if(CAT.st==='turn'&&u>.4)catGo('pat');
@@ -34,7 +34,7 @@ function catBody(x,y,dir,pose,t){const C=(dx,dy,w,h,c)=>R(dir>0?x+dx:x-dx-w,y+dy
   if(pose==='loaf'){const b=(t%3.2)<1.6?1:0;
     C(-7,-6,13,6,G);C(-6,-7-b,11,1+b,G);C(-6,-7-b,11,1,L);C(-4,-7-b,1,3,D);C(-1,-7-b,1,3,D);C(2,-7-b,1,2,D);
     C(-7,-1,11,1,G);C(-7,-1,3,1,D);C(4,-1,2,1,W);C(5,-3,3,3,W);
-    head(4,-11,'closed');
+    const watch=CAT.watchUntil>T;head(4,-11,watch?'open':'closed');if(watch)return;
     // little z's while it sleeps
     const ph=(t*.45)%1;S.globalAlpha*=1-ph;const zx=x+(dir>0?10:-12)+Math.round(ph*5),zy=Math.round(y-16-ph*10);R(zx,zy,3,1,'#ffffff');R(zx+1,zy+1,1,1,'#ffffff');R(zx,zy+2,3,1,'#ffffff');S.globalAlpha/=Math.max(1-ph,.001);return}
   if(pose==='leap'){C(-8,-9,15,4,G);C(-8,-9,15,1,L);C(-5,-9,1,3,D);C(-2,-9,1,3,D);C(1,-9,1,2,D);C(-2,-6,8,1,W);

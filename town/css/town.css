@@ -5,7 +5,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Pixelify Sans',system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .stage{position:relative;width:min(100vw,calc(100dvh * 16 / 9));aspect-ratio:16/9}
-canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;background:#070a22}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;background:#070a22;touch-action:manipulation} /* no double-tap zoom: rooms use double taps */
 .title{position:absolute;left:1.6%;top:2.2%;margin:0;font:700 clamp(13px,2.2vw,26px)/1.1 'Pixelify Sans',system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #1b1f4a;pointer-events:none}
 .labels button{position:absolute;transform:translate(-50%,0);font:700 clamp(9px,1.15vw,14px)/1 'Pixelify Sans',system-ui,sans-serif;color:#1a1430;background:#fff6e0;border:0;border-radius:4px;padding:.35em .6em;min-height:0;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .15s}
 .labels button i{display:inline-block;width:.6em;height:.6em;border-radius:2px;margin-right:.4em;vertical-align:.05em}

@@ -10,6 +10,7 @@ const tip=document.getElementById('tip'),whoEl=document.getElementById('who');
 let mode='town',mt=0,cur=null,hover=null;
 let tipA=null;   // agent under the pointer on the street
 let tipR=null;   // room entry under the pointer inside a house
+let tipH=null;   // named object under the pointer inside a house (roomHoverText)
 let tipTimer=0;  // touch: hide the tooltip after a moment
 
 /* ---------- house labels ---------- */
@@ -32,13 +33,16 @@ function fillTip(a){tip.innerHTML='';tip.append(a.nick?a.name+' ('+a.nick+')':a.
 function placeTip(cx,top){tip.style.left=(cx/W*100)+'%';tip.style.top=(top/H*100)+'%'}
 function placeTipA(a){placeTip(a.x,a.y-17)}
 function placeTipR(en){const b=en.box;placeTip((b[0]+b[2])/2,b[1]-2)}
-function hideTip(){tip.classList.add('hide');tipA=null;tipR=null}
+function tipText(name,sub){tip.innerHTML='';tip.append(name);if(sub){const sm=document.createElement('small');sm.textContent=sub;tip.append(sm)}tip.classList.remove('hide')}
+function hideTip(){tip.classList.add('hide');tipA=null;tipR=null;tipH=null}
 
 /* ---------- pointer ---------- */
 function pointAt(e){
   const [x,y]=toLocal(e);
   if(PZ.mode!=='off'){if(PZ.mode==='on')plazaPoint(x,y);return false}
-  if(mode==='inside'){const en=entryAt(x,y);if(en){if(tipR!==en){tipA=null;fillTip(en.a);tipR=en}placeTipR(en)}else if(tipR)hideTip();DC.style.cursor=roomCursor(x,y)?'pointer':'default';return !!en}
+  if(mode==='inside'){const en=entryAt(x,y);if(en){if(tipR!==en){tipA=null;tipH=null;fillTip(en.a);tipR=en}placeTipR(en)}
+    else{const ht=typeof roomHoverText==='function'?roomHoverText(x,y):null;if(ht){if(tipH!==ht.key){tipR=null;tipA=null;tipText(ht.name,ht.sub);tipH=ht.key}placeTip(ht.x,ht.y)}else if(tipR||tipH)hideTip()}
+    DC.style.cursor=roomCursor(x,y)?'pointer':'default';return !!en}
   if(mode!=='town')return false;
   const ag=agentAt(x,y);
   if(ag){if(tipA!==ag){tipR=null;fillTip(ag);tipA=ag}placeTipA(ag)}else if(tipA)hideTip();
@@ -67,6 +71,7 @@ addEventListener('keydown',e=>{if((e.key==='h'||e.key==='р')&&document.activeEl
 // keep the tooltip glued to a moving person (called from the main loop)
 function updateTip(){
   if(tipR){if(mode!=='inside'||!ROOM||!ROOM.list.includes(tipR)||tipR.out)hideTip();else placeTipR(tipR)}
+  if(tipH&&(mode!=='inside'||(typeof roomHoverValid==='function'&&!roomHoverValid(tipH))))hideTip();
   if(tipA){if(tipA.state==='in'||mode!=='town')hideTip();else placeTipA(tipA)}}
 
 /* ---------- entering / leaving a house ---------- */
