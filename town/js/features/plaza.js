@@ -24,7 +24,7 @@ function xtreeStreet(t){const {x,b,h}=XT,ch=h-6;
 
 /* ---------- plaza state ---------- */
 const PZ={mode:'off',mt:0,people:[],dogs:[],fx:[],rockets:[],balls:[],snowmen:[],round:false,roundA:0,roundGo:false,lastFw:0,flash:null};
-const PT={x:192,b:168,h:134};                     // the big tree in the plaza
+const PT={x:192,b:168,h:142,tk:22};                     // the big tree in the plaza
 const PC={x:192,y:173,rx:166,ry:33};              // walkable plaza: an ellipse seen in perspective (far edge y~140, near edge y~206)
 const BLK=.44;                                    // the core around the trunk & gifts nobody walks through (normalised radius)
 const BEDS=[{x:52,y:198},{x:334,y:200},{x:262,y:209}];
@@ -164,17 +164,17 @@ function pzBack(t){layer('pzback',()=>{
     for(let i=0;i<90;i++){R((i*97)%W,150+((i*53)%64),1,1,'#ffffff')}},false);
   for(const s of PSTARS){S.globalAlpha=cl((.5+.5*Math.sin(t*2+s.p))*(.3+s.b*.7),0,1);R(s.x,s.y,1,1,s.b>.85?'#fff3d0':'#cdd5ff')}S.globalAlpha=1;
   S.globalAlpha=.08;disc(336,30,18,'#f4edcf');S.globalAlpha=1;disc(336,30,9,'#f4edcf');R(332,27,3,2,'#ddd3ad');R(338,31,3,2,'#ddd3ad')}
-function pzTree(t){const {x,b,h}=PT,ch=h-10;
-  S.globalAlpha=.05+.02*Math.sin(t*1.5)+(PZ.round?.04:0);disc(x,b-62,70,'#ffcf7a');S.globalAlpha=.06;disc(x,b-62,50,'#ffcf7a');S.globalAlpha=1;
-  R(x-5,b-10,11,10,'#4a2e1e');R(x-5,b-10,3,10,'#3a2216');
-  for(let r=0;r<ch;r++){const u=r/ch,tier=Math.floor(u*7),wi=u*7-tier,hw=Math.round(2+wi*13+tier*7+u*8),y=b-10-ch+r;
+function pzTree(t){const {x,b,h,tk}=PT,ch=h-tk;
+  S.globalAlpha=.05+.02*Math.sin(t*1.5)+(PZ.round?.04:0);disc(x,b-74,56,'#ffcf7a');S.globalAlpha=.06;disc(x,b-74,40,'#ffcf7a');S.globalAlpha=1;
+  R(x-4,b-tk,9,tk,'#4a2e1e');R(x-4,b-tk,3,tk,'#3a2216');R(x+3,b-tk,2,tk,'#5e3a26');for(let y=b-tk+3;y<b;y+=5)R(x-3,y,6,1,'#3a2216');
+  for(let r=0;r<ch;r++){const u=r/ch,tier=Math.floor(u*7),wi=u*7-tier,hw=Math.round(1.5+wi*8+tier*4.3+u*4),y=b-tk-ch+r;
     R(x-hw,y,hw*2+1,1,'#1b5560');R(x-hw,y,Math.ceil(hw*.7),1,'#2a7a7e');R(x+hw-3,y,3,1,'#153f48');
     if(wi<.12)R(x-hw,y,hw*2+1,1,'#eaf6ff');else if(wi>.88){R(x-hw,y,3,1,'#eaf6ff');R(x+hw-2,y,2,1,'#d6e6f6')}}
   // baubles
-  for(let i=0;i<34;i++){const u=((i*.618)%1)*.92+.04,y=Math.round(b-14-u*(ch-10)),hw=(4+(1-u)*62),xx=Math.round(x+(((i*.381)%1)*2-1)*hw*.8),c=['#e8414f','#ffd166','#3a6fd0','#ff8fd1','#f2f5ff','#b388ff'][i%6];
+  for(let i=0;i<34;i++){const u=((i*.618)%1)*.92+.04,y=Math.round(b-tk-4-u*(ch-8)),hw=(3+(1-u)*38),xx=Math.round(x+(((i*.381)%1)*2-1)*hw*.8),c=['#e8414f','#ffd166','#3a6fd0','#ff8fd1','#f2f5ff','#b388ff'][i%6];
     disc(xx,y,2,c);R(xx-1,y-1,1,1,'#ffffff')}
   // garland lights (spiral), chasing during the round dance
-  for(let i=0;i<120;i++){const u=i/120,y=Math.round(b-16-u*(ch-14)),hw=(4+(1-u)*64),xx=Math.round(x+Math.sin(u*Math.PI*13)*hw*.9);if(Math.cos(u*Math.PI*13)<-.2)continue;
+  for(let i=0;i<120;i++){const u=i/120,y=Math.round(b-tk-5-u*(ch-12)),hw=(3+(1-u)*40),xx=Math.round(x+Math.sin(u*Math.PI*13)*hw*.9);if(Math.cos(u*Math.PI*13)<-.2)continue;
     const on=PZ.round?((i+Math.floor(t*14))%5<3):Math.sin(t*3.5+i*1.7)>-.3,c=LIGHTC[i%5];if(on){S.globalAlpha=.35;R(xx-1,y-1,3,3,c);S.globalAlpha=1}R(xx,y,1,1,on?c:'#34464f')}
   const g=.6+.4*Math.sin(t*3);S.globalAlpha=.35*g+(PZ.round?.2:0);disc(x,b-h,9,'#fff1a8');S.globalAlpha=1;
   for(let k=0;k<5;k++){const a=-Math.PI/2+k*Math.PI*2/5;for(let r=0;r<7;r++)R(Math.round(x+Math.cos(a)*r),Math.round(b-h+Math.sin(a)*r),2,2,'#ffd166')}disc(x,b-h,3,'#fff3b0')}
@@ -216,7 +216,7 @@ function drawPlaza(t,dt){pzBack(t);S.drawImage(PTRC,0,0,W,H);fireworks(t,dt);
 
 /* ---------- input ---------- */
 const giftHit=(x,y)=>x>=PT.x-62&&x<=PT.x+52&&y>=PT.b-16&&y<=PT.b+4;
-const treeHit=(x,y)=>Math.abs(x-PT.x)<=6+(y-(PT.b-PT.h))*.48&&y>=PT.b-PT.h-8&&y<PT.b-16;
+const treeHit=(x,y)=>Math.abs(x-PT.x)<=6+(y-(PT.b-PT.h))*.32&&y>=PT.b-PT.h-8&&y<PT.b-18;
 function plazaClick(x,y){if(PZ.mode!=='on')return;
   if(giftHit(x,y)){sfxSafe('chime');startGifts();return}
   if(treeHit(x,y)){sfxSafe('chime');PZ.round?stopRound():startRound()}}
