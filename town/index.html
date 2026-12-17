@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Pixelify Sans
 .stage{position:relative;width:min(100vw,calc(100dvh * 16 / 9));aspect-ratio:16/9}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;background:#070a22}
 .title{position:absolute;left:1.6%;top:2.2%;margin:0;font:700 clamp(13px,2.2vw,26px)/1.1 'Pixelify Sans',system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #1b1f4a;pointer-events:none}
-.labels button{position:absolute;transform:translate(-50%,0);font:700 clamp(10px,1.35vw,16px)/1 'Pixelify Sans',system-ui,sans-serif;color:#1a1430;background:#fff6e0;border:0;border-radius:4px;padding:.35em .6em;min-height:24px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .15s}
+.labels button{position:absolute;transform:translate(-50%,0);font:700 clamp(9px,1.15vw,14px)/1 'Pixelify Sans',system-ui,sans-serif;color:#1a1430;background:#fff6e0;border:0;border-radius:4px;padding:.35em .6em;min-height:24px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .15s}
 .labels button i{display:inline-block;width:.6em;height:.6em;border-radius:2px;margin-right:.4em;vertical-align:.05em}
 .labels button:hover,.labels button:focus-visible,.labels button.hot{transform:translate(-50%,-3px) scale(1.08);outline:none;box-shadow:0 0 0 3px var(--acc),0 2px 0 rgba(0,0,0,.35)}
 .hide{opacity:0;pointer-events:none;transition:opacity .25s}
@@ -377,7 +377,7 @@ function inside(h,t){
 /* ---------- interaction & camera ---------- */
 const labelsEl=document.getElementById('labels'),room=document.getElementById('room'),roomName=document.getElementById('roomName'),title=document.getElementById('title');
 for(const h of HOUSES){const b=document.createElement('button');b.type='button';b.id='lbl-'+h.id;b.innerHTML='<i></i>';b.querySelector('i').style.background=h.col;b.append(h.name);
-  const front=h.b>150,top=front?h.b-h.wh-h.rh-12:h.b-h.wh-h.rh-(h.flag?24:13);b.style.left=(h.x/W*100)+'%';b.style.top=(top/H*100)+'%';
+  const top=h.b-h.wh-h.rh*.62-3;b.style.left=(h.x/W*100)+'%';b.style.top=(top/H*100)+'%';
   b.addEventListener('click',()=>enter(h));b.addEventListener('mouseenter',()=>hover=h);b.addEventListener('mouseleave',()=>hover=null);b.addEventListener('focus',()=>hover=h);b.addEventListener('blur',()=>hover=null);
   labelsEl.append(b);h.el=b}
 let mode='town',mt=0,cur=null,hover=null,tipA=null;
