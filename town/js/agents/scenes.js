@@ -71,8 +71,8 @@ const WEIGHTS=[['hug',3],['selfie',2],['coffee',2],['snowball',3],['snowman',2],
 let dirT=2,spawnT=1.5,lastScene='';
 function stepAgents(dt,t){
   let walkers=0;for(const a of AGENTS)if(a.state!=='in'&&!a.inScene)walkers++;
-  dirT-=dt;if(dirT<=0){dirT=3+rnd()*4;if(SCENES.length<3&&!TOD.sleep){let tot=0;for(const [,w] of WEIGHTS)tot+=w;for(let k=0;k<4;k++){let r=rnd()*tot,name='';for(const [n,w] of WEIGHTS){r-=w;if(r<=0){name=n;break}}if(name===lastScene)continue;const before=new Set(AGENTS.filter(a=>a.busy));const s=SCN[name]();if(s){s.name=name;s.ag=AGENTS.filter(a=>a.busy&&!before.has(a));s.ag.forEach(a=>a.inScene=s);SCENES.push(s);lastScene=name;break}}}}
-  spawnT-=dt;if(spawnT<=0&&walkers<(TOD.sleep?0:4)){spawnT=1.5+rnd()*3;const g=pick(1,a=>a.stay<=0);if(g){const a=g[0];let to;if(a.house!==a.team&&rnd()<.6)to=a.team;else to=otherHouse(a.house);
+  dirT-=dt;if(dirT<=0){dirT=3+rnd()*4;if(SCENES.length<3){let tot=0;for(const [,w] of WEIGHTS)tot+=w;for(let k=0;k<4;k++){let r=rnd()*tot,name='';for(const [n,w] of WEIGHTS){r-=w;if(r<=0){name=n;break}}if(name===lastScene)continue;const before=new Set(AGENTS.filter(a=>a.busy));const s=SCN[name]();if(s){s.name=name;s.ag=AGENTS.filter(a=>a.busy&&!before.has(a));s.ag.forEach(a=>a.inScene=s);SCENES.push(s);lastScene=name;break}}}}
+  spawnT-=dt;if(spawnT<=0&&walkers<4){spawnT=1.5+rnd()*3;const g=pick(1,a=>a.stay<=0);if(g){const a=g[0];let to;if(a.house!==a.team&&rnd()<.6)to=a.team;else to=otherHouse(a.house);
     a.q=[{k:'exit'},{k:'walk',to:door(to),think:rnd()<.35?(rnd()<.45?'env':'q'):null},{k:'enter',h:to}]}}
   for(const s of SCENES)if(s.upd)s.upd(dt);
   for(const h of HOUSES)if(h.doorT>0)h.doorT-=dt;
