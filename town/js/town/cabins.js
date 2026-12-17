@@ -15,6 +15,10 @@ function cabin(h,t){const {x,b,w,wh,rh}=h,x0=Math.round(x-w/2),top=b-wh,ov=5,hw0
   const th=o*1.95,cw=Math.cos(th),sw=Math.sin(th),xe=dx+10*cw,grow=4.5*sw;
   if(o>0){R(dx,dy,10,16,'#ffb347');R(dx+1,dy+1,8,14,'#ffd27a');R(dx+2,dy+3,6,10,'#fff0b8');
     S.globalAlpha=.35*o;for(let r=0;r<10;r++)R(dx-r,b+r,10+r*2,1,'#ffd27a');S.globalAlpha=1}
+  // people stepping inside: drawn within the door frame, so the closing leaf hides them
+  for(const a of AGENTS)if(a.doorway===h){S.save();S.beginPath();S.rect(dx,dy,10,16);S.clip();
+    person(a,Math.round(a.x),Math.round(a.y),a.inStep?Math.floor(T*7+a.ph)%2:0,a.dir<0,1,a.inStep?'walk':'idle',T);
+    S.globalAlpha=.22;R(dx,dy,10,16,'#7a3d10');S.globalAlpha=1;S.restore()}
   if(o<=0){R(dx,dy,10,16,'#5c351d');R(dx+3,dy,1,16,'#4a2a17');R(dx+6,dy,1,16,'#4a2a17');R(dx+8,dy+8,1,1,'#e9c15c');
     R(dx+3,dy+2,4,1,h.col);R(dx+3,dy+5,4,1,h.col);R(dx+2,dy+3,1,2,h.col);R(dx+7,dy+3,1,2,h.col);R(dx+4,dy+5,2,1,'#d03a3a')}
   else{const inner=cw<0,x0=Math.min(dx,Math.round(xe)),x1=Math.max(dx,Math.round(xe)),span=Math.max(1,x1-x0);

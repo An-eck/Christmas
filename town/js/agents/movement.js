@@ -19,7 +19,12 @@ function actBase(a,dt){
   const c=a.cur;c.t+=dt;const first=!c.go;c.go=1;
   const done=()=>{a.cur=null};
   if(c.k==='exit'){if(first){const h=HID[a.house];h.doorT=1.1;a.state='out';a.x=h.x;a.y=h.b+1;a.dir=1}a.fade=seg(c.t,0,.45);a.pose='idle';if(c.t>=.45){a.fade=1;done()}return}
-  if(c.k==='enter'){if(first)HID[c.h].doorT=1.1;a.pose='idle';a.fade=1-seg(c.t,.05,.5);if(c.t>=.55){a.state='in';a.house=c.h;a.stay=c.h===a.team?6+rnd()*18:5+rnd()*10;a.fade=1;a.busy=false;a.q=[];done()}return}
+  // enter: the door swings open, the person steps into the doorway (drawn inside the door frame by cabin()),
+  // the door closes behind them - no fading, no teleport
+  if(c.k==='enter'){const h=HID[c.h];if(first){h.doorT=.95;c.x0=a.x;c.y0=a.y}a.fade=1;
+    if(c.t<.18){a.pose='idle';a.doorway=null}
+    else{a.doorway=h;const u=seg(c.t,.18,.7);a.x=lerp(c.x0,h.x,u);a.y=lerp(c.y0,h.b-1,u);a.inStep=u<1}
+    if(c.t>=1.35){a.doorway=null;a.state='in';a.house=c.h;a.stay=c.h===a.team?6+rnd()*18:5+rnd()*10;a.busy=false;a.q=[];done()}return}
   if(c.k==='walk'){if(first){c.pts=pathPts({x:a.x,y:a.y},c.to);c.ri=0;c.acc=0;if(c.think&&c.pts.length>40)c.hold=Math.floor(c.pts.length*(.3+rnd()*.4))}
     if(c.hold&&c.ri>=c.hold){if(c.hw==null){c.hw=c.think==='env'?2.8:1+rnd()*1.2}c.hw-=dt;a.pose=c.think==='env'?(c.hw>2.1?'idle':'tap'):'idle';a.bub=c.think==='env'?(c.hw>2.1?'env':c.hw<.6?'check':null):'q';if(c.hw<=0){c.hold=0;a.bub=null}return}
     a.pose=c.pose||'walk';c.acc+=(c.spd||a.spd)*dt;

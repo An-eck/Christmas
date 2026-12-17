@@ -1,9 +1,9 @@
 /* Agents: drawing people, bubbles, effects and street props. */
 'use strict';
-function drawAgent(a,t){if(a.state==='in')return;const c=a.cur,moving=c&&(c.k==='walk'||c.k==='move'||c.k==='chase')&&!(c.hold&&c.ri>=c.hold);
+function drawAgent(a,t){if(a.state==='in'||a.doorway)return;const c=a.cur,moving=c&&(c.k==='walk'||c.k==='move'||c.k==='chase')&&!(c.hold&&c.ri>=c.hold);
   let pose=a.po&&T<a.po.until?a.po.pose:a.pose;if(pose==='walk'&&!moving)pose='idle';const f=moving?Math.floor(t*7+a.ph)%2:0;
   S.globalAlpha=a.fade;person(a,Math.round(a.x),Math.round(a.y),f,a.dir<0,1,pose,t);S.globalAlpha=1}
-function drawBubbles(t){for(const a of AGENTS){if(a.state==='in'||a.fade<1)continue;const b=a.bubT&&T<a.bubT.until?a.bubT.type:a.bub;if(!b)continue;const lie=a.pose==='lieF'||a.pose==='lieB'||a.pose==='angel';bubble(Math.round(a.x)+1,Math.round(a.y)-(lie?16:26),b)}}
+function drawBubbles(t){for(const a of AGENTS){if(a.state==='in'||a.fade<1||a.doorway)continue;const b=a.bubT&&T<a.bubT.until?a.bubT.type:a.bub;if(!b)continue;const lie=a.pose==='lieF'||a.pose==='lieB'||a.pose==='angel';bubble(Math.round(a.x)+1,Math.round(a.y)-(lie?16:26),b)}}
 function drawFX(t){for(const b of BALLS){const u=(T-b.t0)/b.d;R(lerp(b.x0,b.x1,u),lerp(b.y0,b.y1,u)-b.h*Math.sin(u*Math.PI),2,2,'#ffffff');R(lerp(b.x0,b.x1,u),lerp(b.y0,b.y1,u)-b.h*Math.sin(u*Math.PI)+1,2,1,'#c9d3f0')}
   for(const f of FX){const u=(T-f.t0)/.8;if(f.k==='flash'){S.globalAlpha=1-u;disc(Math.round(f.x),Math.round(f.y),Math.round(4+u*10),'#ffffff');S.globalAlpha=1}
     else{S.globalAlpha=1-u;for(let i=0;i<8;i++){const a2=i/8*6.28;R(f.x+Math.cos(a2)*u*(f.k==='puff'?9:5),f.y+Math.sin(a2)*u*(f.k==='puff'?5:4)-u*3,f.k==='puff'?2:1,f.k==='puff'?2:1,'#ffffff')}S.globalAlpha=1}}
