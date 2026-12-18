@@ -58,6 +58,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closePlaza()});
 /* ---------- people in the plaza: always busy, never just standing ---------- */
 const GIFTC=[['#e8414f','#ffd166'],['#3a6fd0','#ffffff'],['#6fdc8c','#e8414f'],['#ffd166','#3a6fd0'],['#ff8fd1','#ffffff'],['#b388ff','#ffd166']];
 function pzSay(p,b,d){p.bub=b;p.bubT=T+d}
+const pzRingOut=p=>p.bsOn||(p.act&&p.act.k==='feed');   // not in the round dance: building the snowman or feeding the dogs
 const solo=p=>!p.act||['wander','run','circle'].includes(p.act.k);
 function partner(p,f){const c=PZ.people.filter(q=>q!==p&&solo(q)&&!q.poseT&&(!f||f(q)));c.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));return c[Math.floor(rnd()*Math.min(5,c.length))]||null}
 function okSpot(x,y){if(BS.foot&&bsIn(x,y,BS.foot,6)){const o=bsOut(x,y,BS.foot,8);x=o.x;y=o.y}{const Z=dpZone();if(Z&&bsIn(x,y,Z,4)){const o=bsOut(x,y,Z,8);x=o.x;y=o.y}}const [nx,ny]=nrm(x,y);if(Math.hypot(nx,ny)>=BLK+.08)return{x:cl(x,14,370),y:cl(y,148,210)};const a=Math.atan2(ny,nx),q=fromN(a,BLK+.14);return{x:cl(q.x,14,370),y:cl(q.y,148,210)}}
@@ -122,13 +123,13 @@ function stepPerson(p,dt){const A=p.act;if(A&&(A.k==='bs'||A.k==='dp'))return;
   p.act=null}
 function giftSpot(){return{x:PT.x-44+rnd()*88,y:PT.b+18+rnd()*5}}
 function startGifts(){if(PZ.round)stopRound();const P=PZ.people;for(const d of PZ.dogs)d.petBy=null;
-  for(const p of P){if(p.bsOn||p.dpOn)continue;const n=2+Math.floor(rnd()*2),list=[];for(let k=0;k<40&&list.length<n;k++){const q=P[Math.floor(rnd()*P.length)];if(q!==p&&!list.includes(q))list.push(q)}
+  for(const p of P){if(p.bsOn||p.dpOn||(p.act&&p.act.k==='feed'))continue;const n=2+Math.floor(rnd()*2),list=[];for(let k=0;k<40&&list.length<n;k++){const q=P[Math.floor(rnd()*P.length)];if(q!==p&&!list.includes(q))list.push(q)}
     p.act={k:'gift',ph:'pile',list,i:0,t:0};p.held=null;p.poseT=0;const g=giftSpot();pzRoute(p,g.x,g.y);p.idle=0}}
-function startRound(){PZ.round=true;PZ.roundA=0;PZ.roundGo=false;for(const p of PZ.people){if(p.bsOn||p.dpOn)continue;p.act={k:'ring'};p.held=null;p.path=null;p.poseT=0}for(const d of PZ.dogs)d.petBy=null;pzTitle.classList.remove('hide');PZ.lastFw=-9}
-function stopRound(){PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide');for(const p of PZ.people){if(p.bsOn||p.dpOn)continue;p.act=null;p.idle=rnd()*.4}}
+function startRound(){PZ.round=true;PZ.roundA=0;PZ.roundGo=false;for(const p of PZ.people){if(p.bsOn||p.dpOn||(p.act&&p.act.k==='feed'))continue;p.act={k:'ring'};p.held=null;p.path=null;p.poseT=0}for(const d of PZ.dogs)d.petBy=null;pzTitle.classList.remove('hide');PZ.lastFw=-9}
+function stopRound(){PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide');for(const p of PZ.people){if(p.bsOn||p.dpOn||(p.act&&p.act.k==='feed'))continue;p.act=null;p.idle=rnd()*.4}}
 function ringPos(i,n){const a=PZ.roundA+i/n*Math.PI*2;return bsAvoidPt({x:PC.x+Math.cos(a)*PC.rx*.68,y:PC.y-2+Math.sin(a)*PC.ry*.92,a})}
-function stepPeople(dt){const P=PZ.round?PZ.people.filter(p=>!p.bsOn):PZ.people,n=P.length;
-  if(PZ.round){pzBallsStep();if(!PZ.roundGo&&P.every((p,i)=>{if(p.dpOn)return true;const r=ringPos(i,n);return Math.hypot(p.x-r.x,p.y-r.y)<4}))PZ.roundGo=true;
+function stepPeople(dt){const P=PZ.round?PZ.people.filter(p=>!pzRingOut(p)):PZ.people,n=P.length;
+  if(PZ.round){pzBallsStep();for(const p of PZ.people)if(!p.bsOn&&pzRingOut(p)){const ox=p.x,oy=p.y;stepPerson(p,dt);trackSteps(p,ox,oy)}if(!PZ.roundGo&&P.every((p,i)=>{if(p.dpOn)return true;const r=ringPos(i,n);return Math.hypot(p.x-r.x,p.y-r.y)<4}))PZ.roundGo=true;
     if(PZ.roundGo)PZ.roundA+=dt*.32;
     P.forEach((p,i)=>{if(p.dpOn)return;const r=ringPos(i,n);if(PZ.roundGo){const ox=p.x,oy=p.y;p.x=lerp(p.x,r.x,.3);p.y=lerp(p.y,r.y,.3);trackSteps(p,ox,oy);p.dir=Math.sin(r.a)>0?-1:1;p.moving=true;p.pose='walk'}
       else{const dx=r.x-p.x,dy=r.y-p.y,d=Math.hypot(dx,dy),sp=p.spd*1.3*dt;if(d>sp){const ox=p.x,oy=p.y;p.x+=dx/d*sp;p.y+=dy/d*sp;trackSteps(p,ox,oy);p.dir=dx>0?1:-1;p.moving=true;p.pose='walk'}else{p.x=r.x;p.y=r.y;p.moving=false;p.pose='idle'}}});return}
@@ -160,7 +161,9 @@ function pzTrail(dt){const k=Math.exp(-dt/150);for(let i=142*W;i<W*H;i++)if(PG[i
 function startFeed(){if(PZ.feed&&!PZ.feed.end)return;if(PZ.round)stopRound();
   const f={bowls:[{x:PT.x+40,y:PT.b+25},{x:PT.x+66,y:PT.b+28},{x:PT.x+92,y:PT.b+23}].map(b=>({...b,full:0,ate:0,dog:null})),t:0,end:0};PZ.feed=f;
   const sack={x:PT.x+60,y:PT.b+16},c=PZ.people.filter(p=>!p.bsOn&&!p.dpOn&&(!p.act||p.act.k!=='gift')).sort((a,b)=>Math.hypot(a.x-sack.x,a.y-sack.y)-Math.hypot(b.x-sack.x,b.y-sack.y)).slice(0,2);
-  c.forEach((p,i)=>{if(p.act&&p.act.k==='pair')endPair(p.act.M);p.act={k:'feed',list:i?[1]:[0,2],i:0,ph:'sack',t:0};p.poseT=0;const q=okSpot(sack.x+(i?10:-6),sack.y);pzRoute(p,q.x,q.y)})}
+  // everyone busy swapping gifts? then the two nearest put their gifts down and feed the dogs anyway
+  if(c.length<2)c.push(...PZ.people.filter(p=>!p.bsOn&&!p.dpOn&&!c.includes(p)).sort((a,b)=>Math.hypot(a.x-sack.x,a.y-sack.y)-Math.hypot(b.x-sack.x,b.y-sack.y)).slice(0,2-c.length));
+  c.forEach((p,i)=>{if(p.act&&p.act.k==='pair')endPair(p.act.M);p.held=null;p.act={k:'feed',list:c.length<2?[0,1,2]:i?[1]:[0,2],i:0,ph:'sack',t:0};p.poseT=0;const q=okSpot(sack.x+(i?10:-6),sack.y);pzRoute(p,q.x,q.y)})}
 function stepFeed(p,dt){const A=p.act,f=PZ.feed;if(!f){p.act=null;return}A.t+=dt;
   if(A.ph==='sack'){p.pose=p.bowl?'carry':'walk';if(walkPath(p,dt)){A.ph='take';A.t=0;p.dir=1}return}
   if(A.ph==='take'){p.pose='pet';p.moving=false;if(A.t>.5){p.bowl=1;A.ph='to';const b=f.bowls[A.list[A.i]];pzRoute(p,b.x+9*dsc(b.y)/2,b.y)}return}
@@ -236,7 +239,7 @@ function pzPerson(p,t){if(p.hidden)return;const s=dsc(p.y),lift=p.lift||0,f=p.mo
   if(gc&&(pose==='carry'||pose==='give')){const gx=x+(p.dir<0?-8*s:4*s),gw=Math.round(4*s),gh=Math.round(3.5*s);pzGiftBox(Math.round(gx),Math.round(y-5*s),gw,gh,gc[0],gc[1])}
   if(p.bowl){const bx=x+(p.dir<0?-7*s:4*s);R(bx,y-6*s,4*s,1.5*s,'#9aa3bb');R(bx,y-6*s,4*s,.5*s,'#d6dcec')}
   FINE=k;if(p.bub&&T<p.bubT)bubble(x+1,Math.round(y-15*s-12),p.bub)}
-function hands(t){if(!PZ.roundGo)return;const P=PZ.people.filter(p=>!p.bsOn),n=P.length;for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];if(p.dpOn||q.dpOn||Math.hypot(p.x-q.x,p.y-q.y)>50)continue;
+function hands(t){if(!PZ.roundGo)return;const P=PZ.people.filter(p=>!pzRingOut(p)),n=P.length;for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];if(p.dpOn||q.dpOn||Math.hypot(p.x-q.x,p.y-q.y)>50)continue;
   const sp=dsc(p.y),sq=dsc(q.y),ax=p.x+(q.x>p.x?3:-3)*sp,bx=q.x+(q.x>p.x?-3:3)*sq,ay=p.y-7*sp,by=q.y-7*sq;
   // hands behind the tree are hidden by it: only draw pairs that are in front of the trunk line or away from it
   if((p.y<PT.b||q.y<PT.b)&&Math.abs((ax+bx)/2-PT.x)<60)continue;

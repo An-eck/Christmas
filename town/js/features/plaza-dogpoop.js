@@ -1,4 +1,5 @@
-/* Tree plaza: a dog's "surprise". First ~1.5 min after entering the plaza (or right after the big snowman is done), then every 30–50 s a dog runs to the right-hand corner by the trodden paths, turns a few
+/* Tree plaza: a dog's "surprise". First 15 s after the big snowman is finished (or 15 s after entering, if it already stands), then every 30–50 s,
+   even while gifts are swapped or the dogs are fed a dog runs to the right-hand corner by the trodden paths, turns a few
    tight circles, squats and leaves a little pile. Someone steps in it (curses, shakes and wipes the foot, leaves brown
    prints), then Teresa (Оля) comes, kicks snow over it, whistles looking at the sky and runs off to the others.
    During the round dance the pile lands on the ring line and a dancer steps out of the ring and back.
@@ -17,8 +18,8 @@ function dpFindSpot(){let best=null,bs=-1;
     if(BEDS.some(b=>Math.hypot(b.x-x,b.y-y)<17))continue;if(PZ.feed&&PZ.feed.bowls.some(b=>Math.hypot(b.x-x,b.y-y)<14))continue;
     let s=0;for(let dy=-1;dy<=1;dy++)for(let dx=-2;dx<=2;dx++)s+=PG[(y+dy)*W+x+dx]||0;s+=rnd()*.3;if(s>bs){bs=s;best={x,y}}}
   return best||{x:342,y:180}}
-function dpStart(){const dogs=PZ.dogs.filter(d=>d.bowl==null&&!d.petBy);if(!dogs.length){DP.next=T+10;return}
-  const d=dpPick(dogs);d.dp=1;d.rest=0;d.bed=-1;d.chase=null;d.path=null;DP.dog=d;
+function dpStart(){let dogs=PZ.dogs.filter(d=>d.bowl==null&&!d.petBy);if(!dogs.length)dogs=PZ.dogs.filter(d=>d.bowl==null);if(!dogs.length)dogs=PZ.dogs.slice();if(!dogs.length){DP.next=T+5;return}
+  const d=dpPick(dogs);if(d.bowl!=null&&PZ.feed){const b=PZ.feed.bowls[d.bowl];if(b&&b.dog===d)b.dog=null;d.bowl=null;d.eat=0;d.wag=0}if(d.petBy){if(d.petBy.act&&d.petBy.act.k==='pet'){d.petBy.act=null;d.petBy.idle=.1}d.petBy=null}d.dp=1;d.rest=0;d.bed=-1;d.chase=null;d.path=null;DP.dog=d;
   DP.spot=PZ.roundGo?{...DPRING}:dpFindSpot();DP.ring=PZ.roundGo;
   const s=dsc(DP.spot.y);pzRoute(d,DP.spot.x+6*s,DP.spot.y);DP.ph='go';DP.t=0}
 /* ---------- the dog ---------- */
@@ -38,7 +39,7 @@ function dpWait(dt){const pp=DP.poop;DP.wait+=dt;
   // a dancer passing over it during the round
   if(PZ.roundGo&&!DP.walker){for(const p of PZ.people){if(p.bsOn||p.dpOn||isTeresa(p))continue;if(Math.abs(p.x-pp.x)<2.5*dsc(p.y)&&Math.abs(p.y-pp.y)<2.2){p.dpRing=1;dpStepOn(p);return}}
     if(DP.wait<7)return}
-  if(!DP.walker){const c=PZ.people.filter(p=>dpFree(p)&&!isTeresa(p)).sort((a,b)=>Math.hypot(a.x-pp.x,a.y-pp.y)-Math.hypot(b.x-pp.x,b.y-pp.y)).slice(0,4);
+  if(!DP.walker){let c=PZ.people.filter(p=>dpFree(p)&&!isTeresa(p));if(!c.length)c=PZ.people.filter(p=>!p.bsOn&&!p.dpOn&&!isTeresa(p)&&!(p.act&&p.act.k==='feed'));c=c.sort((a,b)=>Math.hypot(a.x-pp.x,a.y-pp.y)-Math.hypot(b.x-pp.x,b.y-pp.y)).slice(0,4);
     if(!c.length)return;const w=dpTake(dpPick(c),'walk');DP.walker=w;pzRoute(w,pp.x,pp.y)}
   const w=DP.walker,ox=w.x,oy=w.y;w.pose='walk';const done=walkPath(w,dt);trackSteps(w,ox,oy);
   if(done||Math.hypot(w.x-pp.x,w.y-pp.y)<1.5){DP.walker=null;dpStepOn(w)}}
@@ -57,7 +58,7 @@ const isTeresa=p=>p.a.name==='Teresa';
 function dpTeresa(){const T0=PZ.people.find(isTeresa);if(T0)return T0;return PZ.people.find(p=>p.a.team==='dog'&&!p.bsOn)}
 function dpCover(dt){const pp=DP.poop;DP.t+=dt;
   if(!DP.cov){const te=dpTeresa();if(!te)return dpEnd();const busy=te.bsOn||te.dpOn||(te.act&&!['wander','run','circle','ring','pair','pet'].includes(te.act.k));
-    if(busy&&DP.t<15)return;if(te.act&&te.act.k==='pair'&&DP.t<6)return;if(te.act&&te.act.k==='pet'&&DP.t<4)return;
+    if(te.act&&te.act.k==='feed')return;if(busy&&!te.bsOn&&!te.dpOn&&DP.t<4)return;if(te.bsOn||te.dpOn)return;if(te.act&&(te.act.k==='pair'||te.act.k==='pet')&&DP.t<2.5)return;if(te.act&&te.act.k==='pet'&&te.act.d){te.act.d.petBy=null}
     const side=te.x>=pp.x?1:-1,s=dsc(pp.y);dpTake(te,'cover');DP.cov={p:te,t:0,ph:'to',tx:pp.x+side*7*s,ty:pp.y};pzRoute(te,DP.cov.tx,DP.cov.ty);return}
   const C=DP.cov,te=C.p,s=dsc(te.y);
   if(C.ph==='to'){const ox=te.x,oy=te.y;te.pose='walk';const ok=walkPath(te,dt,1.2);trackSteps(te,ox,oy);if(ok||Math.hypot(te.x-C.tx,te.y-C.ty)<1.5){C.ph='look';C.t=0;te.moving=false;te.dir=pp.x>te.x?1:-1}return}
@@ -74,7 +75,7 @@ function dpCover(dt){const pp=DP.poop;DP.t+=dt;
       dpEnd()}}}
 function dpEnd(){DP.ph='idle';DP.cov=null;DP.walker=null;DP.next=T+30+rnd()*20}
 // dancers who stepped out of the ring walk back to their place in it
-function dpBack(dt){if(!DP.back||!DP.back.length)return;const P=PZ.people.filter(p=>!p.bsOn),n=P.length;
+function dpBack(dt){if(!DP.back||!DP.back.length)return;const P=PZ.people.filter(p=>!pzRingOut(p)),n=P.length;
   DP.back=DP.back.filter(p=>{if(!PZ.round){p.dpOn=0;p.act=null;p.idle=.1;return false}const i=P.indexOf(p),r=ringPos(i,n),d=Math.hypot(r.x-p.x,r.y-p.y),ox=p.x,oy=p.y;
     if(d<3){p.dpOn=0;p.dpRing=0;p.act={k:'ring'};return false}const sp=Math.min(d,p.spd*1.6*dt);p.x+=(r.x-p.x)/d*sp;p.y+=(r.y-p.y)/d*sp;p.dir=r.x>p.x?1:-1;p.moving=true;p.pose='walk';trackSteps(p,ox,oy);return true})}
 // while it all happens, passers-by keep a little clear of the spot so the scene stays visible
@@ -88,7 +89,7 @@ function dpStep(dt){if(PZ.mode!=='on')return;dpKeepClear();
   DP.dirty=DP.dirty.filter(q=>{const p=q.p,s=dsc(p.y);if(Math.hypot(p.x-q.lx,p.y-q.ly)>3.2*s){q.lx=p.x;q.ly=p.y;q.n--;DP.marks.push({x:p.x-1,y:p.y,w:Math.max(1,Math.round(1.5*s)),t0:T})}return q.n>0});
   DP.marks=DP.marks.filter(m=>T-m.t0<60);if(DP.mound&&T-DP.mound.t0>62){DP.mound=null;DP.poop=null}DP.old=DP.old.filter(m=>T-m.t0<62);
   dpBack(dt);
-  if(DP.ph==='idle'){if(!BS.done){DP.held=1;return}if(DP.held){DP.held=0;DP.next=Math.max(DP.first||0,T+4)}if(T>=DP.next){if(DP.mound)DP.old.push(DP.mound);DP.mound=null;DP.poop=null;dpStart()}return}
+  if(DP.ph==='idle'){if(!BS.done){DP.held=1;return}if(DP.held){DP.held=0;DP.next=T+15}if(T>=DP.next){if(DP.mound)DP.old.push(DP.mound);DP.mound=null;DP.poop=null;dpStart()}return}
   if(DP.ph==='go'||DP.ph==='circle'||DP.ph==='squat'||DP.ph==='kick'){if(DP.dog)dpDog(dt);return}
   if(DP.ph==='wait'){dpWait(dt);return}
   if(DP.ph==='step'){dpReact(dt);return}
