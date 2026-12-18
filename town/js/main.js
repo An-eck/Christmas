@@ -36,7 +36,12 @@ function drawInterior(t,dt){
   if(!ROOM||ROOM.h!==cur){endRoom();summon(cur)}
   const fz=ROOM.fz&&T<ROOM.fz.until?ROOM.fz:null;
   if(fz){const real=T;T=fz.at;inside(cur,T);T=real}else inside(cur,t);
-  D.drawImage(SC,0,0,DC.width,DC.height);
+  // a room can ask for a close-up (ROOMDEF.cam → [x,y,w,h] in logical pixels, e.g. the slot machine in General Support)
+  const cam=mode==='inside'?roomCam():null;
+  if(cam)D.drawImage(SC,cam[0]*SS,cam[1]*SS,cam[2]*SS,cam[3]*SS,0,0,DC.width,DC.height);else D.drawImage(SC,0,0,DC.width,DC.height);
+  // cam[4] > 0: the room's full-screen close-up (ROOMDEF.closeup) fades in over the zoomed picture
+  if(cam&&cam[4]>0){const C=ROOMDEF[cur.id].closeup;if(C){D.save();D.globalAlpha=cam[4];C(D,DC.width,DC.height,t);D.restore()}}
+  room.style.opacity=cam?'0':'';room.style.pointerEvents=cam?'none':'';findEl.style.opacity=cam?'0':'';findEl.style.pointerEvents=cam?'none':'';
   if(mode==='inside'&&Math.floor(t*2)!==Math.floor((t-dt)*2))whoText();
   if(mode==='in'&&mt>=1.55){mode='inside';roomName.textContent=cur.name;whoText();room.classList.remove('hide');document.getElementById('out').focus({preventScroll:true})}
   fade(mode==='in'?1-seg(mt,1.25,1.55):mode==='out'?seg(mt,0,.3):0)}

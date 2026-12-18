@@ -40,6 +40,7 @@ function hideTip(){tip.classList.add('hide');tipA=null;tipR=null;tipH=null}
 function pointAt(e){
   const [x,y]=toLocal(e);
   if(PZ.mode!=='off'){if(PZ.mode==='on')plazaPoint(x,y);return false}
+  if(mode==='inside'&&roomCam()){if(tipR||tipH)hideTip();DC.style.cursor='default';return false}   // no clicks during a close-up
   if(mode==='inside'){const en=entryAt(x,y);if(en){if(tipR!==en){tipA=null;tipH=null;fillTip(en.a);tipR=en}placeTipR(en)}
     else{const ht=typeof roomHoverText==='function'?roomHoverText(x,y):null;if(ht){if(tipH!==ht.key){tipR=null;tipA=null;tipText(ht.name,ht.sub);tipH=ht.key}placeTip(ht.x,ht.y)}else if(tipR||tipH)hideTip()}
     DC.style.cursor=roomCursor(x,y)?'pointer':'default';return !!en}
@@ -55,7 +56,7 @@ let tappedPerson=false;
 DC.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;tappedPerson=pointAt(e);clearTimeout(tipTimer);if(tappedPerson)tipTimer=setTimeout(hideTip,2800)});
 DC.addEventListener('click',e=>{const [x,y]=toLocal(e);tappedPerson=false;
   if(PZ.mode!=='off'){if(PZ.mode==='on')plazaClick(x,y);return}
-  if(mode==='inside'){roomClick(x,y);return}
+  if(mode==='inside'){if(!roomCam())roomClick(x,y);return}
   if(mode!=='town')return;
   if(sunAt(x,y)){cycleTOD();return}
   const ag=agentAt(x,y);if(ag){clickStreetAgent(ag);return}

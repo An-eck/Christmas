@@ -17,31 +17,7 @@ const stdPoufs=(a,b)=>({y:206.5,draw:t=>{pouf(166,208,a,shade(a,-.35));pouf(214,
 const stdClicks=(extra)=>[{box:[84,38,148,94],on:()=>cycleWeather()},{box:[268,84,316,139],on:()=>cycleTree()},{gifts:[284,150]},...extra];
 const stockRow=(x,y,n)=>stockings(x,y,n,9);
 
-/* ======================= General Support: the help desk ======================= */
-const GS_PINS=[[180,78],[196,74],[214,82],[226,90],[236,76],[172,92],[204,94]];
-function gsBG(h,t){shell(PAL.sky,t);
-  roomWindow(86,40,58,48,'#2a3848',t);swag(80,150,34,5,'#1f5a3a',t);
-  // paper snowflakes hanging from the ceiling
-  for(const [x,l] of [[110,10],[168,16],[250,12],[300,18],[340,14]]){const top=Math.round(yc(x));Rh(x,top,.5,l,'#c9d3f0');const s=Math.round(Math.sin(t*1.3+x)*1);flake(x+s,top+l+2,2,x)}
-  // world map with ticket pins lighting up
-  depthBack(160,64,90,36,3,'#0a1a30','#16304e');R(160,64,90,36,'#0e2440');R(162,66,86,32,'#1f4a7a');
-  for(const [x,y,w,hh] of [[166,70,16,8],[170,78,8,10],[188,68,14,8],[194,76,10,14],[208,70,22,10],[222,80,10,8],[236,86,8,6]])R(x,y,w,hh,'#5aa86a');
-  for(let x=162;x<248;x+=4)Rh(x,82,.5,.5,'#3a6a9a');
-  GS_PINS.forEach(([x,y],i)=>{const on=Math.sin(t*2+i*1.7)>.3;R(x,y,2,2,on?'#ff5a5a':'#8a2a2a');if(on){S.globalAlpha=.3;disc(x+1,y+1,3,'#ff5a5a');S.globalAlpha=1}});
-  // "tickets in queue" board: counts down, then celebrates
-  {const n=Math.max(0,9-Math.floor((t%14)/1.4));depthBack(262,64,36,20,5,'#05080e','#1a2230');R(262,64,36,20,'#0a0f18');R(263,65,34,18,'#141c2a');
-    if(n>0){ptext(String(n),268,71,'#ff9a3c');R(278,71,1,5,'#3a4a5e');for(let i=0;i<n;i++)R(282+(i%5)*3,70+Math.floor(i/5)*5,2,3,'#4ea3f2')}else{ptext('0',268,71,'#6fdc8c');sprite(ICO.check,{'#':'#6fdc8c'},284,71)}}
-  // headsets on hooks (left wall)
-  for(const [x0,v] of [[46,.36],[58,.34]]){const y=wy(x0,v),x=Math.round(x0+sideOff(x0,4));R(x0,y,x-x0+1,1,'#8a8a9a');S.globalAlpha=.3;R(x-2,y+4,7,5,'#000');S.globalAlpha=1;R(x-3,y+2,7,1,'#2a2a33');R(x-4,y+3,2,4,'#2a2a33');R(x+3,y+3,2,4,'#2a2a33');Rh(x-3.5,y+4,1,1,'#4ea3f2')}
-  wallPic(330,356,.24,.5,'#6a8ab0',(x,y,hh,u)=>{R(x,y,1,hh,'#f2ead8');if(u>.15&&u<.85){Rh(x,y+hh*.25,1,.5,'#4ea3f2');Rh(x,y+hh*.5,1,.5,'#9aa8c0');if(u<.6)Rh(x,y+hh*.7,1,.5,'#9aa8c0')}});
-  stockRow(166,102,3);rug(196,182,72,15,'#3a6aa8','#5a8ac8');fairy(t,'#cfe2ff')}
-const GSFURN=[...stdSofa('#4a6a9a','#2e4a72','#6a8ab8'),stdTree(),stdPoufs('#4ea3f2','#f0c64a'),
-  {y:146,draw:t=>plant(76,146,true)},
-  // coffee machine + help-desk bell on a side table
-  {y:141,draw:t=>{R(208,124,24,3,'#8a6446');R(208,124,24,1,'#b48660');R(210,127,2,14,'#5e3a20');R(228,127,2,14,'#5e3a20');
-    R(212,108,12,16,'#2a2a33');R(212,108,12,2,'#4a4a56');R(214,112,8,4,'#1a1a20');Rh(215,113,2,1,'#6fdc8c');R(216,119,4,3,'#f2efe8');
-    for(let k=0;k<4;k++){const ph=(t*.6+k/4)%1;S.globalAlpha=.6*(1-ph);Rh(218+Math.sin(ph*6+k),118-ph*10,.5,1,'#ffffff')}S.globalAlpha=1;
-    R(226,119,5,3,'#e9c15c');R(228,118,1,1,'#fff6c2');R(225,122,7,1,'#8a6a2a')}}];
+/* General Support (layout B, slot machine, Fred's gaming desk) lives in rooms/gs-interactive.js */
 
 /* ======================= AI Automation: the lab ======================= */
 const TRACES=[[[150,64],[150,48],[190,48]],[[260,100],[260,56],[300,56]],[[80,100],[80,60],[110,60]],[[300,110],[280,110],[280,70]]];
@@ -154,13 +130,11 @@ const HEADFURN=[...stdSofa('#6a3a20','#4a2410','#8a5a38'),{y:150,draw:t=>{const 
 
 /* ---------- light sources (when the lights are off) and clickable things ---------- */
 const HOUSE_LIGHTS={
-  gs:t=>[[205,82,28,'#4ea3f2',.35],[280,74,12,'#ff9a3c',.4],[292,118,24,'#ffcf6a',.5],[218,114,6,'#6fdc8c',.4]],
   ai:t=>[[204,84,30,'#7bdff2',.45],[261,100,14,'#6fdc8c',.35],[292,118,24,'#7bdff2',.45],[336,176,10,'#7bdff2',.5]],
   rep:t=>[[200,86,24,'#fff1b0',.25],[236,118,24,'#ffcf6a',.5],[307,100,26,'#ffcf6a',.55],[88,170,16,'#fff1b0',.3]],
   mgr:t=>[[204,85,30,'#e9e6f2',.25],[282,62,10,'#f2ead8',.3],[292,118,24,'#ffcf6a',.5],[196,160,16,'#9ab4ff',.3]],
   head:t=>[[250,112,40,'#ffb347',.65+.1*Math.sin(t*9)],[322,118,24,'#ffcf6a',.5],[250,52,12,'#ffd166',.35]]};
 const HOUSE_CLICKS={
-  gs:stdClicks([{box:[160,64,250,100],on:()=>{sfx.chime();say('Новий тікет із Японії 🗾',205,62)}},{box:[224,116,234,124],on:()=>{tone(1760,.6,'sine',.15);tone(2637,.5,'sine',.08,.02);say('Дзинь! 🛎️',229,112)}},{box:[262,64,298,84],on:()=>toggleLights()}]),
   ai:stdClicks([{box:[326,162,348,200],on:()=>{tone(880,.08,'square',.06);tone(1320,.1,'square',.06,.1);say('Біп-буп! Свят без багів 🤖',336,156)}},{box:[158,64,250,104],on:()=>toggleLights()},{box:[252,72,270,128],on:()=>{sfx.click();say('Сервери: все 🟢',261,68)}}]),
   rep:[{box:[84,38,148,94],on:()=>cycleWeather()},{gifts:[228,150]},{box:[156,62,248,110],on:()=>toggleLights()},{box:[298,88,316,160],on:()=>toggleLights()},{box:[60,156,118,166],on:()=>{sfx.chime();burst(88,162);say('🎭 Браво!',88,150)}}],
   mgr:stdClicks([{box:[156,64,252,106],on:()=>{sfx.click();say('Ще один тікет у «Готово» ✅',204,60)}},{box:[272,52,292,72],on:()=>{tone(1200,.05,'square',.05);tone(900,.05,'square',.05,.5);say('Стендап о 10:00!',282,48)}},{box:[326,60,362,120],on:()=>toggleLights()}]),
