@@ -122,7 +122,7 @@ function hkProjectiles(){const hk=ROOM.hk;if(!hk||!hk.proj)return;
 const HKSCOLD={Teresa:{x:236,y:178,delay:.2,say:['Курити — шкідливо! 😤','Фу-у-у, знову?! 🤮']},Daimon:{x:226,y:194,delay:2.9,say:['Ану кидайте, це погано! 🚭','Скільки можна?! Ви всі тепер в диму! 🤮']}};
 function hkScoldTick(){const hk=ROOM&&ROOM.hk;if(!hk||hk.ending)return;
   if(hk.inviteAt&&T>=hk.inviteAt){hk.inviteAt=0;for(const n of ['April','Ashley'])hkInvite(n)}
-  const go=r=>{hk['scold'+r]=T;for(const e of ROOM.list)if(!e.out&&HKSCOLD[e.a.name]){e.ovr=hkScold;e.ovrDraw=null;e.scP=null;e.said=0;e.round=r;e.thrown=0}};
+  const go=r=>{hk['scold'+r]=T;for(const e of ROOM.list)if(!e.out&&!e.pil&&HKSCOLD[e.a.name]){e.ovr=hkScold;e.ovrDraw=null;e.scP=null;e.said=0;e.round=r;e.thrown=0}};
   if(hk.lisaT&&!hk.scold1&&T>hk.lisaT+1)go(1);
   if(hk.guestsT&&!hk.scold2&&T>hk.guestsT+1)go(2)}
 function hkScold(e,dt){const c=HKSCOLD[e.a.name];

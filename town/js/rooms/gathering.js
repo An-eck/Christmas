@@ -90,7 +90,7 @@ function drawRoom(h,t){
   for(const e of ROOM.list)if(!e.out&&!occ.includes(e.a))e.out=true;
   const stand=roomPresent().filter(e=>!e.st&&!e.seat).sort((p,q)=>q.born-p.born),n=stand.length,[s0,s1,sy]=D.stand;
   stand.forEach((e,i)=>{e.tx=n<2?(s0+s1)/2:lerp(s0,s1,i/(n-1));e.ty=sy});
-  for(const e of ROOM.list){if((ROOM.party||e.pback)&&partyStep(e,dt))continue;if(e.ovr&&!e.out){e.ovr(e,dt);e.moving=!!e.hmov;e.seated=false;continue}const via=e.st&&!e.out&&e.st.via?e.st.via[e.vi||0]:null;
+  for(const e of ROOM.list){if(!e.pil&&(ROOM.party||e.pback)&&partyStep(e,dt))continue;if(e.ovr&&!e.out){e.ovr(e,dt);e.moving=!!e.hmov;e.seated=false;continue}const via=e.st&&!e.out&&e.st.via?e.st.via[e.vi||0]:null;
     if(!e.out){if(e.st){if(e.roaming){e.tx=e.x;e.ty=e.y}else if(via){e.tx=via.x;e.ty=via.y}else{e.tx=e.st.x;e.ty=e.st.y}}else if(e.seat){e.tx=e.seat.x;e.ty=e.seat.key+3}}else{e.tx=RDOOR.x;e.ty=RDOOR.y}
     if(e.snap){if(e.st&&e.st.via)for(const v of e.st.via)if(v.fn)v.fn(e);if(e.st&&e.st.via)e.vi=e.st.via.length;e.x=e.st?e.st.x:e.tx;e.y=e.st?e.st.y:e.ty;e.snap=false;if(e.pet){e.pet.x=e.st.pet.x;e.pet.y=e.st.pet.y}}
     const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy),sp=95*dt;

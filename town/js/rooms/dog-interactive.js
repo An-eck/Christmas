@@ -279,7 +279,10 @@ function sofaBounce(){const d=dxs();if(d.steal||ago('cb',.5)>=0)return;d.cb={t0:
   if(d.cbN>=3){d.cbN=0;d.steal={t0:T+.45};sp('sofa','Плюх! Подушка впала 🛋️',117,108,1.8)}else sp('sofa','Плюх! 🛋️',117,108,1.2)}
 // where the sofa's left back cushion is: null = not on the sofa, otherwise its bounce offset and opacity
 function cushOff(i){if(i!==0)return{dy:0,a:1};const d=dxs(),b=ago('cb',.5);
-  if(d.steal){const u=T-d.steal.t0;if(u>=0&&u<6.4)return null;if(u>=6.4&&u<7)return{dy:0,a:(u-6.4)/.6};if(u>=7)d.steal=null}
+  if(d.steal){const s=d.steal,u=T-s.t0;
+    if(s.ol){// Olya went after it: the cushion is back only when she puts it there (safety net after 25 s)
+      if(!s.back&&u>25)s.back=T;if(!s.back)return u>=0?null:{dy:0,a:1};const v=T-s.back;if(v<.35)return{dy:0,a:v/.35};if(!s.pup||s.pup.ph==='gone'||v>20)d.steal=null}
+    else{if(u>=0&&u<6.4)return null;if(u>=6.4&&u<7)return{dy:0,a:(u-6.4)/.6};if(u>=7)d.steal=null}}
   return{dy:b>=0?-Math.round(Math.sin(b/.5*Math.PI)*5):0,a:1}}
 function dxSofaBack(t){const x=98,y=148,c='#8a5a7a',cd='#6a3a5a',cl2='#a6789a';R(x,y-36,104,22,cd);
   for(let i=0;i<3;i++){const o=cushOff(i);if(!o)continue;S.globalAlpha=o.a;R(x+3+i*33,y-34+o.dy,32,18,c);R(x+3+i*33,y-34+o.dy,32,1,cl2);S.globalAlpha=1}
@@ -290,14 +293,15 @@ function thiefState(){const s=dxs().steal;if(!s)return null;const u=T-s.t0;if(u<
   const path=v=>v<.4?{x:lerp(THIEFP[0].x,THIEFP[1].x,v/.4),y:lerp(THIEFP[0].y,THIEFP[1].y,v/.4)}:{x:lerp(THIEFP[1].x,THIEFP[2].x,(v-.4)/.6),y:lerp(THIEFP[1].y,THIEFP[2].y,(v-.4)/.6)};
   if(u>=1.25&&!s.d1){s.d1=1;ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+1.4)}
   if(u>=3.8&&!s.d2){s.d2=1;ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+1.2)}
-  if(u>=2.55&&!s.said){s.said=1;const o=ent('Teresa');if(o){const [x,y]=boxTop(o);sp('olya','Ей, віддай подушку! 😅',x,y,2.4)}else sp('olya','Гав! 🐶',140,128,1.6)}
+  if(u>=2.55&&!s.said){s.said=1;const o=ent('Teresa');if(o){const [x,y]=boxTop(o);sp('olya','Ей, віддай подушку! 😅',x,y,2.4);if(typeof opStart==='function')opStart(s)}else sp('olya','Гав! 🐶',140,128,1.6)}
   if(u<.45){const v=u/.45;return{cush:{x:117,y:lerp(123,153,v*v),h:Math.round(lerp(18,7,v)),w:32}}}
   if(u<1.35)return{cush:{x:117,y:153,h:7,w:30}};
   if(u<2.55){const p=path((u-1.35)/1.2);return{cush:{x:117,y:153,h:7,w:30},dog:{x:p.x,y:p.y,dir:1,run:1}}}
   if(u<2.85)return{cush:{x:117,y:153,h:7,w:30},dog:{x:140,y:157,dir:-1,run:0}};
   const p=path(1-(u-2.85)/1.6),a=cl((Math.hypot(p.x-RDOOR.x,p.y-RDOOR.y))/12,0,1);return{dog:{x:p.x,y:p.y,dir:-1,run:1,a},cush:{x:p.x+17,y:p.y-3,h:6,w:22,a}}}
-function dxThiefKey(){const s=thiefState();return s?(s.dog?s.dog.y:157):-5}
-function dxThief(t){const s=thiefState();if(!s)return;const c=s.cush;
+function dxThiefKey(){const s=thiefState();if(s)return s.dog?s.dog.y:157;const st=dxs().steal;return st&&st.pup?st.pup.y:-5}
+// the guilty pup (olya-pillow.js) moves on its own here, even after Olya has gone back to the party
+function dxThief(t){const st=dxs().steal;if(st&&st.pup&&typeof opPupDraw==='function'){const dtp=Math.min(.05,Math.max(0,T-(st.pupT||T)));st.pupT=T;opPup(st.pup,dtp);opPupDraw(st,t)}const s=thiefState();if(!s)return;const c=s.cush;
   if(c){S.globalAlpha=c.a??1;R(c.x-c.w/2,c.y-c.h/2,c.w,c.h,'#8a5a7a');R(c.x-c.w/2,c.y-c.h/2,c.w,1,'#a6789a');R(c.x-c.w/2,c.y+c.h/2-1,c.w,1,'#6a3a5a');S.globalAlpha=1}
   if(s.dog){const g=s.dog;S.globalAlpha=g.a??1;spr(DOGF[g.run?Math.floor(t*12)%2:0],DOGPAL[0],Math.round(g.x)-11,Math.round(g.y)-14,2,g.dir<0);S.globalAlpha=1}}
 
