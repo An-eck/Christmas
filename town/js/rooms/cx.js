@@ -85,9 +85,10 @@ function tvSet(t){R(158,116,88,12,'#3a2618');R(158,116,88,1,'#8a6446');R(160,128
   depthBack(TVX-3,TVY-3,TVW+6,TVH+6,6,'#0a0a0e','#22222a');R(TVX-3,TVY-3,TVW+6,TVH+6,'#111116');R(TVX-3,TVY-3,TVW+6,1,'#33333d');R(200,TVY+TVH+3,6,3,'#111116');R(194,TVY+TVH+6,18,2,'#1a1a20');
   tvScreen(t);S.globalAlpha=.12;disc(202,96,40,'#9ab4ff');S.globalAlpha=1}
 /* ---------- the TV sofa, seen from behind (drawn in front of the people sitting on it) ---------- */
-function tvSofaBack(){const x0=150,x1=254;R(x0,150,x1-x0,16,'#2f6a62');R(x0,150,x1-x0,1,'#4a8a80');R(x0,165,x1-x0,2,'#1f4a44');for(let k=1;k<3;k++)R(x0+k*(x1-x0)/3,151,1,14,'#285a54');
+function tvSofaBack(){const x0=150,x1=254;cxSofaCushions();   // the cushions sit on the seat, the backrest hides their lower half
+  R(x0,150,x1-x0,16,'#2f6a62');R(x0,150,x1-x0,1,'#4a8a80');R(x0,165,x1-x0,2,'#1f4a44');for(let k=1;k<3;k++)R(x0+k*(x1-x0)/3,151,1,14,'#285a54');
   R(x0-8,156,9,14,'#285a54');R(x1-1,156,9,14,'#285a54');R(x0-8,156,9,1,'#3f7a70');R(x1-1,156,9,1,'#3f7a70');R(x0-6,170,3,2,'#111');R(x1+3,170,3,2,'#111');
-  const pp=cxPillow();if(!pp.hide){R(x0+6,148+pp.dy,12,6,'#c86b8a');for(let y=149;y<154;y+=2)R(x0+6,y+pp.dy,12,1,'#e9dcc3')}}
+}
 /* ---------- Ashley's paint-by-numbers ---------- */
 function pbnRegion(cx,cy){const d=Math.hypot(cx-22,cy-4);if(d<2.6)return 7;
   const m=Math.max(7-Math.abs(cx-8)*.9,6-Math.abs(cx-18)*.8);if(cy<10&&cy>=10-m)return cy<10-m+2?3:2;if(cy<10)return 1;

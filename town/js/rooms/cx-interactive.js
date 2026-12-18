@@ -79,11 +79,6 @@ function cxBobertDraw(e,t){const a=e.a,x=CAN.x,top=CAN.top;
     person(a,x,top+1-j,0,k>1,2,k%2?'give':'tap',t);
     for(let i=0;i<4;i++){const ph=(t*.7+i/4)%1;S.globalAlpha=1-ph;const nx=x+Math.sin(ph*6+i)*10,ny=top-30-ph*24;R(nx,ny,2,2,['#ff8cc4','#7bdff2','#ffd166','#9ad14f'][i]);R(nx+2,ny-5,1,6,['#ff8cc4','#7bdff2','#ffd166','#9ad14f'][i])}S.globalAlpha=1;
     return true}
-  const su=cxAgo('solo',7);if(su>=0){personFront(a,x,top,t,null);
-    const sx=x+4,sy=top-6,st=Math.floor(t*8)%2;cxLine(sx-2,sy-2,x-11,top-16,'#5a3a22',2);R(x-13,top-18,3,3,'#3a2618');disc(sx,sy,4,'#8a4010');disc(sx,sy,3,'#c8641a');disc(sx,sy,1,'#2a1a10');
-    R(sx+3,sy-3+st,2,2,a.skin);
-    for(let i=0;i<4;i++){const ph=(t*.8+i/4)%1;S.globalAlpha=1-ph;const nx=x+10+Math.sin(ph*7+i)*5,ny=top-22-ph*26;R(nx,ny,2,2,'#ffd166');R(nx+2,ny-5,1,6,'#ffd166');S.globalAlpha=1}
-    return true}
   return false}
 
 /* ---------- 2. TV: next scene / power off with a CRT collapse, Taylor turns round ---------- */
@@ -149,22 +144,35 @@ function plankFig(a,t,ox,oy){const G=138,sh=Math.sin(t*9)*.3,L=(x0,y0,x1,y1,c,w)
 
 /* ---------- 9. HOT WHEELS: one car drives out and back / a race on an orange track ---------- */
 const carsHit=(x,y)=>{const xx=Math.min(x,372);return x>=318&&x<=378&&y>=wy(xx,.22)&&y<=wy(xx,.76)};
-function carRun(){const d=cxs();if(cxAgo('car',4.8)>=0)return;const k=Math.floor(Math.random()*5);d.car={t0:T,r:3,k,col:CAR_COL[(3*5+k)%CAR_COL.length]};cxsnd.vroom()}
-const cxCarHidden=(r,k)=>{const c=cxs().car;return cxAgo('car',4.8)>=0&&c.r===r&&c.k===k};
-// shelf → floor → crashes into the yellow pouf → back to the shelf
-function carPos(u,c){const x0=325+c.k*9.5+3,sx=x0+sideOff(x0,6),sy=wy(x0,.73)-2,fx=sx-8,fy=172,px=198,py=204;
-  if(u<.5){const v=u/.5;return{x:lerp(sx,fx,v),y:lerp(sy,fy,v)-Math.sin(v*Math.PI)*8,dir:-1,s:1+v*.4}}
-  if(u<2){const v=ez((u-.5)/1.5);return{x:lerp(fx,px,v),y:lerp(fy,py,v),dir:-1,s:1.4+v*.6}}
-  if(u<2.6){const v=(u-2)/.6;return{x:px+Math.sin(v*Math.PI)*4,y:py-Math.sin(v*Math.PI)*3,dir:-1,s:2}}
-  if(u<4.2){const v=ez((u-2.6)/1.6);return{x:lerp(px,fx,v),y:lerp(py,fy,v),dir:1,s:2-v*.6}}
-  const v=(u-4.2)/.6;return{x:lerp(fx,sx,v),y:lerp(fy,sy,v)-Math.sin(v*Math.PI)*8,dir:1,s:1.4-v*.4}}
-function cxCarY(){const u=cxAgo('car',4.8);return u<0?-1:carPos(u,cxs().car).y}
+const CARLEN=6.2;
+function carRun(){const d=cxs();if(cxAgo('car',CARLEN)>=0)return;const k=Math.floor(Math.random()*3);d.car={t0:T,r:3,k,col:CAR_COL[(3*5+k)%CAR_COL.length]};
+  setTimeout(()=>{if(cxHere())cxsnd.vroom()},500)}
+const cxCarHidden=(r,k)=>{const c=cxs().car;return cxAgo('car',CARLEN)>=0&&c.r===r&&c.k===k};
+const easeIn=v=>v*v*v,easeOut=v=>1-(1-v)**3;
+// 0–.55 rolls off the shelf and bounces on the floor; .55–2.2 speeds up towards the yellow pouf; 2.2 crash: bounces back, wobbles;
+// 2.9–3.3 turns round; 3.3–4.9 drives back along the floor; 4.9–5.7 jumps in an arc back onto its shelf (a little bounce on landing)
+// a point at fraction v of the way along a polyline (by length)
+function alongPath(P,v){let L=0;const seg=[];for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(l);L+=l}
+  let d=cl(v,0,1)*L;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const k=seg[i]?Math.min(1,d/seg[i]):0;return[lerp(P[i][0],P[i+1][0],k),lerp(P[i][1],P[i+1][1],k)]}d-=seg[i]}}
+function carPos(u,c){const x0=325+c.k*9.5+3,sx=x0+sideOff(x0,6),sy=wy(x0,.73)-2,fx=sx-10,fy=178,px=199,py=205,
+    P=[[fx,fy],[318,207],[px,py]],back=[[px+9,py],[318,207],[fx,fy]];   // round the front of the big can, not behind it
+  if(u<.55){const v=u/.55;return{x:lerp(sx,fx,v),y:lerp(sy,fy,v*v)-Math.sin(v*Math.PI)*5+(v>.85?-Math.sin((v-.85)/.15*Math.PI)*2:0),dir:-1,s:1+v*.4}}
+  if(u<2.2){const v=easeIn((u-.55)/1.65),[x,y]=alongPath(P,v);return{x,y,dir:-1,s:1.4+v*.6,fast:v>.25}}
+  if(u<2.9){const v=(u-2.2)/.7;return{x:px+easeOut(v)*9,y:py-Math.sin(v*Math.PI)*4,dir:-1,s:2,tilt:1-v}}
+  if(u<3.3){const v=(u-2.9)/.4;return{x:px+9,y:py,dir:v<.5?-1:1,s:2}}
+  if(u<4.9){const v=ez((u-3.3)/1.6),[x,y]=alongPath(back,v);return{x,y,dir:1,s:2-v*.6}}
+  const v=Math.min(1,(u-4.9)/.7);return{x:lerp(fx,sx,v),y:lerp(fy,sy,v)-Math.sin(v*Math.PI)*16,dir:1,s:1.4-v*.4,jump:1}}
+function cxCarY(){const u=cxAgo('car',CARLEN);return u<0?-1:carPos(u,cxs().car).y}
 function drawCar(x,y,col,dir,s){const P=(dx,dy,w,h,c)=>R(Math.round(x+(dir<0?-dx-w:dx)*s),Math.round(y+dy*s),Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)),c);
   P(-3,-3,7,2,col);P(-1,-4,3,1,col);P(0,-4,2,1,'#bfe6ff');P(-3,-1,2,1,'#111111');P(2,-1,2,1,'#111111');P(3,-3,1,1,'#fff6c2')}
-function cxCarDraw(){const u=cxAgo('car',4.8);if(u<0)return;const c=cxs().car,p=carPos(u,c);
-  if(u>=2&&!c.hit){c.hit=1;cxs().pouf1={t0:T};dsnd.slap();cxSp('car','Бам! 💥',198,178,1.2)}
-  if(u>.5&&u<4.2){S.globalAlpha=.3;R(Math.round(p.x)-4*p.s,Math.round(p.y),8*p.s,1,'#000');S.globalAlpha=1}
-  drawCar(p.x,p.y,c.col,p.dir,p.s);if(u>2&&u<2.6)for(let i=0;i<3;i++)Rh(p.x-6+i*3,p.y-10-Math.sin((u-2)*8+i)*2,1,1,'#ffd166')}
+function cxCarDraw(){const u=cxAgo('car',CARLEN);if(u<0)return;const c=cxs().car,p=carPos(u,c);
+  if(u>=2.2&&!c.hit){c.hit=1;cxs().pouf1={t0:T};dsnd.slap();cxSp('car','Бам! 💥',198,178,1.2)}
+  if(u>=4.9&&!c.jmp){c.jmp=1;cxsnd.boing()}
+  if(u>.55&&u<4.9){S.globalAlpha=.3;R(Math.round(p.x-4*p.s),Math.round(p.y),Math.round(8*p.s),1,'#000');S.globalAlpha=1}
+  if(p.fast){S.globalAlpha=.5;for(let i=0;i<3;i++)Rh(p.x+6+i*4,p.y-3-i*1.5,3,.5,'#ffffff');S.globalAlpha=1}   // speed lines
+  drawCar(p.x,p.y-(p.tilt?Math.round(Math.sin(u*30)*p.tilt):0),c.col,p.dir,p.s);
+  if(u>2.2&&u<2.9){const v=(u-2.2)/.7;S.globalAlpha=1-v;for(let i=0;i<5;i++)disc(Math.round(197-v*8*Math.cos(i)),Math.round(202-v*6*Math.abs(Math.sin(i*1.7))),1,'#d8cdb4');S.globalAlpha=1;
+    for(let i=0;i<3;i++)Rh(p.x-6+i*3,p.y-12-Math.sin(u*8+i)*2,1,1,'#ffd166')}}
 // the race: an orange track unrolls round the green sofa (along the rug's edge), two cars do two laps, the winner gets a flag
 const RC={x:202,y:162,rx:78,ry:21},RACELEN=10.5;
 function raceStart(){const d=cxs();if(cxAgo('race',RACELEN)>=0)return;const a=Math.floor(Math.random()*5);d.race={t0:T,c:[CAR_COL[a],CAR_COL[(a+2)%5+5]],win:Math.random()<.5?0:1};
@@ -303,16 +311,43 @@ function cxPlant(t){const f=cxf(),x=PLX,y=PLY,du=cxAgo('dance',6),dn=du>=0&&cxMu
   const wu=cxAgo('water',1.6);if(wu>=0){const cx=x+10,cy=y-38;R(cx,cy,9,6,'#7bdff2');R(cx,cy,9,1,'#bfe6ff');R(cx-5,cy+1,5,1,'#7bdff2');R(cx-6,cy+1,1,2,'#5ab8d8');R(cx+9,cy+1,2,4,'#5ab8d8');
     if(wu>.3)for(let i=0;i<6;i++){const p=(wu*2+i/6)%1;Rh(cx-6-i%3,cy+3+p*14,.5,1,'#bfe6ff')}}}
 
-/* ---------- 17. sofa: the cushion hops / a pillow fight ---------- */
-function pillowToss(){if(cxAgo('pf',5)>=0||cxAgo('ptoss',.9)>=0)return;cxs().ptoss={t0:T};cxsnd.boing()}
-function cxPillow(){if(cxAgo('pf',5)>=0)return{hide:true};const u=cxAgo('ptoss',.9);return{dy:u<0?0:-Math.round(Math.sin(u/.9*Math.PI)*16)}}
-function pillowFight(){const d=cxs();if(cxAgo('pf',5)>=0)return;const S2=ROOM.list.filter(e=>!e.out&&e.seated&&e.seat&&e.seat.back).sort((p,q)=>p.seat.x-q.seat.x);
+/* ---------- 17. sofa: two cushions on the seat (their tops show above the back) / a pillow fight: the two get up, take a cushion each and fight ---------- */
+const CUSH=[{x:162,c:'#c86b8a',cd:'#9a4a68',cl:'#e898b4'},{x:242,c:'#3a8ad0',cd:'#28609a',cl:'#7ab8ee'}];
+// a puffy square cushion, 12×10: rounded corners, darker piping, a highlight and a tuft in the middle
+function drawCushion(x,y,q,tilt=0){x=Math.round(x);y=Math.round(y);const rows=[[2,8],[1,10],[0,12],[0,12],[0,12],[0,12],[0,12],[0,12],[1,10],[2,8]];
+  rows.forEach(([o,w],r)=>{const dx=Math.round(tilt*(r-5)/5);R(x+o+dx,y+r,w,1,r===0||r===9?q.cd:q.c);R(x+o+dx,y+r,1,1,q.cd);R(x+o+w-1+dx,y+r,1,1,q.cd)});
+  R(x+2,y+1,5,1,q.cl);R(x+1,y+2,2,2,q.cl);R(x+5,y+4,2,2,q.cd);Rh(x+5.5,y+4.5,1,1,q.cl);R(x+3,y+7,6,1,shade(q.c,-.12))}
+function pillowToss(){if(cxs().pfight||cxAgo('ptoss',.9)>=0)return;cxs().ptoss={t0:T,i:Math.random()<.5?0:1};cxsnd.boing()}
+// drawn by tvSofaBack before the backrest, so only their tops show (unless someone has taken them)
+function cxSofaCushions(){const d=cxs(),u=cxAgo('ptoss',.9);CUSH.forEach((q,i)=>{if(d.pfight&&d.pfight.held[i])return;const dy=u>=0&&d.ptoss.i===i?-Math.round(Math.sin(u/.9*Math.PI)*16):0;drawCushion(q.x-6,142+dy,q,u>=0&&d.ptoss.i===i?Math.round(Math.sin(u*14)*2):0)})}
+function pillowFight(){const d=cxs();if(d.pfight)return;const S2=ROOM.list.filter(e=>!e.out&&e.seated&&e.seat&&e.seat.back&&!e.ovr).sort((p,q)=>p.seat.x-q.seat.x);
   if(S2.length<2){cxSp('sofa',S2.length?'Нема з ким битися подушками 🙃':'На дивані нікого 🛋️',202,140,2);return}
-  const A=S2.find(e=>e.a.name==='Taylor')||S2[0],B=S2.find(e=>e!==A);d.pf={t0:T,A,B,hits:0};cxsnd.boing()}
-function cxPillowFly(){const u=cxAgo('pf',5);if(u<0)return;const d=cxs().pf;if(!d.A.seat||!d.B.seat||d.A.out||d.B.out){cxs().pf=null;return}const ex=e=>e.seat.x,ey=e=>e.seat.sy-20;
-  const leg=Math.floor(u),v=u%1,from=leg%2?d.B:d.A,to=leg%2?d.A:d.B,x=lerp(ex(from),ex(to),v),y=lerp(ey(from),ey(to),v)-Math.sin(v*Math.PI)*12;
-  if(leg>d.hits){d.hits=leg;cxSp('pf'+(leg%2),cxPick(['Ха-ха! 😂','Тримай! 🛋️','Ой! 😆']),ex(from),ey(from)-16,.9);noise(.08,.15,'lowpass',500,1)}
-  R(Math.round(x)-6,Math.round(y)-3,12,6,'#c86b8a');for(let k=-2;k<3;k+=2)R(Math.round(x)-6,Math.round(y)+k,12,1,'#e9dcc3')}
+  const A=S2.find(e=>e.a.name==='Taylor')||S2[0],B=S2.find(e=>e!==A),L=A.seat.x<B.seat.x?A:B,Rr=L===A?B:A;
+  d.pfight={ph:'up',t:T,held:[0,0],L,R:Rr};
+  [[L,0,-1],[Rr,1,1]].forEach(([e,i,side])=>{e.pf={i,side,step:0};e.ovr=cxFightStep;e.ovrDraw=cxFightDraw;e.x=e.seat.x;e.y=e.seat.key+3});cxsnd.boing()}
+// route: stand up behind the sofa → round its end → onto the rug in front of it, facing each other
+function pfRoute(e){const side=e.pf.side,end=side<0?136:270,spot=side<0?{x:186,y:184}:{x:220,y:184},pick={x:CUSH[e.pf.i].x,y:147};return[pick,{x:end,y:148},{x:end,y:178},spot]}
+function cxFightStep(e,dt){const d=cxs().pfight;if(!d){e.ovr=null;e.ovrDraw=null;e.pf=null;return}
+  const rt=pfRoute(e);
+  if(d.ph==='up'||d.ph==='walk'){if(e.pf.step<rt.length){if(hkWalk(e,rt[e.pf.step],dt,55)){if(e.pf.step===0){d.held[e.pf.i]=1;sfx.pop()}e.pf.step++}}else{e.hmov=false;e.dir=-e.pf.side;e.pf.ready=1}
+    if(d.L.pf&&d.R.pf&&d.L.pf.ready&&d.R.pf.ready&&d.ph!=='fight'){d.ph='fight';d.t=T;d.hits=0}return}
+  if(d.ph==='fight'){e.hmov=false;e.dir=-e.pf.side;return}
+  if(d.ph==='back'){if(e.pf.step>=0){const p=e.pf.step===0?{x:e.seat.x,y:147}:rt[e.pf.step-1];if(hkWalk(e,p,dt,55)){if(e.pf.step===1)d.held[e.pf.i]=0;e.pf.step--}}
+    else{e.ovr=null;e.ovrDraw=null;e.pf=null;e.hmov=false}}}
+function pfTick(){const d=cxs().pfight;if(!d)return;const alive=[d.L,d.R].every(e=>!e.out&&e.pf);
+  if(!alive){for(const e of [d.L,d.R]){if(e.pf){e.ovr=null;e.ovrDraw=null;e.pf=null}}cxs().pfight=null;return}
+  if(d.ph==='fight'){const u=T-d.t,beat=Math.floor(u/.7);if(beat>d.hits){d.hits=beat;const who=beat%2?d.R:d.L,vic=who===d.L?d.R:d.L;noise(.08,.15,'lowpass',500,1);
+      d.feath={t0:T,x:(d.L.x+d.R.x)/2,y:d.L.y-22};if(beat%3===1)cxSp('pf-'+vic.a.name,cxPick(['Ой! 😆','Ха-ха! 😂','Тримай! 🛋️','Ну все, тримайся! 😤']),vic.x,vic.y-46,1)}
+    if(u>6){d.ph='back';d.L.pf.step=3;d.R.pf.step=3;cxSp('pf-end','Нічия! 🤝',(d.L.x+d.R.x)/2,d.L.y-52,1.6)}}
+  if(d.ph==='back'&&[d.L,d.R].every(e=>!e.pf))cxs().pfight=null}
+function cxFightDraw(e,t){const d=cxs().pfight,x=Math.round(e.x),y=Math.round(e.y),dir=e.dir||1,q=CUSH[e.pf?e.pf.i:0],held=d&&e.pf&&d.held[e.pf.i];
+  if(d&&d.ph==='fight'&&e.pf){const u=T-d.t,ph=(u%.7)/.7,mine=(Math.floor(u/.7)%2)===(e===d.L?0:1);
+    if(mine){const up=ph<.55,lean=up?0:Math.round((ph-.55)/.45*3)*dir;person(e.a,x+lean,y,0,dir<0,2,up?'scold':'give',t);
+      if(up)drawCushion(x-6+lean-dir*2,y-44,q,0);else drawCushion(x+dir*9-6+lean,y-26,q,dir*2)}
+    else{const hit=ph>.6,back=hit?-Math.round(Math.sin((ph-.6)/.4*Math.PI)*3)*dir:0;person(e.a,x+back,y,0,dir<0,2,hit?'duck':'give',t);drawCushion(x+dir*7-6+back,y-24,q,0)}
+    const fu=d.feath?T-d.feath.t0:9;if(fu<.8)for(let i=0;i<6;i++){S.globalAlpha=1-fu/.8;Rh(d.feath.x+Math.cos(i*1.1)*fu*14,d.feath.y+Math.sin(i*1.7)*fu*8+fu*fu*12,1,.5,'#ffffff');S.globalAlpha=1}
+    return}
+  person(e.a,x,y,e.hmov?Math.floor(t*10+e.a.ph)%2:0,dir<0,2,e.hmov?'walk':'idle',t);if(held)drawCushion(x+dir*5-6,y-24,q,0)}
 
 /* ---------- 18. poufs: one hops and rolls aside / 27. musical chairs ---------- */
 const POUFS=[{x:140,y:208,c:'#6fdc8c',cd:'#2f8a5a'},{x:186,y:208,c:'#f0c64a',cd:'#b8862a'},{x:262,y:188,c:'#ff8cc4',cd:'#c8507e'}];
@@ -354,6 +389,8 @@ function newCanvas(){const f=cxf();if(cxAgo('show',SHOW_LEN)>=0)return;f.pbn=(f.
 // while she rushes, the regions fill up fast; afterwards the painting is finished
 function cxPbnOverride(){const u=cxAgo('show',SHOW_LEN);if(u<0)return null;const d=cxs().show,n=PBN_ORDER.length,p=Math.min(n,d.from+(n-d.from)*cl(u/SHOW_RUSH,0,1)),k=Math.floor(p);
   return{done:Math.min(k,n),cur:PBN_ORDER[Math.min(k,n-1)],frac:p-k,fin:k>=n,fast:true}}
+// clicks on people in CX: Ashley — 1 click: a phrase, 2 clicks: she finishes and shows her painting
+function cxPersonClick(en){if(en.a.name!=='Ashley')return false;cxTap('ash-p',()=>{en.waveT=T;sfx.hello();const b=en.box;say(phraseFor(en.a),(b[0]+b[2])/2,b[1]-3)},ashShow);return true}
 const cxCanvasLifted=()=>cxAgo('show',SHOW_LEN)>=SHOW_RUSH;
 function showTick(){const d=cxs().show;if(!d)return;const u=T-d.t0;
   if(u>=SHOW_RUSH+.45&&!d.said){d.said=1;sfx.chime();speak('ashley','Та-дам! 🎨',ASH.x+2,ASH.y-86,2.4)}
@@ -456,12 +493,31 @@ function cxSockFly(){const u=cxAgo('sock',2.6);if(u<0)return;const d=cxs().sock,
 
 /* ---------- 25. guitar on a floor stand next to the speaker: a chord / Misha plays a solo ---------- */
 const GTX=244,GTB=150;
-function strum(){cxs().strum={t0:T};[196,247,294,392,494,587].forEach((f,i)=>cxsnd.pluck(f,i*.03))}
-function guitarSolo(){if(cxAgo('solo',7)>=0)return;if(!cxAtHome('Bobert')){strum();cxSp('gt','Міші немає — соло не буде 🎸',GTX,100,1.8);return}
-  cxs().solo={t0:T};const N=[392,440,523,587,659,784,659,587,523,440,523,784,880,784,659,523];N.forEach((f,i)=>cxsnd.pluck(f,i*.32+.4,.08));speak('yapi','Соло! 🎸',CAN.x,CAN.top-36,1.8)}
+function strum(){if(cxGtHeld())return;cxs().strum={t0:T};[196,247,294,392,494,587].forEach((f,i)=>cxsnd.pluck(f,i*.03))}
+// 2 clicks: Misha gets off his can, walks to the stand, takes the guitar, plays a solo standing on the rug, puts it back and returns
+const GTSPOT={x:251,y:151},GTPLAY={x:274,y:176},GTLEN=7;
+function guitarSolo(){const e=cxAtHome('Bobert');if(cxs().gt){return}if(!e){strum();cxSp('gt','Міші немає — соло не буде 🎸',GTX,100,1.8);return}
+  cxs().gt={ph:'go'};e.ovr=cxGtStep;e.ovrDraw=cxGtDraw;e.x=CAN.x-12;e.y=CAN.base+3;speak('yapi','Зараз зіграю! 🎸',CAN.x,CAN.top-34,1.6)}
+const cxGtHeld=()=>{const g=cxs().gt;return!!(g&&g.held)};
+function cxGtStep(e,dt){const g=cxs().gt;if(!g){e.ovr=null;e.ovrDraw=null;e.stT=null;return}
+  if(g.ph==='go'){if(hkWalk(e,GTSPOT,dt,55)){g.ph='take';g.t=T;e.dir=-1}return}
+  if(g.ph==='take'){e.hmov=false;if(T-g.t>.5&&!g.held){g.held=1;cxsnd.pluck(196,0,.05)}if(T-g.t>.8)g.ph='walk';return}
+  if(g.ph==='walk'){if(hkWalk(e,GTPLAY,dt,45)){g.ph='play';g.t=T;e.dir=-1;const N=[392,440,523,587,659,784,659,587,523,440,523,784,880,784,659,523,587,659,784,1047];N.forEach((f,i)=>cxsnd.pluck(f,i*.32+.2,.08));speak('yapi','Соло! 🎸',e.x,e.y-46,1.8)}return}
+  if(g.ph==='play'){e.hmov=false;if(T-g.t>GTLEN)g.ph='ret';return}
+  if(g.ph==='ret'){if(hkWalk(e,GTSPOT,dt,50)){g.ph='put';g.t=T;e.dir=-1}return}
+  if(g.ph==='put'){e.hmov=false;if(T-g.t>.4&&g.held){g.held=0;sfx.click()}if(T-g.t>.7)g.ph='home';return}
+  if(g.ph==='home'&&hkWalk(e,{x:e.st.x,y:e.st.y},dt,55)){e.ovr=null;e.ovrDraw=null;e.hmov=false;e.stT=null;cxs().gt=null}}
+// the guitar in Misha's hands, side view: body at his hands, the neck pointing forward and up
+function gtInHands(x,y,dir,t,play){const bx=x+dir*4,by=y-11;cxLine(bx+dir*2,by-2,x+dir*16,y-19,'#5a3a22',2);R(Math.round(x+dir*16)-1,y-21,3,3,'#3a2618');
+  disc(bx,by,4,'#8a4010');disc(bx,by,3,'#c8641a');disc(bx+dir*1,by-1,1,'#2a1a10');
+  if(play){const k=Math.floor(t*8)%2;R(bx-1,by-1+k,2,2,'#e8b08a');for(let i=0;i<4;i++){const ph=(t*.8+i/4)%1;S.globalAlpha=1-ph;const nx=x+dir*6+Math.sin(ph*7+i)*5,ny=y-30-ph*24;R(nx,ny,2,2,'#ffd166');R(nx+2,ny-5,1,6,'#ffd166');S.globalAlpha=1}}}
+function cxGtDraw(e,t){const g=cxs().gt,x=Math.round(e.x),y=Math.round(e.y),dir=e.dir||1,walk=e.hmov;
+  if(g&&g.held&&!walk&&g.ph==='play'){const bob=Math.round(Math.abs(Math.sin(t*4)));person(e.a,x,y-bob,0,dir<0,2,'give',t);gtInHands(x,y-bob,dir,t,true);return}
+  person(e.a,x,y,walk?Math.floor(t*10+e.a.ph)%2:0,dir<0,2,walk?'walk':(g&&(g.ph==='take'||g.ph==='put')?'give':'idle'),t);
+  if(g&&g.held)gtInHands(x,y,dir,t,false)}
 function cxGuitar(t){const x=GTX,b=GTB;S.globalAlpha=.3;R(x-6,b-1,13,2,'#000');S.globalAlpha=1;
   cxLine(x,b-8,x-4,b-1,'#2a2a33');cxLine(x,b-8,x+4,b-1,'#2a2a33');R(x,b-20,1,12,'#2a2a33');R(x-3,b-9,7,1,'#3a3a44');   // the stand
-  if(cxAgo('solo',7)>=0)return;const su=cxAgo('strum',1.4),vib=su>=0?1-su/1.4:0;
+  if(cxGtHeld())return;const su=cxAgo('strum',1.4),vib=su>=0?1-su/1.4:0;
   R(x-2,b-44,4,4,'#3a2618');R(x-1,b-40,2,19,'#5a3a22');disc(x,b-11,5,'#8a4010');disc(x,b-11,4,'#c8641a');disc(x,b-18,4,'#8a4010');disc(x,b-18,3,'#c8641a');
   disc(x,b-14,1,'#2a1a10');R(x-2,b-8,4,1,'#3a2618');for(let k=-1;k<=1;k++){const off=vib?Math.sin(t*60+k)*vib*.6:0;Rh(x+k*.5+off,b-40,.5,32,'#e9e0cc')}}
 
@@ -521,9 +577,9 @@ function cxLights(L){const m=(FR.X0+FR.X1)/2;{const m=(FR.X0+FR.X1)/2;L.push([Ma
 
 /* ---------- every frame (from cxFG): scene controllers, shake reset, overlays ---------- */
 function cxFG(h,t){const d=cxs();if(d.shk){S.translate(-d.shk[0],-d.shk[1]);d.shk=null}
-  mcTick();lisaTick();showTick();
+  mcTick();lisaTick();showTick();pfTick();
   if(cxLana()&&d.lanaT!==VN.t0){d.lanaT=VN.t0;setTimeout(()=>{if(cxHere()&&cxLana())cxSay('Ashley','Summertime sadness… але взимку ❄️',3)},2200)}
-  cxLanaFilter(t);cxNeonMood(t);cxDisco(t);cxPillowFly();cxSockFly();cxBraceletFly(t)}
+  cxLanaFilter(t);cxNeonMood(t);cxDisco(t);cxSockFly();cxBraceletFly(t)}
 // called at the very start of cxBG: shakes the whole room during BASS BOOST / the party
 function cxShakeStart(t){const sh=cxShake(t);if(sh){S.translate(sh[0],sh[1]);cxs().shk=sh}}
 

@@ -38,6 +38,6 @@ function petAt(x,y){if(!ROOM)return null;for(const e of ROOM.list)if(e.pet&&e.pe
 function roomClick(x,y){const D=cur&&ROOMDEF[cur.id];
   const pr=preHit(x,y);if(pr){pr.on(x,y);return true}
   const pe=petAt(x,y);if(pe){if(D&&D.petClick&&D.petClick(pe))return true;pe.pet.jumpT=T;pe.catchT=T;sfx.bark();return true}
-  const en=entryAt(x,y);if(en){en.waveT=T;sfx.hello();const b=en.box;say(phraseFor(en.a),(b[0]+b[2])/2,b[1]-3);return true}
+  const en=entryAt(x,y);if(en){if(D&&D.personClick&&D.personClick(en))return true;en.waveT=T;sfx.hello();const b=en.box;say(phraseFor(en.a),(b[0]+b[2])/2,b[1]-3);return true}
   const h=roomHit(x,y);if(!h)return!!(D&&D.miss&&D.miss(x,y));if(h.gift!=null)openGift(h.g[0],h.g[1],h.gift);else h.obj.on(x,y);return true}
 const roomCursor=(x,y)=>{if(preHit(x,y)||petAt(x,y)||entryAt(x,y))return true;const h=roomHit(x,y);return!!(h&&!(h.obj&&h.obj.quiet))};

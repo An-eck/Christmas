@@ -7,7 +7,7 @@ const LIGHTS={
   def:t=>[[252,112,36,'#ffb347',.6+.1*Math.sin(t*9)],[300,118,24,'#ffcf6a',.5]]};
 const ROOMDEF={
   dog:{bg:dogBG,furn:DOGFURN,seats:DOGSEATS,stand:[150,250,192],lights:LIGHTS.dog,clicks:DOGCLICKS,pre:DOGPRE,petClick:dogPetClick,miss:dogMiss,fg:dogFG},
-  qc:{bg:cxBG,furn:CXFURN,seats:CXSEATS,stand:[130,260,192],lights:LIGHTS.qc,clicks:CXCLICKS,fg:cxFG,treeClick:cxTreeClick,nod:cxNod,turned:cxTurned},
+  qc:{bg:cxBG,furn:CXFURN,seats:CXSEATS,stand:[130,260,192],lights:LIGHTS.qc,clicks:CXCLICKS,fg:cxFG,treeClick:cxTreeClick,nod:cxNod,turned:cxTurned,personClick:cxPersonClick},
   gs:{bg:gsBG,furn:GSFURN,seats:stdSeats(),stand:[130,260,192],lights:HOUSE_LIGHTS.gs,clicks:HOUSE_CLICKS.gs},
   ai:{bg:aiBG,furn:AIFURN,seats:stdSeats(),stand:[130,260,192],lights:HOUSE_LIGHTS.ai,clicks:HOUSE_CLICKS.ai},
   rep:{bg:repBG,furn:REPFURN,seats:stdSeats(),stand:[130,260,192],lights:HOUSE_LIGHTS.rep,clicks:HOUSE_CLICKS.rep},
