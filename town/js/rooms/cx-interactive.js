@@ -47,6 +47,26 @@ const cxsnd={
     o.frequency.exponentialRampToValueAtTime(520,t0+.15);o.frequency.exponentialRampToValueAtTime(240,t0+.35);env(g,t0,.01,.15,.35);o.connect(g);g.connect(SND.master);o.start(t0);o.stop(t0+.45)},
   buzz(){tone(120,.25,'sawtooth',.04);noise(.2,.05,'bandpass',3000,2)}};
 
+/* ---------- walking round the green sofa: nobody walks through it any more ----------
+   The sofa (with its arms) takes SOFA; behind it, between the sofa and the TV stand, runs a corridor at y=CORR.
+   The back seats are reached only from that corridor, so people go round an end of the sofa (x 136 or 268) and sit down from behind;
+   getting up, they first step back into the corridor. Any other walk that would cross the sofa goes round its nearer end. */
+const SOFA=[140,150,264,172],CORR=147;
+const inSofa=(x,y)=>x>SOFA[0]&&x<SOFA[2]&&y>SOFA[1]&&y<SOFA[3];
+function sofaCross(x0,y0,x1,y1){for(let i=1;i<24;i++){const v=i/24;if(inSofa(lerp(x0,x1,v),lerp(y0,y1,v)))return true}return false}
+function cxRoute(e,tx,ty){const x=e.x,y=e.y,end=xx=>xx<202?136:268,near=(a,b)=>Math.abs(a-b)<1.2,inCorr=y<=SOFA[1]+.5;
+  if(inSofa(tx,ty)){                                      // going to a seat on the sofa
+    if(inSofa(x,y)&&near(x,tx))return{x:tx,y:ty};
+    if(inCorr)return near(x,tx)?{x:tx,y:ty}:{x:tx,y:CORR};
+    if(inSofa(x,y))return{x,y:CORR};
+    if(x>SOFA[0]-1&&x<SOFA[2]+1)return{x:end(x),y:Math.max(y,176)};
+    return{x:end(x),y:CORR}}
+  if(inSofa(x,y))return{x,y:CORR};                        // getting up: back into the corridor first
+  if(!sofaCross(x,y,tx,ty))return{x:tx,y:ty};
+  const ex=end((x+tx)/2);
+  if(inCorr)return{x:ex,y:CORR};
+  return{x:ex,y:y>=SOFA[3]?y:Math.max(y,176)}}
+
 /* ---------- people: nodding, jumping and turning round (hooks from gathering.js) ---------- */
 function cxNod(e,t){
   if(cxParty()>=0)return-Math.round(Math.abs(Math.sin(t*6+e.a.ph*3))*3);
@@ -144,55 +164,76 @@ function plankFig(a,t,ox,oy){const G=138,sh=Math.sin(t*9)*.3,L=(x0,y0,x1,y1,c,w)
 
 /* ---------- 9. HOT WHEELS: one car drives out and back / a race on an orange track ---------- */
 const carsHit=(x,y)=>{const xx=Math.min(x,372);return x>=318&&x<=378&&y>=wy(xx,.22)&&y<=wy(xx,.76)};
-const CARLEN=6.2;
-function carRun(){const d=cxs();if(cxAgo('car',CARLEN)>=0)return;const k=Math.floor(Math.random()*3);d.car={t0:T,r:3,k,col:CAR_COL[(3*5+k)%CAR_COL.length]};
-  setTimeout(()=>{if(cxHere())cxsnd.vroom()},500)}
-const cxCarHidden=(r,k)=>{const c=cxs().car;return cxAgo('car',CARLEN)>=0&&c.r===r&&c.k===k};
-const easeIn=v=>v*v*v,easeOut=v=>1-(1-v)**3;
-// 0–.55 rolls off the shelf and bounces on the floor; .55–2.2 speeds up towards the yellow pouf; 2.2 crash: bounces back, wobbles;
-// 2.9–3.3 turns round; 3.3–4.9 drives back along the floor; 4.9–5.7 jumps in an arc back onto its shelf (a little bounce on landing)
+/* ramps (slides) from the bottom HOT WHEELS shelf: the cars never fly — they roll down a ramp and drive back up it */
+const shelfCar=k=>{const x0=325+k*9.5+3;return{x:x0+sideOff(x0,6),y:wy(x0,.73)-2}};
+const bez=(a,c,b,t)=>({x:(1-t)*(1-t)*a.x+2*(1-t)*t*c.x+t*t*b.x,y:(1-t)*(1-t)*a.y+2*(1-t)*t*c.y+t*t*b.y});
+// an orange slide along a curve, unrolled from the top down to fraction k; posts hold it up
+function drawRamp(a,c,b,k,floorY){if(k<=0)return;const N=60;
+  for(const tp of [.35,.7]){if(tp>k)continue;const p=bez(a,c,b,tp);R(Math.round(p.x),Math.round(p.y)+2,1,Math.max(0,Math.round(floorY-p.y-2)),'#5a5a66');R(Math.round(p.x)-1,Math.round(floorY),3,1,'#3a3a44')}
+  for(let i=0;i<=N*k;i++){const t=i/N,p=bez(a,c,b,t),q=bez(a,c,b,Math.min(1,t+.02)),dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+    for(let w=-2.5;w<=2.5;w+=.5)Rh(p.x+nx*w,p.y+ny*w,1,1,Math.abs(w)>2?'#c85a10':(Math.abs(w)<.5&&i%6<3?'#ffd08a':'#ff7a1a'))}}
+
+/* ---------- 9 (1 click): one car rolls down a ramp, speeds up, rams the yellow pouf, drives back and up the ramp onto its shelf ---------- */
+const CARLEN=6.9,R1={c:{x:324,y:170},b:{x:311,y:186}};
+function carRun(){const d=cxs();if(cxAgo('car',CARLEN)>=0)return;const k=Math.random()<.5?0:1;d.car={t0:T,r:3,k,col:CAR_COL[(3*5+k)%CAR_COL.length]};
+  setTimeout(()=>{if(cxHere())cxsnd.vroom()},900)}
+function drawCar(x,y,col,dir,s){const P=(dx,dy,w,h,c)=>R(Math.round(x+(dir<0?-dx-w:dx)*s),Math.round(y+dy*s),Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)),c);
+  P(-3,-3,7,2,col);P(-1,-4,3,1,col);P(0,-4,2,1,'#bfe6ff');P(-3,-1,2,1,'#111111');P(2,-1,2,1,'#111111');P(3,-3,1,1,'#fff6c2')}
 // a point at fraction v of the way along a polyline (by length)
 function alongPath(P,v){let L=0;const seg=[];for(let i=1;i<P.length;i++){const l=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);seg.push(l);L+=l}
   let d=cl(v,0,1)*L;for(let i=0;i<seg.length;i++){if(d<=seg[i]||i===seg.length-1){const k=seg[i]?Math.min(1,d/seg[i]):0;return[lerp(P[i][0],P[i+1][0],k),lerp(P[i][1],P[i+1][1],k)]}d-=seg[i]}}
-function carPos(u,c){const x0=325+c.k*9.5+3,sx=x0+sideOff(x0,6),sy=wy(x0,.73)-2,fx=sx-10,fy=178,px=199,py=205,
-    P=[[fx,fy],[318,207],[px,py]],back=[[px+9,py],[318,207],[fx,fy]];   // round the front of the big can, not behind it
-  if(u<.55){const v=u/.55;return{x:lerp(sx,fx,v),y:lerp(sy,fy,v*v)-Math.sin(v*Math.PI)*5+(v>.85?-Math.sin((v-.85)/.15*Math.PI)*2:0),dir:-1,s:1+v*.4}}
-  if(u<2.2){const v=easeIn((u-.55)/1.65),[x,y]=alongPath(P,v);return{x,y,dir:-1,s:1.4+v*.6,fast:v>.25}}
-  if(u<2.9){const v=(u-2.2)/.7;return{x:px+easeOut(v)*9,y:py-Math.sin(v*Math.PI)*4,dir:-1,s:2,tilt:1-v}}
-  if(u<3.3){const v=(u-2.9)/.4;return{x:px+9,y:py,dir:v<.5?-1:1,s:2}}
-  if(u<4.9){const v=ez((u-3.3)/1.6),[x,y]=alongPath(back,v);return{x,y,dir:1,s:2-v*.6}}
-  const v=Math.min(1,(u-4.9)/.7);return{x:lerp(fx,sx,v),y:lerp(fy,sy,v)-Math.sin(v*Math.PI)*16,dir:1,s:1.4-v*.4,jump:1}}
-function cxCarY(){const u=cxAgo('car',CARLEN);return u<0?-1:carPos(u,cxs().car).y}
-function drawCar(x,y,col,dir,s){const P=(dx,dy,w,h,c)=>R(Math.round(x+(dir<0?-dx-w:dx)*s),Math.round(y+dy*s),Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)),c);
-  P(-3,-3,7,2,col);P(-1,-4,3,1,col);P(0,-4,2,1,'#bfe6ff');P(-3,-1,2,1,'#111111');P(2,-1,2,1,'#111111');P(3,-3,1,1,'#fff6c2')}
-function cxCarDraw(){const u=cxAgo('car',CARLEN);if(u<0)return;const c=cxs().car,p=carPos(u,c);
-  if(u>=2.2&&!c.hit){c.hit=1;cxs().pouf1={t0:T};dsnd.slap();cxSp('car','Бам! 💥',198,178,1.2)}
-  if(u>=4.9&&!c.jmp){c.jmp=1;cxsnd.boing()}
-  if(u>.55&&u<4.9){S.globalAlpha=.3;R(Math.round(p.x-4*p.s),Math.round(p.y),Math.round(8*p.s),1,'#000');S.globalAlpha=1}
+const easeIn=v=>v*v*v,easeOut=v=>1-(1-v)**3;
+const ramp1K=u=>u<.4?u/.4:u>CARLEN-.4?(CARLEN-u)/.4:1;
+// 0–.4 the ramp unrolls; .4–1.1 down the ramp (gravity); 1.1–2.6 speeds up round the front of the can into the pouf; 2.6 crash, bounce back;
+// 3.3–3.7 turns round; 3.7–5.3 back along the floor; 5.3–6.5 up the ramp, slowing down at the top; then the ramp rolls up
+function carPos(u,c){const a=shelfCar(c.k),px=199,py=205,P=[[R1.b.x,R1.b.y],[318,207],[px,py]],back=[[px+9,py],[318,207],[R1.b.x,R1.b.y]];
+  if(u<.4)return{x:a.x,y:a.y,dir:-1,s:1,ramp:1};
+  if(u<1.1){const v=((u-.4)/.7)**2,p=bez(a,R1.c,R1.b,v);return{x:p.x,y:p.y,dir:-1,s:1+v*.4,ramp:1}}
+  if(u<2.6){const v=(u-1.1)/1.5,w=v*.45+v*v*.55,[x,y]=alongPath(P,w);return{x,y,dir:-1,s:1.4+w*.6,fast:v>.2}}
+  if(u<3.3){const v=(u-2.6)/.7;return{x:px+easeOut(v)*9,y:py-Math.sin(v*Math.PI)*4,dir:-1,s:2,tilt:1-v}}
+  if(u<3.7){const v=(u-3.3)/.4;return{x:px+9,y:py,dir:v<.5?-1:1,s:2}}
+  if(u<5.3){const v=ez((u-3.7)/1.6),[x,y]=alongPath(back,v);return{x,y,dir:1,s:2-v*.6}}
+  const v=easeOut(Math.min(1,(u-5.3)/1.2)),p=bez(a,R1.c,R1.b,1-v);return{x:p.x,y:p.y,dir:1,s:1.4-v*.4,ramp:1}}
+const cxCarHidden=(r,k)=>{const c=cxs().car;if(cxAgo('car',CARLEN)>=0&&c.r===r&&c.k===k&&cxAgo('car',CARLEN)<6.5)return true;
+  const rc=cxs().race;return!!(rc&&cxAgo('race',RACELEN)>=0&&r===3&&rc.away&&rc.away[k])};
+// the car is drawn in its own item; on the ramp it sorts with the ramp
+function cxCarY(){const u=cxAgo('car',CARLEN);if(u<0)return-1;const p=carPos(u,cxs().car);return p.ramp?187.2:p.y}
+function cxRamp1(){const u=cxAgo('car',CARLEN);if(u<0)return;const c=cxs().car;drawRamp(shelfCar(c.k),R1.c,R1.b,ramp1K(u),R1.b.y+1)}
+function cxCarDraw(){const u=cxAgo('car',CARLEN);if(u<0||u>=6.5)return;const c=cxs().car,p=carPos(u,c);
+  if(u>=2.6&&!c.hit){c.hit=1;cxs().pouf1={t0:T};dsnd.slap();cxSp('car','Бам! 💥',198,178,1.2)}
+  if(!p.ramp){S.globalAlpha=.3;R(Math.round(p.x-4*p.s),Math.round(p.y),Math.round(8*p.s),1,'#000');S.globalAlpha=1}
   if(p.fast){S.globalAlpha=.5;for(let i=0;i<3;i++)Rh(p.x+6+i*4,p.y-3-i*1.5,3,.5,'#ffffff');S.globalAlpha=1}   // speed lines
   drawCar(p.x,p.y-(p.tilt?Math.round(Math.sin(u*30)*p.tilt):0),c.col,p.dir,p.s);
-  if(u>2.2&&u<2.9){const v=(u-2.2)/.7;S.globalAlpha=1-v;for(let i=0;i<5;i++)disc(Math.round(197-v*8*Math.cos(i)),Math.round(202-v*6*Math.abs(Math.sin(i*1.7))),1,'#d8cdb4');S.globalAlpha=1;
+  if(u>2.6&&u<3.3){const v=(u-2.6)/.7;S.globalAlpha=1-v;for(let i=0;i<5;i++)disc(Math.round(197-v*8*Math.cos(i)),Math.round(202-v*6*Math.abs(Math.sin(i*1.7))),1,'#d8cdb4');S.globalAlpha=1;
     for(let i=0;i<3;i++)Rh(p.x-6+i*3,p.y-12-Math.sin(u*8+i)*2,1,1,'#ffd166')}}
-// the race: an orange track unrolls round the green sofa (along the rug's edge), two cars do two laps, the winner gets a flag
-const RC={x:202,y:162,rx:78,ry:21},RACELEN=10.5;
-function raceStart(){const d=cxs();if(cxAgo('race',RACELEN)>=0)return;const a=Math.floor(Math.random()*5);d.race={t0:T,c:[CAR_COL[a],CAR_COL[(a+2)%5+5]],win:Math.random()<.5?0:1};
-  cxsnd.vroom();setTimeout(()=>{if(cxHere())cxsnd.vroom()},1300);setTimeout(()=>{if(cxHere())cxsnd.vroom()},3200)}
+
+/* ---------- 9 (2 clicks): the race. A track unrolls round the green sofa along the rug, with a ramp from the shelf down to it;
+   the two cars from the bottom shelf roll down, do two laps, the winner gets a flag, both drive back up the ramp onto the shelf ---------- */
+const RC={x:202,y:162,rx:78,ry:21},RACELEN=10,RTH0=-.6;
+const R2=()=>{const a=shelfCar(.5);return{a,c:{x:296,y:116},b:rcPt(RTH0)}};
+function raceStart(){const d=cxs();if(cxAgo('race',RACELEN)>=0)return;d.race={t0:T,c:[CAR_COL[15],CAR_COL[16]],win:Math.random()<.5?0:1,away:[0,0]};
+  setTimeout(()=>{if(cxHere())cxsnd.vroom()},1100);setTimeout(()=>{if(cxHere())cxsnd.vroom()},3200)}
 const raceK=u=>u<1?u:u>RACELEN-.9?(RACELEN-u)/.9:1;   // how much of the track is rolled out
 const rcPt=(th,dr=0)=>({x:RC.x+(RC.rx+dr)*Math.cos(th),y:RC.y+(RC.ry+dr*RC.ry/RC.rx)*Math.sin(th)});
 function rcTrackArt(){const N=480;for(let i=0;i<N;i++){const th=i/N*Math.PI*2,near=(Math.sin(th)+1)/2,w=3+near*3;
     for(let s=-w;s<=w;s+=.75){const p=rcPt(th,s),edge=Math.abs(s)>w-.8;Rh(p.x,p.y,1,1,edge?(s<0?'#ffb066':'#c85a10'):(Math.abs(s)<.6&&i%14<7?'#ffd08a':'#ff7a1a'))}}}
-// the track is drawn once into a cached layer; while it unrolls, only the swept sector is shown (a clip)
+// the ring is drawn once into a cached layer; while it unrolls, only the swept sector is shown (a clip) — it starts where the ramp lands
 function cxRaceTrack(t){const u=cxAgo('race',RACELEN);if(u<0)return;const k=cl(raceK(u),0,1);if(k<=0)return;
-  S.save();if(k<1){S.beginPath();S.moveTo(RC.x,RC.y);S.ellipse(RC.x,RC.y,RC.rx+20,RC.ry+20,0,0,k*Math.PI*2);S.closePath();S.clip()}
+  S.save();if(k<1){S.beginPath();S.moveTo(RC.x,RC.y);S.ellipse(RC.x,RC.y,RC.rx+20,RC.ry+20,0,RTH0,RTH0-k*Math.PI*2,true);S.closePath();S.clip()}
   layer('cx-track',rcTrackArt);S.restore();
-  if(k>=1)for(let s=-6;s<=6;s++)for(let j=0;j<3;j++){const p=rcPt(-.04+j*.02,s);Rh(p.x,p.y,1,1,(s+j)%2?'#ffffff':'#1a1414')}}
-// where car i is now (two laps; the winner is a bit faster)
-function rcCar(i){const u=cxAgo('race',RACELEN);if(u<0)return null;const r=cxs().race,ru=u-1.3;if(ru<0||raceK(u)<1&&u>2)return null;
-  const p=cl(ru/(i===r.win?5.2:5.9),0,1),th=Math.PI*4*(p*p*(3-2*p))*.35+Math.PI*4*p*.65,pt=rcPt(th,i?3:-3),near=(Math.sin(th)+1)/2;
-  return{x:pt.x,y:pt.y+3,dir:-Math.sin(th)>=0?1:-1,s:1.3+near*.7,done:p>=1}}
-function cxRaceCarY(i){const c=rcCar(i);return c?c.y:-1}
-function cxRaceCar(i){const c=rcCar(i);if(!c)return;const r=cxs().race;drawCar(c.x,c.y,r.c[i],c.dir,c.s);
-  if(i===r.win&&c.done){const p=rcPt(0,-9);R(Math.round(p.x),Math.round(p.y)-16,1,16,'#3a2618');for(let yy=0;yy<4;yy++)for(let xx=0;xx<6;xx++)R(Math.round(p.x)+1+xx,Math.round(p.y)-16+yy,1,1,(xx+yy)%2?'#ffffff':'#1a1414');
+  if(k>=1)for(let s=-6;s<=6;s++)for(let j=0;j<3;j++){const p=rcPt(RTH0-.03+j*.02,s);Rh(p.x,p.y,1,1,(s+j)%2?'#ffffff':'#1a1414')}}
+function cxRamp2(){const u=cxAgo('race',RACELEN);if(u<0)return;const r=R2();drawRamp(r.a,r.c,r.b,cl(raceK(u)*1.4,0,1),r.b.y+2)}
+// car i: waits on the shelf, rolls down the ramp, two laps (θ decreasing from the landing point), then back up the ramp
+function rcCar(i){const u=cxAgo('race',RACELEN);if(u<0)return null;const r=cxs().race,g=R2(),t0=1+i*.35,LAP=i===r.win?5.2:5.9;let t=u-t0;
+  if(t<0){r.away[i]=0;return null}r.away[i]=1;
+  if(t<.8){const v=(t/.8)**2,p=bez(g.a,g.c,g.b,v);return{x:p.x,y:p.y,dir:-1,s:1.1+v*.5,ramp:1}}
+  t-=.8;if(t<LAP){const p=cl(t/LAP,0,1),f=p*p*(3-2*p)*.3+p*.7,th=RTH0-Math.PI*4*f,pt=rcPt(th,i?3:-3),near=(Math.sin(th)+1)/2;
+    return{x:pt.x,y:pt.y+3,dir:Math.sin(th)>=0?1:-1,s:1.3+near*.7}}
+  t-=LAP;if(i===r.win)r.won=1;if(t<.9){const v=easeOut(t/.9),p=bez(g.a,g.c,g.b,1-v);return{x:p.x,y:p.y,dir:1,s:1.6-v*.5,ramp:1,done:1}}
+  r.away[i]=0;return null}
+function cxRaceCarY(i){const c=rcCar(i);return c?(c.ramp?R2().b.y+2.5:c.y):-1}
+function cxRaceCar(i){const c=rcCar(i),r=cxs().race;if(c)drawCar(c.x,c.y,r.c[i],c.dir,c.s);
+  if(i===0&&r&&r.won&&cxAgo('race',RACELEN)>=0){const p=rcPt(RTH0,-9);R(Math.round(p.x),Math.round(p.y)-16,1,16,'#3a2618');for(let yy=0;yy<4;yy++)for(let xx=0;xx<6;xx++)R(Math.round(p.x)+1+xx,Math.round(p.y)-16+yy,1,1,(xx+yy)%2?'#ffffff':'#1a1414');
     if(!r.said){r.said=1;sfx.chime();if(cxAtHome('Bobert'))speak('yapi','Йіппііі! 🏁',CAN.x,CAN.top-30,2);else cxSp('race','🏁 Фініш!',p.x,p.y-22,1.6)}}}
 
 /* ---------- 11. the door: bells on the wreath / Lisa runs in and tells Misha and Taylor some news ---------- */
@@ -495,7 +536,7 @@ function cxSockFly(){const u=cxAgo('sock',2.6);if(u<0)return;const d=cxs().sock,
 const GTX=244,GTB=150;
 function strum(){if(cxGtHeld())return;cxs().strum={t0:T};[196,247,294,392,494,587].forEach((f,i)=>cxsnd.pluck(f,i*.03))}
 // 2 clicks: Misha gets off his can, walks to the stand, takes the guitar, plays a solo standing on the rug, puts it back and returns
-const GTSPOT={x:251,y:151},GTPLAY={x:274,y:176},GTLEN=7;
+const GTSPOT={x:251,y:147},GTPLAY={x:274,y:176},GTLEN=7;
 function guitarSolo(){const e=cxAtHome('Bobert');if(cxs().gt){return}if(!e){strum();cxSp('gt','Міші немає — соло не буде 🎸',GTX,100,1.8);return}
   cxs().gt={ph:'go'};e.ovr=cxGtStep;e.ovrDraw=cxGtDraw;e.x=CAN.x-12;e.y=CAN.base+3;speak('yapi','Зараз зіграю! 🎸',CAN.x,CAN.top-34,1.6)}
 const cxGtHeld=()=>{const g=cxs().gt;return!!(g&&g.held)};

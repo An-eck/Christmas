@@ -12,7 +12,11 @@ const HK={Ashlyn:{meet:{x:204,y:194},seat:HKCUSH[1],off:0},Ave:{meet:{x:178,y:19
   Lisa:{late:true,seat:HKCUSH[4],off:2},April:{guest:true,seat:HKCUSH[0],off:6},Ashley:{guest:true,seat:HKCUSH[3],off:8}};
 const HKTALK=['dots','smile','hookah','thumb'],HKTALKLEN=6;
 const hkAway=n=>{if(!ROOM||!ROOM.list)return false;const e=ROOM.list.find(q=>q.a.name===n&&!q.out);return!!(e&&e.hph)};
-function hkWalk(e,p,dt,sp){const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy);if(d<.8){e.x=p.x;e.y=p.y;e.hmov=false;return true}
+function hkWalk(e,p,dt,sp){
+  // rooms with D.route (CX: round the sofa) walk via waypoints; arrival is only at the real target
+  {const D=ROOM&&ROOMDEF[ROOM.h.id],w=D&&D.route?D.route(e,p.x,p.y):null;if(w&&(Math.abs(w.x-p.x)>.01||Math.abs(w.y-p.y)>.01)){const wx=w.x-e.x,wy2=w.y-e.y,wd=Math.hypot(wx,wy2);
+    if(wd>.01){const k=Math.min(1,sp*dt/wd);e.x+=wx*k;e.y+=wy2*k;if(Math.abs(wx)>.3)e.dir=wx>0?1:-1}e.hmov=true;return false}}
+  const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy);if(d<.8){e.x=p.x;e.y=p.y;e.hmov=false;return true}
   const k=Math.min(1,sp*dt/d);e.x+=dx*k;e.y+=dy*k;if(Math.abs(dx)>.3)e.dir=dx>0?1:-1;e.hmov=true;return false}
 const hkSpot=c=>({x:c.seat.x-c.seat.face*13,y:c.seat.y+1});   // where they stand before sitting down
 function hkSit(e,c){e.hph='smoke';e.smT=T;e.x=c.seat.x;e.y=c.seat.y-1.5;e.hmov=false}

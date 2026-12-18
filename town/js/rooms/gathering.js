@@ -94,8 +94,9 @@ function drawRoom(h,t){
   for(const e of ROOM.list){if(!e.pil&&(ROOM.party||e.pback)&&partyStep(e,dt))continue;if(e.ovr&&!e.out){e.ovr(e,dt);e.moving=!!e.hmov;e.seated=false;continue}const via=e.st&&!e.out&&e.st.via?e.st.via[e.vi||0]:null;
     if(!e.out){if(e.st){if(e.roaming){e.tx=e.x;e.ty=e.y}else if(via){e.tx=via.x;e.ty=via.y}else{e.tx=e.st.x;e.ty=e.st.y}}else if(e.seat){e.tx=e.seat.x;e.ty=e.seat.key+3}}else{e.tx=RDOOR.x;e.ty=RDOOR.y}
     if(e.snap){if(e.st&&e.st.via)for(const v of e.st.via)if(v.fn)v.fn(e);if(e.st&&e.st.via)e.vi=e.st.via.length;e.x=e.st?e.st.x:e.tx;e.y=e.st?e.st.y:e.ty;e.snap=false;if(e.pet){e.pet.x=e.st.pet.x;e.pet.y=e.st.pet.y}}
-    const dx=e.tx-e.x,dy=e.ty-e.y,d=Math.hypot(dx,dy),sp=95*dt;
-    e.moving=d>.6;if(e.moving){const k=Math.min(1,sp/d);e.x+=dx*k;e.y+=dy*k;if(Math.abs(dx)>.3)e.dir=dx>0?1:-1}else if(!via)e.dir=e.x>200?-1:1;
+    // a room may route people round its furniture (D.route gives the next waypoint); "moving" is measured to the real target
+    const w=D.route&&!e.snap?D.route(e,e.tx,e.ty):null,dx=(w?w.x:e.tx)-e.x,dy=(w?w.y:e.ty)-e.y,d=Math.hypot(dx,dy),sp=95*dt,dT=Math.hypot(e.tx-e.x,e.ty-e.y);
+    e.moving=dT>.6;if(e.moving&&d>.01){const k=Math.min(1,sp/d);e.x+=dx*k;e.y+=dy*k;if(Math.abs(dx)>.3)e.dir=dx>0?1:-1}else if(!e.moving&&!via)e.dir=e.x>200?-1:1;
     if(via&&!e.out&&!e.moving){e.vw=(e.vw||0)+dt;e.vpose=via.pose;e.dir=via.face||e.dir;if(e.vw>=via.dur){if(via.fn)via.fn(e);e.vi=(e.vi||0)+1;e.vw=0;e.vpose=null}}else if(e.moving)e.vpose=null;
     e.seated=!e.out&&!e.moving&&((e.st&&!(e.st.via&&(e.vi||0)<e.st.via.length))||!!e.seat);
     if(e.out)e.roaming=false;else if(e.seated&&e.st&&e.st.roam){e.roaming=true;e.st.roam(e,dt,t)}

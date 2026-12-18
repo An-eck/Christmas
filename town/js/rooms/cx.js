@@ -160,6 +160,8 @@ const CXFURN=[
   {y:149,draw:t=>cxGuitar(t)},
   {get y(){return cxRaceCarY(0)},draw:()=>cxRaceCar(0)},
   {get y(){return cxRaceCarY(1)},draw:()=>cxRaceCar(1)},
+  {y:187.1,draw:()=>cxRamp1()},
+  {y:152.5,draw:()=>cxRamp2()},
   {get y(){return cxCarY()},draw:()=>cxCarDraw()}
 ];
 // light sources that keep glowing when the lights are switched off
