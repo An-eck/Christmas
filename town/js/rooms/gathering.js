@@ -83,6 +83,48 @@ function hdFront(a,x,sy,t,act){const Q=(px,py,w,h,c)=>R(x+px,sy+py,w,h,c),sk=sha
     Q(-2,-10,6,1,'#7a4a12');Q(-1,-8,4,1,'#7a4a12');Q(0,-6,1,1,'#7a4a12');Q(-1,-7,1,1,'#7a4a12');Q(1,-7,1,1,'#7a4a12');
     Q(-8,-10,2,3,sk2);Q(6,-10,2,3,sk2);Q(-8,-10,2,1,shade(sk2,.15));Q(6,-10,2,1,shade(sk2,.15));
     const fp=(t%5)/.6;if(fp<1){const px=Math.round(lerp(4,-4,fp)),py=Math.round(-16-Math.sin(fp*Math.PI)*4);Q(px-1,py,3,2,'#ffffff');Q(px-1,py+2,3,1,'#d8cfbf')}}}
+/* ---------- walking round furniture (all rooms) ----------
+   ROOMDEF[id].obst lists the floor footprints of the furniture: [x0,y0,x1,y1,entry] in floor coordinates (y is depth: smaller = further away).
+   People walk round them along a grid path (A*), straightened by line of sight, instead of walking through sofas, tables or cabinets.
+   A target inside a footprint (a seat on a sofa, a stool at a table) is reached from the footprint's entry side
+   ('top' = from behind, 'bottom' = from the front; default: the nearest free spot) and the last step goes straight in.
+   Someone standing up from inside a footprint first steps out the same way. */
+const NAVC=2;
+function navGrid(D){if(D._grid)return D._grid;const gw=Math.ceil(W/NAVC),gh=Math.ceil(H/NAVC),g=new Uint8Array(gw*gh);
+  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const x=i*NAVC+1,y=j*NAVC+1;let b=0;
+    if(y<BY1+2)b=1;else{const u=(y-BY1)/(H-BY1),xl=BX0*(1-u),xr=BX1+(W-BX1)*u;if(x<xl+2||x>xr-2)b=1}
+    if(!b)for(const o of D.obst)if(x>o[0]-3&&x<o[2]+3&&y>o[1]-1.5&&y<o[3]+1.5){b=1;break}
+    g[j*gw+i]=b}
+  return D._grid={g,gw,gh}}
+const navFree=(G,x,y)=>{const i=Math.floor(x/NAVC),j=Math.floor(y/NAVC);return i>=0&&j>=0&&i<G.gw&&j<G.gh&&!G.g[j*G.gw+i]};
+function navLOS(G,x0,y0,x1,y1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let k=1;k<n;k++){const v=k/n;if(!navFree(G,lerp(x0,x1,v),lerp(y0,y1,v)))return false}return true}
+const navIn=(D,x,y)=>D.obst.find(o=>x>o[0]&&x<o[2]&&y>o[1]&&y<o[3])||null;
+function navSpot(G,x,y){if(navFree(G,x,y))return{x,y};for(let r=1;r<60;r++)for(let a=0;a<16;a++){const px=x+Math.cos(a/16*6.283)*r*1.5,py=y+Math.sin(a/16*6.283)*r;if(navFree(G,px,py))return{x:px,y:py}}return{x,y}}
+// the free spot from which an object (its entry side) is entered or left
+function navDoor(D,G,x,y){const o=navIn(D,x,y);if(o&&o[4]==='top')return navSpot(G,x,o[1]-3);if(o&&o[4]==='bottom')return navSpot(G,x,o[3]+3);return navSpot(G,x,y)}
+function navAStar(G,s,t){const gw=G.gw,si=Math.floor(s.x/NAVC),sj=Math.floor(s.y/NAVC),ti=Math.floor(t.x/NAVC),tj=Math.floor(t.y/NAVC),N=gw*G.gh,
+    gS=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),heap=[],h=(i,j)=>Math.hypot(i-ti,j-tj);
+  const push=(n,f)=>{heap.push([f,n]);let k=heap.length-1;while(k>0){const p=(k-1)>>1;if(heap[p][0]<=heap[k][0])break;[heap[p],heap[k]]=[heap[k],heap[p]];k=p}};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===k)break;[heap[m],heap[k]]=[heap[k],heap[m]];k=m}}return top};
+  const s0=sj*gw+si;gS[s0]=0;push(s0,h(si,sj));let found=-1,it=0;
+  const done=new Uint8Array(N);
+  while(heap.length&&it++<80000){const [,n]=pop();if(done[n])continue;done[n]=1;const i=n%gw,j=(n/gw)|0;if(i===ti&&j===tj){found=n;break}
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=gw||nj>=G.gh)continue;const m=nj*gw+ni;if(G.g[m])continue;
+      if(di&&dj&&(G.g[j*gw+ni]||G.g[nj*gw+i]))continue;const c=gS[n]+(di&&dj?1.414:1);if(c<gS[m]){gS[m]=c;from[m]=n;push(m,c+h(ni,nj))}}}
+  if(found<0)return null;const pts=[];for(let n=found;n>=0&&n!==s0;n=from[n])pts.push({x:(n%gw)*NAVC+1,y:((n/gw)|0)*NAVC+1});pts.reverse();
+  // straighten: keep only the corners needed to see the next point
+  const out=[];let cur=s;for(let k=0;k<pts.length;){let far=k;for(let q=pts.length-1;q>k;q--)if(navLOS(G,cur.x,cur.y,pts[q].x,pts[q].y)){far=q;break}out.push(pts[far]);cur=pts[far];k=far+1}
+  return out}
+// the next point to walk towards on the way to (tx,ty), or null to walk straight there
+function navStep(e,tx,ty){const D=ROOM&&ROOMDEF[ROOM.h.id];if(!D||!D.obst)return null;const G=navGrid(D);
+  const sFree=navFree(G,e.x,e.y),tIn=!navFree(G,tx,ty);
+  if(sFree&&!tIn&&navLOS(G,e.x,e.y,tx,ty)){e.nav=null;return null}
+  let n=e.nav;if(!n||n.tx!==tx||n.ty!==ty||T-n.t>1.5){
+    const pts=[];let s={x:e.x,y:e.y};if(!sFree){const ex=navDoor(D,G,e.x,e.y);pts.push(ex);s=ex}
+    const goal=tIn?navDoor(D,G,tx,ty):{x:tx,y:ty},mid=(Math.hypot(s.x-goal.x,s.y-goal.y)<2||navLOS(G,s.x,s.y,goal.x,goal.y))?[]:(navAStar(G,s,goal)||[]);
+    pts.push(...mid);if(tIn||mid.length)pts.push(goal);pts.push({x:tx,y:ty});n=e.nav={tx,ty,pts,i:0,t:T}}
+  while(n.i<n.pts.length-1&&Math.hypot(e.x-n.pts[n.i].x,e.y-n.pts[n.i].y)<1.2)n.i++;
+  return n.pts[n.i]}
 function drawRoom(h,t){
   if(!ROOM||ROOM.h!==h)return;const D=ROOMDEF[h.id]||ROOMDEF.def;
   const dt=Math.min(.05,Math.max(0,T-ROOM.lt));ROOM.lt=T;
@@ -94,8 +136,8 @@ function drawRoom(h,t){
   for(const e of ROOM.list){if(!e.pil&&(ROOM.party||e.pback)&&partyStep(e,dt))continue;if(e.ovr&&!e.out){e.ovr(e,dt);e.moving=!!e.hmov;e.seated=false;continue}const via=e.st&&!e.out&&e.st.via?e.st.via[e.vi||0]:null;
     if(!e.out){if(e.st){if(e.roaming){e.tx=e.x;e.ty=e.y}else if(via){e.tx=via.x;e.ty=via.y}else{e.tx=e.st.x;e.ty=e.st.y}}else if(e.seat){e.tx=e.seat.x;e.ty=e.seat.key+3}}else{e.tx=RDOOR.x;e.ty=RDOOR.y}
     if(e.snap){if(e.st&&e.st.via)for(const v of e.st.via)if(v.fn)v.fn(e);if(e.st&&e.st.via)e.vi=e.st.via.length;e.x=e.st?e.st.x:e.tx;e.y=e.st?e.st.y:e.ty;e.snap=false;if(e.pet){e.pet.x=e.st.pet.x;e.pet.y=e.st.pet.y}}
-    // a room may route people round its furniture (D.route gives the next waypoint); "moving" is measured to the real target
-    const w=D.route&&!e.snap?D.route(e,e.tx,e.ty):null,dx=(w?w.x:e.tx)-e.x,dy=(w?w.y:e.ty)-e.y,d=Math.hypot(dx,dy),sp=95*dt,dT=Math.hypot(e.tx-e.x,e.ty-e.y);
+    // people walk round furniture (navStep gives the next waypoint, see ROOMDEF.obst); "moving" is measured to the real target
+    const w=!e.snap&&Math.hypot(e.tx-e.x,e.ty-e.y)>.6?navStep(e,e.tx,e.ty):null,dx=(w?w.x:e.tx)-e.x,dy=(w?w.y:e.ty)-e.y,d=Math.hypot(dx,dy),sp=95*dt,dT=Math.hypot(e.tx-e.x,e.ty-e.y);
     e.moving=dT>.6;if(e.moving&&d>.01){const k=Math.min(1,sp/d);e.x+=dx*k;e.y+=dy*k;if(Math.abs(dx)>.3)e.dir=dx>0?1:-1}else if(!e.moving&&!via)e.dir=e.x>200?-1:1;
     if(via&&!e.out&&!e.moving){e.vw=(e.vw||0)+dt;e.vpose=via.pose;e.dir=via.face||e.dir;if(e.vw>=via.dur){if(via.fn)via.fn(e);e.vi=(e.vi||0)+1;e.vw=0;e.vpose=null}}else if(e.moving)e.vpose=null;
     e.seated=!e.out&&!e.moving&&((e.st&&!(e.st.via&&(e.vi||0)<e.st.via.length))||!!e.seat);

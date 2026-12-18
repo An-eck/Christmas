@@ -10,7 +10,7 @@ function dogBG(h,t){
   R(84,38,64,56,'#2a1a14');windowView(86,40,60,52,t,{trees:1});
   R(115,40,2,52,'#2a1a14');R(86,64,60,2,'#2a1a14');depthBack(82,94,68,3,8,'#4a2e3c','#8a5a72');R(82,94,68,3,'#6b4558');
   if(hdOn())layer('hdDogDecor',hdDogDecor);
-  dxStickers(t);dxHeart(t);dxCurtains(t);dxGarland(t);dxSill(t);
+  dxStickers(t);dxHeart(t);dxSill(t);   // the curtains and the garland are drawn with the furniture (key 96), over the sill, the cat bed and the cat
   // neon paw, pictures on the right wall, the bookcase by the door, fairy lights, the rug
   dxNeon(t);dxPictures(t);dxBookcaseBG(t);dxFairy(t);dxRug(t);
   // Ave's lamp light (brighter when she reads), only while the floor lamp is on
@@ -27,6 +27,7 @@ const DOGFURN=[
   {y:146,draw:t=>dxPlant(t)},
   // the cat: bed on the window sill + the cat itself (its depth changes while it jumps to the sofa)
   {y:95.4,draw:t=>catBed()},
+  {y:96,draw:t=>{dxCurtains(t);dxGarland(t)}},                // closed curtains cover everything on the window sill
   {get y(){return catPose(T).key},draw:t=>drawCat(t)},
   // Ave: arched floor lamp behind the armchair, then the armchair
   {y:165,draw:t=>dxLamp(t)},

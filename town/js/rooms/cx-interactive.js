@@ -47,26 +47,6 @@ const cxsnd={
     o.frequency.exponentialRampToValueAtTime(520,t0+.15);o.frequency.exponentialRampToValueAtTime(240,t0+.35);env(g,t0,.01,.15,.35);o.connect(g);g.connect(SND.master);o.start(t0);o.stop(t0+.45)},
   buzz(){tone(120,.25,'sawtooth',.04);noise(.2,.05,'bandpass',3000,2)}};
 
-/* ---------- walking round the green sofa: nobody walks through it any more ----------
-   The sofa (with its arms) takes SOFA; behind it, between the sofa and the TV stand, runs a corridor at y=CORR.
-   The back seats are reached only from that corridor, so people go round an end of the sofa (x 136 or 268) and sit down from behind;
-   getting up, they first step back into the corridor. Any other walk that would cross the sofa goes round its nearer end. */
-const SOFA=[140,150,264,172],CORR=147;
-const inSofa=(x,y)=>x>SOFA[0]&&x<SOFA[2]&&y>SOFA[1]&&y<SOFA[3];
-function sofaCross(x0,y0,x1,y1){for(let i=1;i<24;i++){const v=i/24;if(inSofa(lerp(x0,x1,v),lerp(y0,y1,v)))return true}return false}
-function cxRoute(e,tx,ty){const x=e.x,y=e.y,end=xx=>xx<202?136:268,near=(a,b)=>Math.abs(a-b)<1.2,inCorr=y<=SOFA[1]+.5;
-  if(inSofa(tx,ty)){                                      // going to a seat on the sofa
-    if(inSofa(x,y)&&near(x,tx))return{x:tx,y:ty};
-    if(inCorr)return near(x,tx)?{x:tx,y:ty}:{x:tx,y:CORR};
-    if(inSofa(x,y))return{x,y:CORR};
-    if(x>SOFA[0]-1&&x<SOFA[2]+1)return{x:end(x),y:Math.max(y,176)};
-    return{x:end(x),y:CORR}}
-  if(inSofa(x,y))return{x,y:CORR};                        // getting up: back into the corridor first
-  if(!sofaCross(x,y,tx,ty))return{x:tx,y:ty};
-  const ex=end((x+tx)/2);
-  if(inCorr)return{x:ex,y:CORR};
-  return{x:ex,y:y>=SOFA[3]?y:Math.max(y,176)}}
-
 /* ---------- people: nodding, jumping and turning round (hooks from gathering.js) ---------- */
 function cxNod(e,t){
   if(cxParty()>=0)return-Math.round(Math.abs(Math.sin(t*6+e.a.ph*3))*3);
@@ -384,7 +364,7 @@ function pfTick(){const d=cxs().pfight;if(!d)return;const alive=[d.L,d.R].every(
 function cxFightDraw(e,t){const d=cxs().pfight,x=Math.round(e.x),y=Math.round(e.y),dir=e.dir||1,q=CUSH[e.pf?e.pf.i:0],held=d&&e.pf&&d.held[e.pf.i];
   if(d&&d.ph==='fight'&&e.pf){const u=T-d.t,ph=(u%.7)/.7,mine=(Math.floor(u/.7)%2)===(e===d.L?0:1);
     if(mine){const up=ph<.55,lean=up?0:Math.round((ph-.55)/.45*3)*dir;person(e.a,x+lean,y,0,dir<0,2,up?'scold':'give',t);
-      if(up)drawCushion(x-6+lean-dir*2,y-44,q,0);else drawCushion(x+dir*9-6+lean,y-26,q,dir*2)}
+      if(up)drawCushion(x-6+lean+dir*2,y-36,q,0);else drawCushion(x+dir*9-6+lean,y-26,q,dir*2)}
     else{const hit=ph>.6,back=hit?-Math.round(Math.sin((ph-.6)/.4*Math.PI)*3)*dir:0;person(e.a,x+back,y,0,dir<0,2,hit?'duck':'give',t);drawCushion(x+dir*7-6+back,y-24,q,0)}
     const fu=d.feath?T-d.feath.t0:9;if(fu<.8)for(let i=0;i<6;i++){S.globalAlpha=1-fu/.8;Rh(d.feath.x+Math.cos(i*1.1)*fu*14,d.feath.y+Math.sin(i*1.7)*fu*8+fu*fu*12,1,.5,'#ffffff');S.globalAlpha=1}
     return}
@@ -405,11 +385,11 @@ function musicalChairs(){const d=cxs();if(d.mc){cxSp('mc','Гра вже йде!
   L.forEach((e,i)=>{e.mcA=i/L.length*Math.PI*2;e.ovr=cxMcStep;e.ovrDraw=cxMcDraw;e.mc='go';e.pil='mc'});
   cxSp('mc','🎶 Музичні стільці!',170,170,2)}
 function cxMcStep(e,dt){const g=cxs().mc;if(!g){e.ovr=null;e.ovrDraw=null;e.pil=null;return}
-  const rp=()=>({x:166+Math.cos(e.mcA)*40,y:200+Math.sin(e.mcA)*8});
+  const rp=()=>({x:170+Math.cos(e.mcA)*44,y:202+Math.sin(e.mcA)*13});   // round both poufs, clear of Ashley's table
   if(g.ph==='gather'){if(e.mc==='go'&&hkWalk(e,rp(),dt,70))e.mc='ring';if(e.mc==='ring')e.hmov=false;return}
   if(g.ph==='circle'){e.mcA+=dt*.9;const p=rp(),dx=p.x-e.x;if(Math.abs(dx)>.05)e.dir=dx>0?1:-1;e.x=p.x;e.y=p.y;e.hmov=true;return}
   if(g.ph==='dash'||g.ph==='done'){if(e.mcSeat!=null){const P=POUFS[e.mcSeat];if(e.mc!=='sit'&&hkWalk(e,{x:P.x,y:P.y-1.4},dt,110))e.mc='sit'}
-    else if(e.mc!=='lost'&&hkWalk(e,{x:166,y:200},dt,60))e.mc='lost';if(e.mc==='sit'||e.mc==='lost')e.hmov=false}}
+    else if(e.mc!=='lost'&&hkWalk(e,{x:166,y:190},dt,60))e.mc='lost';if(e.mc==='sit'||e.mc==='lost')e.hmov=false}}
 function cxMcDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),g=cxs().mc;
   if(e.mc==='sit'){const P=POUFS[e.mcSeat],yb=P.y-8;person(e.a,P.x,yb,0,false,2,'sit',t);R(P.x+4,yb,2,6,'#2e2b45');R(P.x+4,yb+6,4,2,'#141018');if(g&&g.said&&Math.floor(t*2)%2)bubble(P.x-3,yb-40,'star');return}
   if(e.mc==='lost'){person(e.a,x,y,0,false,2,'sad',t);return}
