@@ -1,18 +1,19 @@
 /* CX room: the vinyl records above the door, the record player and the speaker. Each click plays a snippet, cycling through
    three moods (~20 s, ~20 s, ~9.5 s on Christmas bells):
-   1) slow, dreamy "sad girl" cinema-pop in the spirit of Lana Del Rey, 2) bright, catchy pop in the spirit of Taylor Swift,
-   3) lo-fi. All three are ORIGINAL melodies and chords synthesised with Web Audio — no real songs are reproduced.
+   1) slow, dreamy "sad girl" cinema-pop in the style of Lana Del Rey (original melody, synthesised), 2) «Ехо CX» — the owner's own
+   track (audio/echo-cx.mp3, first 25 s), 3) lo-fi on Christmas bells (original, synthesised).
    Everything here is prefixed vn/VN (classic scripts share one global scope). */
 'use strict';
 const VN={k:0,i:-1,mode:-1,t0:0,end:0,bus:null};
 const VNREC=[20,32,44];                                     // centres of the three records on the wall (x), v=.19
 const VNMODES=[
   {title:'🎵 «Голлівудський смуток» — у стилі Лани Дель Рей',lab:['#8a1c2c','#f2c9a0'],note:'#ffb3b8',dur:20.5},
-  {title:'🎵 «Ера CX (Taylor’s Version)» — у стилі Тейлор Свіфт',lab:['#b388ff','#ffe3ff'],note:'#e9d5ff',dur:20.4},
+  {title:'🎵 «Ехо CX»',lab:['#b388ff','#ffe3ff'],note:'#e9d5ff',dur:25.2,file:'audio/echo-cx.mp3'},
   {title:'🔔 lo-fi «Нічна зміна» на дзвіночках ☕',lab:['#3f7f6a','#c8f5d4'],note:'#ffd166',dur:9.5}];
 const vnHz=m=>440*Math.pow(2,(m-69)/12);
 function vnRecHit(x,y){for(let i=0;i<3;i++){const xc=VNREC[i],c=wy(xc,.19);if(Math.abs(x-xc)<=7&&Math.abs(y-c)<=10)return i}return -1}
-function vnStop(){if(VN.bus){const g=VN.bus,t=SND.ctx.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.25)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},400)}VN.bus=null;VN.end=0;SND.snip=false}
+function vnStop(){if(VN.el){const el=VN.el;let v=el.volume;const iv=setInterval(()=>{v-=.1;if(v<=0){clearInterval(iv);el.pause()}else el.volume=v},25)}VN.el=null;
+  if(VN.bus){const g=VN.bus,t=SND.ctx.currentTime;try{g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.25)}catch(e){}setTimeout(()=>{try{g.disconnect()}catch(e){}},400)}VN.bus=null;VN.end=0;SND.snip=false}
 // a bus with a soft echo (a stand-in for reverb)
 function vnBus(echo,fb,lp){const C=SND.ctx,g=C.createGain(),d=C.createDelay(1),f=C.createGain(),l=C.createBiquadFilter();g.gain.value=1;d.delayTime.value=echo;f.gain.value=fb;l.type='lowpass';l.frequency.value=lp;
   g.connect(SND.master);g.connect(d);d.connect(l);l.connect(f);f.connect(d);l.connect(SND.master);return g}
@@ -92,9 +93,12 @@ function vnSwift(t0){const bus=vnHall(1.6,.28,7000),b=60/122,ch=[[60,64,67],[55,
   return bus}
 function vnPlay(i){if(!SND.on)setSound(true);if(!SND.ctx)return;vnStop();
   const m=VN.k%3;VN.k++;VN.i=i;VN.mode=m;VN.t0=T;VN.end=T+VNMODES[m].dur;SND.snip=true;stopMusic();
+  if(VNMODES[m].file){// a recorded track (the owner's own music): a plain <audio>, which also works when the page is opened from file://
+    const el=VN.elC||(VN.elC=new Audio(VNMODES[m].file));el.pause();el.currentTime=0;el.volume=.85;el.play().catch(()=>{});VN.el=el;VN.bus=null}
+  else{
   const C=SND.ctx,t0=C.currentTime+.08,bus=[vnLana,vnSwift,vnLofi][m](t0);
   // the whole snippet fades out at its end (and can be cut short by the next click)
-  bus.gain.setValueAtTime(1,t0+VNMODES[m].dur-1.2);bus.gain.linearRampToValueAtTime(0,t0+VNMODES[m].dur);VN.bus=bus;
+  bus.gain.setValueAtTime(1,t0+VNMODES[m].dur-1.2);bus.gain.linearRampToValueAtTime(0,t0+VNMODES[m].dur);VN.bus=bus}
   const at=typeof i==='number'?{x:VNREC[i]+60,y:wy(VNREC[i],.19)-16}:i==='tt'?{x:70,y:118}:{x:260,y:88};say(VNMODES[m].title,at.x,at.y);
   if(m===1){const tl=ROOM&&ROOM.list.find(q=>q.a.name==='Taylor'&&!q.out);if(tl)setTimeout(()=>{if(VN.mode===1&&VN.end>T)speak('taylor','Це ж моя ера! ✨',tl.x,tl.y-44,2.4)},1600)}}
 function vnTick(){if(VN.end&&(T>VN.end||mode!=='inside'||!cur||cur.id!=='qc'||!SND.on))vnStop()}
