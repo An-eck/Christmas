@@ -171,9 +171,10 @@ function door(){const k=ez(cl(ST.door,0,1));
   if(k>0){const [x,y]=Pt(1,0),[x2,y2]=Pt(1,1);line(x,y,x2,y2,'#3a3a40')}}
 
 /* ---------- the cage with the maltipoo (back right, standing on the floor) ---------- */
-const CG={cx:272,fy:160,w:40,h:34,k:.86};
+const CG={cx:296,fy:137,w:40,h:34,k:.86};   // back face right against the back wall (y=BY1), in the right corner
 function cageGeo(){const {cx,fy,w,h,k}=CG,x0=cx-w/2,x1=cx+w/2,top=fy-h,P=(x,y)=>[VPX+(x-VPX)*k,VPY+(y-VPY)*k];return{x0,x1,top,fy,P,b00:P(x0,fy),b10:P(x1,fy),b01:P(x0,top),b11:P(x1,top)}}
 function cageBack(){const G=cageGeo(),bar='#8a8a96';
+  A(.28,()=>poly([[G.b01[0]+2,G.b01[1]+2],[G.b11[0]+3,G.b11[1]+2],[G.b10[0]+3,G.b10[1]],[G.b00[0]+2,G.b00[1]]],'#000'));   // its shadow on the wall behind
   A(.5,()=>poly([[G.x0-2,G.fy+2],[G.x1+3,G.fy+2],[G.b10[0]+3,G.b10[1]],[G.b00[0]-2,G.b00[1]]],'#000'));
   for(let i=0;i<=8;i++){const x=lerp(G.b00[0],G.b10[0],i/8);line(x,G.b01[1],x,G.b00[1],bar,1)}line(G.b01[0],G.b01[1],G.b11[0],G.b11[1],bar,1);
   for(let i=0;i<=4;i++){const u=i/4,x=lerp(G.x0,G.b00[0],u);line(x,lerp(G.top,G.b01[1],u),x,lerp(G.fy,G.b00[1],u),bar,1)}
