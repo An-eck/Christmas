@@ -1,0 +1,5 @@
+# Obsidian: personal window layout and caches stay on each computer
+Happy NY/.obsidian/workspace*.json
+Happy NY/.obsidian/cache
+Happy NY/.trash/
+.DS_Store
