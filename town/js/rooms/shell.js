@@ -60,7 +60,7 @@ function door3d(t){const o=ROOM?ROOM.door||0:0;
   if(o>.02)for(let i=0;i<10;i++){const fx=Math.round(DX0+((i*7.3+t*4)%(DX1-DX0))),fv=DV+.04+((i*.11+t*.25)%.5);R(fx,Math.round(wy(fx,fv)),1,1,'#ffffff')}
   if(o>.02){S.globalAlpha=.28*o;for(let k=0;k<16;k++){const x=DX0+6+k*2.4;R(x,Math.round(yf(x))+1+k*.4,12-k*.4,2,'#cfd8f2')}S.globalAlpha=1}
   // the leaf: hinged at the far edge (DX1), swinging INTO the room; free edge moves off the wall towards the room
-  const th=o*1.72,cw=Math.cos(th),sw=Math.sin(th),xw=DX1-(DX1-DX0)*cw,xf=xw+sw*18.6*kAt(xw);
+  const DM=ROOM&&ROOMDEF[ROOM.h.id]&&ROOMDEF[ROOM.h.id].doorMax,th=o*(DM||1.72),cw=Math.cos(th),sw=Math.sin(th),xw=DX1-(DX1-DX0)*cw,xf=xw+sw*18.6*kAt(xw);
   const hT=wy(DX1,DV),hB=yf(DX1),fT=wy(xw,DV),fB=yf(xw),lo=Math.min(DX1,xf),hi=Math.max(DX1,xf),span=hi-lo;
   for(let x=Math.floor(lo);x<=Math.ceil(hi);x++){const u=span<.5?1:cl((DX1-x)/(DX1-xf),0,1);if(!(span<.5)&&(x<lo-.5||x>hi+.5))continue;
     const top=Math.round(lerp(hT,fT,u)),bot=Math.round(lerp(hB,fB,u));const k=Math.round(u*(DX1-DX0));

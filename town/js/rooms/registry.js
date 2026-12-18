@@ -23,7 +23,7 @@ function roomCam(){const D=cur&&ROOMDEF[cur.id];return D&&D.cam?D.cam():null}
 const ROOMDEF={
   dog:{bg:dogBG,furn:DOGFURN,seats:DOGSEATS,stand:[150,250,192],lights:LIGHTS.dog,clicks:DOGCLICKS,pre:DOGPRE,petClick:dogPetClick,miss:dogMiss,fg:dogFG,obst:OBST.dog},
   qc:{bg:cxBG,furn:CXFURN,seats:CXSEATS,stand:[130,260,192],lights:LIGHTS.qc,clicks:CXCLICKS,fg:cxFG,treeClick:cxTreeClick,nod:cxNod,turned:cxTurned,personClick:cxPersonClick,obst:OBST.qc},
-  gs:{bg:gsBG,furn:GSFURN,seats:GS_SEATS,stand:[100,270,213],lights:GSLIGHTS,clicks:GSCLICKS,personClick:gsPersonClick,cam:gsCam,closeup:gsCloseup,obst:OBST.gs},
+  gs:{bg:gsBG,furn:GSFURN,seats:GS_SEATS,stand:[100,270,213],lights:GSLIGHTS,clicks:GSCLICKS,personClick:gsPersonClick,cam:gsCam,closeup:gsCloseup,doorMax:.86,obst:OBST.gs},
   ai:{bg:aiBG,furn:AIFURN,seats:stdSeats(),stand:[130,260,192],lights:HOUSE_LIGHTS.ai,clicks:HOUSE_CLICKS.ai,obst:OBST.ai},
   rep:{bg:repBG,furn:REPFURN,seats:stdSeats(),stand:[130,260,192],lights:HOUSE_LIGHTS.rep,clicks:HOUSE_CLICKS.rep,obst:OBST.rep},
   mgr:{bg:mgrBG,furn:MGRFURN,seats:stdSeats(),stand:[130,260,196],lights:HOUSE_LIGHTS.mgr,clicks:HOUSE_CLICKS.mgr,obst:OBST.mgr},
