@@ -1,13 +1,13 @@
 /* CX room: the vinyl records above the door, the record player and the speaker. Each click plays a snippet, cycling through
    three moods (~20 s, ~20 s, ~9.5 s on Christmas bells):
-   1) slow, dreamy "sad girl" cinema-pop in the style of Lana Del Rey (original melody, synthesised), 2) «Ехо CX» — the owner's own
-   track (audio/echo-cx.mp3, first 40 s), 3) lo-fi on Christmas bells (original, synthesised).
+   1) «Diet Pepsa» — the owner's own track, a nod to Bobert's Pepsi Zero (audio/diet-pepsa.mp3, first 40 s), 2) «Ехо CX» — the owner's
+   own track (audio/echo-cx.mp3, first 40 s), 3) lo-fi on Christmas bells (original, synthesised).
    Everything here is prefixed vn/VN (classic scripts share one global scope). */
 'use strict';
 const VN={k:0,i:-1,mode:-1,t0:0,end:0,bus:null};
 const VNREC=[20,32,44];                                     // centres of the three records on the wall (x), v=.19
 const VNMODES=[
-  {title:'🎵 «Голлівудський смуток» — у стилі Лани Дель Рей',lab:['#8a1c2c','#f2c9a0'],note:'#ffb3b8',dur:20.5},
+  {title:'🎵 «Diet Pepsa»',lab:['#8a1c2c','#f2c9a0'],note:'#ffb3b8',dur:40.2,file:'audio/diet-pepsa.mp3'},
   {title:'🎵 «Ехо CX»',lab:['#b388ff','#ffe3ff'],note:'#e9d5ff',dur:40.2,file:'audio/echo-cx.mp3'},
   {title:'🔔 lo-fi «Нічна зміна» на дзвіночках ☕',lab:['#3f7f6a','#c8f5d4'],note:'#ffd166',dur:9.5}];
 const vnHz=m=>440*Math.pow(2,(m-69)/12);
@@ -94,7 +94,7 @@ function vnSwift(t0){const bus=vnHall(1.6,.28,7000),b=60/122,ch=[[60,64,67],[55,
 function vnPlay(i){if(!SND.on)setSound(true);if(!SND.ctx)return;vnStop();
   const m=VN.k%3;VN.k++;VN.i=i;VN.mode=m;VN.t0=T;VN.end=T+VNMODES[m].dur;SND.snip=true;stopMusic();
   if(VNMODES[m].file){// a recorded track (the owner's own music): a plain <audio>, which also works when the page is opened from file://
-    const el=VN.elC||(VN.elC=new Audio(VNMODES[m].file));el.pause();el.currentTime=0;el.volume=.85;el.play().catch(()=>{});VN.el=el;VN.bus=null}
+    const f=VNMODES[m].file,els=VN.els||(VN.els={}),el=els[f]||(els[f]=new Audio(f));el.pause();el.currentTime=0;el.volume=.85;el.play().catch(()=>{});VN.el=el;VN.bus=null}
   else{
   const C=SND.ctx,t0=C.currentTime+.08,bus=[vnLana,vnSwift,vnLofi][m](t0);
   // the whole snippet fades out at its end (and can be cut short by the next click)
