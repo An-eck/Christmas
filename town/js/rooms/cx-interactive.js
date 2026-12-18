@@ -315,7 +315,7 @@ function cxPillowFly(){const u=cxAgo('pf',5);if(u<0)return;const d=cxs().pf;if(!
   R(Math.round(x)-6,Math.round(y)-3,12,6,'#c86b8a');for(let k=-2;k<3;k+=2)R(Math.round(x)-6,Math.round(y)+k,12,1,'#e9dcc3')}
 
 /* ---------- 18. poufs: one hops and rolls aside / 27. musical chairs ---------- */
-const POUFS=[{x:140,y:208,c:'#6fdc8c',cd:'#2f8a5a'},{x:186,y:208,c:'#f0c64a',cd:'#b8862a'},{x:270,y:188,c:'#ff8cc4',cd:'#c8507e'}];
+const POUFS=[{x:140,y:208,c:'#6fdc8c',cd:'#2f8a5a'},{x:186,y:208,c:'#f0c64a',cd:'#b8862a'},{x:262,y:188,c:'#ff8cc4',cd:'#c8507e'}];
 const poufAt=(x,y)=>POUFS.findIndex(p=>Math.abs(x-p.x)<=11&&y>=p.y-13&&y<=p.y+1);
 function poufHop(i){const P=POUFS[i],who=ROOM.list.find(e=>!e.out&&((e.seated&&e.seat&&e.seat.side&&e.seat.x===P.x)||(i===LZPOUF&&e.lz==='sit')||(e.mc==='sit'&&e.mcSeat===i)));
   if(who){const [x,y]=cxTop(who);cxSp('pouf','Ей, я тут сиджу! 😅',x,y,1.6);return}if(cxAgo('pouf'+i,1.4)>=0)return;cxs()['pouf'+i]={t0:T};cxsnd.boing()}
@@ -376,7 +376,7 @@ function bottleClick(){if(cxAgo('slosh',1.4)>=0)return;cxs().slosh={t0:T};dsnd.d
 function cxSlosh(){const u=cxAgo('slosh',1.4);if(u<0)return;for(let i=0;i<3;i++){const y=139+i*2+Math.sin(u*14+i)*1.2;Rh(152,y,3,.5,'#d8f6ff')}}
 
 /* ---------- 22. a red fridge with a glass door along the right wall, under the HOT WHEELS cabinet ---------- */
-const FR={X0:344,X1:360,v0:.75,D:12};
+const FR={X0:369,X1:381,v0:.80,D:15};
 const frFront=x=>x+sideOff(x,FR.D);
 const fridgeHit=(x,y)=>{const xx=cl(x,FR.X0,FR.X1);return x>=frFront(FR.X0)-1&&x<=FR.X1+1&&y>=wy(xx,FR.v0)-4&&y<=yf(xx)+2};
 function fridgeOpen(){const f=cxf();cxs().fridge={t0:T};sfx.click();const m=frFront((FR.X0+FR.X1)/2);
@@ -386,30 +386,55 @@ function mishaFetch(){const f=cxf(),e=cxAtHome('Bobert'),m=frFront((FR.X0+FR.X1)
   if(!e){cxSp('fridge','Міші зараз немає на банці 🥤',m,wy(FR.X0,FR.v0)-6,2);return}
   e.ovr=cxFetch;e.ovrDraw=cxFetchDraw;e.fe='go';e.x=CAN.x-12;e.y=CAN.base+4}
 function cxFetch(e,dt){
-  if(e.fe==='go'){if(hkWalk(e,{x:330,y:190},dt,60)){e.fe='take';e.feT=T;e.dir=1;cxs().fridge={t0:T};const f=cxf();f.cans=Math.max(0,f.cans-1);sfx.click()}return}
+  if(e.fe==='go'){if(hkWalk(e,{x:330,y:207},dt,60)){e.fe='take';e.feT=T;e.dir=1;cxs().fridge={t0:T};const f=cxf();f.cans=Math.max(0,f.cans-1);sfx.click()}return}
   if(e.fe==='take'){e.hmov=false;if(T-e.feT>1.2){e.fe='back';e.yapiT=T;speak('yapi','Йіппііі! 🥳',e.x,e.y-48,2)}return}
   if(e.fe==='back'&&hkWalk(e,{x:e.st.x,y:e.st.y},dt,60)){e.ovr=null;e.ovrDraw=null;e.fe=null;e.hmov=false;e.stT=null}}
 function cxFetchDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y);
   person(e.a,x,y,e.hmov?Math.floor(t*10+e.a.ph)%2:0,(e.dir||1)<0,2,e.hmov?'walk':e.fe==='take'?'give':'idle',t);
   if(e.fe==='back'){const hx=x+((e.dir||1)<0?-9:7);R(hx,y-16,3,5,'#151515');R(hx,y-14,3,1,'#1f5fd0');Rh(hx,y-16,3,.5,'#cfd4db')}}
 const fridgeOpenK=()=>{const u=cxAgo('fridge',2.6);return u<0?0:u<.3?u/.3:u>2.2?1-(u-2.2)/.4:1};
-// the fridge stands against the right wall; its glass door faces us (the end of the box nearest to the viewer)
-function cxFridge(t){const {X0,X1,v0,D}=FR,open=fridgeOpenK(),n=cxf().cans;
-  const x0=Math.round(frFront(X1)),x1=X1,y0=Math.round(wy(X1,v0)),y1=Math.round(yf(X1)),w=x1-x0,h=y1-y0;
-  S.globalAlpha=.3;R(x0-3,y1-1,w+4,2,'#000');S.globalAlpha=1;
-  wallBox(X0,X1,v0,1,D,{front:'#b8202e',end:'#c62a3a',tb:'#e8414f',paint:(xs,a,b)=>{R(xs,a,1,1,'#e8414f');R(xs,b-4,1,4,'#8a1c26')}});
-  R(x0,y0,w,h,'#c62a3a');R(x0,y0,w,1,'#ff6a76');R(x0,y1-4,w,4,'#8a1c26');R(x0,y0,1,h,'#e8414f');
-  const gx=x0+2,gy=y0+3,gw=w-4,gh=h-9,rh=gh/3;
-  R(gx,gy,gw,gh,'#bfe6ff');
-  for(let r=0;r<3;r++){const bot=Math.round(gy+rh*(r+1))-1,ch=Math.round(rh*.62);R(gx,bot,gw,1,'#e6f6ff');
-    for(let c=0;c<3;c++){if(r*3+c>=n)continue;const cx=gx+1+Math.round(c*(gw-2)/3+((gw-2)/3-3)/2),ct=bot-ch;
-      R(cx,ct,3,ch,'#151515');R(cx,ct+Math.round(ch*.45),3,Math.max(1,Math.round(ch*.16)),'#1f5fd0');R(cx,ct,3,1,'#cfd4db');R(cx,ct+1,1,ch-2,'#2c2c33')}}
-  // the glass door: hinge on the wall side, it folds towards the hinge when it opens
-  const dw=Math.round(gw*(1-open)),dx=gx+gw-dw;
-  if(dw>0){S.globalAlpha=.2;R(dx,gy,dw,gh,'#ffffff');S.globalAlpha=.45;for(const f of [.25,.32])if(f*gw<dw)R(dx+Math.round(f*dw),gy+2,1,gh-4,'#ffffff');S.globalAlpha=1;
-    R(dx-1,gy-1,1,gh+2,'#a01e2c');R(dx+1,gy+Math.round(gh*.35),1,Math.round(gh*.3),'#e6e9ee')}
-  if(open>0)R(gx+gw-1,gy-1,1,gh+2,'#a01e2c');
-  S.globalAlpha=.1+.2*open;disc(Math.round(gx+gw/2),Math.round(gy+gh/2),12,'#bfe6ff');S.globalAlpha=1}
+// the fridge stands against the right wall near the front corner; its glass door faces into the room (the side parallel to the wall),
+// hinged at the back edge with the handle near us; the end facing us is plain red
+// one screen column of the glass side: thin red frame, a lit inside with depth (the far inner wall in shadow, shelves with a top surface),
+// on every shelf two cans in front and one further back (smaller, darker), shaded like cylinders, then the glass with reflections
+const FRCAN=[{c:.5,w:.28,h:.52,back:1},{c:.26,w:.36,h:.66},{c:.74,w:.36,h:.66}];   // back can drawn first, front cans over it
+function frColumn(xs,a,b,u,open,cw=1){const R=(x,y,w,h,c)=>Rh(x,y,cw,h,c);const n=cxf().cans;
+  if(u<.045||u>.955){R(xs,a,1,b-a,u<.045?'#a01e2c':'#c62a3a');return}
+  R(xs,a,1,2,'#c62a3a');R(xs,b-3,1,3,'#8a1c26');const y0=a+2,y1=b-3,h=y1-y0,w=(u-.045)/.91;
+  for(let y=y0;y<y1;y++){const g=(y-y0)/h;R(xs,y,1,1,w<.14?(g<.5?'#8fbdd8':'#7aaecc'):g<.33?'#d4f0ff':g<.66?'#bfe4f7':'#a9d4ec')}
+  if(w<.14){S.globalAlpha=.25;R(xs,y0,1,h,'#2a5a7a');S.globalAlpha=1}
+  for(let sh=0;sh<3;sh++){const top=y0+Math.round(h*sh/3),bot=y0+Math.round(h*(sh+1)/3)-2,sz=bot-top;
+    R(xs,bot,1,1,'#f4fbff');R(xs,bot+1,1,1,'#7aa6c0');                                     // the shelf: lit top, dark edge
+    FRCAN.forEach((cn,j)=>{if(sh*3+j>=n)return;const p=(w-(cn.c-cn.w/2))/cn.w;if(p<0||p>1)return;
+      const ch=Math.max(3,Math.round(sz*cn.h)),ct=bot-ch-(cn.back?1:0),dk=cn.back;
+      const body=p<.3?(dk?'#2a2a32':'#44444f'):p>.7?(dk?'#08080a':'#0d0d11'):(dk?'#16161b':'#1d1d24');
+      R(xs,ct,1,ch,body);R(xs,ct+Math.round(ch*.42),1,Math.max(1,Math.round(ch*.18)),p<.3?(dk?'#2a5ab8':'#5aa0ff'):(dk?'#173f8c':'#1f5fd0'));
+      R(xs,ct,1,1,dk?'#8a9098':'#e6e9ee');if(ch>4)R(xs,ct+1,1,1,dk?'#4a4f57':'#9aa0a8');
+      if(!dk&&p>.15&&p<.85)R(xs,bot,1,1,'#8fb8d0')})}                                        // a little shadow under the front cans
+  if(!open){S.globalAlpha=.16;R(xs,y0,1,h,'#ffffff');S.globalAlpha=1;
+    if(Math.abs(w-.2)<.05||Math.abs(w-.29)<.025){S.globalAlpha=.4;R(xs,y0+2,1,h-4,'#ffffff');S.globalAlpha=1}
+    if(w>.84&&w<.9){R(xs,y0+Math.round(h*.3),1,Math.round(h*.38),'#e6e9ee');R(xs,y0+Math.round(h*.3),1,1,'#ffffff')}}}
+function cxFridge(t){const {X0,X1,v0,D}=FR,open=fridgeOpenK();
+  S.globalAlpha=.3;for(let x=X0;x<=X1;x++)R(Math.round(frFront(x))-2,Math.round(yf(x)),3,1,'#000');S.globalAlpha=1;
+  wallBox(X0,X1,v0,1,D,{front:'#c62a3a',end:'#b8202e',tb:'#e8414f'});
+  // the glass side, drawn in half-pixel columns for more detail (its edges are straight lines on screen)
+  {const xl=frFront(X0),xr=frFront(X1),al=wy(X0,v0),ar=wy(X1,v0),bl=yf(X0),br=yf(X1);
+    for(let x=Math.round(xl*2)/2;x<xr;x+=.5){const u=(x-xl)/(xr-xl);frColumn(x,Math.round(lerp(al,ar,u)*2)/2,Math.round(lerp(bl,br,u)*2)/2,u,open>0,.5)}}
+  // the end facing us: a little shine and the base
+  {const xe0=Math.round(frFront(X1)),a=Math.round(wy(X1,v0)),b=Math.round(yf(X1)),ew=X1-xe0;
+    for(let i=0;i<ew;i++){const k=i/Math.max(1,ew-1);S.globalAlpha=.18*k;R(xe0+i,a,1,b-a,'#000')}S.globalAlpha=1;   // shading: darker towards the wall
+    R(xe0,a,ew,1,'#ff6a76');R(xe0,a,1,b-a,'#e8414f');R(xe0,b-5,ew,5,'#8a1c26');R(xe0+2,a+4,1,b-a-12,'#d8404c')}
+  // light inside, brighter with the door open
+  const m=(X0+X1)/2,mx=frFront(m),my=(wy(m,v0)+yf(m))/2;S.globalAlpha=.1+.2*open;disc(Math.round(mx),Math.round(my),10,'#bfe6ff');S.globalAlpha=1;
+  // the glass door: as big as the whole side, hinged at the back edge; it swings out towards the room by up to ~100°
+  if(open>0){const hx=frFront(X0),ha=wy(X0,v0),hb=yf(X0),fx=frFront(X1),fa=wy(X1,v0),fb=yf(X1),th=open*Math.PI*.55,c=Math.cos(th),sn=Math.sin(th),WD=26;
+    const tt=[hx+c*(fx-hx)-sn*WD,lerp(fa,ha,sn)],bb=[hx+c*(fx-hx)-sn*WD,lerp(fb,hb,sn)];
+    // see-through glass: only a faint tint and two reflections, so the can, the floor and the wall show through
+    S.globalAlpha=.14;poly([[hx,ha],[tt[0],tt[1]],[bb[0],bb[1]],[hx,hb]],'#dff4ff');S.globalAlpha=.35;
+    cxLine(lerp(hx,tt[0],.3),lerp(ha,tt[1],.3)+3,lerp(hx,bb[0],.3),lerp(hb,bb[1],.3)-4,'#ffffff');cxLine(lerp(hx,tt[0],.38),lerp(ha,tt[1],.38)+3,lerp(hx,bb[0],.38),lerp(hb,bb[1],.38)-4,'#ffffff');S.globalAlpha=1;
+    // the thin red frame round the glass
+    for(const [p0,p1] of [[[hx,ha],tt],[tt,bb],[bb,[hx,hb]],[[hx,hb],[hx,ha]]])cxLine(p0[0],p0[1],p1[0],p1[1],'#c62a3a',1);
+    cxLine(hx,hb-1,bb[0],bb[1]-1,'#8a1c26',1);R(Math.round(lerp(hx,tt[0],.86)),Math.round(lerp(ha,bb[1],.45)),1,6,'#e6e9ee')}}
 
 /* ---------- 24. Christmas socks with names under the window sill ---------- */
 const SOCKS=[{x:108,n:'Bobert',L:'M',c:'#1f5fd0',gift:'can',thx:'Йіппііі! Дякую! 🥤',ua:'Міші'},{x:122,n:'Taylor',L:'T',c:'#c86b8a',gift:'remote',thx:'О, новий пульт! Дякую 📺',ua:'Тейлор'},
@@ -492,7 +517,7 @@ function cxLanaFilter(t){if(!cxLana())return;const k=cl((T-VN.t0)/1.5,0,1)*cl((V
   for(let i=0;i<70;i++){S.globalAlpha=.2*k;Rh(Math.random()*W,Math.random()*H,.5,.5,i%2?'#ffffff':'#000000')}S.globalAlpha=1}
 
 /* ---------- light sources that keep glowing in the dark ---------- */
-function cxLights(L){const m=(FR.X0+FR.X1)/2;L.push([Math.round((frFront(FR.X1)+FR.X1)/2),Math.round((wy(FR.X1,FR.v0)+yf(FR.X1))/2),14,'#bfe6ff',.3+.3*fridgeOpenK()]);if(ballK()>.3)L.push([BALL.x,BALL.y1,14,'#ffffff',.5]);return L}
+function cxLights(L){const m=(FR.X0+FR.X1)/2;{const m=(FR.X0+FR.X1)/2;L.push([Math.round(frFront(m)),Math.round((wy(m,FR.v0)+yf(m))/2),14,'#bfe6ff',.3+.3*fridgeOpenK()])};if(ballK()>.3)L.push([BALL.x,BALL.y1,14,'#ffffff',.5]);return L}
 
 /* ---------- every frame (from cxFG): scene controllers, shake reset, overlays ---------- */
 function cxFG(h,t){const d=cxs();if(d.shk){S.translate(-d.shk[0],-d.shk[1]);d.shk=null}
@@ -525,7 +550,7 @@ const CXCLICKS=[
   {box:[167,75,237,117],on:()=>cxTap('tv',tvClick1,tvPower)},
   {gifts:[284,150]},
   {hit:fridgeHit,on:()=>cxTap('fridge',fridgeOpen,mishaFetch)},
-  {box:[285,158,315,200],on:()=>cxTap('can',canFoam,djStart)},
+  {box:[CAN.x-15,158,CAN.x+15,200],on:()=>cxTap('can',canFoam,djStart)},
   {hit:carsHit,on:()=>cxTap('cars',carRun,raceStart)},
   {hit:(x,y)=>poufAt(x,y)>=0,on:(x,y)=>{const i=poufAt(x,y);cxTap('pouf'+i,()=>poufHop(i),musicalChairs)}},
   {box:[142,147,262,173],on:()=>cxTap('sofa',pillowToss,pillowFight)},
