@@ -14,16 +14,19 @@ function opEndChase(e){if(!e.sitT)e.sitT=T;if(!e.fleeAt){e.fleeAt=e.rt-1.25;e.fl
 function opDone(e){e.pil=null;e.ovr=null;e.ovrDraw=null;e.hmov=false;e.pilPrev=null}
 const opRun=(e,p,dt,sp)=>hkWalk(e,p,dt,sp);
 function opStep(e,dt){const P=e.pil,s=P.s,u=T-P.t0;e.rt=(e.rt||0)+dt;   // her own little routine keeps its clock running while she is away
-  if(P.ph==='run'){const w=P.wp?{x:RDOOR.x,y:RDOOR.y}:OPMID,th=thiefState(),dg=th&&th.dog;
-    // the dog is always out of the door first: she stays a good step behind it
-    if(dg&&Math.hypot(e.x-RDOOR.x,e.y-RDOOR.y)<Math.hypot(dg.x-RDOOR.x,dg.y-RDOOR.y)+26){e.hmov=true;return}
-    if(opRun(e,w,dt,95)){if(P.wp){P.ph='out';P.t0=T}else P.wp=1}
-    if(Math.hypot(e.x-RDOOR.x,e.y-RDOOR.y)<34)ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+.6);return}
+  if(P.ph==='run'){const w=P.wp?{x:RDOOR.x,y:RDOOR.y}:OPMID,th=thiefState(),dg=th&&th.dog,od=Math.hypot(e.x-RDOOR.x,e.y-RDOOR.y);
+    // she only ever runs BEHIND the dog: she sets off once it has run past her, and keeps a good step behind it until it is out
+    if(dg){const dd=Math.hypot(dg.x-RDOOR.x,dg.y-RDOOR.y);if(!P.go&&(dd<od-12)&&dg.run)P.go=1;
+      if(!P.go||od<dd+30){e.hmov=false;e.dir=dg.x>e.x?1:-1;return}}
+    else P.go=1;
+    if(opRun(e,w,dt,90)){if(P.wp){P.ph='out';P.t0=T}else P.wp=1}
+    if(od<34)ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+.6);return}
   if(P.ph==='out'){e.hmov=false;
     if(u>.6&&!P.a){P.a=1;sp('olya-out','Ану стій! 🏃‍♀️',RDOOR.x+22,RDOOR.y-58,1.8)}
     if(u>1.9&&!P.b){P.b=1;sfx.bark();sp('olya-out2','Гав-гав! 🐶',RDOOR.x+30,RDOOR.y-40,1.4)}
-    if(u>3.5){P.ph='in';P.t0=T;P.wp=0;e.x=RDOOR.x;e.y=RDOOR.y;ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+1.4)}return}
-  if(P.ph==='in'){if(u>.7&&!s.pup){s.pup={x:RDOOR.x,y:RDOOR.y,ph:'in',dir:1,t0:T};ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+1)}
+    if(u>3.5&&!s.pup){s.pup={x:RDOOR.x,y:RDOOR.y,ph:'in',dir:1,t0:T};ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+2.2)}   // the guilty pup comes back in first…
+    if(u>4.4){P.ph='in';P.t0=T;P.wp=0;e.x=RDOOR.x;e.y=RDOOR.y;ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+1.2)}return}   // …and Olya with the cushion right behind it
+  if(P.ph==='in'){
     const w=P.wp?OPPLACE:OPMID;if(opRun(e,w,dt,62)){if(P.wp){P.ph='place';P.t0=T;e.dir=-1}else P.wp=1}return}
   if(P.ph==='place'){e.hmov=false;e.dir=-1;
     if(u>.4&&!s.back){s.back=T;dsnd.slap(.25);sp('olya','Ось так 😌',OPPLACE.x,OPPLACE.y-50,1.8)}
@@ -48,7 +51,7 @@ function opNext(e){const P=e.pil,pv=e.pilPrev||{},hk=ROOM.hk;
   P.ph='tosit'}
 // the guilty little dog: trots in after her, sits with its head down, gets a pat, runs off happy
 function opPup(p,dt){const sp2=(x,y,v)=>{const dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy);if(d<.8){p.x=x;p.y=y;p.mv=0;return true}const k=Math.min(1,v*dt/d);p.x+=dx*k;p.y+=dy*k;if(Math.abs(dx)>.3)p.dir=dx>0?1:-1;p.mv=1;return false};
-  if(p.ph==='in'){if(sp2(104,163,40)){p.ph='sit';p.t0=T;p.dir=1;sp('olya-pup','😔',104,128,2.2)}return}
+  if(p.ph==='in'){if(sp2(104,163,48)){p.ph='sit';p.t0=T;p.dir=1;sp('olya-pup','😔',104,128,2.2)}return}
   if(p.ph==='leave'){if(Math.hypot(p.x-RDOOR.x,p.y-RDOOR.y)<30)ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+.5);
     const w=p.wp?{x:RDOOR.x,y:RDOOR.y}:OPMID;if(sp2(w.x,w.y,120)){if(p.wp)p.ph='gone';else p.wp=1}}}
 function opPupDraw(s,t){const p=s.pup;if(!p||p.ph==='gone')return;const a=p.ph==='leave'||p.ph==='in'?cl(Math.hypot(p.x-RDOOR.x,p.y-RDOOR.y)/12,0,1):1;S.globalAlpha=a;
