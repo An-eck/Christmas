@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Підвал (чернетка, окремо від містечка)</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#140306">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+:root{--acc:#ffd166}
+html,body{height:100%}
+body{margin:0;background:#0a0204;color:#fff;font:16px/1.4 'Pixelify Sans',system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
+.stage{position:relative;width:min(100vw,calc(100dvh * 16 / 9));aspect-ratio:16/9}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:manipulation}
+.hud{position:absolute;inset:2% 1.4% auto 1.4%;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.hud button{pointer-events:auto;font:700 clamp(13px,1.5vw,16px)/1 'Pixelify Sans',system-ui,sans-serif;background:var(--acc);color:#1a1430;border:0;border-radius:6px;padding:9px 16px;min-height:40px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.45)}
+.hud button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hud .snd{padding:6px 10px;min-width:40px;border:2px solid #fff6e0}
+.hint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);margin:0;font:700 clamp(12px,1.4vw,16px)/1.2 'Pixelify Sans',system-ui,sans-serif;color:#ffe9c2;text-shadow:0 2px 0 #2a0408;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.hint.hide{opacity:0}
+.draft{position:absolute;left:1.4%;bottom:1.6%;margin:0;font:12px/1 system-ui,sans-serif;color:rgba(255,220,220,.55);pointer-events:none}
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="c" width="768" height="432" aria-label="Підвал у червоному світлі: SUSAN у кайданах на стіні, двоє в латексі з батогами, мальтіпу в клітці, чотири кнопки з музикою"></canvas>
+  <div class="hud">
+    <button id="up" type="button" title="Нагору (у містечку — повернення в Dog Experts)">↑ Нагору</button>
+    <button id="snd" class="snd" type="button" aria-pressed="false" title="Увімкнути звук">🔇</button>
+  </div>
+  <p class="hint" id="hint">Клікни по людях із батогами — буде сильніше. Кнопки на стіні — музика.</p>
+  <p class="draft">чернетка підвалу · окремо від містечка</p>
+</div>
+<script src="js/basement.js"></script>
+</body>
+</html>
