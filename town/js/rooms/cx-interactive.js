@@ -10,7 +10,7 @@
 /* ---------- state & helpers ---------- */
 const CXS={room:null};
 function cxs(){if(CXS.room!==ROOM){for(const k of Object.keys(CXS))delete CXS[k];CXS.room=ROOM}return CXS}
-function cxf(){const f=fxOf('qc');if(!f.cx)f.cx={led:0,neon:0,curt:0,curtN:0,tvOff:false,photo:false,water:0,cans:7,era:0,pbn:0};return f.cx}
+function cxf(){const f=fxOf('qc');if(!f.cx)f.cx={led:0,neon:0,curt:0,curtN:0,tvOff:false,photo:false,water:0,cans:9,era:0,pbn:0};return f.cx}
 // seconds since animation k started (CXS[k].t0), or -1 when it isn't running
 function cxAgo(k,len){const d=cxs()[k];if(!d)return-1;const u=T-d.t0;return u>=0&&u<len?u:-1}
 const cxHere=()=>!!(ROOM&&ROOM.h.id==='qc'&&mode==='inside');
@@ -165,16 +165,27 @@ function cxCarDraw(){const u=cxAgo('car',4.8);if(u<0)return;const c=cxs().car,p=
   if(u>=2&&!c.hit){c.hit=1;cxs().pouf1={t0:T};dsnd.slap();cxSp('car','Бам! 💥',198,178,1.2)}
   if(u>.5&&u<4.2){S.globalAlpha=.3;R(Math.round(p.x)-4*p.s,Math.round(p.y),8*p.s,1,'#000');S.globalAlpha=1}
   drawCar(p.x,p.y,c.col,p.dir,p.s);if(u>2&&u<2.6)for(let i=0;i<3;i++)Rh(p.x-6+i*3,p.y-10-Math.sin((u-2)*8+i)*2,1,1,'#ffd166')}
-function raceStart(){const d=cxs();if(cxAgo('race',8)>=0)return;const a=Math.floor(Math.random()*5);d.race={t0:T,c:[CAR_COL[a],CAR_COL[(a+2)%5+5]],win:Math.random()<.5?0:1};
-  cxsnd.vroom();setTimeout(()=>{if(cxHere())cxsnd.vroom()},900)}
-function cxRace(t){const u=cxAgo('race',8);if(u<0)return;const r=cxs().race,X0=362,X1=200,k=u<.8?u/.8:u>7.2?1-(u-7.2)/.8:1,xe=lerp(X0,X1,k);
-  for(let x=Math.round(xe);x<=X0;x++){R(x,202,1,12,'#ff7a1a');R(x,202,1,1,'#ffb066');R(x,213,1,1,'#c85a10');if(x%6<3)R(x,207,1,1,'#ffd08a')}
-  if(k<1)return;
-  for(let yy=202;yy<214;yy++)for(let xx=0;xx<3;xx++)R(X1+xx,yy,1,1,(xx+yy)%2?'#ffffff':'#1a1414');                       // finish line
-  const ru=u-1,P=[0,1].map(i=>ez(cl(ru/(i===r.win?2.3:2.8),0,1)));
-  [0,1].forEach(i=>{const x=lerp(X0-6,X1+6,P[i]),y=i?213:207;drawCar(x,y,r.c[i],-1,2)});
-  if(P[r.win]>=1){const x=Math.round(X1+6),y=r.win?213:207;R(x-1,y-22,1,14,'#3a2618');for(let yy=0;yy<4;yy++)for(let xx=0;xx<6;xx++)R(x+xx,y-22+yy,1,1,(xx+yy)%2?'#ffffff':'#1a1414');
-    if(!r.said){r.said=1;sfx.chime();if(cxAtHome('Bobert'))speak('yapi','Йіппііі! 🏁',CAN.x,CAN.top-30,2);else cxSp('race','🏁 Фініш!',X1+10,182,1.6)}}}
+// the race: an orange track unrolls round the green sofa (along the rug's edge), two cars do two laps, the winner gets a flag
+const RC={x:202,y:162,rx:78,ry:21},RACELEN=10.5;
+function raceStart(){const d=cxs();if(cxAgo('race',RACELEN)>=0)return;const a=Math.floor(Math.random()*5);d.race={t0:T,c:[CAR_COL[a],CAR_COL[(a+2)%5+5]],win:Math.random()<.5?0:1};
+  cxsnd.vroom();setTimeout(()=>{if(cxHere())cxsnd.vroom()},1300);setTimeout(()=>{if(cxHere())cxsnd.vroom()},3200)}
+const raceK=u=>u<1?u:u>RACELEN-.9?(RACELEN-u)/.9:1;   // how much of the track is rolled out
+const rcPt=(th,dr=0)=>({x:RC.x+(RC.rx+dr)*Math.cos(th),y:RC.y+(RC.ry+dr*RC.ry/RC.rx)*Math.sin(th)});
+function rcTrackArt(){const N=480;for(let i=0;i<N;i++){const th=i/N*Math.PI*2,near=(Math.sin(th)+1)/2,w=3+near*3;
+    for(let s=-w;s<=w;s+=.75){const p=rcPt(th,s),edge=Math.abs(s)>w-.8;Rh(p.x,p.y,1,1,edge?(s<0?'#ffb066':'#c85a10'):(Math.abs(s)<.6&&i%14<7?'#ffd08a':'#ff7a1a'))}}}
+// the track is drawn once into a cached layer; while it unrolls, only the swept sector is shown (a clip)
+function cxRaceTrack(t){const u=cxAgo('race',RACELEN);if(u<0)return;const k=cl(raceK(u),0,1);if(k<=0)return;
+  S.save();if(k<1){S.beginPath();S.moveTo(RC.x,RC.y);S.ellipse(RC.x,RC.y,RC.rx+20,RC.ry+20,0,0,k*Math.PI*2);S.closePath();S.clip()}
+  layer('cx-track',rcTrackArt);S.restore();
+  if(k>=1)for(let s=-6;s<=6;s++)for(let j=0;j<3;j++){const p=rcPt(-.04+j*.02,s);Rh(p.x,p.y,1,1,(s+j)%2?'#ffffff':'#1a1414')}}
+// where car i is now (two laps; the winner is a bit faster)
+function rcCar(i){const u=cxAgo('race',RACELEN);if(u<0)return null;const r=cxs().race,ru=u-1.3;if(ru<0||raceK(u)<1&&u>2)return null;
+  const p=cl(ru/(i===r.win?5.2:5.9),0,1),th=Math.PI*4*(p*p*(3-2*p))*.35+Math.PI*4*p*.65,pt=rcPt(th,i?3:-3),near=(Math.sin(th)+1)/2;
+  return{x:pt.x,y:pt.y+3,dir:-Math.sin(th)>=0?1:-1,s:1.3+near*.7,done:p>=1}}
+function cxRaceCarY(i){const c=rcCar(i);return c?c.y:-1}
+function cxRaceCar(i){const c=rcCar(i);if(!c)return;const r=cxs().race;drawCar(c.x,c.y,r.c[i],c.dir,c.s);
+  if(i===r.win&&c.done){const p=rcPt(0,-9);R(Math.round(p.x),Math.round(p.y)-16,1,16,'#3a2618');for(let yy=0;yy<4;yy++)for(let xx=0;xx<6;xx++)R(Math.round(p.x)+1+xx,Math.round(p.y)-16+yy,1,1,(xx+yy)%2?'#ffffff':'#1a1414');
+    if(!r.said){r.said=1;sfx.chime();if(cxAtHome('Bobert'))speak('yapi','Йіппііі! 🏁',CAN.x,CAN.top-30,2);else cxSp('race','🏁 Фініш!',p.x,p.y-22,1.6)}}}
 
 /* ---------- 11. the door: bells on the wreath / Lisa runs in and tells Misha and Taylor some news ---------- */
 function cxBells(){if(cxAgo('wreath',1.8)>=0)return;cxs().wreath={t0:T};dsnd.bells()}
@@ -335,45 +346,70 @@ function mcTick(){const d=cxs(),g=d.mc;if(!g)return;const L=g.L.filter(e=>!e.out
   if(g.ph==='dash'&&(L.every(e=>e.mc==='sit'||e.mc==='lost')||T-g.t2>6)){g.ph='done';g.said=T;for(const e of L)if(e.mcSeat==null)cxSp('mc-'+e.a.name,'Нечесно! 😤',e.x,e.y-46,3);sfx.chime();return}
   if(g.ph==='done'&&T-g.said>3.5||T-g.t0>45)finish()}
 
-/* ---------- 19. Ashley's paint-by-numbers: "Та-дам!" / a new canvas ---------- */
-const PBNN=['гори','ялинка','котик','сніговик'];
-function ashShow(){const e=cxAtHome('Ashley');if(!e){say('Ешлі зараз немає за столиком 🎨',96,166);return}cxs().show={t0:T};speak('ashley','Та-дам! 🎨',e.x+14,e.y-46,2.2)}
-function newCanvas(){const f=cxf();f.pbn=(f.pbn+1)%4;if(ROOM)ROOM.pbnT=T;sfx.chime();const e=cxEnt('Ashley');speak('ashley','Нове полотно: '+PBNN[f.pbn]+'! 🖌️',e?e.x+14:96,e?e.y-46:166,2)}
-// drawn on top of Ashley at her table: the canvas held up for everyone to see
-function cxAshleyFX(e,t,x,y){const u=cxAgo('show',3);if(u<0)return;const k=Math.min(1,u/.3,(3-u)/.3),X0=x+6,Y0=Math.round(y-38+(1-k)*8),D=pbnD(),st=pbnState(),done=new Set(PBN_ORDER.slice(0,st.done));
-  R(X0-1,Y0-1,24,16,'#8a6446');for(let cy=0;cy<14;cy++)for(let cx=0;cx<22;cx++){const r=D.reg(Math.round(cx*28/22),Math.round(cy*18/14));R(X0+cx,Y0+cy,1,1,done.has(r)?D.col[r]:'#fbfbf6')}
-  R(X0-2,Y0+12,2,2,e.a.skin);R(X0+22,Y0+12,2,2,e.a.skin)}
+/* ---------- 19. Ashley's paint-by-numbers: she rushes to finish it, turns round and shows it / a new canvas ---------- */
+const PBNN=['гори','ялинка','котик','сніговик'],SHOW_RUSH=1.6,SHOW_LEN=5;
+function ashShow(){if(cxAgo('show',SHOW_LEN)>=0)return;const e=cxAtHome('Ashley');if(!e){say('Ешлі зараз немає за столиком 🎨',96,166);return}
+  const st=pbnState();cxs().show={t0:T,from:st.fin?7:st.done+st.frac};speak('ashley','Секунду, домальовую! 🖌️',ASH.x+14,ASH.y-46,1.5)}
+function newCanvas(){const f=cxf();if(cxAgo('show',SHOW_LEN)>=0)return;f.pbn=(f.pbn+1)%4;if(ROOM)ROOM.pbnT=T;sfx.chime();const e=cxEnt('Ashley');speak('ashley','Нове полотно: '+PBNN[f.pbn]+'! 🖌️',e?e.x+14:96,e?e.y-46:166,2)}
+// while she rushes, the regions fill up fast; afterwards the painting is finished
+function cxPbnOverride(){const u=cxAgo('show',SHOW_LEN);if(u<0)return null;const d=cxs().show,n=PBN_ORDER.length,p=Math.min(n,d.from+(n-d.from)*cl(u/SHOW_RUSH,0,1)),k=Math.floor(p);
+  return{done:Math.min(k,n),cur:PBN_ORDER[Math.min(k,n-1)],frac:p-k,fin:k>=n,fast:true}}
+const cxCanvasLifted=()=>cxAgo('show',SHOW_LEN)>=SHOW_RUSH;
+function showTick(){const d=cxs().show;if(!d)return;const u=T-d.t0;
+  if(u>=SHOW_RUSH+.45&&!d.said){d.said=1;sfx.chime();speak('ashley','Та-дам! 🎨',ASH.x+2,ASH.y-86,2.4)}
+  if(u>=SHOW_LEN){cxs().show=null;if(ROOM)ROOM.pbnT=T-PBN_ORDER.length*1.8-.01}}   // back at the table, the finished picture stays for a moment
+// Ashley turned to us on her stool, holding the canvas up with both hands; true = drawn here
+function cxAshleyLift(e,t){const u=cxAgo('show',SHOW_LEN);if(u<SHOW_RUSH)return false;const a=e.a,{x,y}=ASH,lu=u-SHOW_RUSH,dn=SHOW_LEN-SHOW_RUSH,
+    k=ez(cl(Math.min(lu/.45,(dn-lu)/.45),0,1)),px=x+2,sy=y-6;
+  R(x-6,y-4,14,3,'#6a5a8a');R(x-6,y-4,14,1,'#8a7aae');R(x,y-1,2,10,'#3a3050');R(x-4,y+9,10,1,'#3a3050');
+  personFront(a,px,sy,t,null);
+  const W2=26,H2=18,cxx=px+1,top=Math.round(lerp(y-14,sy-50,k)),bob=k>.95?Math.round(Math.sin(t*5)*.6):0,L=cxx-W2/2,Tt=top+bob,D=pbnD();
+  // arms from the shoulders to the lower corners of the canvas
+  const sl=[px-6,sy-12],sr=[px+6,sy-12];cxLine(sl[0],sl[1],L+2,Tt+H2-1,a.coat,2);cxLine(sr[0],sr[1],L+W2-3,Tt+H2-1,a.coat,2);
+  R(L-1,Tt-1,W2+2,H2+2,'#8a6446');for(let cy=0;cy<H2-2;cy++)for(let cx=0;cx<W2-2;cx++){const r=D.reg(Math.round(cx*27/(W2-3)),Math.round(cy*17/(H2-3)));R(L+1+cx,Tt+1+cy,1,1,D.col[r])}
+  R(L+1,Tt+H2-2,2,2,a.skin);R(L+W2-4,Tt+H2-2,2,2,a.skin);
+  if(k>.95&&Math.floor(t*3)%2)for(const [dx,dy] of [[-4,-3],[W2+2,2],[W2/2,-5]])Rh(L+dx,Tt+dy,1,1,'#fff6c2');
+  return true}
 
 /* ---------- 20. water bottle ---------- */
 function bottleClick(){if(cxAgo('slosh',1.4)>=0)return;cxs().slosh={t0:T};dsnd.drip();if(!cxSay('Ashley','Не забувайте пити воду! 💧',2.4))cxSp('bottle','Не забувайте пити воду! 💧',154,124,2.4)}
 function cxSlosh(){const u=cxAgo('slosh',1.4);if(u<0)return;for(let i=0;i<3;i++){const y=139+i*2+Math.sin(u*14+i)*1.2;Rh(152,y,3,.5,'#d8f6ff')}}
 
-/* ---------- 22. mini fridge with cans next to the giant can ---------- */
-const FR={x:328,top:184,base:208,w:18};
-function fridgeOpen(){const f=cxf();cxs().fridge={t0:T};sfx.click();
-  if(f.cans>0)cxSp('fridge','Залишилось: '+f.cans+' 🥤',337,170,2);else{f.cans=7;sfx.chime();cxSp('fridge','Привезли нову упаковку! 📦 7 🥤',337,170,2.4)}}
-function mishaFetch(){const f=cxf(),e=cxAtHome('Bobert');
-  if(f.cans<=0){if(!cxSay('Bobert','Хто випив усю Pepsi Zero?! 😱',2.6))cxSp('fridge','Хто випив усю Pepsi Zero?! 😱',337,170,2.6);return}
-  if(!e){cxSp('fridge','Міші зараз немає на банці 🥤',337,170,2);return}
+/* ---------- 22. a red fridge with a glass door along the right wall, under the HOT WHEELS cabinet ---------- */
+const FR={X0:344,X1:360,v0:.75,D:12};
+const frFront=x=>x+sideOff(x,FR.D);
+const fridgeHit=(x,y)=>{const xx=cl(x,FR.X0,FR.X1);return x>=frFront(FR.X0)-1&&x<=FR.X1+1&&y>=wy(xx,FR.v0)-4&&y<=yf(xx)+2};
+function fridgeOpen(){const f=cxf();cxs().fridge={t0:T};sfx.click();const m=frFront((FR.X0+FR.X1)/2);
+  if(f.cans>0)cxSp('fridge','Залишилось: '+f.cans+' 🥤',m,wy(FR.X0,FR.v0)-6,2);else{f.cans=9;sfx.chime();cxSp('fridge','Привезли нову упаковку! 📦 9 🥤',m,wy(FR.X0,FR.v0)-6,2.4)}}
+function mishaFetch(){const f=cxf(),e=cxAtHome('Bobert'),m=frFront((FR.X0+FR.X1)/2);
+  if(f.cans<=0){if(!cxSay('Bobert','Хто випив усю Pepsi Zero?! 😱',2.6))cxSp('fridge','Хто випив усю Pepsi Zero?! 😱',m,wy(FR.X0,FR.v0)-6,2.6);return}
+  if(!e){cxSp('fridge','Міші зараз немає на банці 🥤',m,wy(FR.X0,FR.v0)-6,2);return}
   e.ovr=cxFetch;e.ovrDraw=cxFetchDraw;e.fe='go';e.x=CAN.x-12;e.y=CAN.base+4}
 function cxFetch(e,dt){
-  if(e.fe==='go'){if(hkWalk(e,{x:318,y:209},dt,60)){e.fe='take';e.feT=T;e.dir=1;cxs().fridge={t0:T};const f=cxf();f.cans=Math.max(0,f.cans-1);sfx.click()}return}
+  if(e.fe==='go'){if(hkWalk(e,{x:330,y:190},dt,60)){e.fe='take';e.feT=T;e.dir=1;cxs().fridge={t0:T};const f=cxf();f.cans=Math.max(0,f.cans-1);sfx.click()}return}
   if(e.fe==='take'){e.hmov=false;if(T-e.feT>1.2){e.fe='back';e.yapiT=T;speak('yapi','Йіппііі! 🥳',e.x,e.y-48,2)}return}
   if(e.fe==='back'&&hkWalk(e,{x:e.st.x,y:e.st.y},dt,60)){e.ovr=null;e.ovrDraw=null;e.fe=null;e.hmov=false;e.stT=null}}
 function cxFetchDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y);
   person(e.a,x,y,e.hmov?Math.floor(t*10+e.a.ph)%2:0,(e.dir||1)<0,2,e.hmov?'walk':e.fe==='take'?'give':'idle',t);
   if(e.fe==='back'){const hx=x+((e.dir||1)<0?-9:7);R(hx,y-16,3,5,'#151515');R(hx,y-14,3,1,'#1f5fd0');Rh(hx,y-16,3,.5,'#cfd4db')}}
 const fridgeOpenK=()=>{const u=cxAgo('fridge',2.6);return u<0?0:u<.3?u/.3:u>2.2?1-(u-2.2)/.4:1};
-function cxFridge(){const {x,top,base,w}=FR,h=base-top,open=fridgeOpenK();
-  S.globalAlpha=.3;R(x-2,base-1,w+6,2,'#000');S.globalAlpha=1;
-  poly([[x,top],[x+3,top-3],[x+w+3,top-3],[x+w,top]],'#f6f8fa');poly([[x+w,top],[x+w+3,top-3],[x+w+3,base-3],[x+w,base]],'#aab2ba');
-  R(x,top,w,h,'#d8dee4');
-  if(open>0){R(x+1,top+1,w-2,h-2,'#bfe6ff');R(x+1,top+11,w-2,1,'#e6f6ff');const n=cxf().cans;
-    for(let i=0;i<n;i++){const cx=x+2+(i%4)*4,cy=top+(i<4?4:14);R(cx,cy,3,6,'#151515');R(cx,cy+3,3,1,'#1f5fd0');Rh(cx,cy,3,.5,'#cfd4db')}
-    S.globalAlpha=.25*open;disc(x+w/2,top+h/2,14,'#bfe6ff');S.globalAlpha=1}
-  const dw=Math.round(w*(1-open)),ex=Math.round(open*7);
-  if(dw>0){R(x,top,dw,h,'#eef2f6');R(x,top,dw,1,'#ffffff');if(dw>6){R(x+dw-3,top+5,1,9,'#9aa0a8');R(x+3,top+4,Math.min(9,dw-6),4,'#1f5fd0');Rh(x+3,top+5.5,Math.min(9,dw-6),.5,'#5aa0ff')}}
-  if(open>.2)R(x-ex,top+1,ex,h-2,'#c9d0d6')}
+// the fridge stands against the right wall; its glass door faces us (the end of the box nearest to the viewer)
+function cxFridge(t){const {X0,X1,v0,D}=FR,open=fridgeOpenK(),n=cxf().cans;
+  const x0=Math.round(frFront(X1)),x1=X1,y0=Math.round(wy(X1,v0)),y1=Math.round(yf(X1)),w=x1-x0,h=y1-y0;
+  S.globalAlpha=.3;R(x0-3,y1-1,w+4,2,'#000');S.globalAlpha=1;
+  wallBox(X0,X1,v0,1,D,{front:'#b8202e',end:'#c62a3a',tb:'#e8414f',paint:(xs,a,b)=>{R(xs,a,1,1,'#e8414f');R(xs,b-4,1,4,'#8a1c26')}});
+  R(x0,y0,w,h,'#c62a3a');R(x0,y0,w,1,'#ff6a76');R(x0,y1-4,w,4,'#8a1c26');R(x0,y0,1,h,'#e8414f');
+  const gx=x0+2,gy=y0+3,gw=w-4,gh=h-9,rh=gh/3;
+  R(gx,gy,gw,gh,'#bfe6ff');
+  for(let r=0;r<3;r++){const bot=Math.round(gy+rh*(r+1))-1,ch=Math.round(rh*.62);R(gx,bot,gw,1,'#e6f6ff');
+    for(let c=0;c<3;c++){if(r*3+c>=n)continue;const cx=gx+1+Math.round(c*(gw-2)/3+((gw-2)/3-3)/2),ct=bot-ch;
+      R(cx,ct,3,ch,'#151515');R(cx,ct+Math.round(ch*.45),3,Math.max(1,Math.round(ch*.16)),'#1f5fd0');R(cx,ct,3,1,'#cfd4db');R(cx,ct+1,1,ch-2,'#2c2c33')}}
+  // the glass door: hinge on the wall side, it folds towards the hinge when it opens
+  const dw=Math.round(gw*(1-open)),dx=gx+gw-dw;
+  if(dw>0){S.globalAlpha=.2;R(dx,gy,dw,gh,'#ffffff');S.globalAlpha=.45;for(const f of [.25,.32])if(f*gw<dw)R(dx+Math.round(f*dw),gy+2,1,gh-4,'#ffffff');S.globalAlpha=1;
+    R(dx-1,gy-1,1,gh+2,'#a01e2c');R(dx+1,gy+Math.round(gh*.35),1,Math.round(gh*.3),'#e6e9ee')}
+  if(open>0)R(gx+gw-1,gy-1,1,gh+2,'#a01e2c');
+  S.globalAlpha=.1+.2*open;disc(Math.round(gx+gw/2),Math.round(gy+gh/2),12,'#bfe6ff');S.globalAlpha=1}
 
 /* ---------- 24. Christmas socks with names under the window sill ---------- */
 const SOCKS=[{x:108,n:'Bobert',L:'M',c:'#1f5fd0',gift:'can',thx:'Йіппііі! Дякую! 🥤',ua:'Міші'},{x:122,n:'Taylor',L:'T',c:'#c86b8a',gift:'remote',thx:'О, новий пульт! Дякую 📺',ua:'Тейлор'},
@@ -407,16 +443,24 @@ function cxGuitar(t){const x=GTX,b=GTB;S.globalAlpha=.3;R(x-6,b-1,13,2,'#000');S
 /* ---------- 26 / 28. disco ball: spins for a while / the CX party (music on + lights off + a click on the ball) ---------- */
 const PARTYLEN=15;
 const cxParty=()=>cxAgo('party',PARTYLEN);
+const BALL={x:226,y0:8,y1:62,r0:4,r1:11};
 function ballK(){const f=(u,len)=>u<0?0:Math.min(1,u/.8,(len-u)/.8);return Math.max(f(cxAgo('ball',8),8),f(cxAgo('dj',DJLEN),DJLEN),f(cxParty(),PARTYLEN))}
-const ballBox=()=>{const k=ballK();return[194,0,210,Math.round(lerp(14,38,ez(k)))]};
+const ballBox=()=>{const k=ez(ballK()),y=lerp(BALL.y0,BALL.y1,k),r=lerp(BALL.r0,BALL.r1,k);return[BALL.x-r-2,0,BALL.x+r+2,Math.round(y+r+2)]};
 function ballClick(){if(cxMusic()&&fxOf('qc').dark){partyStart();return}if(cxAgo('ball',8)>=0)return;cxs().ball={t0:T};sfx.chime()}
 function partyStart(){if(cxParty()>=0)return;cxs().party={t0:T};cxsnd.beat(PARTYLEN);sfx.chime();cxSp('party','🪩 CX-вечірка!',202,50,2.4)}
-function cxBall(t){const k=ballK(),x=202,y=Math.round(lerp(8,30,ez(k))),r=k>0?Math.round(lerp(4,6,k)):4;
-  Rh(x,0,.5,y-r,'#9aa0a8');disc(x,y,r,'#5a6068');
-  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>r*r||(dx+dy)%2)continue;const s=Math.sin(dx*1.3+dy*.7+t*(k>0?8:0));R(x+dx,y+dy,1,1,s>.5?'#ffffff':s>0?'#cfd4db':'#7a8088')}
-  if(k>0){S.globalAlpha=.25*k;disc(x,y,r+3,'#ffffff');S.globalAlpha=1}}
+function cxBall(t){const k=ballK(),e=ez(k),x=BALL.x,y=Math.round(lerp(BALL.y0,BALL.y1,e)),r=Math.round(lerp(BALL.r0,BALL.r1,e));
+  Rh(x,0,.5,y-r,'#9aa0a8');R(x-1,y-r-2,3,2,'#6a7078');disc(x,y,r,'#4a5058');
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(dx*dx+dy*dy>(r-.5)*(r-.5)||(dx+dy)%2)continue;const s=Math.sin(dx*1.3+dy*.7+t*(k>0?8:0));R(x+dx,y+dy,1,1,s>.55?'#ffffff':s>0?'#cfd4db':'#7a8088')}
+  if(k>0){const C=['#ff8cc4','#7bdff2','#ffd166','#b388ff'];for(let i=0;i<4;i++){const a=t*3+i*1.57;Rh(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.6,1,1,C[i])}S.globalAlpha=.22*k;disc(x,y,r+4,'#ffffff');S.globalAlpha=1}}
+// DJ mode / the party: the room dims and glows pink and turquoise like a club
+function cxNeonMood(t){const f=u=>u<0?0:Math.min(1,u/1,(DJLEN-u)/1),k=Math.max(f(cxAgo('dj',DJLEN)),cxParty()>=0?Math.min(1,cxParty()/1,(PARTYLEN-cxParty())/1):0);if(k<=0)return;
+  if(!fxOf('qc').dark){S.globalAlpha=.42*k;R(0,0,W,H,'#0b0620');S.globalAlpha=1}
+  S.globalCompositeOperation='lighter';const beat=((T*2)%1)<.3?1.4:1;
+  for(const [x,y,r,c] of [[40,120,110,'#ff2fa0'],[350,120,110,'#22d3ee'],[202,40,80,'#8a3cff']]){for(let j=6;j>=1;j--){S.globalAlpha=.022*k*beat;disc(x,y,Math.round(r*j/6),c)}}
+  for(const [x,y,r,c,a] of CXLIGHTS(t)){for(let j=5;j>=1;j--){S.globalAlpha=a*.07*k;disc(x,y,Math.max(1,Math.round(r*j/5)),c)}}
+  S.globalAlpha=1;S.globalCompositeOperation='source-over'}
 function cxDisco(t){const k=ballK();if(k<.3)return;const C=['#ff8cc4','#7bdff2','#ffd166','#9ad14f','#b388ff','#ffffff'];S.globalCompositeOperation='lighter';
-  for(let i=0;i<22;i++){const a=t*1.2+i*2.39,x=((Math.cos(a)*.5+.5)*W+i*53)%W,y=30+((Math.sin(a*.8+i)*.5+.5)*170);S.globalAlpha=.35*k;disc(Math.round(x),Math.round(y),2,C[i%6])}
+  for(let i=0;i<26;i++){const a=t*1.2+i*2.39,x=((Math.cos(a)*.5+.5)*W+i*53)%W,y=30+((Math.sin(a*.8+i)*.5+.5)*170);S.globalAlpha=.45*k;disc(Math.round(x),Math.round(y),i%3?2:3,C[i%6])}
   S.globalAlpha=1;S.globalCompositeOperation='source-over'}
 
 /* ---------- 29. Taylor Swift: the "CX: THE ERAS TOUR 2026" poster, the bead jar for friendship bracelets ---------- */
@@ -448,13 +492,13 @@ function cxLanaFilter(t){if(!cxLana())return;const k=cl((T-VN.t0)/1.5,0,1)*cl((V
   for(let i=0;i<70;i++){S.globalAlpha=.2*k;Rh(Math.random()*W,Math.random()*H,.5,.5,i%2?'#ffffff':'#000000')}S.globalAlpha=1}
 
 /* ---------- light sources that keep glowing in the dark ---------- */
-function cxLights(L){if(fridgeOpenK()>0)L.push([337,196,12,'#bfe6ff',.5]);if(ballK()>.3)L.push([202,30,10,'#ffffff',.5]);return L}
+function cxLights(L){const m=(FR.X0+FR.X1)/2;L.push([Math.round((frFront(FR.X1)+FR.X1)/2),Math.round((wy(FR.X1,FR.v0)+yf(FR.X1))/2),14,'#bfe6ff',.3+.3*fridgeOpenK()]);if(ballK()>.3)L.push([BALL.x,BALL.y1,14,'#ffffff',.5]);return L}
 
 /* ---------- every frame (from cxFG): scene controllers, shake reset, overlays ---------- */
 function cxFG(h,t){const d=cxs();if(d.shk){S.translate(-d.shk[0],-d.shk[1]);d.shk=null}
-  mcTick();lisaTick();
+  mcTick();lisaTick();showTick();
   if(cxLana()&&d.lanaT!==VN.t0){d.lanaT=VN.t0;setTimeout(()=>{if(cxHere()&&cxLana())cxSay('Ashley','Summertime sadness… але взимку ❄️',3)},2200)}
-  cxLanaFilter(t);cxDisco(t);cxPillowFly();cxSockFly();cxBraceletFly(t)}
+  cxLanaFilter(t);cxNeonMood(t);cxDisco(t);cxPillowFly();cxSockFly();cxBraceletFly(t)}
 // called at the very start of cxBG: shakes the whole room during BASS BOOST / the party
 function cxShakeStart(t){const sh=cxShake(t);if(sh){S.translate(sh[0],sh[1]);cxs().shk=sh}}
 
@@ -480,7 +524,7 @@ const CXCLICKS=[
   {box:[250,103,270,148],on:()=>cxTap('sp',()=>vnPlay('sp'),bassStart)},
   {box:[167,75,237,117],on:()=>cxTap('tv',tvClick1,tvPower)},
   {gifts:[284,150]},
-  {box:[FR.x-2,FR.top-4,FR.x+FR.w+4,FR.base+1],on:()=>cxTap('fridge',fridgeOpen,mishaFetch)},
+  {hit:fridgeHit,on:()=>cxTap('fridge',fridgeOpen,mishaFetch)},
   {box:[285,158,315,200],on:()=>cxTap('can',canFoam,djStart)},
   {hit:carsHit,on:()=>cxTap('cars',carRun,raceStart)},
   {hit:(x,y)=>poufAt(x,y)>=0,on:(x,y)=>{const i=poufAt(x,y);cxTap('pouf'+i,()=>poufHop(i),musicalChairs)}},

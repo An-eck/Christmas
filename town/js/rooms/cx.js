@@ -28,7 +28,7 @@ function cxBG(h,t){
   cxShakeStart(t);
   shell(PAL.teal,t);
   // LED strip under the ceiling (modes, beat flashes: cx-interactive.js), the disco ball parked under the ceiling
-  cxLED(t);cxBall(t);
+  cxLED(t);
   // window with a light curtain of fairy strands
   R(84,38,64,56,'#2a1a14');windowView(86,40,60,52,t,{trees:1,petals:cxLana()});cxSplat();R(115,40,2,52,'#2a1a14');R(86,64,60,2,'#2a1a14');depthBack(82,94,68,3,8,'#24363c','#5f8a90');R(82,94,68,3,'#3f5f66');
   for(let x=80;x<=152;x+=4){Rh(x,30,.5,70,'#3a3a2a');for(let y=34;y<100;y+=6){const on=cxCurtainOn(x,y,t);Rh(x-.25,y,1,1,on||'#5a4a30');if(on){S.globalAlpha=.25;Rh(x-1,y-.5,2.5,2,on);S.globalAlpha=1}}}
@@ -41,12 +41,15 @@ function cxBG(h,t){
   // hanging paper star lanterns
   CXLAN.forEach(([lx0,ly],i)=>{const lx=lx0+cxLanSwing(i),fl=cxLanFlash(i);Rh(lx,yc(lx0),.5,ly-yc(lx0),'#5a5a4a');const g=.8+.2*Math.sin(t*1.7+lx0)+fl*1.2;S.globalAlpha=.18*g;disc(lx,ly+4,8,'#ffcf6a');S.globalAlpha=1;
     R(lx-1,ly,3,9,'#ffe2a0');R(lx-3,ly+3,7,3,'#ffe2a0');R(lx-2,ly+1,5,7,'#ffd27a');R(lx,ly-1,1,11,'#ffe9b8');Rh(lx-.5,ly+3.5,1,1,'#ffffff');if(fl>0){S.globalAlpha=fl*.6;R(lx-3,ly,7,9,'#ffffff');S.globalAlpha=1}});
+  cxBall(t);   // after the wood panel, so the panel never covers it
   // pictures on the side walls
   carsWall(t);
+  cxFridge(t);
   cxRecordsWall(t);
   cxTurntable(t);
   cxPicture(t);
   rug(202,170,64,13,'#e9e0cc','#f6f0e2');for(let a=0;a<6.28;a+=.25)Rh(202+Math.cos(a)*63,170+Math.sin(a)*12.5,1,.5,'#d8cdb4');
+  cxRaceTrack(t);
   S.globalAlpha=.1;R(0,0,W,5,'#000');S.globalAlpha=1}
 function cxSpeaker(t){const x=252,top=104,base=146,on=fxOf('qc').music||(typeof vnAny==='function'&&vnAny())||cxAgo('bass',5)>=0;R(x,top,16,base-top,'#1d1d24');R(x,top,16,1,'#3a3a46');R(x+1,top+1,1,base-top-2,'#2a2a33');
   const p=on?Math.round((Math.sin(t*15)+1)*(cxAgo('bass',5)>=0?1.5:.6)):0;disc(x+8,top+9,4+p,'#0e0e12');disc(x+8,top+9,2,'#2a2a33');disc(x+8,top+26,5+p,'#0e0e12');disc(x+8,top+26,2,'#2a2a33');
@@ -102,7 +105,7 @@ const PBN_D=[{reg:pbnRegion,col:PBN_COL},
     if(cy>=1&&cy<=3&&Math.abs(cx-14)<=2||cy===3&&Math.abs(cx-14)<=3)return 3;if(Math.hypot(cx-14,cy-6)<2.8||Math.hypot(cx-14,(cy-12)*1.1)<4.3)return 2;if(cy>=15)return 5;return 1},
     col:['','#6fa8e0','#ffffff','#1a1414','#f08a24','#dfe6f7','#e8414f','#2a2a33']}];
 const pbnD=()=>PBN_D[(typeof cxf==='function'&&cxf().pbn)||0];
-function pbnState(){if(!ROOM||!ROOM.pbnT)return{done:0,cur:1,frac:0};const u=(T-ROOM.pbnT)%(PBN_ORDER.length*1.8+4),k=Math.floor(u/1.8);return{done:Math.min(k,PBN_ORDER.length),cur:PBN_ORDER[Math.min(k,PBN_ORDER.length-1)],frac:(u%1.8)/1.8,fin:k>=PBN_ORDER.length}}
+function pbnState(){{const o=typeof cxPbnOverride==='function'?cxPbnOverride():null;if(o)return o}if(!ROOM||!ROOM.pbnT)return{done:0,cur:1,frac:0};const u=(T-ROOM.pbnT)%(PBN_ORDER.length*1.8+4),k=Math.floor(u/1.8);return{done:Math.min(k,PBN_ORDER.length),cur:PBN_ORDER[Math.min(k,PBN_ORDER.length-1)],frac:(u%1.8)/1.8,fin:k>=PBN_ORDER.length}}
 function pbnCanvas(){const x0=78,y0=181.5,st=pbnState(),painted=new Set(PBN_ORDER.slice(0,st.done)),cell=(cx,cy)=>[x0+cx+cy*.4,y0+cy*.5];
   R(x0-1,y0-.5,30,10,'#8a6446');
   for(let cy=0;cy<18;cy++)for(let cx=0;cx<28;cx++){const D=pbnD(),r=D.reg(cx,cy),[px,py]=cell(cx,cy);
@@ -110,19 +113,19 @@ function pbnCanvas(){const x0=78,y0=181.5,st=pbnState(),painted=new Set(PBN_ORDE
     if(painted.has(r)||half)Rh(px,py,1,.5,D.col[r]);else{Rh(px,py,1,.5,'#fbfbf6');const edge=D.reg(cx+1,cy)!==r||D.reg(cx,cy+1)!==r;if(edge)Rh(px,py,.5,.5,'#a8a8b4');else if((cx*7+cy*3)%13===0)Rh(px+.25,py,.5,.5,'#6a6a78')}}
   return{cell,st}}
 function paintTable(t){R(70,180,52,10,'#c9a77a');R(70,180,52,1,'#e0c495');R(70,190,52,2,'#8a6a46');R(72,192,2,12,'#6a4a2e');R(118,192,2,12,'#6a4a2e');
-  const {cell,st}=pbnCanvas();
+  const lifted=typeof cxCanvasLifted==='function'&&cxCanvasLifted(),{cell,st}=lifted?{cell:null,st:pbnState()}:pbnCanvas();   // the canvas is in Ashley's hands while she shows it
   for(let i=0;i<4;i++){const c=pbnD().col[[1,2,5,7][i]];R(110+(i%2)*5,182+Math.floor(i/2)*4,4,3,'#f2ead8');R(110+(i%2)*5,182+Math.floor(i/2)*4,4,1,c)}
   R(72,183,2,6,'#e0c495');R(72,182,2,1,'#c86b8a');
   return{cell,st}}
 const ASH={x:60,y:194};
 function ashleyAt(e,t){const a=e.a,{x,y}=ASH;if(!ROOM.pbnT)ROOM.pbnT=T;
+  if(typeof cxAshleyLift==='function'&&cxAshleyLift(e,t))return;   // turned to us, holding the finished canvas up (cx-interactive.js)
   R(x-6,y-4,14,3,'#6a5a8a');R(x-6,y-4,14,1,'#8a7aae');R(x,y-1,2,10,'#3a3050');R(x-4,y+9,10,1,'#3a3050');
   person(a,x,y,0,false,2,'type',t);R(x+4,y,2,8,'#2e2b45');R(x+4,y+8,4,2,'#141018');
   // brush from the hand to the region being painted
-  const st=pbnState();if(!st.fin){let cx=0,cy=0,best=1e9;const seed=Math.floor(T*1.5);for(let k=0;k<40;k++){const qx=(seed*7+k*11)%28,qy=(seed*3+k*5)%18;if(pbnD().reg(qx,qy)===st.cur){cx=qx;cy=qy;break}}
+  const st=pbnState();if(!st.fin){let cx=0,cy=0,best=1e9;const seed=Math.floor(T*(st.fast?12:1.5));for(let k=0;k<40;k++){const qx=(seed*7+k*11)%28,qy=(seed*3+k*5)%18;if(pbnD().reg(qx,qy)===st.cur){cx=qx;cy=qy;break}}
     const tx=78+cx+cy*.4,ty=181.5+cy*.5,hx=x+12,hy=y-8;for(let i=0;i<=12;i++){const v=i/12;Rh(lerp(hx,tx,v),lerp(hy,ty-4,v)-Math.sin(v*Math.PI)*2,.5,.5,i>9?'#3a2a20':'#c9a26a')}Rh(tx-.5,ty-.5,1.5,1,pbnD().col[st.cur])}
-  else if(Math.floor(T*2)%2)bubble(x-3,y-44,'heart');
-  cxAshleyFX(e,t,x,y)}
+  else if(Math.floor(T*2)%2)bubble(x-3,y-44,'heart')}
 /* ---------- collectible toy cars: a shelf unit mounted along the right wall ---------- */
 const CAR_COL=['#e8414f','#3a6fd0','#f0c64a','#6fdc8c','#ff8fd1','#f08a24','#7bdff2','#b388ff','#f5f3ef','#2a2a33','#e8414f','#3a6fd0','#6fdc8c','#f0c64a','#ff8fd1'];
 Object.assign(PF,{O:["###","#.#","#.#","#.#","###"],T:["###",".#.",".#.",".#.",".#."],W:["#.#","#.#","###","###","#.#"],L:["#..","#..","#..","#..","###"]});
@@ -154,8 +157,8 @@ const CXFURN=[
   {y:206.5,draw:()=>{cxPouf(0);cxPouf(1)}},
   {y:186.5,draw:()=>cxPouf(2)},
   {y:149,draw:t=>cxGuitar(t)},
-  {y:206,draw:()=>cxFridge()},
-  {y:214,draw:t=>cxRace(t)},
+  {get y(){return cxRaceCarY(0)},draw:()=>cxRaceCar(0)},
+  {get y(){return cxRaceCarY(1)},draw:()=>cxRaceCar(1)},
   {get y(){return cxCarY()},draw:()=>cxCarDraw()}
 ];
 // light sources that keep glowing when the lights are switched off
