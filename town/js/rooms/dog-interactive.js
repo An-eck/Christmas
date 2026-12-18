@@ -287,18 +287,18 @@ function cushOff(i){if(i!==0)return{dy:0,a:1};const d=dxs(),b=ago('cb',.5);
 function dxSofaBack(t){const x=98,y=148,c='#8a5a7a',cd='#6a3a5a',cl2='#a6789a';R(x,y-36,104,22,cd);
   for(let i=0;i<3;i++){const o=cushOff(i);if(!o)continue;S.globalAlpha=o.a;R(x+3+i*33,y-34+o.dy,32,18,c);R(x+3+i*33,y-34+o.dy,32,1,cl2);S.globalAlpha=1}
   R(x,y-16,104,8,c);R(x,y-16,104,1,cl2);R(x,y-8,104,8,cd);R(x+2,y,3,2,'#2a1d14');R(x+99,y,3,2,'#2a1d14')}
-// the steal: 0–.45 s the cushion falls, lies, the little dog runs in (1.35–2.55), grabs it and drags it out of the door (2.85–4.45)
+// the steal: 0–.45 s the cushion falls, lies, the little dog runs in (1.35–2.55), grabs it and dashes out of the door (2.85–3.95)
 const THIEFP=[{x:RDOOR.x,y:RDOOR.y},{x:62,y:160},{x:140,y:157}];
-function thiefState(){const s=dxs().steal;if(!s)return null;const u=T-s.t0;if(u<0||u>=4.6)return null;
+function thiefState(){const s=dxs().steal;if(!s)return null;const u=T-s.t0;if(u<0||u>=4)return null;
   const path=v=>v<.4?{x:lerp(THIEFP[0].x,THIEFP[1].x,v/.4),y:lerp(THIEFP[0].y,THIEFP[1].y,v/.4)}:{x:lerp(THIEFP[1].x,THIEFP[2].x,(v-.4)/.6),y:lerp(THIEFP[1].y,THIEFP[2].y,(v-.4)/.6)};
   if(u>=1.25&&!s.d1){s.d1=1;ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+1.4)}
-  if(u>=3.8&&!s.d2){s.d2=1;ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+1.2)}
+  if(u>=3.25&&!s.d2){s.d2=1;ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+1.2)}
   if(u>=2.55&&!s.said){s.said=1;const o=ent('Teresa');if(o){const [x,y]=boxTop(o);sp('olya','Ей, віддай подушку! 😅',x,y,2.4);if(typeof opStart==='function')opStart(s)}else sp('olya','Гав! 🐶',140,128,1.6)}
   if(u<.45){const v=u/.45;return{cush:{x:117,y:lerp(123,153,v*v),h:Math.round(lerp(18,7,v)),w:32}}}
   if(u<1.35)return{cush:{x:117,y:153,h:7,w:30}};
   if(u<2.55){const p=path((u-1.35)/1.2);return{cush:{x:117,y:153,h:7,w:30},dog:{x:p.x,y:p.y,dir:1,run:1}}}
   if(u<2.85)return{cush:{x:117,y:153,h:7,w:30},dog:{x:140,y:157,dir:-1,run:0}};
-  const p=path(1-(u-2.85)/1.6),a=cl((Math.hypot(p.x-RDOOR.x,p.y-RDOOR.y))/12,0,1);return{dog:{x:p.x,y:p.y,dir:-1,run:1,a},cush:{x:p.x+17,y:p.y-3,h:6,w:22,a}}}
+  const p=path(1-(u-2.85)/1.1),a=cl((Math.hypot(p.x-RDOOR.x,p.y-RDOOR.y))/12,0,1);return{dog:{x:p.x,y:p.y,dir:-1,run:1,a},cush:{x:p.x+17,y:p.y-3,h:6,w:22,a}}}
 function dxThiefKey(){const s=thiefState();if(s)return s.dog?s.dog.y:157;const st=dxs().steal;return st&&st.pup?st.pup.y:-5}
 // the guilty pup (olya-pillow.js) moves on its own here, even after Olya has gone back to the party
 function dxThief(t){const st=dxs().steal;if(st&&st.pup&&typeof opPupDraw==='function'){const dtp=Math.min(.05,Math.max(0,T-(st.pupT||T)));st.pupT=T;opPup(st.pup,dtp);opPupDraw(st,t)}const s=thiefState();if(!s)return;const c=s.cush;

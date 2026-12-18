@@ -14,7 +14,10 @@ function opEndChase(e){if(!e.sitT)e.sitT=T;if(!e.fleeAt){e.fleeAt=e.rt-1.25;e.fl
 function opDone(e){e.pil=null;e.ovr=null;e.ovrDraw=null;e.hmov=false;e.pilPrev=null}
 const opRun=(e,p,dt,sp)=>hkWalk(e,p,dt,sp);
 function opStep(e,dt){const P=e.pil,s=P.s,u=T-P.t0;e.rt=(e.rt||0)+dt;   // her own little routine keeps its clock running while she is away
-  if(P.ph==='run'){const w=P.wp?{x:RDOOR.x,y:RDOOR.y}:OPMID;if(opRun(e,w,dt,118)){if(P.wp){P.ph='out';P.t0=T}else P.wp=1}
+  if(P.ph==='run'){const w=P.wp?{x:RDOOR.x,y:RDOOR.y}:OPMID,th=thiefState(),dg=th&&th.dog;
+    // the dog is always out of the door first: she stays a good step behind it
+    if(dg&&Math.hypot(e.x-RDOOR.x,e.y-RDOOR.y)<Math.hypot(dg.x-RDOOR.x,dg.y-RDOOR.y)+26){e.hmov=true;return}
+    if(opRun(e,w,dt,95)){if(P.wp){P.ph='out';P.t0=T}else P.wp=1}
     if(Math.hypot(e.x-RDOOR.x,e.y-RDOOR.y)<34)ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+.6);return}
   if(P.ph==='out'){e.hmov=false;
     if(u>.6&&!P.a){P.a=1;sp('olya-out','Ану стій! 🏃‍♀️',RDOOR.x+22,RDOOR.y-58,1.8)}
