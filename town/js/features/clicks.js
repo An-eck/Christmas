@@ -19,7 +19,7 @@ function clickStreetDog(d){d.jumpT=T;d.heartT=T+1.5;sfx.bark()}
 /* rooms: what can be clicked in each room */
 // Dog Experts has its own list (DOGCLICKS in rooms/dog-interactive.js, wired up in registry.js)
 const CLICKABLES={
-  qc:[{hit:(x,y)=>vnRecHit(x,y)>=0,on:(x,y)=>vnPlay(vnRecHit(x,y))},{box:[96,130,152,146],on:()=>ashPilatesClick()},{box:[48,136,82,178],on:()=>toggleMusic()},{box:[84,38,148,94],on:()=>cycleWeather()},{box:[268,84,316,139],on:()=>cycleTree()},{gifts:[284,150]},{box:[256,44,292,66],on:()=>toggleLights()},{box:[250,102,270,148],on:()=>toggleMusic()},{box:[167,75,237,117],on:()=>{const fx=curFx();fx.ch=(fx.ch||0)+1;sfx.click()}},
+  qc:[{hit:(x,y)=>vnRecHit(x,y)>=0,on:(x,y)=>vnPlay(vnRecHit(x,y))},{box:[96,130,152,146],on:()=>ashPilatesClick()},{box:[48,136,82,178],on:()=>vnPlay('tt')},{box:[84,38,148,94],on:()=>cycleWeather()},{box:[268,84,316,139],on:()=>cycleTree()},{gifts:[284,150]},{box:[256,44,292,66],on:()=>toggleLights()},{box:[250,102,270,148],on:()=>vnPlay('sp')},{box:[167,75,237,117],on:()=>{const fx=curFx();fx.ch=(fx.ch||0)+1;sfx.click()}},
        {box:[285,158,315,200],on:()=>{sfx.pop();say('Пшшш! 🥤',CAN.x,CAN.top-34)}}],
   def:[{box:[84,40,144,92],on:()=>cycleWeather()},{box:[276,84,324,139],on:()=>cycleTree()},{gifts:[292,150]},{box:[214,74,290,128],on:()=>toggleLights()}]};
 const clickablesHere=()=>{const D=cur&&ROOMDEF[cur.id];return(D&&D.clicks)||CLICKABLES[D?cur.id:'def']};

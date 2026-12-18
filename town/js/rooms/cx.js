@@ -48,7 +48,7 @@ function cxBG(h,t){
   wallPic(54,66,.3,.5,'#3f5f66',(x,y,hh)=>{R(x,y,1,hh,'#f2ead8');R(x,y+Math.round(hh*.45),1,2,'#d0202a')});
   rug(202,170,64,13,'#e9e0cc','#f6f0e2');for(let a=0;a<6.28;a+=.25)Rh(202+Math.cos(a)*63,170+Math.sin(a)*12.5,1,.5,'#d8cdb4');
   S.globalAlpha=.1;R(0,0,W,5,'#000');S.globalAlpha=1}
-function cxSpeaker(t){const x=252,top=104,base=146,on=fxOf('qc').music;R(x,top,16,base-top,'#1d1d24');R(x,top,16,1,'#3a3a46');R(x+1,top+1,1,base-top-2,'#2a2a33');
+function cxSpeaker(t){const x=252,top=104,base=146,on=fxOf('qc').music||(typeof vnAny==='function'&&vnAny());R(x,top,16,base-top,'#1d1d24');R(x,top,16,1,'#3a3a46');R(x+1,top+1,1,base-top-2,'#2a2a33');
   const p=on?Math.round((Math.sin(t*15)+1)*.6):0;disc(x+8,top+9,4+p,'#0e0e12');disc(x+8,top+9,2,'#2a2a33');disc(x+8,top+26,5+p,'#0e0e12');disc(x+8,top+26,2,'#2a2a33');
   R(x+7,base-5,2,1,on?'#6fdc8c':'#2a4a3a');R(x+2,base,3,2,'#111');R(x+11,base,3,2,'#111');
   if(on)for(let k=0;k<5;k++){const ph=(t*.6+k/5)%1;S.globalAlpha=1-ph;const nx=x+8+Math.sin(ph*6+k)*6,ny=top-4-ph*30;R(nx,ny,2,2,'#6fdc8c');R(nx+2,ny-5,1,6,'#6fdc8c');R(nx+2,ny-5,3,1,'#6fdc8c')}S.globalAlpha=1}
@@ -151,7 +151,7 @@ function pilatesMat(){const {y0,y1}=MAT;
   for(let y=y0+3;y<y1;y+=4){const u=(y-y0)/(y1-y0);Rh(lerp(MAT.xa0,MAT.xa1,u)+2,y,lerp(MAT.xb0,MAT.xb1,u)-lerp(MAT.xa0,MAT.xa1,u)-4,.5,'#ffb3cf')}
   R(152,y1-7,3,8,'#7bdff2');R(152,y1-8,3,1,'#f2f2f2');Rh(152.5,y1-5,.5,4,'#d8f6ff')}
 // low cabinet standing flush against the left wall, from the door frame to the corner, with a record player on top
-function cxTurntable(t){const on=fxOf('qc').music,X0=49,X1=70;
+function cxTurntable(t){const on=fxOf('qc').music||(typeof vnPlaying==='function'&&vnPlaying('tt')),X0=49,X1=70;
   wallBox(X0,X1,.74,1,9,{front:'#8a6446',end:'#6a4a2e',tb:'#c9a77a',paint:(xs,a,b,u)=>{const m=Math.round((a+b)/2);if(u>.06&&u<.94){R(xs,a+2,1,1,'#a07a56');R(xs,m,1,1,'#6a4a2e');if(Math.abs(u-.5)<.06){R(xs,a+Math.round((m-a)/2),1,1,'#e0c495');R(xs,m+Math.round((b-m)/2),1,1,'#e0c495')}}}});
   wallBox(X0+3,X1-3,.7,.74,7,{shadow:false,front:'#2a2a33',end:'#1d1d24',tb:'#4a4a56'});
   // platter + record lying on top of the deck
