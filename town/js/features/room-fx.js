@@ -14,7 +14,11 @@ function windowView(x,y,w,h,t,opt){const fx=curFx(),L=TOD.L;
   if(opt&&opt.trees)for(let i=0;i<6;i++){const px=x+4+i*10,ph=8+(i*7)%7;for(let r=0;r<ph;r++){const hw=Math.floor(r*.45);R(px-hw,y+h-ph+r,hw*2+1,1,mixHex('#0e1a2c','#3c6e58',L))}}
   R(x,y+h-4,w,4,'#dfe6f7');
   // CX during the Lana-style piece: slow rose petals instead of snow
-  if(opt&&opt.petals){for(let i=0;i<16;i++){const px=x+1+((i*37+Math.sin(t*.8+i)*6)%(w-2)+w)%(w-2),py=y+1+((i*23+t*6*(1+i%3*.3))%(h-4));Rh(px,py,1,i%3?.5:1,i%2?'#e8607a':'#ff9fb2')}return}
+  // (bigger and brighter than snowflakes, so they read at night and through the fairy-light curtain: a 2-px petal that tumbles as it falls)
+  if(opt&&opt.petals){for(let i=0;i<22;i++){const sp=7+(i%4)*2.5,px=Math.round(x+2+((i*37+Math.sin(t*.9+i*1.7)*7)%(w-5)+w)%(w-5)),py=Math.round(y+1+((i*23+t*sp)%(h-6))),
+      ph=Math.floor(t*3+i)%3,c=i%3===0?'#ff4f7a':i%3===1?'#ff8fab':'#ffc2d1';
+      S.globalAlpha=.3;R(px-1,py-1,4,4,c);S.globalAlpha=1;
+      if(ph===0)R(px,py,2,1,c);else if(ph===1){R(px,py,1,2,c)}else{R(px,py,2,2,c)}R(px+(ph===1?0:1),py,1,1,'#ffe3ea')}return}
   const n=fx.weather===1?70:18,sp=fx.weather===1?3.2:1;
   for(let i=0;i<n;i++){const fx2=x+1+((i*37+(fx.weather===1?t*60*sp:0))%(w-2)),fy=y+1+((i*23+t*14*sp*(1+i%3))%(h-4));flake(fx2,fy,fx.weather===1?(i%3?0:1):(i%5===0?2:i%2),i)}}
 

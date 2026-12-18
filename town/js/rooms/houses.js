@@ -210,6 +210,24 @@ STATIONS.Nastya={house:'head',x:HR.x,y:HR.y,key:HR.y,box:[HR.x-8,HR.y-30,HR.x+8,
     R(x-6,y-4,14,3,'#3a4a6a');R(x-6,y-4,14,1,'#5a6a8e');R(x-8,y-18,3,15,'#3a4a6a');R(x,y-1,2,8,'#2a2a33');R(x-4,y+7,10,1,'#2a2a33');
     person(a,x,y,0,!talking?false:true,2,talking?'give':'type',t);R(x+4,y,2,8,'#2e2b45');R(x+4,y+8,4,2,'#141018')}};
 
+/* ---------- Head of Support: Daryna, the HR Business Partner, at a flipchart (growth chart / 9-box / team plan) ---------- */
+const DAR={x:348,y:180},DAR_FC=363;
+const DAR_PHR=['Обговоримо план розвитку команди? 📈','Performance review вже скоро 😉','Наймаємо! Є рекомендації? 🤝','Як там ваш PDP?','Цілі на 2027 — вже на фліпчарті ✨','Команда росте — і це видно на графіку 💛'];
+function darFlip(t){const x0=DAR_FC-8,top=DAR.y-34,pg=Math.floor(t/5)%3;
+  S.globalAlpha=.3;R(x0-1,DAR.y,18,2,'#000');S.globalAlpha=1;
+  R(x0+2,top+20,1,14,'#6a5a48');R(x0+13,top+20,1,14,'#6a5a48');R(x0+7,top+20,2,13,'#5a4a38');   // easel legs
+  R(x0,top,16,21,'#f7f4ec');R(x0,top,16,1,'#ffffff');R(x0,top+20,16,1,'#d8d1c2');R(x0-1,top-1,18,2,'#4a4a58');            // paper + clip bar
+  if(pg===0){for(let i=0;i<4;i++){const h=3+i*3;R(x0+2+i*3,top+18-h,2,h,['#7bdff2','#4ea3f2','#b388ff','#6fdc8c'][i])}R(x0+2,top+3,7,1,'#1a1430')}  // growth chart
+  else if(pg===1){for(let i=0;i<3;i++)for(let j=0;j<3;j++)R(x0+2+i*4,top+3+j*5,3,4,(i+j>=3)?'#6fdc8c':(i+j===2)?'#f2c14e':'#e3dccd');R(x0+11,top+4,1,1,'#e8414f')}      // 9-box
+  else{R(x0+2,top+3,10,1,'#1a1430');for(let i=0;i<3;i++){R(x0+2,top+7+i*4,2,2,'#6fdc8c');R(x0+5,top+7+i*4,8,1,'#8a93a8')}}                                   // team plan checklist
+}
+HEADFURN.push({y:DAR.y-2,draw:darFlip});
+STATIONS.Daryna={house:'head',x:DAR.x,y:DAR.y,key:DAR.y,box:[DAR.x-8,DAR.y-30,DAR.x+8,DAR.y],
+  draw(e,t){const a=e.a,{x,y}=DAR;if(e.dbT==null)e.dbT=T+4;
+    if(T>=e.dbT){e.dbT=T+9+Math.random()*5;e.dbSay=T;speak('daryna',pickOne(DAR_PHR),x,y-48,3.2)}
+    const talking=T-(e.dbSay||-9)<3.2;
+    person(a,x,y,0,false,2,talking?'give':'idle',t)}};
+
 /* ======================= Reputation corners: Lily reads, Sarah does diamond painting, Matthew plays Hamlet ======================= */
 // front-facing armchair (the same shape as Ave's), dy shifts it up; arms=true draws only the arms (they go over the sitter)
 function armchairFront(x,dy,c,cd,cl,arms){const Y=v=>v+dy;

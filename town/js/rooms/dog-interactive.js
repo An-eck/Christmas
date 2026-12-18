@@ -480,12 +480,12 @@ function dxPlant(t){const f=dfx(),w=ago('water',1.4),g=Math.min(5,f.plant)-(w>=0
   if(w>=0){const cx=90,cy=112;R(cx,cy,7,5,'#4f9ad8');R(cx,cy,7,1,'#7bbcf0');R(cx-4,cy+1,4,1,'#4f9ad8');R(cx-5,cy+2,1,1,'#4f9ad8');R(cx+7,cy+1,1,3,'#3a6fd0');
     if(w<1.1)for(let k=0;k<4;k++){const ph=((w*2.4+k/4)%1);R(Math.round(lerp(85,78,ph)),Math.round(lerp(cy+3,138,ph)),1,2,'#9fd4ff')}}}
 
-/* ---------- record player: a click = music, a double click = the needle scratches and everyone freezes ---------- */
+/* ---------- record player: a click = the house's Christmas music (features/house-music.js), a double click = the needle scratches and everyone freezes ---------- */
 function scratchClick(){dxs().scratch={t0:T};ROOM.fz={at:T,until:T+1.3};dsnd.scratch();sp('rec','Вжик! 💿',216,104,1.6)}
 function dxRecord(t){const sc=ago('scratch',1.3)>=0;
   R(208,124,20,3,'#7a5238');R(208,124,20,1,'#9a6a46');R(210,127,2,13,'#4e2f19');R(224,127,2,13,'#4e2f19');R(210,117,16,7,'#2a2230');disc(216,120,2,'#111');
   if(sc){R(219,117,1,4,'#c9c1b0');R(220,116,1,1,'#c9c1b0');for(let k=0;k<5;k++)R(212+k*2,118+(k%2)*2,1,1,'#ffffff');return}
-  R(222,118,1,4,'#c9c1b0');const mus=fxOf('dog').music;if(mus)R(216+Math.round(Math.cos(t*8)),120+Math.round(Math.sin(t*8)),1,1,'#c86b8a');
+  R(222,118,1,4,'#c9c1b0');const mus=fxOf('dog').music||(typeof hmOn==='function'&&hmOn('dog'));if(mus)R(216+Math.round(Math.cos(t*8)),120+Math.round(Math.sin(t*8)),1,1,'#c86b8a');
   for(let k=0;k<(mus?9:4);k++){const ph=(t*(mus?.6:.35)+k/(mus?9:4))%1;S.globalAlpha=1-ph;const nx=220+Math.sin(ph*6+k)*5+ph*8,ny=112-ph*36;R(nx,ny,2,2,'#ffd1e6');R(nx+2,ny-5,1,6,'#ffd1e6');R(nx+2,ny-5,3,1,'#ffd1e6')}S.globalAlpha=1}
 
 /* ---------- the door: bells on the wreath, a knock brings a visitor (a snowman or a pizza courier) ---------- */
@@ -560,7 +560,7 @@ const DOGCLICKS=[
   {hit:(x,y)=>inBox([68,plantTop()-2,84,147],x,y),on:plantClick},
   {box:[80,164,93,192],on:plaidClick},
   {box:[78,160,122,206],on:armchairClick},
-  {box:[206,112,230,140],on:()=>tap2('rec',()=>toggleMusic(),scratchClick)},
+  {box:[206,112,230,140],on:()=>tap2('rec',()=>hmPlay('dog'),scratchClick)},
   {gifts:[230,150]},
   {box:[90,110,212,150],on:()=>tap2('sofa',sofaFound,sofaBounce)},
   {hit:suitcaseHit,on:suitcaseClick},

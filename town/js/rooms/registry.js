@@ -17,7 +17,7 @@ const OBST={
   ai:[...STD_OBST,[270,138,314,151],[206,128,234,142],[324,190,348,201]],
   rep:[...STD_OBST,[214,138,258,151],[300,152,312,161],[266,148,302,166],[60,180,118,206],[296,190,350,213],[256,126,300,134],[312,128,344,150]],
   mgr:[...STD_OBST,[270,138,314,151],[148,170,244,184]],
-  head:[...STD_OBST,[300,138,344,151],[200,126,302,140],[150,126,198,132],[50,128,80,148],[282,186,340,206]]};
+  head:[...STD_OBST,[300,138,344,151],[200,126,302,140],[150,126,198,132],[50,128,80,148],[282,186,340,206],[340,168,374,184]]};
 const ROOMDEF={
   dog:{bg:dogBG,furn:DOGFURN,seats:DOGSEATS,stand:[150,250,192],lights:LIGHTS.dog,clicks:DOGCLICKS,pre:DOGPRE,petClick:dogPetClick,miss:dogMiss,fg:dogFG,obst:OBST.dog},
   qc:{bg:cxBG,furn:CXFURN,seats:CXSEATS,stand:[130,260,192],lights:LIGHTS.qc,clicks:CXCLICKS,fg:cxFG,treeClick:cxTreeClick,nod:cxNod,turned:cxTurned,personClick:cxPersonClick,obst:OBST.qc},
