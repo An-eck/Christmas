@@ -15,6 +15,7 @@
 - Клік по будь-якій ялинці в кімнаті — спільна функція `treeParty()` (`features/speech.js`); ялинка реєструє себе в `xmasTree()`.
 - Текстові бульбашки для кількох людей одночасно — `speak(key, text, x, top, dur)` (`features/speech.js`); стара `say()` — одна на всю сторінку.
 - Кліки по об'єктам кімнати — `CLICKABLES` у `features/clicks.js` або `ROOMDEF.clicks`.
+- Люди обходять меблі: «сліди» меблів на підлозі — `OBST` у `rooms/registry.js` (`ROOMDEF[id].obst`), шлях — `navStep()` у `rooms/gathering.js`. Додаєш меблі на підлогу → додай їхній слід, інакше крізь них ходитимуть.
 
 ## Як ми працюємо
 
