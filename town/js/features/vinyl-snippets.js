@@ -1,14 +1,14 @@
 /* CX room: the vinyl records above the door, the record player and the speaker. Each click plays a snippet, cycling through
    three moods (~20 s, ~20 s, ~9.5 s on Christmas bells):
    1) slow, dreamy "sad girl" cinema-pop in the style of Lana Del Rey (original melody, synthesised), 2) «Ехо CX» — the owner's own
-   track (audio/echo-cx.mp3, first 25 s), 3) lo-fi on Christmas bells (original, synthesised).
+   track (audio/echo-cx.mp3, first 40 s), 3) lo-fi on Christmas bells (original, synthesised).
    Everything here is prefixed vn/VN (classic scripts share one global scope). */
 'use strict';
 const VN={k:0,i:-1,mode:-1,t0:0,end:0,bus:null};
 const VNREC=[20,32,44];                                     // centres of the three records on the wall (x), v=.19
 const VNMODES=[
   {title:'🎵 «Голлівудський смуток» — у стилі Лани Дель Рей',lab:['#8a1c2c','#f2c9a0'],note:'#ffb3b8',dur:20.5},
-  {title:'🎵 «Ехо CX»',lab:['#b388ff','#ffe3ff'],note:'#e9d5ff',dur:25.2,file:'audio/echo-cx.mp3'},
+  {title:'🎵 «Ехо CX»',lab:['#b388ff','#ffe3ff'],note:'#e9d5ff',dur:40.2,file:'audio/echo-cx.mp3'},
   {title:'🔔 lo-fi «Нічна зміна» на дзвіночках ☕',lab:['#3f7f6a','#c8f5d4'],note:'#ffd166',dur:9.5}];
 const vnHz=m=>440*Math.pow(2,(m-69)/12);
 function vnRecHit(x,y){for(let i=0;i<3;i++){const xc=VNREC[i],c=wy(xc,.19);if(Math.abs(x-xc)<=7&&Math.abs(y-c)<=10)return i}return -1}
