@@ -162,14 +162,14 @@ function cxTurntable(t){const on=fxOf('qc').music,X0=49,X1=70;
   if(on)for(let k=0;k<3;k++){const ph=(t*.6+k/3)%1;S.globalAlpha=1-ph;const nx=cx-4+k*5+Math.sin(ph*6+k)*2,ny=cy-8-ph*16;R(nx,ny,2,2,'#ffd166');R(nx+2,ny-4,1,5,'#ffd166');S.globalAlpha=1}}
 // vinyl records hung on the left wall above the door: grooves, a shine, a paper label with a hole
 function cxRecordsWall(t){const labels=[['#e8414f','#ffb3b8'],['#6fdc8c','#c8f5d4'],['#f0c64a','#fff0b8']];
-  [20,32,44].forEach((xc,i)=>{const v=.19,rv=9,hw=6;
+  [20,32,44].forEach((xc,i)=>{const v=.19,rv=9,hw=6,spin=typeof vnPlaying==='function'&&vnPlaying(i),lab=spin?VNMODES[VN.mode].lab:labels[i],sh=spin?(.8+t*5)%(Math.PI*2):.8;
     wallShadow(()=>{for(let dx=-hw;dx<=hw;dx++){const h=Math.round(rv*Math.sqrt(Math.max(0,1-(dx/(hw+.4))**2)));const c=Math.round(wy(xc+dx,v));R(xc+dx,c-h,1,h*2+1,'#000')}});
     for(let dx=-hw;dx<=hw;dx++){const c=wy(xc+dx,v);for(let dy=-rv;dy<=rv;dy++){const rr=Math.hypot(dx/(hw+.4),dy/(rv+.4));if(rr>1)continue;
-      let col=rr>.93?'#2c2c33':rr<.08?'#3a2a20':rr<.36?(rr>.3?labels[i][1]:labels[i][0]):(Math.floor(rr*14)%2?'#141417':'#1d1d22');
+      let col=rr>.93?'#2c2c33':rr<.08?'#3a2a20':rr<.36?(rr>.3?lab[1]:lab[0]):(Math.floor(rr*14)%2?'#141417':'#1d1d22');
       // shine: a light streak across the grooves
-      if(rr>.4&&rr<.9&&Math.abs(Math.atan2(dy,dx*1.5)+.8)<.18)col='#4a4a55';
+      if(rr>.4&&rr<.9){let da=Math.atan2(dy,dx*1.5)+sh;da=((da%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI;if(Math.abs(da)<.18)col='#4a4a55'}
       R(xc+dx,Math.round(c+dy),1,1,col)}}
-    const c=Math.round(wy(xc,v));R(xc-1,c-2,3,1,shade(labels[i][0],-.25))})}
+    const c=Math.round(wy(xc,v));R(xc-1,c-2,3,1,shade(lab[0],-.25))});if(typeof vnNotes==='function')vnNotes(t)}
 /* ---------- Ashley does pilates when you click the pink mat ---------- */
 function ashPilatesClick(){const e=ROOM&&ROOM.list.find(q=>q.a.name==='Ashley'&&!q.out&&q.st);
   if(!e){say('Ешлі зараз немає вдома 🧘‍♀️',124,128);return}

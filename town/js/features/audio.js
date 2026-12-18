@@ -37,7 +37,7 @@ function startMusic(){if(!SND.on||SND.music)return;const C=SND.ctx,bus=C.createG
       n++;next+=beat/2}};
   sched();SND.music={iv:setInterval(sched,150)}}
 /* called every frame by the main loop: keeps ambience in sync with what is on screen */
-function audioTick(){if(!SND.on)return;
+function audioTick(){if(typeof vnTick==='function')vnTick();if(!SND.on)return;
   if(mode==='town'||mode==='in')setAmbient('wind');else if(cur&&(!ROOMDEF[cur.id]||ROOMDEF[cur.id].fire))setAmbient('fire');else stopAmbient();
-  const fx=cur?fxOf(cur.id):null;if(mode==='inside'&&fx&&fx.music)startMusic();else stopMusic();
+  const fx=cur?fxOf(cur.id):null;if(mode==='inside'&&fx&&fx.music&&!SND.snip)startMusic();else stopMusic();
   if(mode==='town'&&Math.random()<.06){const w=AGENTS.filter(a=>a.state==='out'&&a.cur&&a.cur.k==='walk');if(w.length)sfx.crunch()}}
