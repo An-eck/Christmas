@@ -16,7 +16,7 @@
 
 ## Перевірити
 
-- [x] ✅ Посада Віталії в `town/js/data/teams.js`: «L&D Manager (Learning and Development)». (18.12)
+- [x] ✅ Посада Віталії в `town/js/data/teams.js`: «L&D Manager». (18.12)
 
 ## Ідеї / ще не зроблено
 
