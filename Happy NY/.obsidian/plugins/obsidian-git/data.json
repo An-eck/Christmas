@@ -1,0 +1,10 @@
+{
+  "autoSaveInterval": 5,
+  "autoPullInterval": 5,
+  "autoPullOnBoot": true,
+  "pullBeforePush": true,
+  "syncMethod": "merge",
+  "disablePush": false,
+  "commitMessage": "Obsidian: нотатки {{date}}",
+  "autoCommitMessage": "Obsidian: нотатки {{date}}"
+}
