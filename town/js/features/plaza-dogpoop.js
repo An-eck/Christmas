@@ -1,4 +1,4 @@
-/* Tree plaza: a dog's "surprise". Every 1–1.5 min a dog runs to the right-hand corner by the trodden paths, turns a few
+/* Tree plaza: a dog's "surprise". First ~1.5 min after entering the plaza (or right after the big snowman is done), then every 30–50 s a dog runs to the right-hand corner by the trodden paths, turns a few
    tight circles, squats and leaves a little pile. Someone steps in it (curses, shakes and wipes the foot, leaves brown
    prints), then Teresa (Оля) comes, kicks snow over it, whistles looking at the sky and runs off to the others.
    During the round dance the pile lands on the ring line and a dancer steps out of the ring and back.
@@ -6,10 +6,10 @@
 'use strict';
 // squatting dog: rump low, back arched, tail up (same 11-wide grid as DOGF)
 const DOGPOO=["........#d.","#.......###","#......###k",".#....###..",".######.#..","####....#..","###.....#.."];
-const DP={ph:'idle',next:0,held:1,dog:null,spot:null,poop:null,mound:null,marks:[],step:null,cov:null,t:0,dirty:[],wait:0};
+const DP={ph:'idle',next:0,held:1,dog:null,spot:null,poop:null,mound:null,marks:[],step:null,cov:null,t:0,dirty:[],wait:0,old:[]};
 const DPRING={x:PC.x+Math.cos(.35)*PC.rx*.68,y:PC.y-2+Math.sin(.35)*PC.ry*.92};   // a point on the round-dance line, right side
 const dpPick=a=>a[Math.floor(rnd()*a.length)];
-function dpOnOpen(){for(const p of PZ.people){p.dpOn=0;p.dpRing=0}Object.assign(DP,{ph:'idle',held:1,next:T+60+rnd()*30,dog:null,spot:null,poop:null,mound:null,marks:[],step:null,cov:null,t:0,dirty:[],wait:0})}
+function dpOnOpen(){for(const p of PZ.people){p.dpOn=0;p.dpRing=0}Object.assign(DP,{ph:'idle',held:1,first:T+90,next:T+90,dog:null,spot:null,poop:null,mound:null,marks:[],step:null,cov:null,t:0,dirty:[],wait:0,old:[]})}
 const dpFree=p=>!p.bsOn&&!p.dpOn&&(!p.act||['wander','run','circle','ring'].includes(p.act.k));
 // the most trodden spot in the right-hand corner (away from the dog beds and bowls)
 function dpFindSpot(){let best=null,bs=-1;
@@ -72,7 +72,7 @@ function dpCover(dt){const pp=DP.poop;DP.t+=dt;
       if(te.dpRing&&PZ.round){te.act={k:'dp',role:'back'};DP.back=DP.back||[];DP.back.push(te)}
       else{te.dpOn=0;const o=dpPick(PZ.people.filter(q=>q!==te&&!q.dpOn&&!q.bsOn))||{x:200,y:190};pzRoute(te,o.x+(rnd()<.5?-12:12),o.y);te.act={k:'run'}}
       dpEnd()}}}
-function dpEnd(){DP.ph='idle';DP.cov=null;DP.walker=null;DP.next=T+60+rnd()*30}
+function dpEnd(){DP.ph='idle';DP.cov=null;DP.walker=null;DP.next=T+30+rnd()*20}
 // dancers who stepped out of the ring walk back to their place in it
 function dpBack(dt){if(!DP.back||!DP.back.length)return;const P=PZ.people.filter(p=>!p.bsOn),n=P.length;
   DP.back=DP.back.filter(p=>{if(!PZ.round){p.dpOn=0;p.act=null;p.idle=.1;return false}const i=P.indexOf(p),r=ringPos(i,n),d=Math.hypot(r.x-p.x,r.y-p.y),ox=p.x,oy=p.y;
@@ -86,9 +86,9 @@ function dpKeepClear(){const Z=dpZone();if(!Z)return;for(const p of PZ.people){i
 function dpStep(dt){if(PZ.mode!=='on')return;dpKeepClear();
   // brown prints for the first steps after it
   DP.dirty=DP.dirty.filter(q=>{const p=q.p,s=dsc(p.y);if(Math.hypot(p.x-q.lx,p.y-q.ly)>3.2*s){q.lx=p.x;q.ly=p.y;q.n--;DP.marks.push({x:p.x-1,y:p.y,w:Math.max(1,Math.round(1.5*s)),t0:T})}return q.n>0});
-  DP.marks=DP.marks.filter(m=>T-m.t0<60);if(DP.mound&&T-DP.mound.t0>62){DP.mound=null;DP.poop=null}
+  DP.marks=DP.marks.filter(m=>T-m.t0<60);if(DP.mound&&T-DP.mound.t0>62){DP.mound=null;DP.poop=null}DP.old=DP.old.filter(m=>T-m.t0<62);
   dpBack(dt);
-  if(DP.ph==='idle'){if(!BS.done){DP.held=1;return}if(DP.held){DP.held=0;DP.next=T+60+rnd()*30}if(T>=DP.next&&!DP.poop)dpStart();return}
+  if(DP.ph==='idle'){if(!BS.done){DP.held=1;return}if(DP.held){DP.held=0;DP.next=Math.max(DP.first||0,T+4)}if(T>=DP.next){if(DP.mound)DP.old.push(DP.mound);DP.mound=null;DP.poop=null;dpStart()}return}
   if(DP.ph==='go'||DP.ph==='circle'||DP.ph==='squat'||DP.ph==='kick'){if(DP.dog)dpDog(dt);return}
   if(DP.ph==='wait'){dpWait(dt);return}
   if(DP.ph==='step'){dpReact(dt);return}
@@ -101,8 +101,8 @@ function dpPoopDraw(t){const p=DP.poop,s=dsc(p.y),x=Math.round(p.x),y=Math.round
   FINE=k;
   // steam in the frosty night air, for the first ~20 s
   if(T-p.t0<20&&!DP.mound)for(let i=0;i<2;i++){const ph=((t*.7+i*.5)%1);S.globalAlpha=.45*(1-ph);R(Math.round(x-1+i*2+Math.sin(t*3+i*2)*1.5),Math.round(y-4*s-ph*8),1,2,'#ffffff');S.globalAlpha=1}}
-function dpMoundDraw(){const m=DP.mound,age=T-m.t0,mel=age>45?cl(1-(age-45)/17,0,1):1,h=m.h*mel;if(h<=.02)return;const s=dsc(m.y),x=m.x,y=Math.round(m.y),k=FINE;FINE=true;
+function dpMoundDraw(m){const age=T-m.t0,mel=age>45?cl(1-(age-45)/17,0,1):1,h=m.h*mel;if(h<=.02)return;const s=dsc(m.y),x=m.x,y=Math.round(m.y),k=FINE;FINE=true;
   const w=4.5*s*(.6+.4*h),hh=Math.max(1,Math.round(3*s*h));
   for(let r=0;r<hh;r++){const ww=w*Math.sqrt(1-(r/hh)**2);R(Math.round((x-ww)*2)/2,y-r-1,Math.round(ww*4)/2,1,r===0?'#c9d3ec':r<hh-1?'#eef2fb':'#ffffff')}
   R(Math.round(x-w*.4),y-hh,Math.max(1,Math.round(w*.5)),1,'#ffffff');FINE=k}
-function dpItems(items,t){if(DP.poop&&!(DP.mound&&DP.mound.h>=.6))items.push({y:DP.poop.y-.3,draw:()=>dpPoopDraw(t)});if(DP.mound)items.push({y:DP.mound.y-.2,draw:dpMoundDraw})}
+function dpItems(items,t){if(DP.poop&&!(DP.mound&&DP.mound.h>=.6))items.push({y:DP.poop.y-.3,draw:()=>dpPoopDraw(t)});for(const m of DP.mound?[...DP.old,DP.mound]:DP.old)items.push({y:m.y-.2,draw:()=>dpMoundDraw(m)})}
