@@ -49,7 +49,7 @@ function bsPushOut(){const ob=bsObstacles();if(!ob.length)return;for(const a of 
 function bsJoin(p,role){if(p.act&&p.act.k==='pair')endPair(p.act.M);p.act={k:'bs'};p.bsOn=1;p.role=role;p.path=null;p.held=null;p.poseT=0;p.bowl=0;p.lift=0;p.jx=0;p.eng=0;
   if(!BS.crew.includes(p))BS.crew.push(p);if(!BS.team.includes(p))BS.team.push(p);return p}
 function bsLeave(p,quiet){p.bsOn=0;p.role=null;p.act=null;p.idle=.05+rnd()*.3;p.path=null;p.lift=0;p.jx=0;p.aspd=0;p.hidden=false;p.eng=0;p.rampOn=0;const i=BS.crew.indexOf(p);if(i>=0)BS.crew.splice(i,1);if(!quiet){const s=randSpot();pzRoute(p,s.x,s.y);p.act={k:'wander'}}}
-function bsDraft(n,x,y){const c=PZ.people.filter(p=>!p.bsOn&&p!==BS.victim&&!(p.act&&p.act.k==='feed'));c.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));return c.slice(0,n).map(p=>bsJoin(p,'push'))}
+function bsDraft(n,x,y){const c=PZ.people.filter(p=>!p.bsOn&&!p.dpOn&&p!==BS.victim&&!(p.act&&p.act.k==='feed'));c.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));return c.slice(0,n).map(p=>bsJoin(p,'push'))}
 function bsMove(p,tx,ty,dt,mult=1.3){const ox=p.x,oy=p.y,d=Math.hypot(tx-p.x,ty-p.y);p.lift=0;
   if(d<1){p.x=tx;p.y=ty;p.moving=false;p.path=null;return true}
   if(d>40){p.bsRT=(p.bsRT||0)-dt;const e=p.path&&p.path[p.path.length-1];if(!p.path||p.bsRT<=0||!e||Math.hypot(e.x-tx,e.y-ty)>8){p.bsRT=.6;pzRoute(p,tx,ty)}walkPath(p,dt,mult)}

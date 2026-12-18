@@ -23,6 +23,9 @@ function person(a,x,y,f,flip,s=1,pose='walk',t=0){
   const cr=(pose==='pet'||pose==='duck'||pose==='push')?2:(pose==='sit'||pose==='sled'||pose==='pat'||pose==='type'||pose==='read')?3:0;
   if(pose==='sit'||pose==='sled'||pose==='pat'||pose==='type'||pose==='read'){P(-1,-3,4,1,'#26233a');P(2,-3,1,3,'#2e2b45');P(2,-1,2,1,'#141018')}
   else if(cr){P(-2,-2,2,2,'#26233a');P(1,-2,2,2,'#2e2b45');P(-2,-1,2,1,'#141018');P(1,-1,2,1,'#141018')}
+  else if(pose==='shake'||pose==='wipe'){const k=Math.floor(t*(pose==='shake'?14:6))%2;P(-1,-3,1,3,'#26233a');P(-1,-1,1,1,'#141018');
+    if(pose==='shake'){P(1,-4,1,1,'#2e2b45');P(2,-3-k,2,1,'#2e2b45');P(4,-3-k,1,1,'#141018')}
+    else if(k){P(1,-3,1,1,'#2e2b45');P(2,-2,1,1,'#2e2b45');P(3,-1,2,1,'#141018')}else{P(0,-3,1,2,'#2e2b45');P(-3,-1,2,1,'#141018')}}
   else{const lg=f?[-1,0]:[-2,1];P(lg[0],-3,1,3,'#26233a');P(lg[1],-3,1,3,'#2e2b45');P(lg[0],-1,1,1,'#141018');P(lg[1],-1,1,1,'#141018')}
   const o=cr,walk=pose==='walk';
   P(-3,-8+o+(walk&&f?1:0),1,4,a.coat);P(-2,-8+o,5,5,a.coat);P(-2,-8+o,1,5,'rgba(0,0,0,.25)');
@@ -32,6 +35,7 @@ function person(a,x,y,f,flip,s=1,pose='walk',t=0){
   else if(pose==='thumb'){P(3,-12+o,1,4,a.coat);P(3,-13+o,1,1,a.skin)}
   else if(pose==='scold'){const k=Math.floor(t*7)%2;if(k){P(3,-12+o,1,4,a.coat);P(3,-13+o,1,1,a.skin)}else{P(3,-9+o,3,1,a.coat);P(6,-10+o,1,1,a.skin)}if(!k){P(-3,-12+o,1,4,a.coat);P(-3,-13+o,1,1,a.skin)}}
   else if(pose==='throw'){P(-3,-12+o,1,4,a.coat);P(-3,-13+o,1,1,a.skin)}
+  else if(pose==='shake'){P(3,-9+o,3,1,a.coat);P(6,-10+o,1,1,a.skin);P(-5,-9+o,2,1,a.coat);P(-6,-10+o,1,1,a.skin)}
   else if(pose==='cups'||pose==='cup'){P(3,-6+o,2,1,a.coat);P(5,-8+o,1,2,'#f2efe8');if(pose==='cups')P(5,-6+o,1,2,'#f2efe8')}
   else if(pose==='pet'){P(3,-5+o,2,1,a.coat);P(5,-4+o,1,1,a.skin)}
   else if(pose==='push'){P(3,-6+o,3,1,a.coat);P(6,-6+o,1,1,a.skin)}
@@ -67,5 +71,6 @@ function hdSide(a,x,y,flip,o,hy,pose,f,k=1){const Q=(px,py,w,h,c)=>R(flip?x-(px+
   // hair shine
   if(a.bow&&!(a.hat&&!a.hatOff)){Q(-6,-27+oy,2,3,a.bow);Q(-4,-26+oy,1,1,shade(a.bow,-.3));Q(-3,-27+oy,2,3,a.bow)}
   if(!(a.hat&&!a.hatOff))Q(-1,-28+oy,3,1,shade(a.hair,.3));else{Q(-4,-28+oy,10,1,shade(HID[a.team].col,.35));Q(0,-32+oy,2,2,'#ffffff')}
-  if(pose==='walk'||pose==='idle'||pose==='bookw'){Q(-3,-1,3,1,'#000000');Q(1,-1,3,1,'#000000')}
+  if(pose==='walk'||pose==='idle'||pose==='bookw'||pose==='lookup'){Q(-3,-1,3,1,'#000000');Q(1,-1,3,1,'#000000')}
+  if(pose==='lookup'){Q(2,-23+oy,2,1,'#ffffff');Q(3,-23+oy,1,1,'#1e1418');Q(2,-21+oy,2,1,a.skin);Q(4,-19+oy,2,1,a.skin);Q(5,-19+oy,1,1,'#7a3a40')}   // eyes to the sky, lips pursed to whistle
   if(k===1&&typeof hdOn==='function'&&hdOn())hdPersonSide(a,x,y,flip,oy)}

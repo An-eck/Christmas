@@ -33,7 +33,7 @@ const pzEl=document.getElementById('pz'),pzTitle=document.getElementById('pzTitl
 const dsc=y=>Math.round(cl(lerp(1,2,(y-146)/(212-146)),1,2)*2)/2;
 const nrm=(x,y)=>[(x-PC.x)/PC.rx,(y-PC.y)/PC.ry];
 const fromN=(a,r)=>({x:PC.x+Math.cos(a)*r*PC.rx,y:PC.y+Math.sin(a)*r*PC.ry});
-function randSpot(rmin=.55,rmax=1){for(let k=0;k<12;k++){const p=fromN(rnd()*Math.PI*2,rmin+rnd()*(rmax-rmin));p.x=cl(p.x,12,372);p.y=cl(p.y,146,212);const [nx,ny]=nrm(p.x,p.y);if(Math.hypot(nx,ny)>BLK+.06&&!(BS.foot&&bsIn(p.x,p.y,BS.foot,6)))return p}return{x:250,y:206}}
+function randSpot(rmin=.55,rmax=1){for(let k=0;k<12;k++){const p=fromN(rnd()*Math.PI*2,rmin+rnd()*(rmax-rmin));p.x=cl(p.x,12,372);p.y=cl(p.y,146,212);const [nx,ny]=nrm(p.x,p.y);if(Math.hypot(nx,ny)>BLK+.06&&!(BS.foot&&bsIn(p.x,p.y,BS.foot,6))&&!dpBlock(p.x,p.y))return p}return{x:250,y:206}}
 function segBlocked(ax,ay,bx,by){for(let i=1;i<12;i++){const u=i/12,[nx,ny]=nrm(lerp(ax,bx,u),lerp(ay,by,u));if(Math.hypot(nx,ny)<BLK)return true}return false}
 // path to (tx,ty): straight, or along an arc around the tree when the tree is in the way
 function pzRoute(p,tx,ty){const pts=[];if(segBlocked(p.x,p.y,tx,ty)){const [n0x,n0y]=nrm(p.x,p.y),[n1x,n1y]=nrm(tx,ty),a0=Math.atan2(n0y,n0x),a1=Math.atan2(n1y,n1x);
@@ -46,7 +46,7 @@ function walkPath(p,dt,mult=1){if(!p.path)return true;bsDetour(p);const q=p.path
 function pzSetup(){PZ.people=AGENTS.map(a=>{const left=rnd()<.5;return{a,x:left?-16-rnd()*40:W+16+rnd()*40,y:180+rnd()*30,dir:left?1:-1,act:null,idle:rnd()*1.2,pose:'walk',moving:false,held:null,got:null,gotT:-9,bub:null,bubT:0,spd:44+rnd()*16,ph:rnd()*9,hop:0}});
   PZ.people.forEach(p=>{const s=randSpot(.6,1);pzRoute(p,s.x,s.y);p.act={k:'arrive'}});
   PZ.dogs=[0,1,2].map(i=>({x:i===1?W+12:-12,y:192+i*7,pal:DOGPAL[i],dir:i===1?-1:1,rest:0,bed:-1,spd:50+i*8,ph:rnd()*9,path:null,petBy:null}));
-  PG.fill(0);PZ.feed=null;PZ.hearts=[];PZ.fx=[];PZ.rockets=[];PZ.balls=[];PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide');bsOnOpen()}
+  PG.fill(0);PZ.feed=null;PZ.hearts=[];PZ.fx=[];PZ.rockets=[];PZ.balls=[];PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide');bsOnOpen();dpOnOpen()}
 function openPlaza(){if(mode!=='town'||PZ.mode!=='off')return;hideTip();hover=null;PZ.mode='in';PZ.mt=0;labelsEl.classList.add('hide');title.classList.add('hide');pzSetup()}
 function closePlaza(){if(PZ.mode!=='on')return;PZ.mode='out';PZ.mt=0;pzEl.classList.add('hide');pzTitle.classList.add('hide');PZ.round=false;bsHideSay()}
 document.getElementById('pzBack').addEventListener('click',closePlaza);
@@ -60,7 +60,7 @@ const GIFTC=[['#e8414f','#ffd166'],['#3a6fd0','#ffffff'],['#6fdc8c','#e8414f'],[
 function pzSay(p,b,d){p.bub=b;p.bubT=T+d}
 const solo=p=>!p.act||['wander','run','circle'].includes(p.act.k);
 function partner(p,f){const c=PZ.people.filter(q=>q!==p&&solo(q)&&!q.poseT&&(!f||f(q)));c.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));return c[Math.floor(rnd()*Math.min(5,c.length))]||null}
-function okSpot(x,y){if(BS.foot&&bsIn(x,y,BS.foot,6)){const o=bsOut(x,y,BS.foot,8);x=o.x;y=o.y}const [nx,ny]=nrm(x,y);if(Math.hypot(nx,ny)>=BLK+.08)return{x:cl(x,14,370),y:cl(y,148,210)};const a=Math.atan2(ny,nx),q=fromN(a,BLK+.14);return{x:cl(q.x,14,370),y:cl(q.y,148,210)}}
+function okSpot(x,y){if(BS.foot&&bsIn(x,y,BS.foot,6)){const o=bsOut(x,y,BS.foot,8);x=o.x;y=o.y}{const Z=dpZone();if(Z&&bsIn(x,y,Z,4)){const o=bsOut(x,y,Z,8);x=o.x;y=o.y}}const [nx,ny]=nrm(x,y);if(Math.hypot(nx,ny)>=BLK+.08)return{x:cl(x,14,370),y:cl(y,148,210)};const a=Math.atan2(ny,nx),q=fromN(a,BLK+.14);return{x:cl(q.x,14,370),y:cl(q.y,148,210)}}
 // two people walk TOWARDS each other and meet half-way; nobody waits on the spot
 function pairUp(p,q,kind){const m=okSpot((p.x+q.x)/2,(p.y+q.y)/2),s=dsc(m.y),gap=(kind==='balls'?30+rnd()*14:6.5)*s,left=p.x<=q.x;
   const M={kind,p,q,n:0,t:0,go:0};p.act={k:'pair',M,me:'p',arrived:0};q.act={k:'pair',M,me:'q',arrived:0};
@@ -73,7 +73,7 @@ function pickActivity(p){const r=rnd();
   if(r<.32){const q=partner(p);if(q){pairUp(p,q,'chat');return}}
   if(r<.47){const q=partner(p,q=>Math.abs(q.y-p.y)<30);if(q){pairUp(p,q,'balls');return}}
   if(r<.54){const q=partner(p);if(q){pairUp(p,q,'selfie');return}}
-  if(r<.63){const d=PZ.dogs.find(d=>!d.petBy&&d.rest<=0);if(d){d.petBy=p;p.act={k:'pet',d,t:0,rt:0};return}}
+  if(r<.63){const d=PZ.dogs.find(d=>!d.petBy&&!d.dp&&d.rest<=0);if(d){d.petBy=p;p.act={k:'pet',d,t:0,rt:0};return}}
   if(r<.70&&PZ.snowmen.filter(s=>!s.nose).length<1&&PZ.snowmen.length<4){const s=randSpot(.62,.95);const sm={x:s.x,y:s.y,r:0,head:0,nose:0};PZ.snowmen.push(sm);p.act={k:'snowman',sm,t:0,ph:0};pzRoute(p,s.x-14,s.y);return}
   if(r<.84){const [nx,ny]=nrm(p.x,p.y);const a0=Math.atan2(ny,nx),rr=Math.max(BLK+.14,Math.min(.97,Math.hypot(nx,ny)+(rnd()-.5)*.2)),da=(rnd()<.5?-1:1)*(1.4+rnd()*2.6),n=Math.ceil(Math.abs(da)/.22);
     p.path=[];for(let i=1;i<=n;i++){const q=fromN(a0+da*i/n,rr);q.x=cl(q.x,12,372);q.y=cl(q.y,146,212);p.path.push(q)}p.pi=0;p.act={k:'circle'};return}
@@ -98,7 +98,7 @@ function stepPair(p,dt){const A=p.act,M=A.M,o=A.me==='p'?M.q:M.p,lead=A.me==='p'
       const s=dsc(tg.y),dy=(rnd()<.5?-1:1)*(4+rnd()*5),ny=cl(tg.y+dy,148,210);pzRoute(tg,cl(tg.x+(rnd()-.5)*8*s,14,370),ny);tg.dodge=1;M.go++}
     for(const r of [p,o])if(r.dodge&&r.path){r.pose='walk';walkPath(r,dt*1.5)}else r.dodge=0;
     if(t>5.4){pzSay(p,'smile',1);pzSay(o,'smile',1);stroll(M)}return}}
-function stepPerson(p,dt){const A=p.act;if(A&&A.k==='bs')return;
+function stepPerson(p,dt){const A=p.act;if(A&&(A.k==='bs'||A.k==='dp'))return;
   if(p.poseT&&T<p.poseT){p.moving=false;return}p.poseT=0;
   if(!A){p.pose='idle';p.moving=false;p.idle-=dt;if(p.idle<=0){p.idle=.05+rnd()*.2;pickActivity(p)}return}
   const k=A.k;
@@ -122,21 +122,21 @@ function stepPerson(p,dt){const A=p.act;if(A&&A.k==='bs')return;
   p.act=null}
 function giftSpot(){return{x:PT.x-44+rnd()*88,y:PT.b+18+rnd()*5}}
 function startGifts(){if(PZ.round)stopRound();const P=PZ.people;for(const d of PZ.dogs)d.petBy=null;
-  for(const p of P){if(p.bsOn)continue;const n=2+Math.floor(rnd()*2),list=[];for(let k=0;k<40&&list.length<n;k++){const q=P[Math.floor(rnd()*P.length)];if(q!==p&&!list.includes(q))list.push(q)}
+  for(const p of P){if(p.bsOn||p.dpOn)continue;const n=2+Math.floor(rnd()*2),list=[];for(let k=0;k<40&&list.length<n;k++){const q=P[Math.floor(rnd()*P.length)];if(q!==p&&!list.includes(q))list.push(q)}
     p.act={k:'gift',ph:'pile',list,i:0,t:0};p.held=null;p.poseT=0;const g=giftSpot();pzRoute(p,g.x,g.y);p.idle=0}}
-function startRound(){PZ.round=true;PZ.roundA=0;PZ.roundGo=false;for(const p of PZ.people){if(p.bsOn)continue;p.act={k:'ring'};p.held=null;p.path=null;p.poseT=0}for(const d of PZ.dogs)d.petBy=null;pzTitle.classList.remove('hide');PZ.lastFw=-9}
-function stopRound(){PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide');for(const p of PZ.people){if(p.bsOn)continue;p.act=null;p.idle=rnd()*.4}}
+function startRound(){PZ.round=true;PZ.roundA=0;PZ.roundGo=false;for(const p of PZ.people){if(p.bsOn||p.dpOn)continue;p.act={k:'ring'};p.held=null;p.path=null;p.poseT=0}for(const d of PZ.dogs)d.petBy=null;pzTitle.classList.remove('hide');PZ.lastFw=-9}
+function stopRound(){PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide');for(const p of PZ.people){if(p.bsOn||p.dpOn)continue;p.act=null;p.idle=rnd()*.4}}
 function ringPos(i,n){const a=PZ.roundA+i/n*Math.PI*2;return bsAvoidPt({x:PC.x+Math.cos(a)*PC.rx*.68,y:PC.y-2+Math.sin(a)*PC.ry*.92,a})}
 function stepPeople(dt){const P=PZ.round?PZ.people.filter(p=>!p.bsOn):PZ.people,n=P.length;
-  if(PZ.round){pzBallsStep();if(!PZ.roundGo&&P.every((p,i)=>{const r=ringPos(i,n);return Math.hypot(p.x-r.x,p.y-r.y)<4}))PZ.roundGo=true;
+  if(PZ.round){pzBallsStep();if(!PZ.roundGo&&P.every((p,i)=>{if(p.dpOn)return true;const r=ringPos(i,n);return Math.hypot(p.x-r.x,p.y-r.y)<4}))PZ.roundGo=true;
     if(PZ.roundGo)PZ.roundA+=dt*.32;
-    P.forEach((p,i)=>{const r=ringPos(i,n);if(PZ.roundGo){const ox=p.x,oy=p.y;p.x=lerp(p.x,r.x,.3);p.y=lerp(p.y,r.y,.3);trackSteps(p,ox,oy);p.dir=Math.sin(r.a)>0?-1:1;p.moving=true;p.pose='walk'}
+    P.forEach((p,i)=>{if(p.dpOn)return;const r=ringPos(i,n);if(PZ.roundGo){const ox=p.x,oy=p.y;p.x=lerp(p.x,r.x,.3);p.y=lerp(p.y,r.y,.3);trackSteps(p,ox,oy);p.dir=Math.sin(r.a)>0?-1:1;p.moving=true;p.pose='walk'}
       else{const dx=r.x-p.x,dy=r.y-p.y,d=Math.hypot(dx,dy),sp=p.spd*1.3*dt;if(d>sp){const ox=p.x,oy=p.y;p.x+=dx/d*sp;p.y+=dy/d*sp;trackSteps(p,ox,oy);p.dir=dx>0?1:-1;p.moving=true;p.pose='walk'}else{p.x=r.x;p.y=r.y;p.moving=false;p.pose='idle'}}});return}
   for(const p of P){const ox=p.x,oy=p.y;stepPerson(p,dt);trackSteps(p,ox,oy)}
   pzBallsStep()}
 function pzBallsStep(){PZ.balls=PZ.balls.filter(b=>{if(T-b.t0>=b.d){PZ.fx.push({x:b.x1,y:b.y1,vx:0,vy:0,t0:T,c:'#ffffff'});for(let i=0;i<6;i++)PZ.fx.push({x:b.x1,y:b.y1,vx:(rnd()-.5)*40,vy:-rnd()*30,t0:T,c:'#ffffff'});pzSay(b.to,'ex',.6);return false}return true})}
 /* ---------- dogs: zoomies all over the plaza, laps round the tree, chasing each other, the odd nap ---------- */
-function stepDogsPZ(dt){stepFeedState(dt);for(const d of PZ.dogs){const ox=d.x,oy=d.y;if(feedDog(d,dt))continue;
+function stepDogsPZ(dt){stepFeedState(dt);for(const d of PZ.dogs){const ox=d.x,oy=d.y;if(d.dp)continue;if(feedDog(d,dt))continue;
   if(d.petBy){if(d.rest>0)d.rest-=dt;else if(d.path)walkPath(d,dt*.6);trackSteps(d,ox,oy,1);continue}
   if(d.rest>0){d.rest-=dt;if(d.rest<=0&&d.bed>=0)d.bed=-1;continue}
   if(d.chase){const o=d.chase;d.ct-=dt;const dx=o.x-d.x,dy=o.y-d.y,dd=Math.hypot(dx,dy);if(dd>6){const sp=d.spd*1.5*(.45+.55*dsc(d.y)/2)*dt;d.x+=dx/dd*sp;d.y+=dy/dd*sp;d.dir=dx>0?1:-1;d.moving=true}if(d.ct<=0)d.chase=null;trackSteps(d,ox,oy,1);continue}
@@ -159,7 +159,7 @@ function pzTrail(dt){const k=Math.exp(-dt/150);for(let i=142*W;i<W*H;i++)if(PG[i
 /* ---------- feeding the dogs: click a food sack -> two people fill bowls, the dogs run over, eat, wag and send hearts ---------- */
 function startFeed(){if(PZ.feed&&!PZ.feed.end)return;if(PZ.round)stopRound();
   const f={bowls:[{x:PT.x+40,y:PT.b+25},{x:PT.x+66,y:PT.b+28},{x:PT.x+92,y:PT.b+23}].map(b=>({...b,full:0,ate:0,dog:null})),t:0,end:0};PZ.feed=f;
-  const sack={x:PT.x+60,y:PT.b+16},c=PZ.people.filter(p=>!p.bsOn&&(!p.act||p.act.k!=='gift')).sort((a,b)=>Math.hypot(a.x-sack.x,a.y-sack.y)-Math.hypot(b.x-sack.x,b.y-sack.y)).slice(0,2);
+  const sack={x:PT.x+60,y:PT.b+16},c=PZ.people.filter(p=>!p.bsOn&&!p.dpOn&&(!p.act||p.act.k!=='gift')).sort((a,b)=>Math.hypot(a.x-sack.x,a.y-sack.y)-Math.hypot(b.x-sack.x,b.y-sack.y)).slice(0,2);
   c.forEach((p,i)=>{if(p.act&&p.act.k==='pair')endPair(p.act.M);p.act={k:'feed',list:i?[1]:[0,2],i:0,ph:'sack',t:0};p.poseT=0;const q=okSpot(sack.x+(i?10:-6),sack.y);pzRoute(p,q.x,q.y)})}
 function stepFeed(p,dt){const A=p.act,f=PZ.feed;if(!f){p.act=null;return}A.t+=dt;
   if(A.ph==='sack'){p.pose=p.bowl?'carry':'walk';if(walkPath(p,dt)){A.ph='take';A.t=0;p.dir=1}return}
@@ -220,7 +220,7 @@ function pzShadow(x,y,s,w=7){S.globalAlpha=.16;for(let r=0;r<2;r++)R(Math.round(
 const DOGBAKE={};
 function dogImg(rows,pal,flip){const key=rows.join('|')+pal['#']+(flip?1:0);let c=DOGBAKE[key];if(c)return c;const w=Math.max(...rows.map(r=>r.length)),h=rows.length;
   c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');rows.forEach((row,r)=>{for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;g.fillStyle=pal[ch];g.fillRect(flip?w-1-i:i,r,1,1)}});return DOGBAKE[key]=c}
-function pzDog(d,t){const s=dsc(d.y),eating=d.eat>0,resting=d.rest>0&&!eating,f=resting?DOGSIT:DOGF[eating?0:Math.floor(t*12+d.ph)%2],x=Math.round(d.x),y=Math.round(d.y);pzShadow(x,y,s,5);
+function pzDog(d,t){const s=dsc(d.y),eating=d.eat>0,resting=d.rest>0&&!eating,f=d.dpSquat?DOGPOO:resting?DOGSIT:DOGF[eating?0:Math.floor(t*(d.dpKick?20:12)+d.ph)%2],x=Math.round(d.x+(d.dpSquat&&Math.floor(t*10)%2?.5:0)),y=Math.round(d.y);pzShadow(x,y,s,5);
   const img=dogImg(f,d.pal,d.dir<0),w=img.width*s,h=img.height*s,bob=eating?(Math.floor(t*6)%2)*.5*s:0,lx=Math.round((x-w/2)*2)/2,ty=Math.round((y-h+(resting&&d.bed>=0?1:0)+bob)*2)/2;
   S.drawImage(img,lx,ty,w,h);
   if(eating||d.wag){const back=d.dir<0?lx+w-s:lx,up=Math.floor(t*9)%2;R(back,ty+(up?-1:1)*s,s,s,d.pal['#'])}   // wagging tail
@@ -236,14 +236,14 @@ function pzPerson(p,t){if(p.hidden)return;const s=dsc(p.y),lift=p.lift||0,f=p.mo
   if(gc&&(pose==='carry'||pose==='give')){const gx=x+(p.dir<0?-8*s:4*s),gw=Math.round(4*s),gh=Math.round(3.5*s);pzGiftBox(Math.round(gx),Math.round(y-5*s),gw,gh,gc[0],gc[1])}
   if(p.bowl){const bx=x+(p.dir<0?-7*s:4*s);R(bx,y-6*s,4*s,1.5*s,'#9aa3bb');R(bx,y-6*s,4*s,.5*s,'#d6dcec')}
   FINE=k;if(p.bub&&T<p.bubT)bubble(x+1,Math.round(y-15*s-12),p.bub)}
-function hands(t){if(!PZ.roundGo)return;const P=PZ.people.filter(p=>!p.bsOn),n=P.length;for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];if(Math.hypot(p.x-q.x,p.y-q.y)>50)continue;
+function hands(t){if(!PZ.roundGo)return;const P=PZ.people.filter(p=>!p.bsOn),n=P.length;for(let i=0;i<n;i++){const p=P[i],q=P[(i+1)%n];if(p.dpOn||q.dpOn||Math.hypot(p.x-q.x,p.y-q.y)>50)continue;
   const sp=dsc(p.y),sq=dsc(q.y),ax=p.x+(q.x>p.x?3:-3)*sp,bx=q.x+(q.x>p.x?-3:3)*sq,ay=p.y-7*sp,by=q.y-7*sq;
   // hands behind the tree are hidden by it: only draw pairs that are in front of the trunk line or away from it
   if((p.y<PT.b||q.y<PT.b)&&Math.abs((ax+bx)/2-PT.x)<60)continue;
   for(let k=0;k<=10;k++){const u=k/10;R(Math.round(lerp(ax,bx,u)),Math.round(lerp(ay,by,u)+Math.sin(u*Math.PI)*1.5),1,1,k<5?p.a.coat:q.a.coat)}}}
-function drawPlaza(t,dt){pzBack(t);S.drawImage(PTRC,0,0,W,H);fireworks(t,dt);
+function drawPlaza(t,dt){pzBack(t);S.drawImage(PTRC,0,0,W,H);dpGround();fireworks(t,dt);
   const items=[{y:PT.b,draw:()=>{pzTree(t);pzGifts(t);pzSacks()}}];for(const bd of BEDS)items.push({y:bd.y-2,draw:()=>pzBeds(bd)});for(const sm of PZ.snowmen)items.push({y:sm.y,draw:()=>pzSnowman(sm)});if(PZ.feed)for(const b of PZ.feed.bowls)items.push({y:b.y-.5,draw:()=>drawBowl(b)});
-  for(const p of PZ.people)items.push({y:p.y+.1,draw:()=>pzPerson(p,t)});for(const d of PZ.dogs)items.push({y:d.y+.2,draw:()=>pzDog(d,t)});bsItems(items,t);
+  for(const p of PZ.people)items.push({y:p.y+.1,draw:()=>pzPerson(p,t)});for(const d of PZ.dogs)items.push({y:d.y+.2,draw:()=>pzDog(d,t)});bsItems(items,t);dpItems(items,t);
   items.sort((a,b)=>a.y-b.y);for(const it of items)it.draw();hands(t);drawHearts();bsOverlay(t);
   for(const b of PZ.balls){const u=(T-b.t0)/b.d,x=lerp(b.x0,b.x1,u),y=lerp(b.y0,b.y1,u)-b.h*Math.sin(u*Math.PI),s=dsc(lerp(b.y0,b.y1,u)+10);R(Math.round(x),Math.round(y),Math.max(1,Math.round(1.5*s)),Math.max(1,Math.round(1.5*s)),'#ffffff')}
   if(PZ.flash&&T-PZ.flash.t0<.5){S.globalAlpha=1-(T-PZ.flash.t0)/.5;disc(Math.round(PZ.flash.x),Math.round(PZ.flash.y),Math.round(5+(T-PZ.flash.t0)*20),'#ffffff');S.globalAlpha=1}
@@ -262,7 +262,7 @@ function sfxSafe(k){try{if(typeof sfx!=='undefined'&&sfx[k])sfx[k]()}catch(e){}}
 /* ---------- frame (called from the main loop instead of town/room drawing) ---------- */
 function treeCrop(u){const cw=lerp(W,56,u),ch=cw*9/16,cx=lerp(W/2,XT.x,u),cy=lerp(H/2,XT.b-XT.h*.5,u);return[cl(cx-cw/2,0,W-cw),cl(cy-ch/2,0,H-ch),cw,ch]}
 function plazaFrame(dt,t){PZ.mt+=dt;const m=PZ.mode,mt=PZ.mt;
-  if(m==='on'||(m==='in'&&mt>1.1)||(m==='out'&&mt<.35)){if(m!=='out'){stepPeople(dt);bsStep(dt);stepDogsPZ(dt);pzTrail(dt)}drawPlaza(t,dt);
+  if(m==='on'||(m==='in'&&mt>1.1)||(m==='out'&&mt<.35)){if(m!=='out'){stepPeople(dt);bsStep(dt);dpStep(dt);stepDogsPZ(dt);pzTrail(dt)}drawPlaza(t,dt);
     const f=m==='in'?1-seg(mt,1.1,1.5):m==='out'?seg(mt,0,.35):0;fade(f);
     if(m==='in'&&mt>=1.5){PZ.mode='on';pzEl.classList.remove('hide');document.getElementById('pzBack').focus({preventScroll:true})}return}
   drawTown(t);let u=m==='in'?ez(seg(mt,.1,1.0)):1-ez(seg(mt,.35,1.2));const [sx,sy,sw,sh]=treeCrop(u);
