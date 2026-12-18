@@ -16,12 +16,13 @@ function summon(h){
   const st=Math.min(.75,3/Math.max(1,members.length));
   ROOM={h,members,list:[],lt:T,sched:new Map(members.map((a,i)=>[a,T+.6+i*st]))};
   for(const a of guests)ROOM.list.push(newEntry(a,h,true))}
-function endRoom(){if(!ROOM)return;for(const a of AGENTS)if(a.hkCalled){a.hkCalled=false;a.busy=false;a.stay=2+rnd()*6}for(const a of ROOM.members){a.busy=false;a.stay=2+rnd()*10}ROOM=null}
+function endRoom(){if(!ROOM)return;for(const a of AGENTS){if(a.hkCalled){a.hkCalled=false;a.busy=false;a.stay=2+rnd()*6}if(a.cxCalled){a.cxCalled=false;a.busy=false;a.stay=2+rnd()*6}}for(const a of ROOM.members){a.busy=false;a.stay=2+rnd()*10}ROOM=null}
 function roomPresent(){return ROOM?ROOM.list.filter(e=>!e.out):[]}
 function newEntry(a,h,snap){const st=STATIONS[a.name],e={a,x:RDOOR.x,y:RDOOR.y,born:snap?-9:T,out:false,snap,st:st&&st.house===h.id?st:null};
   if(e.st&&e.st.pet){e.pet={x:RDOOR.x-10,y:RDOOR.y,dir:1,moving:true,born:snap?-9:T+.15};if(e.st.pet.rand)e.pet.pal=DOGPAL[Math.floor(Math.random()*DOGPAL.length)]}
   if(!e.st){const D=ROOMDEF[h.id]||ROOMDEF.def,used=ROOM.list.filter(q=>!q.out&&q.seat).map(q=>q.seat),guest=a.team!==h.id,order=guest?[...D.seats].sort((p,q)=>(q.side?1:0)-(p.side?1:0)):D.seats.filter(s=>!s.side).concat(D.seats.filter(s=>s.side));e.seat=order.find(s=>!used.includes(s))||null;e.guest=guest}
   if(a.hkCalled&&typeof hkGuest==='function'){e.ovr=hkGuest;e.ovrDraw=hkDraw;e.seat=null;e.st=null}
+  if(a.cxCalled&&typeof cxLisaStep==='function'){e.ovr=cxLisaStep;e.ovrDraw=cxLisaDraw;e.seat=null;e.st=null}   // Lisa visiting CX (cx-interactive.js)
   return e}
 // one person sitting on a sofa/armchair, facing you (sy = top of the seat)
 function personFront(a,x,sy,t,act,raw){if(!raw){const keep=OVR;OVR='#1b1424';FINE=true;for(const [ox,oy] of [[-.5,0],[.5,0],[0,-.5],[0,.5]])personFront(a,x+ox,sy+oy,t,act,1);FINE=false;OVR=keep;personFront(a,x,sy,t,act,1);hdFront(a,x,sy,t,act);return}
@@ -113,13 +114,13 @@ function drawRoom(h,t){
   ROOM.list.forEach((e,i)=>{if(e.party&&!e.out){e.box=[e.x-7,e.y-30,e.x+7,e.y];items.push({y:e.y,draw:()=>partyDraw(e,t)});return}if(e.ovr&&!e.out){e.box=[e.x-7,e.y-30,e.x+7,e.y];items.push({y:e.y,draw:()=>(e.ovrDraw||hkScoldDraw)(e,t)});return}let al=cl((T-e.born)/.35,0,1);if(e.out)al=cl(Math.hypot(e.x-RDOOR.x,e.y-RDOOR.y)/12,0,1);
     const key=e.roaming&&e.rkey!=null?e.rkey:e.roaming?e.y:e.seated?(e.st?e.st.key:e.seat.key):e.y;
     e.box=e.roaming&&e.rbox?e.rbox:e.roaming?[e.x-7,e.y-30,e.x+7,e.y]:e.seated&&e.st?e.st.box:e.seated&&e.seat.back?[e.seat.x-7,e.seat.sy-28,e.seat.x+7,e.seat.sy-14]:e.seated&&e.seat.side?[e.seat.x-7,e.seat.sy-26,e.seat.x+7,e.seat.sy+10]:e.seated?[e.seat.x-7,e.seat.sy-30,e.seat.x+7,e.seat.sy+12]:[e.x-7,e.y-30,e.x+7,e.y];
-    items.push({y:key,draw:()=>{S.globalAlpha=al;
+    items.push({y:key,draw:()=>{S.globalAlpha=al;const nd=D.nod&&!e.out?D.nod(e,t):0;if(nd)S.translate(0,nd);   // optional per-room nodding / jumping
       if(e.seated&&e.st)e.st.draw(e,t);
-      else if(e.seated&&e.seat.back)personBack(e.a,e.seat.x,e.seat.sy,t);
+      else if(e.seated&&e.seat.back){if(D.turned&&D.turned(e))personFront(e.a,e.seat.x,e.seat.sy,t,null);else personBack(e.a,e.seat.x,e.seat.sy,t)}
       else if(e.seated&&e.seat.side){const yb=e.seat.sy+4;person(e.a,e.seat.x,yb,0,e.seat.face<0,2,ROOM.talker===e?'pat':'sit',t);R(e.seat.x+(e.seat.face<0?-6:4),yb,2,6,'#2e2b45');R(e.seat.x+(e.seat.face<0?-8:4),yb+6,4,2,'#141018')}
       else if(e.seated)personFront(e.a,e.seat.x,e.seat.sy,t,e.waveT&&T-e.waveT<1.3?'wave':(Math.floor(t/6+i)%3===0&&e.seat.cup)?'cup':null);
       else{const bob=e.moving?0:Math.round(Math.sin(t*2+i)*.6);person(e.a,Math.round(e.x),Math.round(e.y)+bob,e.moving?Math.floor(t*10+e.a.ph)%2:0,(e.dir||1)<0,2,e.moving?(e.book?'bookw':'walk'):(e.vpose||(e.book?'bookw':'idle')),t)}
-      S.globalAlpha=1}});
+      if(nd)S.translate(0,-nd);S.globalAlpha=1}});
     if(e.pet&&T>=e.pet.born){const p=e.pet;p.box=[p.x-14,p.y-28,p.x+14,p.y];let pa=cl((T-p.born)/.35,0,1);if(e.out)pa=Math.min(pa,cl(Math.hypot(p.x-RDOOR.x,p.y-RDOOR.y)/12,0,1));
       items.push({y:p.y,draw:()=>{S.globalAlpha=pa;const jy=p.jumpT&&T-p.jumpT<.45?Math.round(Math.sin((T-p.jumpT)/.45*Math.PI)*6):0;if(jy){const k=p.y;p.y-=jy;e.st.pet.draw(p,e,t);p.y=k}else e.st.pet.draw(p,e,t);if(p.jumpT&&T-p.jumpT<1.4)sprite(ICO.heart,{'#':'#e8414f'},Math.round(p.x)-2,Math.round(p.y)-40);S.globalAlpha=1}})}});
   const G=ROOM.list.filter(e=>e.seated&&e.guest);ROOM.talker=null;

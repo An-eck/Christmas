@@ -17,10 +17,8 @@ function dogAt(x,y){return DOGS.find(d=>Math.abs(x-d.x)<=7&&y>=d.y-9&&y<=d.y+1)|
 function clickStreetAgent(a){setPo(a,'thumb',1.3);sfx.hello();say(phraseFor(a),a.x,a.y-19)}
 function clickStreetDog(d){d.jumpT=T;d.heartT=T+1.5;sfx.bark()}
 /* rooms: what can be clicked in each room */
-// Dog Experts has its own list (DOGCLICKS in rooms/dog-interactive.js, wired up in registry.js)
+// Dog Experts and CX have their own lists (DOGCLICKS in rooms/dog-interactive.js, CXCLICKS in rooms/cx-interactive.js, wired up in registry.js)
 const CLICKABLES={
-  qc:[{hit:(x,y)=>vnRecHit(x,y)>=0,on:(x,y)=>vnPlay(vnRecHit(x,y))},{box:[96,130,152,146],on:()=>ashPilatesClick()},{box:[48,136,82,178],on:()=>vnPlay('tt')},{box:[84,38,148,94],on:()=>cycleWeather()},{box:[268,84,316,139],on:()=>cycleTree()},{gifts:[284,150]},{box:[256,44,292,66],on:()=>toggleLights()},{box:[250,102,270,148],on:()=>vnPlay('sp')},{box:[167,75,237,117],on:()=>{const fx=curFx();fx.ch=(fx.ch||0)+1;sfx.click()}},
-       {box:[285,158,315,200],on:()=>{sfx.pop();say('Пшшш! 🥤',CAN.x,CAN.top-34)}}],
   def:[{box:[84,40,144,92],on:()=>cycleWeather()},{box:[276,84,324,139],on:()=>cycleTree()},{gifts:[292,150]},{box:[214,74,290,128],on:()=>toggleLights()}]};
 const clickablesHere=()=>{const D=cur&&ROOMDEF[cur.id];return(D&&D.clicks)||CLICKABLES[D?cur.id:'def']};
 function cycleWeather(){const fx=curFx();fx.weather=(fx.weather+1)%3;fx.weather===1?sfx.whoosh():fx.weather===2?sfx.chime():sfx.click()}
@@ -32,7 +30,7 @@ function openGift(gx,gb,i){const fx=curFx();if(fx.gifts[i])return;fx.gifts[i]=1;
 const inBox=(b,x,y)=>x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];
 // an object is {box:[x0,y0,x1,y1]} or {hit(x,y)}, with on(x,y); optional when() switches it off for a while, quiet:1 keeps the arrow cursor
 const objHit=(c,x,y)=>(!c.when||c.when())&&(c.hit?c.hit(x,y):inBox(c.box,x,y));
-function roomHit(x,y){{const tb=treeBox();if(tb&&inBox(tb,x,y))return{obj:{on:treeParty}}}for(const c of clickablesHere()){if(c.gifts){for(let i=0;i<4;i++)if(inBox(giftBox(c.gifts[0],c.gifts[1],i),x,y))return{gift:i,g:c.gifts}}else if(objHit(c,x,y))return{obj:c}}return null}
+function roomHit(x,y){{const tb=treeBox(),D=cur&&ROOMDEF[cur.id];if(tb&&inBox(tb,x,y))return{obj:{on:(D&&D.treeClick)||treeParty}}}for(const c of clickablesHere()){if(c.gifts){for(let i=0;i<4;i++)if(inBox(giftBox(c.gifts[0],c.gifts[1],i),x,y))return{gift:i,g:c.gifts}}else if(objHit(c,x,y))return{obj:c}}return null}
 // small things in front of people (e.g. a cup in someone's hands) that should win over a click on the person
 function preHit(x,y){const D=cur&&ROOMDEF[cur.id];if(!D||!D.pre)return null;for(const c of D.pre)if(objHit(c,x,y))return c;return null}
 function petAt(x,y){if(!ROOM)return null;for(const e of ROOM.list)if(e.pet&&e.pet.box&&inBox(e.pet.box,x,y))return e;return null}

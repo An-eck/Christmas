@@ -62,6 +62,7 @@ const STATIONS={
   // Bobert (Misha): hops onto the giant can, takes out his phone, plugs in headphones and vibes with a small can
   Bobert:{house:'qc',x:CAN.x-16,y:CAN.base+2,key:CAN.base+.5,box:[CAN.x-8,CAN.top-34,CAN.x+8,CAN.top+12],
     draw(e,t){const a=e.a,x=CAN.x,top=CAN.top;if(e.stT==null)e.stT=T;const u=T-e.stT;
+      if(u>=.6&&typeof cxBobertDraw==='function'&&cxBobertDraw(e,t))return;   // DJ mode, guitar solo (cx-interactive.js)
       if(u<.6){const k=ez(u/.6),px=lerp(CAN.x-16,x,k),py=lerp(CAN.base+2,top+12,k)-Math.sin(u/.6*Math.PI)*12;person(a,Math.round(px),Math.round(py),u<.3?1:0,false,2,'walk',t);return}
       const vibe=u>2.6,bob=vibe?Math.round((Math.sin(t*Math.PI*2*1.1)+1)*.5):0,cyc=(u-2.6)%6,drinking=vibe&&cyc>3.8&&cyc<5.2;
       const act=u<1.2?'pocket':drinking?'drink':'phone';

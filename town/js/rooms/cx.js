@@ -25,31 +25,31 @@ function giantCan(t){const {x,base,top,r}=CAN;
 const CXSEATS=[{x:174,sy:152,key:160,back:1},{x:202,sy:152,key:160,back:1},{x:230,sy:152,key:160,back:1},{x:140,sy:196,key:207,side:1,face:1},{x:186,sy:196,key:207,side:1,face:-1}];
 const NEONCX={C:["####","#...","#...","#...","####"],X:["#..#",".##.",".##.",".##.","#..#"]};
 function cxBG(h,t){
+  cxShakeStart(t);
   shell(PAL.teal,t);
-  // LED strip under the ceiling, slowly shifting colour
-  {const hue=(t*18)%360;for(let x=0;x<W;x+=1){const y=Math.round(yc(x))+1;R(x,y,1,1,`hsl(${(hue+x*.6)%360},70%,60%)`)}S.globalAlpha=.12;for(let x=0;x<W;x+=2)R(x,Math.round(yc(x))+2,2,3,`hsl(${(hue+x*.6)%360},70%,60%)`);S.globalAlpha=1}
+  // LED strip under the ceiling (modes, beat flashes: cx-interactive.js), the disco ball parked under the ceiling
+  cxLED(t);cxBall(t);
   // window with a light curtain of fairy strands
-  R(84,38,64,56,'#2a1a14');windowView(86,40,60,52,t,{trees:1});R(115,40,2,52,'#2a1a14');R(86,64,60,2,'#2a1a14');depthBack(82,94,68,3,8,'#24363c','#5f8a90');R(82,94,68,3,'#3f5f66');
-  for(let x=80;x<=152;x+=4){Rh(x,30,.5,70,'#3a3a2a');for(let y=34;y<100;y+=6){const on=Math.sin(t*2+x*.4+y*.3)>-.2;Rh(x-.25,y,1,1,on?'#ffd98a':'#5a4a30');if(on){S.globalAlpha=.25;Rh(x-1,y-.5,2.5,2,'#ffd98a');S.globalAlpha=1}}}
+  R(84,38,64,56,'#2a1a14');windowView(86,40,60,52,t,{trees:1,petals:cxLana()});cxSplat();R(115,40,2,52,'#2a1a14');R(86,64,60,2,'#2a1a14');depthBack(82,94,68,3,8,'#24363c','#5f8a90');R(82,94,68,3,'#3f5f66');
+  for(let x=80;x<=152;x+=4){Rh(x,30,.5,70,'#3a3a2a');for(let y=34;y<100;y+=6){const on=cxCurtainOn(x,y,t);Rh(x-.25,y,1,1,on||'#5a4a30');if(on){S.globalAlpha=.25;Rh(x-1,y-.5,2.5,2,on);S.globalAlpha=1}}}
   for(let x=74;x<=158;x++){const y=30+Math.round(4*Math.sin((x-74)/84*Math.PI));R(x,y,1,3,'#1f5a3a');if(x%8===0)R(x,y+2,2,2,['#f0c64a','#6fdc8c','#e8414f'][(x/8|0)%3])}
   // wood slat accent wall
   for(let x=158;x<252;x+=4){R(x,28,3,100,(x/4)%2?'#6b4a32':'#74503a');R(x+3,28,1,100,'#2a1a10');Rh(x,28,.5,100,'#8a6446')}
-  // neon "CX" in the team colour
-  wallShadow(()=>{let lx=260;for(const ch of 'CX'){for(let r=0;r<5;r++)for(let c=0;c<4;c++)if(NEONCX[ch][r][c]==='#')R(lx+c*3,48+r*3,3,3,'#000');lx+=15}});
-  {const g=.8+.2*Math.sin(t*2.6)*Math.sin(t*1.1);S.globalAlpha=.18*g;disc(274,56,18,'#6fdc8c');S.globalAlpha=g;let lx=260;for(const ch of 'CX'){for(let r=0;r<5;r++)for(let c=0;c<4;c++)if(NEONCX[ch][r][c]==='#')R(lx+c*3,48+r*3,3,3,'#6fdc8c');lx+=15}
-    S.globalAlpha=1;lx=260;for(const ch of 'CX'){for(let r=0;r<5;r++)for(let c=0;c<4;c++)if(NEONCX[ch][r][c]==='#')Rh(lx+c*3+1,48+r*3+1,1,1,'#e6fff0');lx+=15}}
+  // neon "CX" (colour modes, glitch "2027", lilac while the Taylor-style piece plays): cx-interactive.js
+  cxNeon(t);
+  cxPoster(t);cxSocks(t);
   // hanging paper star lanterns
-  for(const [lx,ly] of [[96,36],[150,30],[236,32],[306,38]]){Rh(lx,yc(lx),.5,ly-yc(lx),'#5a5a4a');const g=.8+.2*Math.sin(t*1.7+lx);S.globalAlpha=.18*g;disc(lx,ly+4,8,'#ffcf6a');S.globalAlpha=1;
-    R(lx-1,ly,3,9,'#ffe2a0');R(lx-3,ly+3,7,3,'#ffe2a0');R(lx-2,ly+1,5,7,'#ffd27a');R(lx,ly-1,1,11,'#ffe9b8');Rh(lx-.5,ly+3.5,1,1,'#ffffff')}
+  CXLAN.forEach(([lx0,ly],i)=>{const lx=lx0+cxLanSwing(i),fl=cxLanFlash(i);Rh(lx,yc(lx0),.5,ly-yc(lx0),'#5a5a4a');const g=.8+.2*Math.sin(t*1.7+lx0)+fl*1.2;S.globalAlpha=.18*g;disc(lx,ly+4,8,'#ffcf6a');S.globalAlpha=1;
+    R(lx-1,ly,3,9,'#ffe2a0');R(lx-3,ly+3,7,3,'#ffe2a0');R(lx-2,ly+1,5,7,'#ffd27a');R(lx,ly-1,1,11,'#ffe9b8');Rh(lx-.5,ly+3.5,1,1,'#ffffff');if(fl>0){S.globalAlpha=fl*.6;R(lx-3,ly,7,9,'#ffffff');S.globalAlpha=1}});
   // pictures on the side walls
   carsWall(t);
   cxRecordsWall(t);
   cxTurntable(t);
-  wallPic(54,66,.3,.5,'#3f5f66',(x,y,hh)=>{R(x,y,1,hh,'#f2ead8');R(x,y+Math.round(hh*.45),1,2,'#d0202a')});
+  cxPicture(t);
   rug(202,170,64,13,'#e9e0cc','#f6f0e2');for(let a=0;a<6.28;a+=.25)Rh(202+Math.cos(a)*63,170+Math.sin(a)*12.5,1,.5,'#d8cdb4');
   S.globalAlpha=.1;R(0,0,W,5,'#000');S.globalAlpha=1}
-function cxSpeaker(t){const x=252,top=104,base=146,on=fxOf('qc').music||(typeof vnAny==='function'&&vnAny());R(x,top,16,base-top,'#1d1d24');R(x,top,16,1,'#3a3a46');R(x+1,top+1,1,base-top-2,'#2a2a33');
-  const p=on?Math.round((Math.sin(t*15)+1)*.6):0;disc(x+8,top+9,4+p,'#0e0e12');disc(x+8,top+9,2,'#2a2a33');disc(x+8,top+26,5+p,'#0e0e12');disc(x+8,top+26,2,'#2a2a33');
+function cxSpeaker(t){const x=252,top=104,base=146,on=fxOf('qc').music||(typeof vnAny==='function'&&vnAny())||cxAgo('bass',5)>=0;R(x,top,16,base-top,'#1d1d24');R(x,top,16,1,'#3a3a46');R(x+1,top+1,1,base-top-2,'#2a2a33');
+  const p=on?Math.round((Math.sin(t*15)+1)*(cxAgo('bass',5)>=0?1.5:.6)):0;disc(x+8,top+9,4+p,'#0e0e12');disc(x+8,top+9,2,'#2a2a33');disc(x+8,top+26,5+p,'#0e0e12');disc(x+8,top+26,2,'#2a2a33');
   R(x+7,base-5,2,1,on?'#6fdc8c':'#2a4a3a');R(x+2,base,3,2,'#111');R(x+11,base,3,2,'#111');
   if(on)for(let k=0;k<5;k++){const ph=(t*.6+k/5)%1;S.globalAlpha=1-ph;const nx=x+8+Math.sin(ph*6+k)*6,ny=top-4-ph*30;R(nx,ny,2,2,'#6fdc8c');R(nx+2,ny-5,1,6,'#6fdc8c');R(nx+2,ny-5,3,1,'#6fdc8c')}S.globalAlpha=1}
 /* ---------- TV with a sitcom marathon ---------- */
@@ -57,7 +57,7 @@ const PF={F:["###","#..","##.","#..","#.."],R:["##.","#.#","##.","#.#","#.#"],I:
 function ptext(str,x,y,c){for(const ch of str){if(PF[ch])sprite(PF[ch],{'#':c},x,y);x+=4}}
 const TVX=170,TVY=78,TVW=64,TVH=36;
 function tvScene(){return(Math.floor(T/4)+(fxOf('qc').ch||0))%4}
-function tvScreen(t){const x=TVX,y=TVY,w=TVW,h=TVH,sc=tvScene(),fl=(T%4)<.12;
+function tvScreen(t){if(cxTvOverride())return;const x=TVX,y=TVY,w=TVW,h=TVH,sc=tvScene(),fl=(T%4)<.12;
   if(sc===0){R(x,y,w,h,'#0d0d14');for(let i=0;i<14;i++)Rh(x+((i*29)%w),y+((i*17+T*6)%h),.5,.5,'#3a3a5a');ptext('FRIENDS',x+18,y+13,'#ffffff');
     for(let i=0;i<7;i++)Rh(x+18+i*4+1,y+20,1,1,['#e8414f','#f0c64a','#3a6fd0','#e8414f','#6fdc8c','#f0c64a','#3a6fd0'][i])}
   else if(sc===1){ // cosy café: snowy window, two mugs, two people chatting
@@ -84,23 +84,34 @@ function tvSet(t){R(158,116,88,12,'#3a2618');R(158,116,88,1,'#8a6446');R(160,128
 /* ---------- the TV sofa, seen from behind (drawn in front of the people sitting on it) ---------- */
 function tvSofaBack(){const x0=150,x1=254;R(x0,150,x1-x0,16,'#2f6a62');R(x0,150,x1-x0,1,'#4a8a80');R(x0,165,x1-x0,2,'#1f4a44');for(let k=1;k<3;k++)R(x0+k*(x1-x0)/3,151,1,14,'#285a54');
   R(x0-8,156,9,14,'#285a54');R(x1-1,156,9,14,'#285a54');R(x0-8,156,9,1,'#3f7a70');R(x1-1,156,9,1,'#3f7a70');R(x0-6,170,3,2,'#111');R(x1+3,170,3,2,'#111');
-  R(x0+6,148,12,6,'#c86b8a');for(let y=149;y<154;y+=2)R(x0+6,y,12,1,'#e9dcc3')}
+  const pp=cxPillow();if(!pp.hide){R(x0+6,148+pp.dy,12,6,'#c86b8a');for(let y=149;y<154;y+=2)R(x0+6,y+pp.dy,12,1,'#e9dcc3')}}
 /* ---------- Ashley's paint-by-numbers ---------- */
 function pbnRegion(cx,cy){const d=Math.hypot(cx-22,cy-4);if(d<2.6)return 7;
   const m=Math.max(7-Math.abs(cx-8)*.9,6-Math.abs(cx-18)*.8);if(cy<10&&cy>=10-m)return cy<10-m+2?3:2;if(cy<10)return 1;
   for(const tx of [3,7])if(cy>=12&&Math.abs(cx-tx)<=(cy-12)*.6+.5)return 5;if(cy>=11&&cy<=13&&cx>12)return 4;return 6}
 const PBN_COL=['','#8fc4f0','#7a6aa8','#eef4ff','#3a6fd0','#2e7a4e','#dfe6f7','#ffd166'];
 const PBN_ORDER=[1,2,3,4,5,6,7];
+// the four canvases Ashley can paint (2 clicks on her table start a new one): mountains, a Christmas tree, a cat, a snowman
+const PBN_D=[{reg:pbnRegion,col:PBN_COL},
+  {reg:(cx,cy)=>{if(Math.hypot(cx-14,cy-1.5)<1.6)return 4;if(Math.hypot(cx-4,cy-3)<2.2)return 7;if(cy>=15)return 5;if(cy>=13&&Math.abs(cx-14)<=1)return 3;
+    if(cy>=3&&cy<13&&Math.abs(cx-14)<=(cy-3)*.6+.6)return(cx*5+cy*3)%9===0?6:2;return 1},col:['','#1a2450','#2e7a4e','#7a4a2a','#ffd166','#eef4ff','#e8414f','#f4edcf']},
+  {reg:(cx,cy)=>{if(cy>=15)return 5;if((cx===13||cx===15)&&cy===6)return 4;if(cx===14&&cy===7)return 7;
+    if(cy>=2&&cy<=4&&(Math.abs(cx-11.5)<=(cy-2)*.6+.3||Math.abs(cx-16.5)<=(cy-2)*.6+.3))return 3;if(Math.hypot(cx-14,(cy-6)*1.1)<3.6)return 2;
+    if(Math.hypot((cx-15)/7,(cy-11.5)/3.6)<1)return cx%3===0?6:2;if(cx>=21&&cx<=23&&cy>=6&&cy<=12)return 6;return 1},col:['','#c9b8f0','#f08a24','#ff8fd1','#2fa85a','#3a6fd0','#c8641a','#e8414f']},
+  {reg:(cx,cy)=>{if((cx===13||cx===15)&&cy===5||cx===14&&(cy===11||cy===13))return 7;if(cy===6&&(cx===15||cx===16))return 4;if(cy===8&&Math.abs(cx-14)<=3)return 6;
+    if(cy>=1&&cy<=3&&Math.abs(cx-14)<=2||cy===3&&Math.abs(cx-14)<=3)return 3;if(Math.hypot(cx-14,cy-6)<2.8||Math.hypot(cx-14,(cy-12)*1.1)<4.3)return 2;if(cy>=15)return 5;return 1},
+    col:['','#6fa8e0','#ffffff','#1a1414','#f08a24','#dfe6f7','#e8414f','#2a2a33']}];
+const pbnD=()=>PBN_D[(typeof cxf==='function'&&cxf().pbn)||0];
 function pbnState(){if(!ROOM||!ROOM.pbnT)return{done:0,cur:1,frac:0};const u=(T-ROOM.pbnT)%(PBN_ORDER.length*1.8+4),k=Math.floor(u/1.8);return{done:Math.min(k,PBN_ORDER.length),cur:PBN_ORDER[Math.min(k,PBN_ORDER.length-1)],frac:(u%1.8)/1.8,fin:k>=PBN_ORDER.length}}
 function pbnCanvas(){const x0=78,y0=181.5,st=pbnState(),painted=new Set(PBN_ORDER.slice(0,st.done)),cell=(cx,cy)=>[x0+cx+cy*.4,y0+cy*.5];
   R(x0-1,y0-.5,30,10,'#8a6446');
-  for(let cy=0;cy<18;cy++)for(let cx=0;cx<28;cx++){const r=pbnRegion(cx,cy),[px,py]=cell(cx,cy);
+  for(let cy=0;cy<18;cy++)for(let cx=0;cx<28;cx++){const D=pbnD(),r=D.reg(cx,cy),[px,py]=cell(cx,cy);
     const half=ROOM&&ROOM.seated&&ROOM.seated.has('Ashley')&&r===st.cur&&!st.fin&&((cx*7+cy*13)%10)/10<st.frac;
-    if(painted.has(r)||half)Rh(px,py,1,.5,PBN_COL[r]);else{Rh(px,py,1,.5,'#fbfbf6');const edge=pbnRegion(cx+1,cy)!==r||pbnRegion(cx,cy+1)!==r;if(edge)Rh(px,py,.5,.5,'#a8a8b4');else if((cx*7+cy*3)%13===0)Rh(px+.25,py,.5,.5,'#6a6a78')}}
+    if(painted.has(r)||half)Rh(px,py,1,.5,D.col[r]);else{Rh(px,py,1,.5,'#fbfbf6');const edge=D.reg(cx+1,cy)!==r||D.reg(cx,cy+1)!==r;if(edge)Rh(px,py,.5,.5,'#a8a8b4');else if((cx*7+cy*3)%13===0)Rh(px+.25,py,.5,.5,'#6a6a78')}}
   return{cell,st}}
 function paintTable(t){R(70,180,52,10,'#c9a77a');R(70,180,52,1,'#e0c495');R(70,190,52,2,'#8a6a46');R(72,192,2,12,'#6a4a2e');R(118,192,2,12,'#6a4a2e');
   const {cell,st}=pbnCanvas();
-  for(let i=0;i<4;i++){const c=PBN_COL[[1,2,5,7][i]];R(110+(i%2)*5,182+Math.floor(i/2)*4,4,3,'#f2ead8');R(110+(i%2)*5,182+Math.floor(i/2)*4,4,1,c)}
+  for(let i=0;i<4;i++){const c=pbnD().col[[1,2,5,7][i]];R(110+(i%2)*5,182+Math.floor(i/2)*4,4,3,'#f2ead8');R(110+(i%2)*5,182+Math.floor(i/2)*4,4,1,c)}
   R(72,183,2,6,'#e0c495');R(72,182,2,1,'#c86b8a');
   return{cell,st}}
 const ASH={x:60,y:194};
@@ -108,9 +119,10 @@ function ashleyAt(e,t){const a=e.a,{x,y}=ASH;if(!ROOM.pbnT)ROOM.pbnT=T;
   R(x-6,y-4,14,3,'#6a5a8a');R(x-6,y-4,14,1,'#8a7aae');R(x,y-1,2,10,'#3a3050');R(x-4,y+9,10,1,'#3a3050');
   person(a,x,y,0,false,2,'type',t);R(x+4,y,2,8,'#2e2b45');R(x+4,y+8,4,2,'#141018');
   // brush from the hand to the region being painted
-  const st=pbnState();if(!st.fin){let cx=0,cy=0,best=1e9;const seed=Math.floor(T*1.5);for(let k=0;k<40;k++){const qx=(seed*7+k*11)%28,qy=(seed*3+k*5)%18;if(pbnRegion(qx,qy)===st.cur){cx=qx;cy=qy;break}}
-    const tx=78+cx+cy*.4,ty=181.5+cy*.5,hx=x+12,hy=y-8;for(let i=0;i<=12;i++){const v=i/12;Rh(lerp(hx,tx,v),lerp(hy,ty-4,v)-Math.sin(v*Math.PI)*2,.5,.5,i>9?'#3a2a20':'#c9a26a')}Rh(tx-.5,ty-.5,1.5,1,PBN_COL[st.cur])}
-  else if(Math.floor(T*2)%2)bubble(x-3,y-44,'heart')}
+  const st=pbnState();if(!st.fin){let cx=0,cy=0,best=1e9;const seed=Math.floor(T*1.5);for(let k=0;k<40;k++){const qx=(seed*7+k*11)%28,qy=(seed*3+k*5)%18;if(pbnD().reg(qx,qy)===st.cur){cx=qx;cy=qy;break}}
+    const tx=78+cx+cy*.4,ty=181.5+cy*.5,hx=x+12,hy=y-8;for(let i=0;i<=12;i++){const v=i/12;Rh(lerp(hx,tx,v),lerp(hy,ty-4,v)-Math.sin(v*Math.PI)*2,.5,.5,i>9?'#3a2a20':'#c9a26a')}Rh(tx-.5,ty-.5,1.5,1,pbnD().col[st.cur])}
+  else if(Math.floor(T*2)%2)bubble(x-3,y-44,'heart');
+  cxAshleyFX(e,t,x,y)}
 /* ---------- collectible toy cars: a shelf unit mounted along the right wall ---------- */
 const CAR_COL=['#e8414f','#3a6fd0','#f0c64a','#6fdc8c','#ff8fd1','#f08a24','#7bdff2','#b388ff','#f5f3ef','#2a2a33','#e8414f','#3a6fd0','#6fdc8c','#f0c64a','#ff8fd1'];
 Object.assign(PF,{O:["###","#.#","#.#","#.#","###"],T:["###",".#.",".#.",".#.",".#."],W:["#.#","#.#","###","###","#.#"],L:["#..","#..","#..","#..","###"]});
@@ -120,8 +132,8 @@ function carsWall(t){const X0=322,X1=372,V0=.30,V1=.73,SH=[.41,.52,.63,.73],D=10
   wallBox(X0,X1,V0,V1,D,{end:'#3a2618',tb:'#4a3020'});
   // shelves: real boards with a top face, cars standing on them
   SH.forEach((v,r)=>{wallBox(X0,X1,v,v+.012,D,{shadow:false,front:'#8a6446',end:'#5a3a20',tb:'#b48660'});
-    for(let k=0;k<5;k++){const cx=X0+3+k*9.5,col=CAR_COL[(r*5+k)%CAR_COL.length];
-      for(let i=0;i<7;i++){const x0=cx+i,x=Math.round(x0+sideOff(x0,6)),yb=Math.round(wy(x0,v))-1;R(x,yb-3,1,2,col);if(i>1&&i<5)R(x,yb-4,1,1,col);if(i>1&&i<4)Rh(x,yb-4,1,.5,'#bfe6ff');if(i===1||i===5){R(x,yb-1,1,1,'#111111');Rh(x,yb-1,.5,.5,'#c9ccd2')}}}});
+    for(let k=0;k<5;k++){if(cxCarHidden(r,k))continue;const cx=X0+3+k*9.5,col=CAR_COL[(r*5+k)%CAR_COL.length],hop=cxCarHop(r,k);
+      for(let i=0;i<7;i++){const x0=cx+i,x=Math.round(x0+sideOff(x0,6)),yb=Math.round(wy(x0,v))-1-hop;R(x,yb-3,1,2,col);if(i>1&&i<5)R(x,yb-4,1,1,col);if(i>1&&i<4)Rh(x,yb-4,1,.5,'#bfe6ff');if(i===1||i===5){R(x,yb-1,1,1,'#111111');Rh(x,yb-1,.5,.5,'#c9ccd2')}}}});
   // cabinet frame on the front, glass with reflections
   for(let x=X0;x<=X1;x++){const xs=Math.round(x+sideOff(x,D));R(xs,Math.round(wy(x,V0)),1,1,'#3a2618');R(xs,Math.round(wy(x,V1)),1,1,'#3a2618')}
   {const xs=Math.round(X0+sideOff(X0,D));R(xs,Math.round(wy(X0,V0)),1,Math.round(wy(X0,V1)-wy(X0,V0)),'#3a2618')}
@@ -132,17 +144,23 @@ function carsWall(t){const X0=322,X1=372,V0=.30,V1=.73,SH=[.41,.52,.63,.73],D=10
 const CXFURN=[
   {y:128,draw:t=>tvSet(t)},
   {y:166,draw:t=>tvSofaBack()},
-  {y:190,draw:t=>paintTable(t)},
+  {y:190,draw:t=>{paintTable(t);cxJar(t)}},
   {y:146,draw:t=>cxSpeaker(t)},
+  {y:1,draw:()=>cxDoorFX()},
   {y:150,draw:t=>{const fx=curFx();xmasTree(292,150,66,t,fx.tree);gifts(284,150,fx.gifts)}},
-  {y:138.5,draw:t=>plant(86,138,true)},
-  {y:131,draw:t=>pilatesMat()},
-  {y:196,draw:t=>giantCan(t)},
-  {y:206.5,draw:t=>{pouf(140,208,'#6fdc8c','#2f8a5a');pouf(186,208,'#f0c64a','#b8862a')}}
+  {y:138.5,draw:t=>cxPlant(t)},
+  {y:131,draw:t=>{pilatesMat();cxSlosh()}},
+  {y:196,draw:t=>{giantCan(t);cxFoam()}},
+  {y:206.5,draw:()=>{cxPouf(0);cxPouf(1)}},
+  {y:186.5,draw:()=>cxPouf(2)},
+  {y:149,draw:t=>cxGuitar(t)},
+  {y:206,draw:()=>cxFridge()},
+  {y:214,draw:t=>cxRace(t)},
+  {get y(){return cxCarY()},draw:()=>cxCarDraw()}
 ];
 // light sources that keep glowing when the lights are switched off
-const CXLIGHTS=t=>{const L=[[274,56,22,'#6fdc8c',.6],[96,40,10,'#ffcf6a',.5],[150,34,10,'#ffcf6a',.5],[236,36,10,'#ffcf6a',.5],[306,42,10,'#ffcf6a',.4],[292,118,24,'#ffcf6a',.5],[116,66,24,'#ffd98a',.3],[231,108,8,'#ffb347',.6],[202,96,34,'#9ab4ff',.45],[347,98,12,'#ff9a3c',.3]];
-  if(ROOM&&ROOM.seated&&ROOM.seated.has('Bobert'))L.push([CAN.x+4,CAN.top-10,6,'#9ab4ff',.4]);return L};
+const CXLIGHTS=t=>{const L=[[274,56,22,cxNeonCol(t),.6],[96,40,10,'#ffcf6a',.5],[150,34,10,'#ffcf6a',.5],[236,36,10,'#ffcf6a',.5],[306,42,10,'#ffcf6a',.4],[292,118,24,'#ffcf6a',.5],[116,66,24,'#ffd98a',.3],[231,108,8,'#ffb347',.6],...(cxf().tvOff?[]:[[202,96,34,'#9ab4ff',.45]]),[347,98,12,'#ff9a3c',.3]];
+  if(ROOM&&ROOM.seated&&ROOM.seated.has('Bobert'))L.push([CAN.x+4,CAN.top-10,6,'#9ab4ff',.4]);return cxLights(L)};
 
 /* ---------- pilates mat under the window, record player cabinet against the wall by the door, vinyl above the door ---------- */
 const MAT={y0:133,y1:145,xa0:102,xb0:146,xa1:98,xb1:150};
@@ -157,19 +175,19 @@ function cxTurntable(t){const on=fxOf('qc').music||(typeof vnPlaying==='function
   // platter + record lying on top of the deck
   const cx=Math.round(60+sideOff(60,3.5)),cy=Math.round(wy(60,.7))-1;
   for(let k=-1;k<=1;k++){const w=Math.round(6*Math.sqrt(1-((k)/1.8)**2));R(cx-w,cy+k,w*2,1,'#151518')}Rh(cx-5,cy-1,10,.5,'#3a3a44');
-  const lab=on?['#e8414f','#f0c64a'][Math.floor(t*4)%2]:'#e8414f';R(cx-1,cy,2,1,lab);if(on)Rh(cx-4+((t*14)%8),cy,.5,.5,'#6a6a76');
+  const lab=on?(cxSwift()?['#c79bff','#ffe3ff'][Math.floor(t*6)%2]:['#e8414f','#f0c64a'][Math.floor(t*4)%2]):'#e8414f';R(cx-1,cy,2,1,lab);if(on)Rh(cx-4+((t*14)%8),cy,.5,.5,'#6a6a76');
   R(cx+6,cy-5,1,5,'#cfd4db');R(cx+3,cy-5,4,1,'#cfd4db');R(cx+2,cy-4,2,1,'#9aa0a8');
   if(on)for(let k=0;k<3;k++){const ph=(t*.6+k/3)%1;S.globalAlpha=1-ph;const nx=cx-4+k*5+Math.sin(ph*6+k)*2,ny=cy-8-ph*16;R(nx,ny,2,2,'#ffd166');R(nx+2,ny-4,1,5,'#ffd166');S.globalAlpha=1}}
 // vinyl records hung on the left wall above the door: grooves, a shine, a paper label with a hole
-function cxRecordsWall(t){const labels=[['#e8414f','#ffb3b8'],['#6fdc8c','#c8f5d4'],['#f0c64a','#fff0b8']];
-  [20,32,44].forEach((xc,i)=>{const v=.19,rv=9,hw=6,spin=typeof vnPlaying==='function'&&vnPlaying(i),lab=spin?VNMODES[VN.mode].lab:labels[i],sh=spin?(.8+t*5)%(Math.PI*2):.8;
+function cxRecordsWall(t){const labels=[['#e8414f','#ffb3b8'],['#b388ff','#ffe3ff'],['#f0c64a','#fff0b8']];   // the middle one is "TAYLOR'S VERSION" (tag below it)
+  [20,32,44].forEach((xc,i)=>{const v=.19+cxRecWob(i),rv=9,hw=6,spin=typeof vnPlaying==='function'&&vnPlaying(i),lab=spin?VNMODES[VN.mode].lab:labels[i],sh=spin?(.8+t*5)%(Math.PI*2):.8;
     wallShadow(()=>{for(let dx=-hw;dx<=hw;dx++){const h=Math.round(rv*Math.sqrt(Math.max(0,1-(dx/(hw+.4))**2)));const c=Math.round(wy(xc+dx,v));R(xc+dx,c-h,1,h*2+1,'#000')}});
     for(let dx=-hw;dx<=hw;dx++){const c=wy(xc+dx,v);for(let dy=-rv;dy<=rv;dy++){const rr=Math.hypot(dx/(hw+.4),dy/(rv+.4));if(rr>1)continue;
       let col=rr>.93?'#2c2c33':rr<.08?'#3a2a20':rr<.36?(rr>.3?lab[1]:lab[0]):(Math.floor(rr*14)%2?'#141417':'#1d1d22');
       // shine: a light streak across the grooves
       if(rr>.4&&rr<.9){let da=Math.atan2(dy,dx*1.5)+sh;da=((da%(2*Math.PI))+3*Math.PI)%(2*Math.PI)-Math.PI;if(Math.abs(da)<.18)col='#4a4a55'}
       R(xc+dx,Math.round(c+dy),1,1,col)}}
-    const c=Math.round(wy(xc,v));R(xc-1,c-2,3,1,shade(lab[0],-.25))});if(typeof vnNotes==='function')vnNotes(t)}
+    const c=Math.round(wy(xc,v));R(xc-1,c-2,3,1,shade(lab[0],-.25))});cxTVTag();if(typeof vnNotes==='function')vnNotes(t)}
 /* ---------- Ashley does pilates when you click the pink mat ---------- */
 function ashPilatesClick(){const e=ROOM&&ROOM.list.find(q=>q.a.name==='Ashley'&&!q.out&&q.st);
   if(!e){say('Ешлі зараз немає вдома 🧘‍♀️',124,128);return}

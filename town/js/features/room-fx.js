@@ -13,6 +13,8 @@ function windowView(x,y,w,h,t,opt){const fx=curFx(),L=TOD.L;
   const cx=x+w-14,cy=y+12;if(L>=.5){S.globalAlpha=.25;disc(cx,cy,8,'#fff4c0');S.globalAlpha=1;disc(cx,cy,4,'#ffe27a')}else{disc(cx,cy,5,'#f4edcf');S.globalAlpha=.15;disc(cx,cy,9,'#f4edcf');S.globalAlpha=1}
   if(opt&&opt.trees)for(let i=0;i<6;i++){const px=x+4+i*10,ph=8+(i*7)%7;for(let r=0;r<ph;r++){const hw=Math.floor(r*.45);R(px-hw,y+h-ph+r,hw*2+1,1,mixHex('#0e1a2c','#3c6e58',L))}}
   R(x,y+h-4,w,4,'#dfe6f7');
+  // CX during the Lana-style piece: slow rose petals instead of snow
+  if(opt&&opt.petals){for(let i=0;i<16;i++){const px=x+1+((i*37+Math.sin(t*.8+i)*6)%(w-2)+w)%(w-2),py=y+1+((i*23+t*6*(1+i%3*.3))%(h-4));Rh(px,py,1,i%3?.5:1,i%2?'#e8607a':'#ff9fb2')}return}
   const n=fx.weather===1?70:18,sp=fx.weather===1?3.2:1;
   for(let i=0;i<n;i++){const fx2=x+1+((i*37+(fx.weather===1?t*60*sp:0))%(w-2)),fy=y+1+((i*23+t*14*sp*(1+i%3))%(h-4));flake(fx2,fy,fx.weather===1?(i%3?0:1):(i%5===0?2:i%2),i)}}
 
