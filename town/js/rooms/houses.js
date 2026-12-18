@@ -210,18 +210,29 @@ STATIONS.Nastya={house:'head',x:HR.x,y:HR.y,key:HR.y,box:[HR.x-8,HR.y-30,HR.x+8,
     R(x-6,y-4,14,3,'#3a4a6a');R(x-6,y-4,14,1,'#5a6a8e');R(x-8,y-18,3,15,'#3a4a6a');R(x,y-1,2,8,'#2a2a33');R(x-4,y+7,10,1,'#2a2a33');
     person(a,x,y,0,!talking?false:true,2,talking?'give':'type',t);R(x+4,y,2,8,'#2e2b45');R(x+4,y+8,4,2,'#141018')}};
 
-/* ---------- Head of Support: Daryna, the HR Business Partner, at a flipchart (growth chart / 9-box / team plan) ---------- */
-const DAR={x:348,y:180},DAR_FC=363;
+/* ---------- Head of Support: Daryna, the HR Business Partner, by a flip-chart board hung on the right wall (growth chart / 9-box / team plan) ---------- */
+const DAR={x:347,y:181},DAR_X0=357,DAR_X1=377,DAR_V0=.4,DAR_V1=.66;   // board: right-wall columns x0..x1, heights v0..v1
 const DAR_PHR=['Обговоримо план розвитку команди? 📈','Performance review вже скоро 😉','Наймаємо! Є рекомендації? 🤝','Як там ваш PDP?','Цілі на 2027 — вже на фліпчарті ✨','Команда росте — і це видно на графіку 💛'];
-function darFlip(t){const x0=DAR_FC-8,top=DAR.y-34,pg=Math.floor(t/5)%3;
-  S.globalAlpha=.3;R(x0-1,DAR.y,18,2,'#000');S.globalAlpha=1;
-  R(x0+2,top+20,1,14,'#6a5a48');R(x0+13,top+20,1,14,'#6a5a48');R(x0+7,top+20,2,13,'#5a4a38');   // easel legs
-  R(x0,top,16,21,'#f7f4ec');R(x0,top,16,1,'#ffffff');R(x0,top+20,16,1,'#d8d1c2');R(x0-1,top-1,18,2,'#4a4a58');            // paper + clip bar
-  if(pg===0){for(let i=0;i<4;i++){const h=3+i*3;R(x0+2+i*3,top+18-h,2,h,['#7bdff2','#4ea3f2','#b388ff','#6fdc8c'][i])}R(x0+2,top+3,7,1,'#1a1430')}  // growth chart
-  else if(pg===1){for(let i=0;i<3;i++)for(let j=0;j<3;j++)R(x0+2+i*4,top+3+j*5,3,4,(i+j>=3)?'#6fdc8c':(i+j===2)?'#f2c14e':'#e3dccd');R(x0+11,top+4,1,1,'#e8414f')}      // 9-box
-  else{R(x0+2,top+3,10,1,'#1a1430');for(let i=0;i<3;i++){R(x0+2,top+7+i*4,2,2,'#6fdc8c');R(x0+5,top+7+i*4,8,1,'#8a93a8')}}                                   // team plan checklist
-}
-HEADFURN.push({y:DAR.y-2,draw:darFlip});
+// what is drawn on the page at (u across, w down), both 0..1; null = blank paper
+function darInk(pg,u,w){
+  if(pg===0){if(w>.08&&w<.13&&u>.1&&u<.55)return'#1a1430';                                    // title
+    for(let i=0;i<4;i++){const l=.12+i*.2;if(u>=l&&u<l+.13&&w>.88-(.2+i*.16)&&w<.88)return['#7bdff2','#4ea3f2','#b388ff','#6fdc8c'][i]}
+    if(w>=.88&&w<.91&&u>.06&&u<.94)return'#8a8172';return null}
+  if(pg===1){if(u<.08||u>.92||w<.1||w>.9)return null;const i=Math.min(2,Math.floor((u-.08)/.28)),j=Math.min(2,Math.floor((w-.1)/.27)),
+      gx=(u-.08)/.28-i,gy=(w-.1)/.27-j;if(gx>.86||gy>.86)return null;if(i===2&&j===0&&gx>.3&&gx<.6&&gy>.3&&gy<.6)return'#e8414f';
+    return(i-j>=1)?'#6fdc8c':(i-j===0)?'#f2c14e':'#e3dccd'}
+  if(w>.08&&w<.13&&u>.1&&u<.8)return'#1a1430';
+  for(let k=0;k<3;k++){const r=.3+k*.22;if(w>r&&w<r+.08){if(u>.1&&u<.22)return'#6fdc8c';if(u>.3&&u<.88)return'#8a93a8'}}return null}
+function darBoard(t){const pg=Math.floor(t/5)%3,x0=DAR_X0,x1=DAR_X1,v0=DAR_V0,v1=DAR_V1;
+  // easel-style board: aluminium frame sticking out of the wall, paper pad on it
+  wallBox(x0-1,x1+1,v0-.02,v1+.015,3,{front:'#9aa3b4',end:'#5a6272',tb:'#c8ceda'});
+  wallBox(x0,x1,v0,v1,4,{shadow:false,faces:false,paint:(xs,a,b,u)=>{for(let y=a;y<b;y++){const w=(y-a)/(b-a),c=darInk(pg,u,w)||(y===a?'#ffffff':'#f7f4ec');R(xs,y,1,1,c)}}});
+  wallBox(x0-1,x1+1,v0-.035,v0-.01,5,{shadow:false,front:'#3a3a48',end:'#22222c',tb:'#5a5a6a'});           // clip bar holding the pad
+  wallBox(x0,x1,v1+.015,v1+.03,6,{front:'#c8ceda',end:'#7a8292',tb:'#e8ecf2'});                          // marker ledge
+  const mx=Math.round(x0+3+sideOff(x0+3,6)),my=Math.round(wy(x0+3,v1+.012));R(mx-4,my-1,4,1,'#e8414f');R(mx-4,my-1,1,1,'#1a1430');  // a red marker on the ledge
+  const mx2=Math.round(x0+8+sideOff(x0+8,6)),my2=Math.round(wy(x0+8,v1+.012));R(mx2-3,my2-1,4,1,'#4ea3f2')}
+HEADFURN.push({y:0,draw:darBoard});                                                                        // on the wall: behind everyone
+
 STATIONS.Daryna={house:'head',x:DAR.x,y:DAR.y,key:DAR.y,box:[DAR.x-8,DAR.y-30,DAR.x+8,DAR.y],
   draw(e,t){const a=e.a,{x,y}=DAR;if(e.dbT==null)e.dbT=T+4;
     if(T>=e.dbT){e.dbT=T+9+Math.random()*5;e.dbSay=T;speak('daryna',pickOne(DAR_PHR),x,y-48,3.2)}
