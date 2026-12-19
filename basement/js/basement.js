@@ -68,11 +68,11 @@ function restart(){if(AU.ctx)musicStop();t0=T;Object.assign(ST,{door:0,lvl:0,lvl
 const IN_START=[46,178];
 
 /* ---------- sound (Web Audio; starts on the first click) ---------- */
-const AU={ctx:null,master:null,music:null,sfx:null,on:false,muted:false,noise:null,sched:null,step:0,next:0,tr:-1,t0:0,el:null,run:null};
+const AU={ctx:null,master:null,sfx:null,on:false,muted:false,noise:null,tr:-1,el:null};
 function audioInit(){if(AU.ctx)return;const C=new (window.AudioContext||window.webkitAudioContext)();AU.ctx=C;
   const comp=C.createDynamicsCompressor();comp.threshold.value=-10;comp.ratio.value=4;comp.connect(C.destination);
   AU.master=C.createGain();AU.master.gain.value=0;AU.master.connect(comp);
-  AU.music=C.createGain();AU.music.gain.value=.5;AU.music.connect(AU.master);AU.sfx=C.createGain();AU.sfx.gain.value=.8;AU.sfx.connect(AU.master);
+  AU.sfx=C.createGain();AU.sfx.gain.value=.8;AU.sfx.connect(AU.master);
   const b=C.createBuffer(1,C.sampleRate*.5,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=b}
 function setSound(on,user){audioInit();AU.on=on;if(user)AU.muted=!on;const C=AU.ctx;if(C.state==='suspended')C.resume();AU.master.gain.setTargetAtTime(on?.9:0,C.currentTime,.05);
   if(AU.el)AU.el.muted=!on;const b=document.getElementById('snd');b.textContent=on?'🔊':'🔇';b.setAttribute('aria-pressed',on);b.title=on?'Вимкнути звук':'Увімкнути звук'}
@@ -92,31 +92,27 @@ function sBark(){if(!ok())return;const t=AU.ctx.currentTime,p=rnd(.92,1.12),n=Ma
   for(let i=0;i<n;i++){const s=t+i*rnd(.11,.15);tone(s,{type:'triangle',f0:1250*p,f1:700*p,dur:.075,vol:.17,lp:2600});tone(s,{type:'square',f0:620*p,f1:420*p,dur:.06,vol:.035,lp:1800});noiseHit(s,{hp:900,bp:1800*p,q:2,dur:.05,vol:.08})}}
 function sCreak(){if(!ok())return;const t=AU.ctx.currentTime;tone(t,{type:'sawtooth',f0:95,f1:62,dur:.7,vol:.08,lp:600,a:.08});noiseHit(t+.55,{hp:200,bp:500,q:1,dur:.25,vol:.18})}
 function sClick(){if(!ok())return;const t=AU.ctx.currentTime;tone(t,{type:'square',f0:300,f1:180,dur:.05,vol:.06,lp:1500})}
-/* music: four buttons, four tracks. Until the owner sends her tracks, each button plays its own dark synth loop.
-   To use a real track: put the file in basement/audio/ and set file:'audio/….mp3' (and bpm, so the whips stay on the beat). */
+/* music: four buttons on the wall, one of the owner's own tracks on each (basement/audio/).
+   A click plays that button's track (another one playing switches over; the same one keeps playing),
+   a double click on any button stops the music altogether. bpm and phase (time of the first beat) keep the whips on the beat.
+   Plain <audio> elements, not Web Audio sources: Chrome silences media from file:// inside Web Audio. */
 const TRACKS=[
-  {title:'Трек 1',bpm:92, root:45,kick:'x.......x.x.....',clap:'....x.......x...',hat:'..x...x...x...x.',bass:[0,0,null,0,null,null,3,null,0,0,null,0,null,7,5,null],pad:[0,3,7]},
-  {title:'Трек 2',bpm:104,root:43,kick:'x...x...x...x...',clap:'....x.......x..x',hat:'x.x.x.x.x.x.x.x.',bass:[0,null,0,null,10,null,0,null,0,null,0,null,8,null,7,null],pad:[0,3,10]},
-  {title:'Трек 3',bpm:120,root:41,kick:'x..x..x.x..x..x.',clap:'....x.......x...',hat:'.xxx.xxx.xxx.xxx',bass:[0,0,12,0,0,0,12,0,3,3,15,3,5,5,17,5],pad:[0,3,7]},
-  {title:'Трек 4',bpm:80, root:38,kick:'x.........x.....',clap:'........x.......',hat:'....x.......x...',bass:[0,null,null,null,null,null,null,null,1,null,null,null,null,null,null,null],pad:[0,1,7]}];
-const hz=m=>440*2**((m-69)/12);
-function step(i,t){const tr=TRACKS[AU.tr],k=i%16,bar=Math.floor(i/16),sp=60/tr.bpm/4,M=AU.run;
-  if(tr.kick[k]==='x')tone(t,{f0:130,f1:42,dur:.28,vol:.55,bus:M});
-  if(tr.clap[k]==='x')for(let j=0;j<3;j++)noiseHit(t+j*.009,{hp:700,bp:1300,q:.9,dur:.07,vol:.22,bus:M});
-  if(tr.hat[k]==='x')noiseHit(t,{hp:7000,dur:.035,vol:.07+(k%4===2?.03:0),bus:M});
-  const b=tr.bass[k];if(b!=null)tone(t,{type:'sawtooth',f0:hz(tr.root+b),dur:sp*1.8,vol:.16,lp:380,bus:M});
-  if(k===0){for(const n of tr.pad){const f=hz(tr.root+24+n+(bar%4===3?-2:0));for(const det of [-4,4]){const C=AU.ctx,o=C.createOscillator(),g=C.createGain(),lp=C.createBiquadFilter();o.type='sawtooth';o.frequency.value=f;o.detune.value=det;lp.type='lowpass';lp.frequency.value=700;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.018,t+sp*6);g.gain.linearRampToValueAtTime(0,t+sp*16);o.connect(lp);lp.connect(g);g.connect(M);o.start(t);o.stop(t+sp*16+.05)}}}}
-function musicStop(){if(AU.sched){clearInterval(AU.sched);AU.sched=null}if(AU.run){const g=AU.run,t=AU.ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.05);setTimeout(()=>g.disconnect(),150);AU.run=null}if(AU.el){AU.el.pause();AU.el=null}AU.tr=-1;ST.music=-1;ST.lastN=null}
-function musicPlay(i){audioInit();if(!AU.on&&!AU.muted)setSound(true);const same=ST.music===i;musicStop();sClick();if(same)return;
-  const tr=TRACKS[i],C=AU.ctx;AU.tr=i;ST.music=i;ST.lastN=null;
-  if(tr.file){const el=new Audio(tr.file);el.loop=true;el.volume=.85;el.muted=!AU.on;el.play().catch(()=>{});AU.el=el;AU.t0=C.currentTime;return}
-  AU.run=C.createGain();AU.run.connect(AU.music);AU.step=0;AU.next=C.currentTime+.08;AU.t0=AU.next;
-  AU.sched=setInterval(()=>{const sp=60/tr.bpm/4;while(AU.next<C.currentTime+.12){step(AU.step,AU.next);AU.step++;AU.next+=sp}},25)}
-// the beat clock the whips follow: the music when a track plays, otherwise a quiet 90 bpm of our own
+  {title:'ГОП ГОП ГОП',file:'audio/gop-gop-gop.mp3',bpm:89,phase:.09},
+  {title:'SICK BITCH', file:'audio/sick-bitch.mp3', bpm:74,phase:.72},
+  {title:'Reflection', file:'audio/reflection.mp3', bpm:114,phase:.49},
+  {title:'ONE GIRL',   file:'audio/one-girl.mp3',   bpm:87.5,phase:.6}];
+const VOL=.85,ELS={};
+function fadeOut(el){const v0=el.volume,t=performance.now(),iv=setInterval(()=>{const k=(performance.now()-t)/250;if(k>=1){clearInterval(iv);el.pause();el.volume=VOL}else el.volume=v0*(1-k)},16)}
+function musicStop(){if(AU.el){fadeOut(AU.el);AU.el=null}AU.tr=-1;ST.music=-1;ST.lastN=null}
+function musicPlay(i){audioInit();if(!AU.on&&!AU.muted)setSound(true);if(ST.music===i)return;musicStop();sClick();
+  const tr=TRACKS[i],el=ELS[i]||(ELS[i]=new Audio(tr.file));el.loop=true;el.volume=VOL;el.muted=!AU.on;el.currentTime=0;el.play().catch(()=>{});
+  AU.el=el;AU.tr=i;ST.music=i;ST.lastN=null;say(tr.title)}
+// the beat clock the whips follow: the track's own beat when one plays, otherwise a quiet 90 bpm of our own
 function beatClock(){const tr=ST.music>=0?TRACKS[ST.music]:null;
-  if(tr&&AU.ctx&&(tr.bpm||!tr.file))return{now:AU.ctx.currentTime-AU.t0,spb:60/(tr.bpm||90)};
+  if(tr&&AU.el&&!AU.el.paused)return{now:AU.el.currentTime-tr.phase,spb:60/tr.bpm};
   return{now:T-t0-3.4,spb:60/90}}
+// the track name pops up over the buttons for a moment
+function say(txt){ST.title={txt,t:T}}
 
 /* ---------- people ---------- */
 const SKIN='#e2b394',HAIR='#4a2a1c';
@@ -198,7 +194,7 @@ function dog(){const G=cageGeo(),m=G.P(CG.cx,G.fy),cx=(CG.cx+m[0])/2+2,b=T-ST.do
 function dogStep(){if(T>ST.dogT&&ST.fade<.05){ST.dogBark=T;ST.dogT=T+rnd(.45,1.15)*(1-ST.lvl*.15);sBark();
   ST.barks.push({t:T,x:CG.cx-16+rnd(-5,5),y:CG.fy-CG.h-6+rnd(-4,2),txt:Math.random()<.3?'Гав! Гав!':'Гав!'})}
   ST.barks=ST.barks.filter(b=>T-b.t<.7)}
-function bubble(b){const k=T-b.t,a=k<.08?k/.08:k>.5?1-(k-.5)/.2:1,y=b.y-k*6;S.save();S.globalAlpha=a;S.font='700 7px "Pixelify Sans",system-ui,sans-serif';
+function bubble(b,fixed){const k=fixed!=null?0:T-b.t,a=fixed!=null?fixed:k<.08?k/.08:k>.5?1-(k-.5)/.2:1,y=b.y-k*6;S.save();S.globalAlpha=a;S.font='700 7px "Pixelify Sans",system-ui,sans-serif';
   const w=S.measureText(b.txt).width+6;S.fillStyle='#fff6ee';S.beginPath();S.roundRect(b.x-w/2,y-7,w,10,3);S.fill();poly([[b.x+2,y+3],[b.x+6,y+3],[b.x+6,y+6]],'#fff6ee');
   S.fillStyle='#3a1018';S.textAlign='center';S.fillText(b.txt,b.x,y+.5);S.restore()}
 
@@ -218,8 +214,8 @@ function sceneStep(dt){const k=T-t0;
   const ready=ST.P.every(p=>p.in)&&k>4.4;
   if(ST.lvl>0&&T-ST.lvlT>4)setLvl(ST.lvl-1);                                                               // calms down without clicks
   if(ready){const c=beatClock(),ib=LVL_BEATS[ST.lvl]*c.spb,n=Math.floor(c.now/ib);
-    if(ST.lastN!==null&&n===ST.lastN+1){if(ST.lvl===3)ST.P.forEach(crack);else crack(ST.P[n%2])}ST.lastN=n;
-    ST.toNext=(n+1)*ib-c.now;ST.ib=ib;ST.nextWho=ST.lvl===3?-1:(n+1)%2}
+    if(ST.lastN!==null&&n===ST.lastN+1&&c.now>=0){if(ST.lvl===3)ST.P.forEach(crack);else crack(ST.P[n&1])}ST.lastN=n;
+    ST.toNext=(n+1)*ib-c.now;ST.ib=ib;ST.nextWho=ST.lvl===3?-1:(n+1)&1}
   ST.trauma=Math.max(0,ST.trauma-dt*1.5);ST.pulse=Math.max(0,ST.pulse-dt*2.2);
   ST.sparks=ST.sparks.filter(s=>T-s.t<s.life);ST.dust=ST.dust.filter(d=>T-d.t<d.life)}
 // the whip arm: wind-up before the crack, the snap onto the floor, then the whip lies slack
@@ -266,24 +262,27 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
     if(on){A(.3+.15*Math.sin(T*6),()=>disc(b.x,b.y,8,'#ff5a6a'))}});
   for(const s of ST.sparks){const k=(T-s.t)/s.life,x=s.x+s.vx*(T-s.t),y=s.y+s.vy*(T-s.t)+60*(T-s.t)**2;A(1-k,()=>R(x,y,1,1,k<.4?'#fff6d0':'#ffc04a'))}
   ST.barks.forEach(bubble);
+  if(ST.title&&T-ST.title.t<2.2){const k=T-ST.title.t;bubble({x:350,y:wy(350,.36)-5,txt:'♪ '+ST.title.txt},k<.15?k/.15:k>1.8?1-(k-1.8)/.4:1)}
   if(ST.fade>0){OV.setTransform(1,0,0,1,0,0);OV.fillStyle=`rgba(4,0,1,${ST.fade})`;OV.fillRect(0,0,ovC.width,ovC.height)}
   out.drawImage(ovC,0,0);S=SC;
   requestAnimationFrame(frame)}
 
 /* ---------- input ---------- */
+const BT={i:-1,t:0,id:0};
 function hitAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
   for(let i=0;i<4;i++){const b=BTN[i];if(Math.abs(x-b.x)<5&&Math.abs(y-b.y)<6)return{k:'btn',i}}
   for(const p of ST.P)if(p.vis&&Math.abs(x-p.x)<12&&y<p.y+3&&y>p.y-54)return{k:'person',p};
   const G=cageGeo();if(x>G.x0-2&&x<G.x1+6&&y>G.top-8&&y<G.fy+3)return{k:'dog'};
   return null}
 cv.addEventListener('pointerdown',e=>{if(ST.leaving)return;audioInit();if(!AU.on&&!AU.muted)setSound(true);const h=hitAt(e);if(!h)return;
-  if(h.k==='btn')musicPlay(h.i);
+  if(h.k==='btn'){if(BT.i===h.i&&performance.now()-BT.t<320){clearTimeout(BT.id);BT.i=-1;if(ST.music>=0){musicStop();sClick()}}   // double click: music off
+    else{clearTimeout(BT.id);const i=h.i;BT.i=i;BT.t=performance.now();BT.id=setTimeout(()=>{BT.i=-1;musicPlay(i)},280)}}
   else if(h.k==='person'){if(!h.p.in)return;h.p.pop=T;setLvl(ST.lvl+1);document.getElementById('hint').classList.add('hide')}
   else if(h.k==='dog'){ST.dogT=T}});
 cv.addEventListener('pointermove',e=>{cv.style.cursor=hitAt(e)?'pointer':'default'});
 document.getElementById('snd').addEventListener('click',()=>setSound(!AU.on,true));
-document.getElementById('up').addEventListener('click',()=>{if(!ST.leaving){ST.leaving=1;musicStop();setLvl(0)}});
-addEventListener('visibilitychange',()=>{if(AU.ctx&&document.hidden)AU.ctx.suspend();else if(AU.ctx&&AU.on)AU.ctx.resume()});
+document.getElementById('up').addEventListener('click',()=>{clearTimeout(BT.id);BT.i=-1;if(!ST.leaving){ST.leaving=1;musicStop();setLvl(0)}});
+addEventListener('visibilitychange',()=>{if(AU.ctx&&document.hidden){AU.ctx.suspend();if(AU.el)AU.el.pause()}else{if(AU.ctx&&AU.on)AU.ctx.resume();if(AU.el)AU.el.play().catch(()=>{})}});
 setTimeout(()=>document.getElementById('hint').classList.add('hide'),9000);
 
 drawShell();requestAnimationFrame(t=>{last=t;restart();requestAnimationFrame(frame)});
