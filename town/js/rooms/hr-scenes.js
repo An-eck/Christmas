@@ -98,14 +98,24 @@ function hsHolidayDraw(s,t){const st=HS.sc&&HS.sc.kind==='holiday'?HS.sc:null;if
 const HSCH=[{x:178,y:186,face:1},{x:212,y:186,face:-1}];
 function hsInterview(){const d=hsE('Daryna');if(!d)return;
   const src=AGENTS.filter(a=>a.team!=='head'),look=src[Math.floor(rnd()*src.length)]||AGENTS[0],cand={a:Object.assign({},look,{name:''}),x:RDOOR.x,y:RDOOR.y,dir:1,hmov:false,al:0};
-  const s=hsStart('interview',[d],{c:cand,chairs:0,ob:[[170,178,186,190],[204,178,220,190]]});d.hs.tx=HSCH[0].x;d.hs.ty=HSCH[0].y+2;d.hs.snap={x:HSCH[0].x,y:HSCH[0].y};
-  OBST.head.push(...s.ob);ROOMDEF.head._grid=null;   // the walk grid is cached: rebuild it with the chairs
-  ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+2.2);sfx.pop();
-  s.cleanup=()=>hsChairObst(s)}
+  const s=hsStart('interview',[d],{c:cand,chairs:0,ob:[[170,178,186,190],[204,178,220,190]]});s.ph=-2;
+  s.cleanup=()=>hsChairObst(s);hsKnock();hsSay('door','Тук-тук-тук 🚪',RDOOR.x+14,RDOOR.y-62,1.8)}
+// knock-knock-knock on the room door
+function hsKnock(){if(!SND.on)return;for(let i=0;i<3;i++){noise(.07,.16,'lowpass',420,1,i*.2);tone(150,.08,'sine',.12,i*.2)}}
+const HSDOORSPOT={x:RDOOR.x+22,y:RDOOR.y+3};   // where Daryna stands to open the door
 function hsChairObst(s){for(const o of s.ob){const i=OBST.head.indexOf(o);if(i>=0)OBST.head.splice(i,1)}ROOMDEF.head._grid=null}
 function hsCandWalk(c,tx,ty,dt){const d=Math.hypot(tx-c.x,ty-c.y);if(d<1.2){c.x=tx;c.y=ty;c.hmov=false;return true}const w=navStep(c,tx,ty)||{x:tx,y:ty},dx=w.x-c.x,dy=w.y-c.y,dd=Math.hypot(dx,dy)||1,s=Math.min(58*dt,dd);c.x+=dx/dd*s;c.y+=dy/dd*s;if(Math.abs(dx)>.2)c.dir=dx>0?1:-1;c.hmov=true;return false}
-function hsInterviewStep(s,dt){const d=s.ents[0],c=s.c,u=T-s.pt;c.al=Math.min(1,c.al+dt*3);
-  if(s.ph===0){const ok=hsCandWalk(c,HSCH[1].x,HSCH[1].y+2,dt);if(ok){c.x=HSCH[1].x;c.y=HSCH[1].y}
+function hsInterviewStep(s,dt){const d=s.ents[0],c=s.c,u=T-s.pt;if(s.ph>=-1)c.al=Math.min(1,c.al+dt*2.5);
+  // -2: the knock — Daryna gets up and goes to open the door
+  if(s.ph===-2){if(u>.7&&!s.k1){s.k1=1;hsSay('d','Іду-іду! 🚶‍♀️',d.x,d.y-48,1.6)}
+    if(u>1.1&&d.hs.tx==null&&!s.went){s.went=1;d.hs.tx=HSDOORSPOT.x;d.hs.ty=HSDOORSPOT.y;d.hs.arr=false}
+    if(s.went&&(d.hs.arr||u>9)){d.hs.tx=null;d.hs.face=-1;ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+3.2);c.x=RDOOR.x;c.y=RDOOR.y;c.dir=1;c.face=1;hsPh(s,-1)}}
+  // -1: the door opens, hellos, "come in"; the chairs pop up in the middle of the room
+  else if(s.ph===-1){if(u<.6){c.hmov=true;c.x=lerp(RDOOR.x,RDOOR.x+8,u/.6);c.y=RDOOR.y+u*3}else c.hmov=false;
+    if(u>.6&&!s.g1){s.g1=1;hsSay('c','Добрий день! Я на співбесіду 🙂',c.x+6,c.y-46,2)}
+    if(u>2.2&&!s.g2){s.g2=1;d.hs.pose='give';hsSay('d','Вітаю! Заходьте, сідайте 😊',d.x,d.y-48,2)}
+    if(u>3.6){OBST.head.push(...s.ob);ROOMDEF.head._grid=null;s.chT=T;sfx.pop();d.hs.pose='idle';d.hs.face=null;d.hs.tx=HSCH[0].x;d.hs.ty=HSCH[0].y+2;d.hs.arr=false;d.hs.snap={x:HSCH[0].x,y:HSCH[0].y};hsPh(s,0)}}
+  else if(s.ph===0){const ok=hsCandWalk(c,HSCH[1].x,HSCH[1].y+2,dt);if(ok){c.x=HSCH[1].x;c.y=HSCH[1].y}
     if((ok&&d.hs.arr)||u>8){c.x=HSCH[1].x;c.y=HSCH[1].y;c.sit=1;c.hmov=false;d.x=HSCH[0].x;d.y=HSCH[0].y;d.hs.tx=null;d.hs.pose='chair';d.hs.face=1;hsPh(s,1)}}
   else if(s.ph===1){const L=[[0,'Розкажіть про себе 🙂'],[1,'Люблю собак і клієнтів! 🐶'],[0,'Ви нам підходите! 🎉']],i=Math.floor(u/2.2);
     if(i<3&&s.said!==i){s.said=i;const [w,txt]=L[i];if(w)hsSay('c',txt,c.x,c.y-46,2);else hsSay('d',txt,d.x,d.y-46,2)}
@@ -116,9 +126,9 @@ function hsInterviewStep(s,dt){const d=s.ents[0],c=s.c,u=T-s.pt;c.al=Math.min(1,
   else if(s.ph===4){   // the new hire first steps down and round Daryna (who heads back to her flip chart), then out of the door
     if(Math.hypot(c.x-RDOOR.x,c.y-RDOOR.y)<34)ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+.8);const ok=s.wp?hsCandWalk(c,RDOOR.x,RDOOR.y,dt):(hsCandWalk(c,194,202,dt)&&(s.wp=1,false));c.al=cl(Math.hypot(c.x-RDOOR.x,c.y-RDOOR.y)/12,0,1);
     if(s.chairs<1&&u>.4){s.chairs=1;s.ch0=T;sfx.pop()}if(ok||u>7)hsEnd()}}
-function hsChairs(s){if(!s||s.kind!=='interview')return null;const pin=cl((T-s.t0)/.35,0,1),pout=s.chairs?1-cl((T-s.ch0)/.3,0,1):1;return Math.min(hsBack(pin),pout)}
+function hsChairs(s){if(!s||s.kind!=='interview'||!s.chT)return null;const pin=cl((T-s.chT)/.35,0,1),pout=s.chairs?1-cl((T-s.ch0)/.3,0,1):1;return Math.min(hsBack(pin),pout)}
 function hsChair(x,y,face,k){if(k<=0)return;S.save();S.translate(x,y);S.scale(k,k);const f=face;R(-4,-7,8,2,'#8a5a34');R(-4,-7,8,1,'#a8744a');R(-3,-5,1,5,'#5e3a20');R(2,-5,1,5,'#5e3a20');R(f>0?-5:3,-17,2,12,'#7a4a28');R(f>0?-5:3,-17,2,1,'#a8744a');S.restore()}
-function hsCandDraw(s,t){const c=s.c;S.globalAlpha=c.al;const flip=c.hmov?c.dir<0:(c.face||-1)<0;
+function hsCandDraw(s,t){const c=s.c;if(s.ph<-1)return;S.globalAlpha=c.al;const flip=c.hmov?c.dir<0:(c.face||-1)<0;
   if(c.sit&&!c.hmov)hsOnChair(c.a,Math.round(c.x),Math.round(c.y),-1,t);else person(c.a,Math.round(c.x),Math.round(c.y),c.hmov?Math.floor(t*10)%2:0,flip,2,c.hmov?'walk':c.shake?'shake':'idle',t);
   if(!c.shake&&s.ph<3){const fx=Math.round(c.x)+(c.hmov?(c.dir>0?3:-7):-8),fy=Math.round(c.y)-(c.sit?21:17);R(fx,fy,5,7,'#3a6fd0');R(fx,fy,5,1,'#6a9ae0');R(fx+1,fy+2,3,1,'#dfe6f2')}S.globalAlpha=1}
 
