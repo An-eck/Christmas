@@ -8,6 +8,7 @@
      after any win everybody dances (e.ovr / e.ovrDraw, like the CX scenes), on a jackpot 2–4 random people run to the machine first;
    - Fred plays a CS-style shooter (no real logo or game name) and shouts now and then; monitor: 1 click = ACE, 2 clicks = a lost round;
    - neon «GG» above the ticket board: a click changes its colour.
+   Every other object of the room is clickable too: rooms/gs-items.js (draw hooks below call into it).
    Hooks used from other files: ROOMDEF.gs (rooms/registry.js), STATIONS.Fred (rooms/gathering.js), personClick (features/clicks.js).
    Everything here is prefixed gs/GS (classic scripts share one global scope). */
 'use strict';
@@ -41,22 +42,22 @@ function gsBox(X0,X1,yB,yF,h,c,e=0){const kB=gsK(yB),kF=gsK(yF),bl=gsX(X0,yB),br
 const GS_PINS=[[180,78],[196,74],[214,82],[226,90],[236,76],[172,92],[204,94]];
 const GS_TREE={x:192,y:194,h:60};
 function gsBG(h,t){shell(PAL.sky,t);
-  roomWindow(86,40,58,48,'#2a3848',t);swag(80,150,34,5,'#1f5a3a',t);
+  roomWindow(86,40,58,48,'#2a3848',t);gsMoonWink();swag(80,150,34,5,'#1f5a3a',t);gsDoorFx();gsPhone();gsTrophy();
   // paper snowflakes hanging from the ceiling
   for(const [x,l] of [[110,10],[168,16],[250,12],[300,18],[340,14]]){const top=Math.round(yc(x));Rh(x,top,.5,l,'#c9d3f0');const s=Math.round(Math.sin(t*1.3+x)*1);flake(x+s,top+l+2,2,x)}
   // world map with ticket pins lighting up
   depthBack(160,64,90,36,3,'#0a1a30','#16304e');R(160,64,90,36,'#0e2440');R(162,66,86,32,'#1f4a7a');
   for(const [x,y,w,hh] of [[166,70,16,8],[170,78,8,10],[188,68,14,8],[194,76,10,14],[208,70,22,10],[222,80,10,8],[236,86,8,6]])R(x,y,w,hh,'#5aa86a');
-  for(let x=162;x<248;x+=4)Rh(x,82,.5,.5,'#3a6a9a');
+  gsJapanFlash();for(let x=162;x<248;x+=4)Rh(x,82,.5,.5,'#3a6a9a');
   GS_PINS.forEach(([x,y],i)=>{const on=Math.sin(t*2+i*1.7)>.3;R(x,y,2,2,on?'#ff5a5a':'#8a2a2a');if(on){S.globalAlpha=.3;disc(x+1,y+1,3,'#ff5a5a');S.globalAlpha=1}});
   // "tickets in queue" board above Fred's desk: counts down, then celebrates
   {const n=Math.max(0,9-Math.floor((t%14)/1.4));depthBack(262,62,36,20,5,'#05080e','#1a2230');R(262,62,36,20,'#0a0f18');R(263,63,34,18,'#141c2a');
     if(n>0){ptext(String(n),268,69,'#ff9a3c');R(278,69,1,5,'#3a4a5e');for(let i=0;i<n;i++)R(282+(i%5)*3,68+Math.floor(i/5)*5,2,3,'#4ea3f2')}else{ptext('0',268,69,'#6fdc8c');sprite(ICO.check,{'#':'#6fdc8c'},284,69)}}
-  // headsets on hooks (moved to the right wall: the slot machine now stands by the left wall)
-  for(const [x0,v] of [[364,.36],[375,.34]]){const y=Math.round(wy(x0,v)),x=Math.round(x0+sideOff(x0,4));R(x,y,x0-x+1,1,'#8a8a9a');S.globalAlpha=.3;R(x-5,y+4,7,5,'#000');S.globalAlpha=1;R(x-3,y+2,7,1,'#2a2a33');R(x-4,y+3,2,4,'#2a2a33');R(x+3,y+3,2,4,'#2a2a33');Rh(x+3.5,y+4,1,1,'#4ea3f2')}
-  wallPic(332,356,.24,.5,'#6a8ab0',(x,y,hh,u)=>{R(x,y,1,hh,'#f2ead8');if(u>.15&&u<.85){Rh(x,y+hh*.25,1,.5,'#4ea3f2');Rh(x,y+hh*.5,1,.5,'#9aa8c0');if(u<.6)Rh(x,y+hh*.7,1,.5,'#9aa8c0')}});
-  gsNeon(t);
-  stockRow(166,102,3);rug(GS_TREE.x,GS_TREE.y-4,78,16,'#3a6aa8','#5a8ac8');fairy(t,'#cfe2ff')}
+  // headsets on hooks (right wall), the chart, the thank-you stickers and the dartboard; clocks above the map (all clickable: gs-items.js)
+  gsHeadsets();
+  wallPic(332,356,.24,.5,'#6a8ab0',gsChartPaint);
+  gsNeon(t);gsClocks();gsStickers();gsDartboard();
+  gsStockings();rug(GS_TREE.x,GS_TREE.y-4,78,16,'#3a6aa8','#5a8ac8');gsRugFx();gsFairy(t)}
 
 /* ---------- neon «GG» on the back wall above the ticket board, Fred's corner ---------- */
 const GS_NEONC=['#ff4ad8','#4af0ff','#7dff6a','#ffd34a'];
@@ -72,10 +73,10 @@ function gsScreen(t){const x=268,y=96,w=30,h=15,g=gss(),ace=g.ace&&T-g.ace<3.6,l
   // a sandy CS-style map: sky, wall with a doorway, crates, an enemy peeking out
   R(x,y,w,5,'#8fb6d6');R(x,y+5,w,7,'#c8a86a');R(x+11,y+6,6,6,'#5a4a32');R(x,y+12,w,3,'#a88454');
   R(x+2,y+8,6,4,'#8a6a3a');R(x+2,y+8,6,1,'#a8865a');R(x+21,y+9,5,3,'#8a6a3a');
-  const cyc=(t*.8)%3,peek=cyc>.6&&cyc<1.7,shot=cyc>1.25&&cyc<1.4,down=cyc>=1.4&&cyc<1.9;
+  const cyc=(t*.8*gsBoost()*(giAgo('turbo',4)>=0?1.6:1))%3,peek=cyc>.6&&cyc<1.7,shot=cyc>1.25&&cyc<1.4,down=cyc>=1.4&&cyc<1.9;
   if(peek&&!down){R(x+13,y+7,2,4,'#3a3a2a');R(x+13,y+6,2,1,'#d8b48a')}if(down)R(x+12,y+11,4,1,'#3a3a2a');
   R(x+w-8,y+h-4,6,4,'#2a2a30');R(x+w-8,y+h-5,3,1,'#4a4a56');if(shot){R(x+w-10,y+h-6,2,2,'#fff1a0');S.globalAlpha=.35;R(x,y,w,h,'#fff6c2');S.globalAlpha=1}
-  R(x+14,y+7,1,3,'#ffffff');R(x+13,y+8,3,1,'#ffffff');R(x+1,y+h-1,6,1,'#6fdc8c');
+  R(x+14,y+7,1,3,'#ffffff');R(x+13,y+8,3,1,'#ffffff');R(x+1,y+h-1,6,1,'#6fdc8c');gsChatOverlay(x,y,w,h);
   if(down||cyc>1.9){R(x+w-9,y+1,8,1,'#f2efe8');R(x+w-3,y+1,1,1,'#e8414f')}
   if(ace){const u=T-g.ace;S.globalAlpha=.55;R(x,y,w,h,'#1a1430');S.globalAlpha=1;if(Math.floor(u*6)%2===0)ptext('ACE',x+9,y+3,'#ffd34a');
     for(let i=0;i<Math.min(5,Math.floor(u*4)+1);i++)R(x+4+i*5,y+10,3,3,'#e8414f')}
@@ -83,23 +84,24 @@ function gsScreen(t){const x=268,y=96,w=30,h=15,g=gss(),ace=g.ace&&T-g.ace<3.6,l
 function gsDesk(t){gsBox(252,312,128,138,2,'#3a3a46',13);gsBox(254,258,128,137,13,'#2a2a33');gsBox(306,310,128,137,13,'#2a2a33');
   gsScreen(t);
   // the tower with glowing fans (left end of the desk), keyboard + mouse, energy-drink cans
-  gsBox(255,263,129,135,20,'#1d1f27',15);const fc=['#ff4ad8','#4af0ff','#7dff6a'][Math.floor(t*1.5)%3];for(const fy of [107,113])disc(258,fy,2,fc);
-  for(let i=0;i<18;i++)R(274+i,119,1,2,`hsl(${(i*20+t*160)%360},90%,60%)`);R(274,121,18,1,'#16161c');R(295,119,3,2,'#e6e6ee');
-  for(const [cx,c] of [[302,'#151515'],[306,'#1f5fd0']]){R(cx,114,3,5,c);Rh(cx,114,3,.5,'#cfd4db');R(cx,116,3,1,'#6fdc8c')}}
+  gsBox(255,263,129,135,20,'#1d1f27',15);gsTowerFans(t);
+  gsKeyboard(t);gsCans(t);gsDuck()}
 const FRED_LINES=['Rush B! 🔫','Плент!','Хто без броні?!','Ну хто так грає?!','GG WP 🤝','Ще одна катка — і все 😅','Флешку кидаю!','Еко-раунд, не купуємо!'];
 const FRED={x:286,sy:140};
-function gsChair(){R(277,146,18,3,'#a02838');R(285,149,2,4,'#2a2a33');R(280,153,12,1,'#2a2a33');R(279,154,2,1,'#111');R(291,154,2,1,'#111');R(285,154,2,1,'#111');
-  R(279,134,14,13,'#c03040');R(279,134,14,1,'#e05868');R(281,137,10,2,'#1d1d24');R(277,140,2,6,'#8a1a28');R(293,140,2,6,'#8a1a28')}
-STATIONS.Fred={house:'gs',x:286,y:158,key:152,box:[277,112,295,150],
-  draw(e,t){const a=e.a,g=gss(),x=FRED.x,ace=g.ace&&T-g.ace<1.2,lose=g.lose&&T-g.lose<3.4;
+function gsChairBase(d=0){R(277+d,146,18,3,'#a02838');R(285,149,2,4,'#2a2a33');R(280,153,12,1,'#2a2a33');R(279,154,2,1,'#111');R(291,154,2,1,'#111');R(285,154,2,1,'#111')}
+function gsChairBack(d=0){R(279+d,134,14,13,'#c03040');R(279+d,134,14,1,'#e05868');R(281+d,137,10,2,'#1d1d24');R(277+d,140,2,6,'#8a1a28');R(293+d,140,2,6,'#8a1a28')}
+function gsChair(d=0){gsChairBase(d);gsChairBack(d)}
+STATIONS.Fred={house:'gs',x:286,y:158,key:152,box:[277,112,295,140],   // the chair below him is its own click (gs-items.js)
+  draw(e,t){const a=e.a,g=gss(),d=gsChairOff(),x=FRED.x+d,ace=g.ace&&T-g.ace<1.2,lose=g.lose&&T-g.lose<3.4;
     if(e.fT==null){e.fT=T;e.fNext=T+5+Math.random()*6}
     if(T>=e.fNext&&!lose&&!gsCam()){e.fNext=T+10+Math.random()*8;speak('fred',gsPick(FRED_LINES),x,FRED.sy-34,2.4)}
-    const jump=ace?-Math.round(Math.abs(Math.sin((T-g.ace)*8))*4):0,sy=FRED.sy+jump;
+    const bob=gsBoost()>1?-(Math.floor(T*8)%2):0,jump=ace?-Math.round(Math.abs(Math.sin((T-g.ace)*8))*4):0,sy=FRED.sy+jump+bob;
+    if(gsFredSpinFront()){gsChair(d);personFront(a,x,sy,t);return}   // mid-spin: we see his face for a moment
     personBack(a,x,sy,t);
     // headset: on the ears while playing, lifted off after a lost round
-    const hy=lose&&T-g.lose>1?sy-35:sy-31;R(x-5,hy,10,2,'#26262e');R(x-7,hy+2,2,3,'#26262e');R(x+5,hy+2,2,3,'#26262e');R(x-8,hy+5,3,6,'#1d1d24');R(x+5,hy+5,3,6,'#1d1d24');Rh(x-7.5,hy+7,1,2,'#4ea3f2');Rh(x+6.5,hy+7,1,2,'#4ea3f2');
+    const hy=(lose&&T-g.lose>1)||gsHeadLift()?sy-35:sy-31;R(x-5,hy,10,2,'#26262e');R(x-7,hy+2,2,3,'#26262e');R(x+5,hy+2,2,3,'#26262e');R(x-8,hy+5,3,6,'#1d1d24');R(x+5,hy+5,3,6,'#1d1d24');Rh(x-7.5,hy+7,1,2,'#4ea3f2');Rh(x+6.5,hy+7,1,2,'#4ea3f2');
     if(lose&&T-g.lose<1.6){R(x-9,sy-25,2,4,a.coat);R(x+7,sy-25,2,4,a.coat);R(x-8,sy-27,2,2,a.skin);R(x+6,sy-27,2,2,a.skin)}   // hands on the head
-    gsChair()}};
+    gsChair(d)}};
 function gsMonitorClick(){gsTap('monitor',()=>{const g=gss(),e=gsEnt('Fred');g.ace=T;g.lose=0;
     [523,659,784,1047].forEach((f,i)=>tone(f,.14,'square',.06,i*.08));if(e&&e.seated)speak('fred','ACE! 🔥 5 з 5!',FRED.x,FRED.sy-34,2.2);burst(283,100)},
   ()=>{const g=gss(),e=gsEnt('Fred');g.lose=T;g.ace=0;tone(392,.2,'sawtooth',.05);tone(311,.3,'sawtooth',.05,.18);
@@ -132,6 +134,7 @@ function gsSlotTick(){const s=gsSlotState();if(s.done)return;const u=T-s.t0;
     if(s.kind===3){sfx.chime();for(let i=0;i<10;i++)tone(1568+(i%2)*523,.08,'triangle',.08,.15+i*.09)}else if(s.kind===2){tone(880,.1,'triangle',.08);tone(1175,.14,'triangle',.08,.1)}else tone(330,.18,'triangle',.06)}
   if(u<GS_CAM.out)return;s.done=true;s.shown=0;s.st0=s.st1=s.st2=0;const em=s.res.map(i=>GS_SYM[i].e).join('');
   const {x:sx,y:sy}=gsSlotTop();
+  if(s.kind)gsCountWin(s.kind);
   if(s.kind===3){s.win=3;s.wt=T;speak('gs-slot','ДЖЕКПОТ! 🎰 '+em,sx,sy-12,4);burst(sx,sy+10);gsDance(true)}
   else if(s.kind===2){s.win=2;s.wt=T;speak('gs-slot','Майже! +10 '+em,sx,sy-12,2.6);gsDance(false)}
   else speak('gs-slot','Спробуй ще! '+em,sx,sy-12,2.2)}
@@ -223,7 +226,7 @@ function gsCoffee(t){const dx=110,dy=62,X=v=>v+dx,Y=v=>v+dy;
   R(X(208),Y(124),24,3,'#8a6446');R(X(208),Y(124),24,1,'#b48660');R(X(210),Y(127),2,14,'#5e3a20');R(X(228),Y(127),2,14,'#5e3a20');
   R(X(212),Y(108),12,16,'#2a2a33');R(X(212),Y(108),12,2,'#4a4a56');R(X(214),Y(112),8,4,'#1a1a20');Rh(X(215),Y(113),2,1,'#6fdc8c');R(X(216),Y(119),4,3,'#f2efe8');
   for(let k=0;k<4;k++){const ph=(t*.6+k/4)%1;S.globalAlpha=.6*(1-ph);Rh(X(218)+Math.sin(ph*6+k),Y(118)-ph*10,.5,1,'#ffffff')}S.globalAlpha=1;
-  R(X(226),Y(119),5,3,'#e9c15c');R(X(228),Y(118),1,1,'#fff6c2');R(X(225),Y(122),7,1,'#8a6a2a')}
+  R(X(226),Y(119),5,3,'#e9c15c');R(X(228),Y(118),1,1,'#fff6c2');R(X(225),Y(122),7,1,'#8a6a2a');gsBrewFx(t)}
 function gsBeanBag(t){const x=292,y=211,g=gss(),q=g.bean&&T-g.bean<.6?Math.sin((T-g.bean)/.6*Math.PI):0;
   for(let r=0;r<18;r++){const v=r/17,w=Math.round((5+13*Math.sqrt(Math.sin(Math.min(1,v*1.15)*Math.PI*.5)))*(1+q*.18)),yy=Math.round(y-18+r+q*4*v);
     R(x-w,yy,w*2,1,'#1b1424');R(x-w+1,yy,w*2-2,1,v<.2?'#b46ae8':v>.8?'#5e2a90':'#8a4ad0')}
@@ -231,17 +234,17 @@ function gsBeanBag(t){const x=292,y=211,g=gss(),q=g.bean&&T-g.bean<.6?Math.sin((
 
 /* ---------- furniture, seats, lights, clicks (wired up in rooms/registry.js) ---------- */
 const GS_SOFA=110;   // moved 12 px right of the standard spot, so it doesn't touch the slot machine
-const GSFURN=[{y:140,draw:t=>sofaBack(GS_SOFA,148,'#4a6a9a','#2e4a72','#6a8ab8')},{y:149,draw:t=>sofaArms(GS_SOFA,148,shade('#4a6a9a',-.1),'#2e4a72','#6a8ab8')},
+const GSFURN=[{y:140,draw:t=>gsSofaDraw()},{y:147,draw:t=>gsCandyDraw()},{y:149,draw:t=>sofaArms(GS_SOFA,148,shade('#4a6a9a',-.1),'#2e4a72','#6a8ab8')},
   {y:138,draw:t=>gsDesk(t)},
-  {y:146,draw:t=>plant(238,146,true)},
-  {y:158,draw:t=>{gsSlotTick();gsSlot(t)}},
-  {y:GS_TREE.y,draw:t=>{const fx=curFx(),T0=GS_TREE;xmasTree(T0.x,T0.y,T0.h,t,fx.tree);gifts(T0.x-8,T0.y,fx.gifts)}},
-  {y:201.5,draw:t=>{pouf(146,202,'#4ea3f2',shade('#4ea3f2',-.35));pouf(240,202,'#f0c64a',shade('#f0c64a',-.35))}},
+  {y:146,draw:t=>gsPlantDraw()},
+  {y:158,draw:t=>{gsSlotTick();gsSlot(t);gsJackpotBoard()}},
+  {y:GS_TREE.y,draw:t=>{const fx=curFx(),T0=GS_TREE;xmasTree(T0.x,T0.y,T0.h,t,fx.tree);gsOrnaments();gifts(T0.x-8,T0.y,fx.gifts)}},
+  {y:201.5,draw:t=>gsPoufs()},{y:202.5,draw:t=>gsBall()},{y:206,draw:t=>gsConsole()},
   {y:203,draw:t=>gsCoffee(t)},
-  {y:210,draw:t=>gsBeanBag(t)}];
+  {y:210,draw:t=>gsBeanBag(t)},{y:999,draw:t=>gsDartFly()}];
 const GS_SEATS=[{x:134,sy:134,key:148,cup:1},{x:168,sy:134,key:148},{x:202,sy:134,key:148,cup:1},{x:146,sy:190,key:201,side:1,face:1},{x:240,sy:190,key:201,side:1,face:-1}];
 const GSLIGHTS=t=>{const s=gsSlotState(),jack=s.win===3&&T-s.wt<6;return[[205,82,28,'#4ea3f2',.3],[280,72,12,'#ff9a3c',.35],[GS_TREE.x,GS_TREE.y-26,26,'#ffcf6a',.5],
-  [283,104,16,'#9ab4ff',.5],[279,49,14,GS_NEONC[gsf().neon%GS_NEONC.length],.45],[65,124,jack?22:13,'#ff5a7a',jack?.6:.35],[328,178,6,'#6fdc8c',.4]]};
+  [283,104,16,'#9ab4ff',.5],[279,49,14,GS_NEONC[gsf().neon%GS_NEONC.length],.45],[65,124,jack?22:13,'#ff5a7a',jack?.6:.35],[328,178,6,'#6fdc8c',.4],[267,200,6,'#4af0ff',giAgo('pad2',3)>=0?.4:0]]};
 const GSCLICKS=[
   {box:[84,38,148,94],on:()=>cycleWeather()},
   {gifts:[GS_TREE.x-8,GS_TREE.y]},

@@ -13,7 +13,7 @@ const OBST={
       [68,186,124,204],[50,128,80,156],[80,130,92,139],[338,188,384,216]],
   dog:[[48,128,80,144],[88,126,212,150,'bottom'],[204,126,232,141],[222,138,266,151],[70,132,84,147],[64,199,78,207],[80,178,122,203],[324,148,380,188],
        [286,144,298,153],[266,139,282,145],[304,139,320,145],[256,152,272,158],[296,166,312,172],[270,165,286,171],[198,197,218,209],[260,200,292,213]],
-  gs:[[100,126,224,150,'bottom'],[136,190,156,203],[230,190,250,203],[168,180,216,197],[231,136,245,147],[252,126,320,140],[276,140,296,152],[52,132,90,154],[316,192,346,205],[280,198,306,213]],   // layout B (gs-interactive.js)
+  gs:[[100,126,224,150,'bottom'],[136,190,156,203],[230,190,250,203],[168,180,216,197],[231,136,245,147],[252,126,320,140],[276,140,296,152],[52,132,90,154],[316,192,346,205],[280,198,306,213],[252,194,272,208]],   // layout B (gs-interactive.js)
   ai:[...STD_OBST,[270,138,314,151],[206,128,234,142],[324,190,348,201]],
   rep:[...STD_OBST,[214,138,258,151],[300,152,312,161],[266,148,302,166],[60,180,118,206],[296,190,350,213],[256,126,300,134],[312,128,344,150]],
   mgr:[...STD_OBST,[270,138,314,151],[148,170,244,184]],
@@ -23,7 +23,7 @@ function roomCam(){const D=cur&&ROOMDEF[cur.id];return D&&D.cam?D.cam():null}
 const ROOMDEF={
   dog:{bg:dogBG,furn:DOGFURN,seats:DOGSEATS,stand:[150,250,192],lights:LIGHTS.dog,clicks:DOGCLICKS,pre:DOGPRE,petClick:dogPetClick,miss:dogMiss,fg:dogFG,obst:OBST.dog},
   qc:{bg:cxBG,furn:CXFURN,seats:CXSEATS,stand:[130,260,192],lights:LIGHTS.qc,clicks:CXCLICKS,fg:cxFG,treeClick:cxTreeClick,nod:cxNod,turned:cxTurned,personClick:cxPersonClick,obst:OBST.qc},
-  gs:{bg:gsBG,furn:GSFURN,seats:GS_SEATS,stand:[100,270,213],lights:GSLIGHTS,clicks:GSCLICKS,personClick:gsPersonClick,cam:gsCam,closeup:gsCloseup,doorMax:.86,obst:OBST.gs},
+  gs:{bg:gsBG,furn:GSFURN,seats:GS_SEATS,stand:[100,270,213],lights:GSLIGHTS,clicks:GSCLICKS,personClick:gsPersonClick,cam:gsCam,closeup:gsCloseup,doorMax:.86,pre:GSPRE,obst:OBST.gs},
   ai:{bg:aiBG,furn:AIFURN,seats:stdSeats(),stand:[130,260,192],lights:HOUSE_LIGHTS.ai,clicks:HOUSE_CLICKS.ai,obst:OBST.ai},
   rep:{bg:repBG,furn:REPFURN,seats:stdSeats(),stand:[130,260,192],lights:HOUSE_LIGHTS.rep,clicks:HOUSE_CLICKS.rep,obst:OBST.rep},
   mgr:{bg:mgrBG,furn:MGRFURN,seats:stdSeats(),stand:[130,260,196],lights:HOUSE_LIGHTS.mgr,clicks:HOUSE_CLICKS.mgr,obst:OBST.mgr},
