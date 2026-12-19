@@ -6,5 +6,6 @@
   "syncMethod": "merge",
   "disablePush": false,
   "commitMessage": "Obsidian: нотатки {{date}}",
-  "autoCommitMessage": "Obsidian: нотатки {{date}}"
+  "autoCommitMessage": "Obsidian: нотатки {{date}}",
+  "basePath": ".."
 }
