@@ -84,7 +84,9 @@ function mkWalk(e,tx,ty,dt,sp){const d=Math.hypot(tx-e.x,ty-e.y);if(d<1.2){e.x=t
 function mkTake(e){e.mk={tx:null,ty:null,sp:62,arr:true,pose:'idle',face:null,seat:null,sat:false,bowl:-9,ph:Math.random()};e.hmov=false;
   e.ovr=(e,dt)=>{const m=e.mk;if(!m)return;if(m.tx!=null&&!m.sat){m.arr=mkWalk(e,m.tx,m.ty,dt,m.sp);if(m.arr&&m.seat&&MK.sc&&MK.sc.ph>=2){m.sat=true;e.x=m.tx;e.y=m.ty}}};
   e.ovrDraw=mkDraw}
-function mkFree(e){if(!e)return;e.ovr=null;e.ovrDraw=null;e.mk=null;e.hmov=false;e.nav=null}
+// freed inside the draw pass (mkTick is a furniture item): this frame's draw still reads e.ovrDraw, so leave a plain standing pose there (null would fall back to hkScoldDraw)
+const mkIdleDraw=(e,t)=>person(e.a,Math.round(e.x),Math.round(e.y),0,(e.dir||1)<0,2,'idle',t);
+function mkFree(e){if(!e)return;e.ovr=null;e.ovrDraw=mkIdleDraw;e.mk=null;e.hmov=false;e.nav=null}
 function mkReset(){if(MK.sc)for(const e of MK.sc.ents)mkFree(e);MK.sc=null}
 function mkStart(){if(!ROOM||ROOM.h.id!=='mgr')return;const an=mkE('Anastasiia'),[px,py]=MKPOT;
   if(!an){mkSay('stove','Анастасії зараз немає вдома 🙃',px,py-22,2);return}
