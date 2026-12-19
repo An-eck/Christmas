@@ -104,44 +104,45 @@ const gsHeadClick=()=>gsTap('head',()=>giRun('head1',1.6,()=>{for(let i=0;i<3;i+
 /* the coffee counter runs along the right wall in the near corner (owner's wish, 19.12): help-desk bell, coffee machine,
    a basket of candy. Coffee: 1× brews a latte; when the cup is ready someone free walks over, takes it, drinks it at the
    counter and puts the empty cup back; 2× «Молоко закінчилось 🥲». Everything on the counter sits on its top face. */
-const GS_CT={x0:358,x1:383,v:.8,d:12},GS_CUPSPOT={x:326,y:200};
+// sized to the people (they are drawn at one size everywhere, so the table can't take the wall's big near-corner scale):
+// waist-high to a standing person, a shallow wall table further back along the wall; the person stands at its front edge
+const GS_CT={x0:336,x1:362,v:.9,d:7},GS_CUPSPOT={x:331,y:178};
 const gsCt=(x,dd)=>[Math.round(x+sideOff(x,dd)),Math.round(wy(x,GS_CT.v))];      // a point on the counter top: wall column x, dd units out
-function gsCounter(t){const {x0,x1,v,d}=GS_CT,vb=v+.05;
+function gsCounter(t){const {x0,x1,v,d}=GS_CT,vb=v+.025;
   // legs first (the two at the wall, then the two in front), then the thick top on them
   for(const [x,dd] of [[x0+1,1],[x1-1,1],[x0+1,d-1],[x1-1,d-1]]){const xs=Math.round(x+sideOff(x,dd)),a=Math.round(wy(x,vb)),b=Math.round(wy(x,1));
     R(xs,a,2,b-a,dd>1?'#5e3a20':'#4a2e1a');R(xs,b-1,2,1,'#2a1a10')}
-  {const xs=Math.round(x0+sideOff(x0,d/2)),xe=Math.round(x1+sideOff(x1,d/2));for(let x=x0;x<=x1;x++){const X=Math.round(x+sideOff(x,d/2)),y=Math.round(wy(x,.9));R(X,y,1,2,'#6e4c32')}}  // lower shelf rail
+  {for(let x=x0;x<=x1;x++){const X=Math.round(x+sideOff(x,d/2)),y=Math.round(wy(x,.965));R(X,y,1,1,'#6e4c32')}}  // lower shelf rail
   wallBox(x0,x1,v,vb,d,{front:'#8a6446',tb:'#b48660',end:'#5e3a20',paint:(xs,a,b)=>{R(xs,a,1,1,'#b48660');R(xs,b-1,1,1,'#5e3a20')}});
   gsBell();gsMachine(t);gsBasket(t);gsCupOnCounter()}
-function gsBell(){const [x,y]=gsCt(361,7),g=gss(),q=g.bellT&&T-g.bellT<.4?wob(T-g.bellT,.4,1,40):0;
-  R(x-3,y-1,7,1,'#8a6a2a');R(x-2+q,y-4,5,3,'#e9c15c');R(x+q,y-5,1,1,'#fff6c2');R(x-1+q,y-4,1,1,'#fff6c2')}
-function gsMachine(t){const [x,y]=gsCt(373,5),X=x-7,Y=y-20,c=gi().cup;
-  S.globalAlpha=.3;R(X+2,Y+3,14,20,'#000');S.globalAlpha=1;
-  R(X,Y,14,20,'#2a2a33');R(X,Y,14,2,'#4a4a56');R(X+13,Y+2,1,18,'#1a1a20');R(X+2,Y+4,10,5,'#1a1a20');Rh(X+3,Y+5,2,1,'#6fdc8c');
-  R(X+3,Y+11,8,2,'#3a3a44');R(X+6,Y+13,2,1,'#6a6a78');R(X+2,Y+18,10,2,'#3a3a44');                       // spout and drip tray
+function gsBell(){const [x,y]=gsCt(339,4),g=gss(),q=g.bellT&&T-g.bellT<.4?wob(T-g.bellT,.4,1,40):0;
+  R(x-2,y-1,5,1,'#8a6a2a');R(x-1+q,y-3,3,2,'#e9c15c');R(x+q,y-4,1,1,'#fff6c2')}
+function gsMachine(t){const [x,y]=gsCt(349,3.5),X=x-4,Y=y-12,c=gi().cup;
+  S.globalAlpha=.3;R(X+1,Y+2,9,12,'#000');S.globalAlpha=1;
+  R(X,Y,9,12,'#2a2a33');R(X,Y,9,1,'#4a4a56');R(X+8,Y+1,1,11,'#1a1a20');R(X+1,Y+2,6,3,'#1a1a20');R(X+2,Y+3,1,1,'#6fdc8c');
+  R(X+2,Y+6,5,1,'#3a3a44');R(X+4,Y+7,1,1,'#6a6a78');R(X+1,Y+11,7,1,'#3a3a44');                                   // spout and drip tray
   const u=giAgo('brew',2.6);
-  if(u>=0||c==='ready'){R(X+5,Y+15,4,3,'#f2efe8');R(X+9,Y+16,1,1,'#f2efe8');const f=u>=0?Math.min(1,u/1.6):1;R(X+5,Y+15+Math.round(2-2*f),4,Math.round(2*f)||0,'#a0703a');
-    if(u>=0&&u<1.6)R(X+6,Y+14,1,1,'#a0703a');
-    for(let k=0;k<5;k++){const ph=(t*.9+k/5)%1;S.globalAlpha=.6*(1-ph);Rh(X+7+Math.sin(ph*7+k)*1.5,Y+13-ph*12,.5,1,'#ffffff')}S.globalAlpha=1}
-  for(let k=0;k<3;k++){const ph=(t*.5+k/3)%1;S.globalAlpha=.25*(1-ph);Rh(X+11+Math.sin(ph*6+k),Y-ph*8,.5,1,'#ffffff')}S.globalAlpha=1}
-const gsMachineHit=(x,y)=>{const [mx,my]=gsCt(373,5);return x>=mx-8&&x<=mx+8&&y>=my-21&&y<=my+1};
-function gsCupOnCounter(){if(gi().cup!=='empty')return;const [x,y]=gsCt(377,9);R(x-2,y-3,4,3,'#f2efe8');R(x+2,y-2,1,1,'#f2efe8');R(x-1,y-3,2,1,'#c9b8a0')}
+  if(u>=0||c==='ready'){R(X+3,Y+9,3,2,'#f2efe8');R(X+6,Y+9,1,1,'#f2efe8');const f=u>=0?Math.min(1,u/1.6):1;if(f>.5)R(X+3,Y+9,3,1,'#a0703a');
+    if(u>=0&&u<1.6)R(X+4,Y+8,1,1,'#a0703a');
+    for(let k=0;k<4;k++){const ph=(t*.9+k/4)%1;S.globalAlpha=.6*(1-ph);Rh(X+4+Math.sin(ph*7+k),Y+8-ph*9,.5,1,'#ffffff')}S.globalAlpha=1}
+  for(let k=0;k<2;k++){const ph=(t*.5+k/2)%1;S.globalAlpha=.25*(1-ph);Rh(X+7+Math.sin(ph*6+k)*.5,Y-ph*6,.5,1,'#ffffff')}S.globalAlpha=1}
+const gsMachineHit=(x,y)=>{const [mx,my]=gsCt(349,3.5);return x>=mx-6&&x<=mx+7&&y>=my-14&&y<=my+1};
+function gsCupOnCounter(){if(gi().cup!=='empty')return;const [x,y]=gsCt(354,5.5);R(x-1,y-2,3,2,'#f2efe8');R(x+2,y-2,1,1,'#f2efe8');R(x,y-2,1,1,'#c9b8a0')}
 // the candy basket: 1× the candy jiggles «Цукерочку? 🍬», 2× one hops out and drops back «Ням! 🍭»
 const GS_CANDY=['#e8414f','#4ea3f2','#ffd34a','#7dff6a','#ff9ad8'];
-function gsBasket(t){const [x,y]=gsCt(382,4),u1=giAgo('bask1',.6),u2=giAgo('bask2',1.2),j=u1>=0?wob(u1,.6,1,30):0;
-  R(x-6,y-6,13,6,'#b07a3a');for(let i=0;i<13;i+=2)R(x-6+i,y-6,1,6,'#8a5a28');R(x-6,y-2,13,1,'#8a5a28');R(x-7,y-7,15,1,'#c99050');
-  for(let a=0;a<=8;a++){const an=Math.PI*a/8;R(Math.round(x+Math.cos(an)*6),Math.round(y-7-Math.sin(an)*6),1,1,'#8a5a28')}   // the handle
-  GS_CANDY.forEach((c,i)=>{const cx=x-5+i*2.4,cy=y-9+(i%2)+(i===2?j:0);R(Math.round(cx),Math.round(cy),2,2,c);R(Math.round(cx)+(i%2?2:-1),Math.round(cy),1,1,c)});
-  R(x+3,y-12,1,4,'#f2ead8');R(x+3,y-12,2,1,'#e8414f');R(x+4,y-11,1,1,'#f2ead8');                       // a candy cane
-  if(u2>=0){const f=u2/1.2,hy=Math.round(-Math.sin(f*Math.PI)*16);R(x-1,y-9+hy,3,2,'#ff9ad8');R(x-2,y-9+hy,1,1,'#ff9ad8');R(x+2,y-9+hy,1,1,'#ff9ad8')}}
-const gsBasketHit=(x,y)=>{const [bx,by]=gsCt(382,4);return x>=bx-8&&x<=bx+8&&y>=by-14&&y<=by+1};
-const gsBasketClick=()=>gsTap('bask',()=>giRun('bask1',.6,()=>{gnz('rustle',.15,.03,'highpass',3000);speak('gs-bask','Цукерочку? 🍬',gsCt(382,4)[0],gsCt(382,4)[1]-24,1.4)}),
-  ()=>giRun('bask2',1.2,()=>{gsnd('pop',880,.08,'sine',.05);later(1.1,()=>gsnd('pop2',660,.06,'sine',.04));speak('gs-bask','Ням! 🍭',gsCt(382,4)[0],gsCt(382,4)[1]-30,1.4)}));
-function gsBellClick(){gss().bellT=T;tone(1760,.6,'sine',.15);tone(2637,.5,'sine',.08,.02);const [x,y]=gsCt(361,7);speak('gs-bell','Дзинь! 🛎️',x,y-16,1.2)}
-const gsBellHit=(x,y)=>{const [bx,by]=gsCt(361,7);return x>=bx-4&&x<=bx+5&&y>=by-6&&y<=by+1};
+function gsBasket(t){const [x,y]=gsCt(358,3.5),u1=giAgo('bask1',.6),u2=giAgo('bask2',1.2),j=u1>=0?wob(u1,.6,1,30):0;
+  R(x-4,y-4,9,4,'#b07a3a');for(let i=0;i<9;i+=2)R(x-4+i,y-4,1,4,'#8a5a28');R(x-5,y-5,11,1,'#c99050');
+  for(let a=0;a<=6;a++){const an=Math.PI*a/6;R(Math.round(x+Math.cos(an)*4),Math.round(y-5-Math.sin(an)*4),1,1,'#8a5a28')}   // the handle
+  GS_CANDY.forEach((c,i)=>R(x-4+i*2,y-6+(i%2)+(i===2?j:0),1+(i%2),1,c));R(x+2,y-8,1,3,'#f2ead8');R(x+2,y-8,2,1,'#e8414f');  // candies + a candy cane
+  if(u2>=0){const f=u2/1.2,hy=Math.round(-Math.sin(f*Math.PI)*12);R(x-1,y-7+hy,2,2,'#ff9ad8');R(x-2,y-7+hy,1,1,'#ff9ad8');R(x+1,y-7+hy,1,1,'#ff9ad8')}}
+const gsBasketHit=(x,y)=>{const [bx,by]=gsCt(358,3.5);return x>=bx-6&&x<=bx+6&&y>=by-10&&y<=by+1};
+const gsBasketClick=()=>gsTap('bask',()=>giRun('bask1',.6,()=>{gnz('rustle',.15,.03,'highpass',3000);speak('gs-bask','Цукерочку? 🍬',gsCt(358,3.5)[0],gsCt(358,3.5)[1]-24,1.4)}),
+  ()=>giRun('bask2',1.2,()=>{gsnd('pop',880,.08,'sine',.05);later(1.1,()=>gsnd('pop2',660,.06,'sine',.04));speak('gs-bask','Ням! 🍭',gsCt(358,3.5)[0],gsCt(358,3.5)[1]-30,1.4)}));
+function gsBellClick(){gss().bellT=T;tone(1760,.6,'sine',.15);tone(2637,.5,'sine',.08,.02);const [x,y]=gsCt(339,4);speak('gs-bell','Дзинь! 🛎️',x,y-16,1.2)}
+const gsBellHit=(x,y)=>{const [bx,by]=gsCt(339,4);return x>=bx-3&&x<=bx+3&&y>=by-5&&y<=by+1};
 
 // the cup is ready → someone free (not Fred: he's mid-match) comes for it, drinks at the counter, puts the cup back, goes back
-function gsCoffeeReady(){const s=gi();s.cup='ready';const [x,y]=gsCt(373,5);speak('gs-coffee','Ваше лате ☕',x,y-28,1.6);
+function gsCoffeeReady(){const s=gi();s.cup='ready';const [x,y]=gsCt(349,3.5);speak('gs-coffee','Ваше лате ☕',x,y-28,1.6);
   const free=ROOM?ROOM.list.filter(q=>!q.out&&!q.ovr&&!q.party&&!q.pback&&q.a.name!=='Fred'):[];if(!free.length)return;
   const e=gsPick(free);e.cof={ph:'walk',t0:T,w:0};e.ovr=gsCofStep;e.ovrDraw=gsCofDraw;s.cofBy=e.a.name;s.cofE=e}
 function gsCofEnd(e){e.cof=null;e.ovr=null;e.ovrDraw=null;e.stT=null;gi().cofBy=null;gi().cofE=null}
@@ -159,7 +160,7 @@ function gsCofDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),c=e.cof;
     for(let k=0;k<3;k++){const ph=(t*.9+k/3)%1;S.globalAlpha=.5*(1-ph);Rh(x+6+Math.sin(ph*6+k),cy-1-ph*7,.5,1,'#ffffff')}S.globalAlpha=1;return}
   person(e.a,x,y,0,false,2,c.ph==='put'||c.ph==='take'?'give':'idle',t)}
 const gsCoffeeClick=()=>gsTap('coffee',()=>{const s=gi();if(s.cofBy&&gsActive(s.cofE,gsCofStep))return;if(s.cofBy){s.cofBy=null;s.cofE=null;if(s.cup==='hand')s.cup='empty'}giRun('brew',2.6,()=>{s.cup=null;for(let i=0;i<6;i++)gnz('bubble',.08,.03,'lowpass',600,1,i*.2);later(1.6,gsCoffeeReady)})},
-  ()=>giRun('nomilk',2,()=>{const [x,y]=gsCt(373,5);gsnd('sad',523,.18,'triangle',.05);gsnd('sad2',392,.3,'triangle',.05,.18);speak('gs-coffee','Молоко закінчилось 🥲',x,y-28,2)}));
+  ()=>giRun('nomilk',2,()=>{const [x,y]=gsCt(349,3.5);gsnd('sad',523,.18,'triangle',.05);gsnd('sad2',392,.3,'triangle',.05,.18);speak('gs-coffee','Молоко закінчилось 🥲',x,y-28,2)}));
 
 /* headsets on the right wall: 1× swing on the hook, 2× a client call rings — nobody is free, Fred is in a match */
 function gsHeadsets(){const u2=giAgo('hs2',3.2),ring=u2>=0&&u2<2.2,sw=wob(giAgo('hs1',1.4),1.4,2,10);
@@ -245,7 +246,8 @@ function gsClocks(){const u=giAgo('clk1',1.4),spin=u>=0?ez(u/1.4)*Math.PI*2*3:0;
       for(let i=0;i<4;i++)if(gsHand(u,w,i*Math.PI/2,1,.07)&&d>.62)return'#8a7a66';  // 12 / 3 / 6 / 9 ticks
       return w<-.35&&u<-.2?'#fffaf0':'#f2ead8'},'#1a120c');
     const ly=Math.round(wy(c.x,GS_CLKV+GS_CLKR/104)+3);ptext(c.n,Math.round(c.x+2)-c.n.length*2,ly,'#9aa8c0')}}
-function gsJapanFlash(){const u=giAgo('jp',2.2);if(u<0||Math.floor(u*3)%2)return;R(236,86,8,6,'#b6ffb0');S.globalAlpha=.3;disc(240,89,6,'#b6ffb0');S.globalAlpha=1}
+function gsJapanFlash(){const u=giAgo('jp',2.2);if(u<0||Math.floor(u*3)%2)return;const [jx,jy]=gsMapXY(139,37);
+  for(let y=jy-3;y<=jy+3;y++)for(let x=jx-3;x<=jx+3;x++)if(gsLand(x-GS_MX,y-GS_MY))R(x,y,1,1,'#b6ffb0');S.globalAlpha=.3;disc(jx,jy,5,'#b6ffb0');S.globalAlpha=1}
 function gsTokyoLine(){const h=gsClockHours(9);return h>=5&&h<12?'О, в Токіо вже ранок! 🗾':h<17?'У Токіо зараз день 🗾':h<22?'У Токіо вже вечір 🗾':'У Токіо вже ніч 🌙'}
 const gsClockClick=()=>gsTap('clk',()=>giRun('clk1',1.4,()=>{for(let i=0;i<8;i++)gnz('tick',.02,.03,'highpass',5000,1,i*.15)}),
   ()=>giRun('jp',2.2,()=>{speak('gs-clk',gsTokyoLine(),52,32,2.2);gsnd('jpc',1568,.2,'sine',.04)}));
@@ -317,7 +319,7 @@ function gsDartFly(){const f=gi().fly;if(!f)return;const u=(T-f.t0)/.38;
 function gsThrow(x0,y0){const s=gi(),r=Math.random(),c=gsPick(['#ff5a5a','#4ea3f2','#ffd34a']);let f,msg;
   if(r<.22){f={u:0,w:0};msg='Яблучко! 🎯'}
   else if(r<.8){const a=Math.random()*Math.PI*2,d=.25+Math.random()*.6;f={u:Math.cos(a)*d,w:Math.sin(a)*d};msg=gsPick(['Непогано! 👍','Майже! 😏','+20 🎯','Потрійна! 🔥'])}
-  else{const fx=Math.round(336+Math.random()*16);f={floor:1,fx,fy:Math.round(yf(fx))+3+Math.floor(Math.random()*4)};msg='Мимо 😅'}
+  else{f={floor:1,fx:Math.round(314+Math.random()*10),fy:Math.round(158+Math.random()*7)};msg='Мимо 😅'}
   s.fly=Object.assign(f,{c,t0:T,x0,y0});gnz('swish',.2,.03,'bandpass',1400,3);later(.45,()=>speak('gs-dart',msg,346,Math.round(wy(346,GS_DB.v-GS_DB.r/104))-8,1.2))}
 const gsDartHit=(x,y)=>gsDiscHit(GS_DB.x,GS_DB.v,GS_DB.r,x,y,2);
 function gsDartClick(){gsTap('dart',()=>gsDarts(1),()=>gsDarts(3))}
@@ -363,6 +365,60 @@ function gsOrnaments(){const x=GS_TREE.x;
   R(x-4,175,5,1,'#26262e');R(x-5,176,1,2,'#26262e');R(x+1,176,1,2,'#26262e');                      // tiny headset
   disc(x+2,150,1,'#ffd34a')}
 
+/* the world map on the back wall (19.12, evening: «more realistic and detailed»). Continents from Natural Earth (public
+   domain), shrunk to 86×32 px, equirectangular 180°W…180°E × 80°N…58°S. Letters: . ocean, g land, d taiga, s tundra,
+   j tropics, t desert / dry steppe, w ice. Pins sit on real cities (where support tickets come from); they light up in turn. */
+const GS_MAP=[
+  '................s.sssssss.wwwwwwwwwwwww.......ss..................sss.................',
+  '.............sssss.ssssss....wwwwwwwww..................s.....ssssssssssss..ss........',
+  's...sssssssssssssssssssssss...wwwwwww..........sssss...sssssssssssssssssssssssssssssss',
+  'dd.dddddddddddddddddddd..ddd..wwww....dd.....ddddddddddddddddddddddddddddddddddddddddd',
+  '...dddddddddddddddddd...dd.....ww...........ddd.dddddddddddddddddddddddddddddddd.ddd..',
+  '...........dddddddddddd.ddddd............dd..dd.dddddddddddddddddddddddddddd....dd....',
+  '............dddddddddddddddddd...........ddddddddddddddddtttttddddddddddddddd...d.....',
+  '.............ggggggggggggggg.g............ggggggggggggtttttttttgtttttttgggggg.........',
+  '.............gggggggggggggg..............ggggggggg.ggggtttttttggggtttgggggg..g........',
+  '.............gggggggggggg................gg...g.ggggggg.ttttgggggggggggggg..g.........',
+  '..............ggggggggggg................ttttt.....gtttttttttggggggggggg.ggg..........',
+  '...............ggggggggg................gttttttttttttttttttttggggggggggg..............',
+  '................gggg...g...............gtttttttttttttttgttttgggggggggggg..............',
+  '..................gg....g..............tttttttttttttttttt...gggggggggg................',
+  '..................gggg.................ttttttttttttt.tttg...ggg..gggg.................',
+  '.....................jj................jttjtjtttttttttj......j....jjj...j.............',
+  '.......................jjjjjj...........jjjjjjjtjjjtttt......j..........j.............',
+  '........................jjjjjjj..........jj.jjjjjjjjttj...........jj..j...............',
+  '........................jjjjjjjj.............jjjjjjjjj.............j.jjj..............',
+  '........................jjjjjjjjjj...........jjjjjjjj..............j...j...jjj........',
+  '........................jjjjjjjjjjj...........jjjjjjj.......................jjj.......',
+  '........................jjjjjjjjjj............jjjjjjj.....................tj..........',
+  '..........................gggggggg............tggggg.gg.................tttttt........',
+  '..........................ggggggg.............ttttgg.gg...............gtttttttt.......',
+  '..........................gggggg..............gttgg...................tttttttttt......',
+  '..........................ggggg................gggg...................tttttttttt......',
+  '..........................gggg.................gg......................tg..tttt.......',
+  '.........................gggg................................................t.......g',
+  '.........................ggg.......................................................gg.',
+  '.........................gg...........................................................',
+  '.........................gg...........................................................',
+  '..........................g...........................................................'];
+const GS_MX=162,GS_MY=66,gsMapXY=(lon,lat)=>[Math.round(GS_MX+(lon+180)/360*86),Math.round(GS_MY+(80-lat)/138*32)];
+const GS_MAPC={g:'#5aa86a',d:'#3e8a58',s:'#9ab4a0',j:'#2e9a50',t:'#c8b06a',w:'#e8f0f8'};
+const GS_CITIES=[[30.5,50.4],[-74,40.7],[139.7,35.7],[-0.1,51.5],[-46.6,-23.5],[151.2,-33.9],[-118.2,34],[77.2,28.6],[-79.4,43.7],[13.4,52.5],[18.4,-33.9],[103.8,1.4]];
+const gsLand=(x,y)=>y>=0&&y<32&&x>=0&&x<86&&GS_MAP[y][x]!=='.';
+function gsWorldMap(t){
+  layer('gs-map',()=>{depthBack(160,64,90,36,3,'#0a1a30','#16304e');R(160,64,90,36,'#3a2a1c');R(160,64,90,1,'#5a4230');R(161,65,88,34,'#1c140c');
+    for(let y=0;y<32;y++)for(let x=0;x<86;x++){const ch=GS_MAP[y][x],X=GS_MX+x,Y=GS_MY+y,lat=80-(y+.5)*138/32,lon=-180+(x+.5)*360/86;
+      if(ch==='.'){const coast=gsLand(x-1,y)||gsLand(x+1,y)||gsLand(x,y-1)||gsLand(x,y+1);
+        let c=coast?'#2c6aa0':mixHex('#1a4a80','#123766',Math.abs(lat)/80);
+        const grid=Math.abs(lat)<2.2||Math.abs(((lon+180)%30)-15)>13.6||Math.abs(((lat+90)%30)-15)>13.85;
+        if(grid&&(x+y)%2===0)c=mixHex(c,'#6a9ad0',.35);                                                       // graticule
+        R(X,Y,1,1,c);continue}
+      let c=GS_MAPC[ch]||'#5aa86a';if(!gsLand(x,y-1))c=mixHex(c,'#ffffff',.22);else if(!gsLand(x,y+1))c=mixHex(c,'#000000',.18);   // lit north coasts, shaded south ones
+      if(ch!=='w'&&ch!=='s'&&(x*7+y*13)%11===0)c=mixHex(c,'#000000',.12);R(X,Y,1,1,c)}
+    S.globalAlpha=.1;R(162,66,86,9,'#ffffff');S.globalAlpha=1});                                                     // a soft sheen on the glass
+  GS_CITIES.forEach(([lon,lat],i)=>{const [x,y]=gsMapXY(lon,lat),on=Math.sin(t*2+i*1.7)>.35;R(x,y,1,1,on?'#ff5a5a':'#9a2a2a');
+    if(on){R(x,y-1,1,1,'#ffb0b0');S.globalAlpha=.3;disc(x,y,2,'#ff5a5a');S.globalAlpha=1}})}
+
 /* =================================================================== added 19.12 (evening): curtains, the dog bed */
 
 /* curtains on the window (navy velvet, gold tiebacks): a click opens / closes them; the choice stays for the session.
@@ -370,15 +426,24 @@ function gsOrnaments(){const x=GS_TREE.x;
 function gsCurtK(){const f=gsf(),p=cl((T-(f.curtT==null?-9:f.curtT))/.7,0,1);return f.curt?ez(p):1-ez(p)}   // 0 open … 1 closed
 function gsCurtains(t){const k=gsCurtK(),base=lerp(7,37,k),L=78,Rr=152;
   for(const [c0,dir] of [[L,1],[Rr,-1]]){
-    for(let y=36;y<90;y++){const sw=Math.round(base+Math.sin(y*.2+dir)*1.2*(1-k*.6)-(k<.5&&y>62&&y<70?2:0));
+    for(let y=36;y<93;y++){const sw=Math.round(base+Math.sin(y*.2+dir)*1.2*(1-k*.6)-(k<.5&&y>62&&y<70?2:0));
       R(dir>0?c0:c0-sw,y,sw,1,y%6<3?'#2c4a8c':'#26407a');R(dir>0?c0+sw-1:c0-sw,y,1,1,'#1a2c58')}
-    const x0=dir>0?c0:c0-base;for(let j=1;j<6;j+=2)for(let y=36;y<90;y+=2)R(Math.round(x0+j*base/6+Math.sin(y*.2)*.5),y,1,1,'#1e3466');
+    const x0=dir>0?c0:c0-base;for(let j=1;j<6;j+=2)for(let y=36;y<93;y+=2)R(Math.round(x0+j*base/6+Math.sin(y*.2)*.5),y,1,1,'#1e3466');
     if(k<.35){S.globalAlpha=1-k/.35;R(dir>0?c0:c0-base,65,base,2,'#e9c15c');R(dir>0?c0:c0-base,67,base,1,'#b8862a');S.globalAlpha=1}}
   R(76,34,78,2,'#c9a24a');R(75,33,2,4,'#e9c15c');R(153,33,2,4,'#e9c15c')}
-const gsCurtHit=(x,y)=>y>=33&&y<=90&&(gsCurtK()>.5?x>=76&&x<=154&&y<=77:(x>=76&&x<=86)||(x>=144&&x<=154));
+const gsCurtHit=(x,y)=>y>=33&&y<=93&&(gsCurtK()>.5?x>=76&&x<=154:(x>=76&&x<=86)||(x>=144&&x<=154));
 const gsCurtClick=()=>{const f=gsf(),p=cl((T-(f.curtT==null?-9:f.curtT))/.7,0,1);f.curt=f.curt?0:1;f.curtT=T-(1-p)*.7;
   gnz('swoosh',.45,.05,'bandpass',1100,1.5);
   if(f.curt)fredSay(gsPick(['О, екран не відсвічує 😎','Так краще видно 🖥️']),1.8);else speak('gs-curt','О, сніг! ❄️',115,30,1.4)};
+// closed curtains: the room goes dark and only things that give light glow (garlands, monitor, boards, neon, tree, slot machine…)
+function gsFG(h,t){const k=gsCurtK();if(k<.03||curFx().dark)return;
+  const L=GSLIGHTS(t).filter(l=>l[4]>0).map(l=>[l[0],l[1],l[2],l[3],l[4]+.12]);
+  for(let x=8;x<W-4;x+=8)L.push([x,Math.round(yc(x))+5,4,BUL[(x/8|0)%5],.5]);                                  // fairy lights under the ceiling
+  for(let x=84;x<150;x+=8)L.push([x,38,3,'#ffd98a',.45]);                                                       // the garland over the window
+  L.push([gsSlotTop().x,98,8,'#ffd34a',.4],[278,108,10,'#ffffff',.25]);GS_CITIES.forEach(([lo,la])=>{const [x,y]=gsMapXY(lo,la);L.push([x,y,2,'#ff5a5a',.35])});
+  S.globalAlpha=.6*k;R(0,0,W,H,'#070616');S.globalAlpha=1;S.globalCompositeOperation='lighter';
+  for(const [x,y,r,c,a] of L)for(let s2=7;s2>=1;s2--){S.globalAlpha=a*k*.1;disc(x,y,Math.max(1,Math.round(r*s2/7)),c)}
+  S.globalAlpha=1;S.globalCompositeOperation='source-over'}
 const gsWindowOpen=()=>gsCurtK()<.5;
 
 /* the near left corner: a dog bed with a plush corgi in a Santa hat (PawChamp is about dogs, after all).
@@ -427,4 +492,4 @@ const GS_ITEM_LAST=[
 // in front of people: Fred's headset (over Fred himself) and the ball on a pouf (over whoever sits there)
 // the keyboard peeks out on both sides of Fred: only those visible bits take the click, the middle stays Fred's
 const gsKeyHit=(x,y)=>y>=116&&y<=124&&((x>=272&&x<278)||(x>292&&x<=298));
-const GSPRE=[{hit:gsHeadHit,on:gsHeadClick},{hit:gsBallHit,on:gsBallClick},{hit:gsKeyHit,on:gsKeyClick}];
+const GSPRE=[{hit:(x,y)=>gsCurtK()>.5&&gsCurtHit(x,y),on:gsCurtClick},{hit:gsHeadHit,on:gsHeadClick},{hit:gsBallHit,on:gsBallClick},{hit:gsKeyHit,on:gsKeyClick}];
