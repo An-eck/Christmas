@@ -22,7 +22,25 @@ const sfx={
 function stopAmbient(){if(SND.amb){clearInterval(SND.amb.iv);try{SND.amb.src&&SND.amb.src.stop()}catch(e){}SND.amb=null;SND.ambKind=''}}
 function setAmbient(kind){if(!SND.on||SND.ambKind===kind)return;stopAmbient();SND.ambKind=kind;const C=SND.ctx;
   if(kind==='wind'){const s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain(),lfo=C.createOscillator(),lg=C.createGain();s.buffer=SND.noise;s.loop=true;f.type='lowpass';f.frequency.value=420;g.gain.value=.035;lfo.frequency.value=.12;lg.gain.value=180;lfo.connect(lg);lg.connect(f.frequency);s.connect(f);f.connect(g);g.connect(SND.master);s.start();lfo.start();SND.amb={src:s,iv:0}}
-  else if(kind==='fire'){SND.amb={iv:setInterval(()=>{noise(.04,.05+Math.random()*.06,'highpass',1500+Math.random()*2500,1);if(Math.random()<.3)noise(.3,.03,'lowpass',300,1)},120)}}}
+  else if(kind==='fire')SND.amb=fireAmbient(C)}
+/* a log fire: a soft low roar that breathes, plus crackles at random moments (not on a grid) — mostly tiny ticks, sometimes a little cluster,
+   now and then a louder pop or a short sizzle. Every crackle is different (filter, length, loudness). Kept quiet under everything else. */
+function fireAmbient(C){const bus=C.createGain();bus.gain.value=1.8;bus.connect(SND.master);
+  const bed=C.createBufferSource(),lp=C.createBiquadFilter(),bg=C.createGain(),l1=C.createOscillator(),l1g=C.createGain(),l2=C.createOscillator(),l2g=C.createGain();
+  bed.buffer=SND.noise;bed.loop=true;lp.type='lowpass';lp.frequency.value=520;lp.Q.value=.4;bg.gain.value=.016;
+  l1.frequency.value=.17;l1g.gain.value=.006;l2.frequency.value=.061;l2g.gain.value=.004;l1.connect(l1g);l1g.connect(bg.gain);l2.connect(l2g);l2g.connect(bg.gain);
+  bed.connect(lp);lp.connect(bg);bg.connect(bus);bed.start(0,Math.random());l1.start();l2.start();
+  const tick=(t,f,q,len,vol)=>{const s=C.createBufferSource(),b=C.createBiquadFilter(),g=C.createGain();s.buffer=SND.noise;b.type='bandpass';b.frequency.value=f;b.Q.value=q;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.0015);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(b);b.connect(g);g.connect(bus);s.start(t,Math.random()*1.5);s.stop(t+len+.02)};
+  let next=C.currentTime+.1;
+  const sched=()=>{while(next<C.currentTime+.3){const r=Math.random();
+      if(r<.07){const n=2+Math.floor(Math.random()*4);for(let i=0;i<n;i++)tick(next+i*(.012+Math.random()*.03),1800+Math.random()*4500,1+Math.random()*2,.006+Math.random()*.01,.02+Math.random()*.03)}   // a cluster
+      else if(r<.11){tick(next,700+Math.random()*500,1.2,.03+Math.random()*.02,.045+Math.random()*.02);tick(next+.004,3000+Math.random()*2000,1,.012,.02)}            // a pop
+      else if(r<.13){const s=C.createBufferSource(),h=C.createBiquadFilter(),g=C.createGain(),d=.25+Math.random()*.35;s.buffer=SND.noise;h.type='highpass';h.frequency.value=5000;   // a short sizzle
+        g.gain.setValueAtTime(0,next);g.gain.linearRampToValueAtTime(.006,next+d*.3);g.gain.linearRampToValueAtTime(0,next+d);s.connect(h);h.connect(g);g.connect(bus);s.start(next,Math.random());s.stop(next+d+.02)}
+      else{const v=Math.random();tick(next,1500+Math.random()*5000,.8+Math.random()*2.5,.003+Math.random()*.008,.006+v*v*.04)}                                     // a tiny tick
+      next+=-Math.log(1-Math.random())*.16}};                                                                                                                    // random gaps (mean ~0.16 s)
+  sched();return{iv:setInterval(sched,90),src:{stop(){try{bed.stop();l1.stop();l2.stop()}catch(e){}setTimeout(()=>bus.disconnect(),100)}}}}
 /* lo-fi loop for the record player: mellow jazzy chords, soft kick + hat, vinyl crackle */
 function stopMusic(){if(SND.music){clearInterval(SND.music.iv);SND.music=null}}
 function startMusic(){if(!SND.on||SND.music)return;const C=SND.ctx,bus=C.createGain(),lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;bus.gain.value=.5;bus.connect(lp);lp.connect(SND.master);
