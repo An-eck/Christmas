@@ -20,9 +20,9 @@ function step(dt,t){
 /* ---------- street ---------- */
 function drawTown(t){
   sky(t);santa(t);layer('land',()=>{land();hillDraw()});paths();xtreeStreet(t);glitter(t);for(const p of SP.ice)ice(p,t);
-  const items=[];for(const [x,b,h,d] of TREES)items.push({y:b,draw:()=>pine(x,b,h,d,t)});for(const h of HOUSES)items.push({y:h.b,draw:()=>cabin(h,t)});for(const d of DOGS)items.push({y:d.y,draw:()=>drawDog(d,t)});for(const a of AGENTS)if(a.state!=='in')items.push({y:a.y+.5,draw:()=>drawAgent(a,t)});for(const p of SP.drift)items.push({y:p.y+.6,draw:()=>drift(p)});items.push({y:SP.bench.y-1.5,draw:benchDraw});for(const sm of SNOWMEN)items.push({y:sm.p.y+.2,draw:()=>snowmanDraw(sm)});
+  const items=[];for(const [x,b,h,d] of TREES)items.push({y:b,draw:()=>pine(x,b,h,d,t)});for(const h of HOUSES)items.push({y:h.b,draw:()=>cabin(h,t)});for(const d of DOGS)items.push({y:d.y,draw:()=>drawDog(d,t)});for(const a of AGENTS)if(a.state!=='in')items.push({y:a.y+.5,draw:()=>drawAgent(a,t)});for(const p of SP.drift)items.push({y:p.y+.6,draw:()=>drift(p)});if(typeof sgItems==='function')sgItems(items,t);items.push({y:SP.bench.y-1.5,draw:benchDraw});for(const sm of SNOWMEN)items.push({y:sm.p.y+.2,draw:()=>snowmanDraw(sm)});
   items.sort((a,b)=>a.y-b.y);for(const it of items)it.draw();
-  drawFX(t);drawBubbles(t);garlands(t);snow(t);todWash();drawFocus(t);
+  drawFX(t);if(typeof sgFX==='function')sgFX(t);drawBubbles(t);garlands(t);snow(t);todWash();drawFocus(t);
   // camera: zoom into / out of the chosen house, then fade
   let u=0;if(mode==='in')u=ez(seg(mt,.3,1.2));if(mode==='out')u=1-ez(seg(mt,.3,1.1));
   const [sx,sy,sw,sh]=cur&&u>0?crop(cur,u):[0,0,W,H];

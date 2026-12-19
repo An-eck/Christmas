@@ -47,7 +47,7 @@ function pointAt(e){
   if(mode!=='town')return false;
   const ag=agentAt(x,y);
   if(ag){if(tipA!==ag){tipR=null;fillTip(ag);tipA=ag}placeTipA(ag)}else if(tipA)hideTip();
-  hover=ag?null:hit(x,y);XT.over=!ag&&!hover&&xtHit(x,y);DC.style.cursor=hover||ag||XT.over||dogAt(x,y)||sunAt(x,y)?'pointer':'default';HOUSES.forEach(h=>h.el.classList.toggle('hot',h===hover));
+  hover=ag?null:hit(x,y);XT.over=!ag&&!hover&&xtHit(x,y);DC.style.cursor=hover||ag||XT.over||dogAt(x,y)||sunAt(x,y)||(typeof sgHover==='function'&&sgHover(x,y))?'pointer':'default';HOUSES.forEach(h=>h.el.classList.toggle('hot',h===hover));
   return !!ag}
 DC.addEventListener('mousemove',pointAt);
 DC.addEventListener('mouseleave',()=>{hideTip();hover=null;HOUSES.forEach(h=>h.el.classList.remove('hot'))});
@@ -58,6 +58,7 @@ DC.addEventListener('click',e=>{const [x,y]=toLocal(e);tappedPerson=false;
   if(PZ.mode!=='off'){if(PZ.mode==='on')plazaClick(x,y);return}
   if(mode==='inside'){if(!roomCam())roomClick(x,y);return}
   if(mode!=='town')return;
+  if(typeof sgClick==='function'&&sgClick(x,y))return;   // Santa's presents (features/santa-gifts.js)
   if(sunAt(x,y)){cycleTOD();return}
   const ag=agentAt(x,y);if(ag){clickStreetAgent(ag);return}
   const d=dogAt(x,y);if(d){clickStreetDog(d);return}

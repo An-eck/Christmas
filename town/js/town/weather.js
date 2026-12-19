@@ -1,7 +1,7 @@
 /* Town: Santa flying over and falling snow. */
 'use strict';
 /* ---------- santa sleigh ---------- */
-function santa(t){const P=22,u=(t%P)/9;if(u>1)return;const x=Math.round(lerp(-70,W+20,u)),y=Math.round(34+Math.sin(u*Math.PI*2)*6);
+function santa(t){const P=22,u=(t%P)/9;if(u>1)return;const x=Math.round(lerp(-70,W+20,u)),y=Math.round(34+Math.sin(u*Math.PI*2)*6)-(typeof sgHop==='function'?sgHop():0);   // sgHop: a little jump when he drops presents (features/santa-gifts.js)
   for(let i=1;i<14;i++){const px=x-i*4,py=y+6+Math.sin((u-i*.01)*Math.PI*2)*6;if(Math.sin(t*9+i)>.2){S.globalAlpha=1-i/14;R(px,py,1,1,i%2?'#fff3b0':'#ffd166')}}S.globalAlpha=1;
   const lf=Math.floor(t*8)%2;
   for(const [rx,lead] of [[x+22,0],[x+36,1]]){R(rx,y+2,9,4,'#8a5a34');R(rx+7,y,3,3,'#8a5a34');R(rx+9,y+1,1,1,lead?'#ff3b3b':'#2a1d14');R(rx+7,y-2,1,2,'#d9c7a0');R(rx+9,y-3,1,3,'#d9c7a0');R(rx+6,y-3,1,1,'#d9c7a0');
