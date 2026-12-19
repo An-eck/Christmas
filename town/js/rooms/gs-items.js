@@ -104,7 +104,7 @@ const gsHeadClick=()=>gsTap('head',()=>giRun('head1',1.6,()=>{for(let i=0;i<3;i+
 /* the coffee counter runs along the right wall in the near corner (owner's wish, 19.12): help-desk bell, coffee machine,
    a basket of candy. Coffee: 1× brews a latte; when the cup is ready someone free walks over, takes it, drinks it at the
    counter and puts the empty cup back; 2× «Молоко закінчилось 🥲». Everything on the counter sits on its top face. */
-const GS_CT={x0:358,x1:383,v:.71,d:12},GS_CUPSPOT={x:326,y:200};
+const GS_CT={x0:358,x1:383,v:.8,d:12},GS_CUPSPOT={x:326,y:200};
 const gsCt=(x,dd)=>[Math.round(x+sideOff(x,dd)),Math.round(wy(x,GS_CT.v))];      // a point on the counter top: wall column x, dd units out
 function gsCounter(t){const {x0,x1,v,d}=GS_CT,vb=v+.05;
   // legs first (the two at the wall, then the two in front), then the thick top on them
