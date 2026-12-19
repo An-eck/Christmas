@@ -101,17 +101,20 @@ function hsInterview(){const d=hsE('Daryna');if(!d)return;
   const s=hsStart('interview',[d],{c:cand,chairs:0,ob:[[170,178,186,190],[204,178,220,190]]});d.hs.tx=HSCH[0].x;d.hs.ty=HSCH[0].y+2;d.hs.snap={x:HSCH[0].x,y:HSCH[0].y};
   OBST.head.push(...s.ob);ROOMDEF.head._grid=null;   // the walk grid is cached: rebuild it with the chairs
   ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+2.2);sfx.pop();
-  s.cleanup=()=>{for(const o of s.ob){const i=OBST.head.indexOf(o);if(i>=0)OBST.head.splice(i,1)}ROOMDEF.head._grid=null}}
+  s.cleanup=()=>hsChairObst(s)}
+function hsChairObst(s){for(const o of s.ob){const i=OBST.head.indexOf(o);if(i>=0)OBST.head.splice(i,1)}ROOMDEF.head._grid=null}
 function hsCandWalk(c,tx,ty,dt){const d=Math.hypot(tx-c.x,ty-c.y);if(d<1.2){c.x=tx;c.y=ty;c.hmov=false;return true}const w=navStep(c,tx,ty)||{x:tx,y:ty},dx=w.x-c.x,dy=w.y-c.y,dd=Math.hypot(dx,dy)||1,s=Math.min(58*dt,dd);c.x+=dx/dd*s;c.y+=dy/dd*s;if(Math.abs(dx)>.2)c.dir=dx>0?1:-1;c.hmov=true;return false}
 function hsInterviewStep(s,dt){const d=s.ents[0],c=s.c,u=T-s.pt;c.al=Math.min(1,c.al+dt*3);
   if(s.ph===0){const ok=hsCandWalk(c,HSCH[1].x,HSCH[1].y+2,dt);if(ok){c.x=HSCH[1].x;c.y=HSCH[1].y}
     if((ok&&d.hs.arr)||u>8){c.x=HSCH[1].x;c.y=HSCH[1].y;c.sit=1;c.hmov=false;d.x=HSCH[0].x;d.y=HSCH[0].y;d.hs.tx=null;d.hs.pose='chair';d.hs.face=1;hsPh(s,1)}}
   else if(s.ph===1){const L=[[0,'Розкажіть про себе 🙂'],[1,'Люблю собак і клієнтів! 🐶'],[0,'Ви нам підходите! 🎉']],i=Math.floor(u/2.2);
     if(i<3&&s.said!==i){s.said=i;const [w,txt]=L[i];if(w)hsSay('c',txt,c.x,c.y-46,2);else hsSay('d',txt,d.x,d.y-46,2)}
-    if(u>6.8){c.sit=0;d.hs.pose='idle';d.hs.tx=190;d.hs.ty=191;hsPh(s,2)}}
-  else if(s.ph===2){const ok=hsCandWalk(c,203,191,dt);if((ok&&d.hs.arr)||u>4){d.hs.face=1;d.hs.pose='shake';c.face=-1;c.shake=1;hsSay('d','Welcome to PawChamp! 🐾',196,148,2.4);burst(196,160);sfx.chime();hsPh(s,3)}}
+    if(u>6.8){c.sit=0;d.hs.pose='idle';d.hs.tx=null;hsChairObst(s);s.d0={x:d.x,y:d.y};s.c0={x:c.x,y:c.y};hsPh(s,2)}}
+  else if(s.ph===2){const k=ez(cl(u/.7,0,1));d.x=lerp(s.d0.x,188,k);d.y=lerp(s.d0.y,192,k);c.x=lerp(s.c0.x,203,k);c.y=lerp(s.c0.y,192,k);d.hmov=c.hmov=k<1;d.dir=1;c.dir=-1;d.hs.face=1;c.face=-1;
+    if(k>=1){d.hmov=c.hmov=false;d.hs.pose='shake';c.shake=1;hsSay('d','Welcome to PawChamp! 🐾',196,148,2.4);burst(196,160);sfx.chime();hsPh(s,3)}}
   else if(s.ph===3&&u>2){c.shake=0;hsFree(d);s.ents=[];hsSay('c','Ура! До зустрічі! 👋',c.x,c.y-44,1.6);hsPh(s,4)}
-  else if(s.ph===4){if(Math.hypot(c.x-RDOOR.x,c.y-RDOOR.y)<34)ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+.8);const ok=hsCandWalk(c,RDOOR.x,RDOOR.y,dt);c.al=cl(Math.hypot(c.x-RDOOR.x,c.y-RDOOR.y)/12,0,1);
+  else if(s.ph===4){   // the new hire first steps down and round Daryna (who heads back to her flip chart), then out of the door
+    if(Math.hypot(c.x-RDOOR.x,c.y-RDOOR.y)<34)ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+.8);const ok=s.wp?hsCandWalk(c,RDOOR.x,RDOOR.y,dt):(hsCandWalk(c,194,202,dt)&&(s.wp=1,false));c.al=cl(Math.hypot(c.x-RDOOR.x,c.y-RDOOR.y)/12,0,1);
     if(s.chairs<1&&u>.4){s.chairs=1;s.ch0=T;sfx.pop()}if(ok||u>7)hsEnd()}}
 function hsChairs(s){if(!s||s.kind!=='interview')return null;const pin=cl((T-s.t0)/.35,0,1),pout=s.chairs?1-cl((T-s.ch0)/.3,0,1):1;return Math.min(hsBack(pin),pout)}
 function hsChair(x,y,face,k){if(k<=0)return;S.save();S.translate(x,y);S.scale(k,k);const f=face;R(-4,-7,8,2,'#8a5a34');R(-4,-7,8,1,'#a8744a');R(-3,-5,1,5,'#5e3a20');R(2,-5,1,5,'#5e3a20');R(f>0?-5:3,-17,2,12,'#7a4a28');R(f>0?-5:3,-17,2,1,'#a8744a');S.restore()}
