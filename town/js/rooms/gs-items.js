@@ -101,12 +101,65 @@ const gsHeadHit=(x,y)=>!!fredFree()&&x>=277&&x<=295&&y>=109&&y<=116;   // starts
 const gsHeadClick=()=>gsTap('head',()=>giRun('head1',1.6,()=>{for(let i=0;i<3;i++)gsnd('pew',900-i*80,.05,'square',.025,i*.12);for(let i=0;i<2;i++)gsnd('beep',1760,.06,'square',.02,.5+i*.3);speak('gs-head','💣 Bomb has been planted',FRED.x,FRED.sy-46,1.8)}),
   ()=>giRun('hoff',2.6,()=>{gnz('rustle',.2,.03,'highpass',2500);fredSay('Що? Я не чув! 🎧',1.8)}));
 
-/* coffee machine (the bell keeps its own click): 1× brews a latte, 2× «Молоко закінчилось 🥲» */
-function gsBrewFx(t){const u=giAgo('brew',2.6),dx=110,dy=62;if(u<0)return;
-  for(let k=0;k<7;k++){const ph=(u*.9+k/7)%1;S.globalAlpha=.7*(1-ph);Rh(218+dx+Math.sin(ph*7+k)*1.5,118+dy-ph*16,.5,1,'#ffffff')}S.globalAlpha=1;
-  const f=Math.min(1,u/1.6);R(216+dx,119+dy+Math.round(3-3*f),4,Math.round(3*f),'#a0703a')}
-const gsCoffeeClick=()=>gsTap('coffee',()=>giRun('brew',2.6,()=>{for(let i=0;i<6;i++)gnz('bubble',.08,.03,'lowpass',600,1,i*.2);later(1.6,()=>speak('gs-coffee','Ваше лате ☕',328,160,1.8))}),
-  ()=>giRun('nomilk',2,()=>{gsnd('sad',523,.18,'triangle',.05);gsnd('sad2',392,.3,'triangle',.05,.18);speak('gs-coffee','Молоко закінчилось 🥲',328,160,2)}));
+/* the coffee counter runs along the right wall in the near corner (owner's wish, 19.12): help-desk bell, coffee machine,
+   a basket of candy. Coffee: 1× brews a latte; when the cup is ready someone free walks over, takes it, drinks it at the
+   counter and puts the empty cup back; 2× «Молоко закінчилось 🥲». Everything on the counter sits on its top face. */
+const GS_CT={x0:358,x1:383,v:.71,d:12},GS_CUPSPOT={x:326,y:200};
+const gsCt=(x,dd)=>[Math.round(x+sideOff(x,dd)),Math.round(wy(x,GS_CT.v))];      // a point on the counter top: wall column x, dd units out
+function gsCounter(t){const {x0,x1,v,d}=GS_CT,vb=v+.05;
+  // legs first (the two at the wall, then the two in front), then the thick top on them
+  for(const [x,dd] of [[x0+1,1],[x1-1,1],[x0+1,d-1],[x1-1,d-1]]){const xs=Math.round(x+sideOff(x,dd)),a=Math.round(wy(x,vb)),b=Math.round(wy(x,1));
+    R(xs,a,2,b-a,dd>1?'#5e3a20':'#4a2e1a');R(xs,b-1,2,1,'#2a1a10')}
+  {const xs=Math.round(x0+sideOff(x0,d/2)),xe=Math.round(x1+sideOff(x1,d/2));for(let x=x0;x<=x1;x++){const X=Math.round(x+sideOff(x,d/2)),y=Math.round(wy(x,.9));R(X,y,1,2,'#6e4c32')}}  // lower shelf rail
+  wallBox(x0,x1,v,vb,d,{front:'#8a6446',tb:'#b48660',end:'#5e3a20',paint:(xs,a,b)=>{R(xs,a,1,1,'#b48660');R(xs,b-1,1,1,'#5e3a20')}});
+  gsBell();gsMachine(t);gsBasket(t);gsCupOnCounter()}
+function gsBell(){const [x,y]=gsCt(361,7),g=gss(),q=g.bellT&&T-g.bellT<.4?wob(T-g.bellT,.4,1,40):0;
+  R(x-3,y-1,7,1,'#8a6a2a');R(x-2+q,y-4,5,3,'#e9c15c');R(x+q,y-5,1,1,'#fff6c2');R(x-1+q,y-4,1,1,'#fff6c2')}
+function gsMachine(t){const [x,y]=gsCt(373,5),X=x-7,Y=y-20,c=gi().cup;
+  S.globalAlpha=.3;R(X+2,Y+3,14,20,'#000');S.globalAlpha=1;
+  R(X,Y,14,20,'#2a2a33');R(X,Y,14,2,'#4a4a56');R(X+13,Y+2,1,18,'#1a1a20');R(X+2,Y+4,10,5,'#1a1a20');Rh(X+3,Y+5,2,1,'#6fdc8c');
+  R(X+3,Y+11,8,2,'#3a3a44');R(X+6,Y+13,2,1,'#6a6a78');R(X+2,Y+18,10,2,'#3a3a44');                       // spout and drip tray
+  const u=giAgo('brew',2.6);
+  if(u>=0||c==='ready'){R(X+5,Y+15,4,3,'#f2efe8');R(X+9,Y+16,1,1,'#f2efe8');const f=u>=0?Math.min(1,u/1.6):1;R(X+5,Y+15+Math.round(2-2*f),4,Math.round(2*f)||0,'#a0703a');
+    if(u>=0&&u<1.6)R(X+6,Y+14,1,1,'#a0703a');
+    for(let k=0;k<5;k++){const ph=(t*.9+k/5)%1;S.globalAlpha=.6*(1-ph);Rh(X+7+Math.sin(ph*7+k)*1.5,Y+13-ph*12,.5,1,'#ffffff')}S.globalAlpha=1}
+  for(let k=0;k<3;k++){const ph=(t*.5+k/3)%1;S.globalAlpha=.25*(1-ph);Rh(X+11+Math.sin(ph*6+k),Y-ph*8,.5,1,'#ffffff')}S.globalAlpha=1}
+const gsMachineHit=(x,y)=>{const [mx,my]=gsCt(373,5);return x>=mx-8&&x<=mx+8&&y>=my-21&&y<=my+1};
+function gsCupOnCounter(){if(gi().cup!=='empty')return;const [x,y]=gsCt(377,9);R(x-2,y-3,4,3,'#f2efe8');R(x+2,y-2,1,1,'#f2efe8');R(x-1,y-3,2,1,'#c9b8a0')}
+// the candy basket: 1× the candy jiggles «Цукерочку? 🍬», 2× one hops out and drops back «Ням! 🍭»
+const GS_CANDY=['#e8414f','#4ea3f2','#ffd34a','#7dff6a','#ff9ad8'];
+function gsBasket(t){const [x,y]=gsCt(382,4),u1=giAgo('bask1',.6),u2=giAgo('bask2',1.2),j=u1>=0?wob(u1,.6,1,30):0;
+  R(x-6,y-6,13,6,'#b07a3a');for(let i=0;i<13;i+=2)R(x-6+i,y-6,1,6,'#8a5a28');R(x-6,y-2,13,1,'#8a5a28');R(x-7,y-7,15,1,'#c99050');
+  for(let a=0;a<=8;a++){const an=Math.PI*a/8;R(Math.round(x+Math.cos(an)*6),Math.round(y-7-Math.sin(an)*6),1,1,'#8a5a28')}   // the handle
+  GS_CANDY.forEach((c,i)=>{const cx=x-5+i*2.4,cy=y-9+(i%2)+(i===2?j:0);R(Math.round(cx),Math.round(cy),2,2,c);R(Math.round(cx)+(i%2?2:-1),Math.round(cy),1,1,c)});
+  R(x+3,y-12,1,4,'#f2ead8');R(x+3,y-12,2,1,'#e8414f');R(x+4,y-11,1,1,'#f2ead8');                       // a candy cane
+  if(u2>=0){const f=u2/1.2,hy=Math.round(-Math.sin(f*Math.PI)*16);R(x-1,y-9+hy,3,2,'#ff9ad8');R(x-2,y-9+hy,1,1,'#ff9ad8');R(x+2,y-9+hy,1,1,'#ff9ad8')}}
+const gsBasketHit=(x,y)=>{const [bx,by]=gsCt(382,4);return x>=bx-8&&x<=bx+8&&y>=by-14&&y<=by+1};
+const gsBasketClick=()=>gsTap('bask',()=>giRun('bask1',.6,()=>{gnz('rustle',.15,.03,'highpass',3000);speak('gs-bask','Цукерочку? 🍬',gsCt(382,4)[0],gsCt(382,4)[1]-24,1.4)}),
+  ()=>giRun('bask2',1.2,()=>{gsnd('pop',880,.08,'sine',.05);later(1.1,()=>gsnd('pop2',660,.06,'sine',.04));speak('gs-bask','Ням! 🍭',gsCt(382,4)[0],gsCt(382,4)[1]-30,1.4)}));
+function gsBellClick(){gss().bellT=T;tone(1760,.6,'sine',.15);tone(2637,.5,'sine',.08,.02);const [x,y]=gsCt(361,7);speak('gs-bell','Дзинь! 🛎️',x,y-16,1.2)}
+const gsBellHit=(x,y)=>{const [bx,by]=gsCt(361,7);return x>=bx-4&&x<=bx+5&&y>=by-6&&y<=by+1};
+
+// the cup is ready → someone free (not Fred: he's mid-match) comes for it, drinks at the counter, puts the cup back, goes back
+function gsCoffeeReady(){const s=gi();s.cup='ready';const [x,y]=gsCt(373,5);speak('gs-coffee','Ваше лате ☕',x,y-28,1.6);
+  const free=ROOM?ROOM.list.filter(q=>!q.out&&!q.ovr&&!q.party&&!q.pback&&q.a.name!=='Fred'):[];if(!free.length)return;
+  const e=gsPick(free);e.cof={ph:'walk',t0:T,w:0};e.ovr=gsCofStep;e.ovrDraw=gsCofDraw;s.cofBy=e.a.name;s.cofE=e}
+function gsCofEnd(e){e.cof=null;e.ovr=null;e.ovrDraw=null;e.stT=null;gi().cofBy=null;gi().cofE=null}
+function gsCofStep(e,dt){const c=e.cof,s=gi();if(!c){gsCofEnd(e);return}
+  if(c.ph==='walk'){c.w+=dt;if(hkWalk(e,GS_CUPSPOT,dt,70)||c.w>8){e.x=GS_CUPSPOT.x;e.y=GS_CUPSPOT.y;e.hmov=false;e.dir=1;c.ph='take';c.t0=T}return}
+  e.hmov=false;e.dir=1;const u=T-c.t0;
+  if(c.ph==='take'&&u>.45){if(s.cup==='ready')s.cup='hand';gsnd('clink',2093,.05,'sine',.03);c.ph='drink';c.t0=T;speak('gs-cof',gsPick(['Ммм, лате ☕','Те, що треба 😌','Кава — сила! ⚡']),e.x,e.y-46,1.8)}
+  else if(c.ph==='drink'&&u>2.4){c.ph='put';c.t0=T}
+  else if(c.ph==='put'&&u>.45){s.cup='empty';gsnd('clink',1760,.05,'sine',.03);c.ph='done';c.t0=T}
+  else if(c.ph==='done'&&u>.4)gsCofEnd(e)}
+function gsCofDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),c=e.cof;
+  if(!c||c.ph==='walk'){person(e.a,x,y,Math.floor(t*14+e.a.ph)%2,(e.dir||1)<0,2,'walk',t);return}
+  if(c.ph==='drink'){const sip=Math.floor((T-c.t0)/.8)%2===0;person(e.a,x,y,0,false,2,'idle',t);
+    const cy=sip?y-22:y-16;R(x+5,cy,3,4,'#f2efe8');R(x+8,cy+1,1,2,'#f2efe8');R(x+3,cy+2,2,1,e.a.coat);   // the cup at the mouth / lowered
+    for(let k=0;k<3;k++){const ph=(t*.9+k/3)%1;S.globalAlpha=.5*(1-ph);Rh(x+6+Math.sin(ph*6+k),cy-1-ph*7,.5,1,'#ffffff')}S.globalAlpha=1;return}
+  person(e.a,x,y,0,false,2,c.ph==='put'||c.ph==='take'?'give':'idle',t)}
+const gsCoffeeClick=()=>gsTap('coffee',()=>{const s=gi();if(s.cofBy&&gsActive(s.cofE,gsCofStep))return;if(s.cofBy){s.cofBy=null;s.cofE=null;if(s.cup==='hand')s.cup='empty'}giRun('brew',2.6,()=>{s.cup=null;for(let i=0;i<6;i++)gnz('bubble',.08,.03,'lowpass',600,1,i*.2);later(1.6,gsCoffeeReady)})},
+  ()=>giRun('nomilk',2,()=>{const [x,y]=gsCt(373,5);gsnd('sad',523,.18,'triangle',.05);gsnd('sad2',392,.3,'triangle',.05,.18);speak('gs-coffee','Молоко закінчилось 🥲',x,y-28,2)}));
 
 /* headsets on the right wall: 1× swing on the hook, 2× a client call rings — nobody is free, Fred is in a match */
 function gsHeadsets(){const u2=giAgo('hs2',3.2),ring=u2>=0&&u2<2.2,sw=wob(giAgo('hs1',1.4),1.4,2,10);
@@ -159,20 +212,39 @@ const gsMoonClick=()=>giRun('moon',.7,()=>{gsnd('wink',2637,.18,'sine',.04);spea
 
 /* =================================================================== new decor */
 
-/* world clocks on the left wall above the door: Kyiv / New York / Tokyo (support works 24/7).
-   The middle of the back wall is under the room title and the exit button, so they live here.
-   Seen at an angle, so each face is an upright ellipse; the nearer one (smaller x) is a bit bigger. */
-const GS_CLK=[{x:15,off:2,n:'KYIV'},{x:33,off:-5,n:'NY'},{x:52,off:9,n:'TOKYO'}];
+/* a round thing hanging flat on a side wall (clock face, dartboard): painted pixel by pixel through the wall's own
+   perspective, so it lies along the wall (its edges follow the wall's slope and the near half is a touch bigger).
+   xc = centre column, vc = centre height (0 ceiling … 1 floor), r = radius in back-wall units.
+   paint(u,w,d) gives a colour or null; (u,w) are true circle coordinates (-1..1, u along the wall towards us, w down), d = their length.
+   GS_SQ = how much the wall squeezes things across: a real side wall squeezes much harder, but then round things read as slits. */
+const GS_SQ=.75;
+function gsDiscGeo(xc,vc,r){const rx=r*kAt(xc)*GS_SQ;return{rx,x0:Math.floor(xc-rx),x1:Math.ceil(xc+rx)}}
+function gsDiscAt(xc,vc,r,u,w){const {rx}=gsDiscGeo(xc,vc,r),x=xc+u*rx;return[x,wy(x,vc+w*r/104)]}       // circle coords → screen
+function gsWallDisc(xc,vc,r,paint,rim='#1a120c'){const {rx,x0,x1}=gsDiscGeo(xc,vc,r),side=xc>=BX1?-1:1;
+  for(let pass=0;pass<3;pass++)for(let x=x0;x<=x1;x++){const u=(x+.5-xc)/rx;if(Math.abs(u)>1)continue;const q=Math.sqrt(1-u*u),
+      a=wy(x+.5,vc-q*r/104),b=wy(x+.5,vc+q*r/104),ya=Math.round(a),yb=Math.round(b);
+    if(pass===0){S.globalAlpha=.28;R(x+side,ya+2,1,yb-ya,'#000');S.globalAlpha=1;continue}   // shadow on the wall
+    if(pass===1){R(x,ya,1,yb-ya,rim);continue}                                                 // the rim, at the wall
+    const xs=x+side;for(let y=ya;y<yb;y++){const w=((y+.5-a)/(b-a))*2-1,ww=w*q,d=Math.hypot(u,ww);if(d>.93)continue;const c=paint(u,ww,d);if(c)R(xs,y,1,1,c)}}}
+const gsDiscHit=(xc,vc,r,x,y,pad=1)=>{const {rx}=gsDiscGeo(xc,vc,r),u=(x-xc)/(rx+pad);if(Math.abs(u)>1)return false;const q=Math.sqrt(1-u*u);
+  return y>=wy(x,vc-q*r/104)-pad&&y<=wy(x,vc+q*r/104)+pad};
+// a clock hand in circle coordinates: angle a clockwise from 12, length L, half-thickness th
+const gsHand=(u,w,a,L,th)=>{const t=u*Math.sin(a)-w*Math.cos(a),p=Math.abs(u*Math.cos(a)+w*Math.sin(a));return t>-.05&&t<L&&p<th};
+
+/* world clocks on the left wall above the door: Kyiv / New York / Tokyo (support works 24/7), real time.
+   The middle of the back wall is under the room title and the exit button, so they live here. */
+const GS_CLK=[{x:15,off:2,n:'KYIV'},{x:34,off:-5,n:'NY'},{x:53,off:9,n:'TOKYO'}],GS_CLKV=.2,GS_CLKR=6.5;
 function gsClockHours(off){const d=new Date();return((d.getUTCHours()+d.getUTCMinutes()/60+off)%24+24)%24}
-function gsEll(cx,cy,rx,ry,c){for(let dy=-ry;dy<=ry;dy++){const w=Math.round(rx*Math.sqrt(1-(dy/(ry+.5))**2));R(cx-w,cy+dy,w*2+1,1,c)}}
 function gsClocks(){const u=giAgo('clk1',1.4),spin=u>=0?ez(u/1.4)*Math.PI*2*3:0;
-  for(const c of GS_CLK){const h=gsClockHours(c.off),y=Math.round(wy(c.x,.2)),ry=c.x<30?6:5,rx=ry-2;
-    S.globalAlpha=.3;gsEll(c.x+1,y+1,rx,ry,'#000');S.globalAlpha=1;                                // shadow on the wall
-    gsEll(c.x,y,rx+1,ry+1,'#2a1d14');gsEll(c.x,y,rx,ry,'#f2ead8');R(c.x,y-ry,1,1,'#2a1d14');
-    const am=(h%1)*Math.PI*2+spin*12,ah=(h%12)/12*Math.PI*2+spin,sx=rx/ry;
-    for(let k=1;k<=ry-1;k++)R(Math.round(c.x+Math.sin(am)*k*sx),Math.round(y-Math.cos(am)*k),1,1,'#3a3a44');
-    for(let k=1;k<=ry-3;k++)R(Math.round(c.x+Math.sin(ah)*k*sx),Math.round(y-Math.cos(ah)*k),1,1,'#c62a3a');
-    ptext(c.n,c.x-c.n.length*2+1,y+ry+3,'#9aa8c0')}}
+  for(const c of GS_CLK){const h=gsClockHours(c.off),am=(h%1)*Math.PI*2+spin*12,ah=(h%12)/12*Math.PI*2+spin;
+    gsWallDisc(c.x,GS_CLKV,GS_CLKR,(u,w,d)=>{
+      if(d>.8)return'#3a2618';                                                     // wooden ring
+      if(d<.13)return'#2a1d14';
+      if(gsHand(u,w,ah,.48,.11))return'#c62a3a';
+      if(gsHand(u,w,am,.7,.08))return'#2a2a33';
+      for(let i=0;i<4;i++)if(gsHand(u,w,i*Math.PI/2,1,.07)&&d>.62)return'#8a7a66';  // 12 / 3 / 6 / 9 ticks
+      return w<-.35&&u<-.2?'#fffaf0':'#f2ead8'},'#1a120c');
+    const ly=Math.round(wy(c.x,GS_CLKV+GS_CLKR/104)+3);ptext(c.n,Math.round(c.x+2)-c.n.length*2,ly,'#9aa8c0')}}
 function gsJapanFlash(){const u=giAgo('jp',2.2);if(u<0||Math.floor(u*3)%2)return;R(236,86,8,6,'#b6ffb0');S.globalAlpha=.3;disc(240,89,6,'#b6ffb0');S.globalAlpha=1}
 function gsTokyoLine(){const h=gsClockHours(9);return h>=5&&h<12?'О, в Токіо вже ранок! 🗾':h<17?'У Токіо зараз день 🗾':h<22?'У Токіо вже вечір 🗾':'У Токіо вже ніч 🌙'}
 const gsClockClick=()=>gsTap('clk',()=>giRun('clk1',1.4,()=>{for(let i=0;i<8;i++)gnz('tick',.02,.03,'highpass',5000,1,i*.15)}),
@@ -221,22 +293,54 @@ function gsTrophy(){const u1=giAgo('tr1',.8);R(114,80,7,5,'#e8c14a');R(114,80,7,
 const gsTrophyClick=()=>gsTap('tr',()=>giRun('tr1',.8,()=>gsnd('ting',2637,.25,'sine',.04)),
   ()=>giRun('tr2',2.6,()=>{const n=gsPick(['Fred','Dana','Dean']);[784,988,1175].forEach((f,i)=>gsnd('fan'+i,f,.12,'triangle',.04,i*.1));speak('gs-tr','Переможець тижня: '+n+' 🏆',117,70,2.4)}));
 
-/* darts on the right wall under the chart: 1× one dart, 2× three in a row */
-const GS_DB={x0:336,x1:352,v0:.6,v1:.72};
-function gsDartAt(u,v){const x=GS_DB.x0+u*(GS_DB.x1-GS_DB.x0);return[Math.round(x),Math.round(wy(x,GS_DB.v0+v*(GS_DB.v1-GS_DB.v0)))]}
-function gsDartboard(){const {x0,x1,v0,v1}=GS_DB;
-  for(let x=x0;x<=x1;x++){const u=(x-x0)/(x1-x0),top=wy(x,v0),bot=wy(x,v1),hh=bot-top;
-    for(let r=0;r<Math.round(hh);r++){const v=(r+.5)/hh,d=Math.hypot((u-.5)*2,(v-.5)*2);if(d>1)continue;const an=Math.atan2(v-.5,u-.5),seg=Math.floor((an+Math.PI)/(Math.PI/5))%2;
-      R(x,Math.round(top+r),1,1,d<.14?'#e8414f':d<.26?'#2e9a4e':d>.86?'#1d1d24':(d>.55&&d<.68)?(seg?'#e8414f':'#2e9a4e'):(seg?'#f2ead8':'#1d1d24'))}}
-  for(const dd of gi().darts||[]){const [x,y]=gsDartAt(dd.u,dd.v);R(x-3,y,3,1,'#cfd4db');R(x-4,y-1,1,3,dd.c)}}
-function gsDartFly(){const f=gi().fly;if(!f)return;const u=(T-f.t0)/.35;if(u>=1){(gi().darts=gi().darts||[]).push(f);gi().fly=null;gnz('thunk',.06,.08,'lowpass',900);return}
-  const [tx,ty]=gsDartAt(f.u,f.v),x=Math.round(lerp(300,tx,u)),y=Math.round(lerp(170,ty,u)-Math.sin(u*Math.PI)*14),L=Math.max(2,Math.round(6*(1-u))+2);R(x-L,y,L,1,'#cfd4db');R(x-L-1,y-1,1,3,f.c)}
-function gsThrow(){const s=gi();if((s.darts||[]).length>=3)s.darts=[];const r=Math.random(),c=gsPick(['#ff5a5a','#4ea3f2','#ffd34a']);let u,v,msg;
-  if(r<.25){u=.5;v=.5;msg='Яблучко! 🎯'}else if(r<.8){const a=Math.random()*Math.PI*2,d=.3+Math.random()*.5;u=.5+Math.cos(a)*d/2;v=.5+Math.sin(a)*d/2;msg=gsPick(['Непогано! 👍','Майже! 😏','+20 🎯'])}else{u=Math.random()<.5?-.35:1.35;v=Math.random();msg='Мимо 😅'}
-  s.fly={u,v,c,t0:T};gnz('swish',.2,.03,'bandpass',1400,3);later(.4,()=>speak('gs-dart',msg,344,Math.round(wy(344,.58))-6,1.2))}
-const gsDartHit=(x,y)=>x>=335&&x<=353&&y>=wy(x,.58)&&y<=wy(x,.74);
-const gsDartClick=()=>gsTap('dart',()=>{if(gi().fly||giAgo('dart2',1.8)>=0)return;giRun('dart1',.5,gsThrow)},()=>giRun('dart2',1.8,()=>{gsThrow();later(.55,gsThrow);later(1.1,gsThrow)}));
-
+/* darts on the right wall under the chart. A click calls Dean (owner's wish, 19.12): he gets up, walks to the throw
+   line taped on the floor, winds up and throws; 1× one dart, 2× three in a row; then he goes back to his seat.
+   Hits stick in the board, misses drop onto the floor under it. If Dean isn't here, someone else free comes;
+   if nobody is, a dart still flies from the line. */
+const GS_DB={x:344,v:.62,r:10},GS_OCHE={x:298,y:180};
+const GS_DBC=['#e8414f','#2e9a4e'];
+function gsDartboard(){const {x,v,r}=GS_DB;
+  gsWallDisc(x,v,r,(u,w,d)=>{const sg=Math.floor((Math.atan2(w,u)+Math.PI)/(Math.PI/10)+.5)%2;
+    if(d<.09)return'#e8414f';if(d<.18)return'#2e9a4e';
+    if(d>.84)return d>.9?'#1d1d24':GS_DBC[sg];                 // doubles ring + the black edge
+    if(d>.5&&d<.6)return GS_DBC[sg];                           // trebles ring
+    return sg?'#f2ead8':'#1d1d24'},'#2a1d14');
+  for(const dd of gi().darts||[])if(!dd.floor){const [px,py]=gsDiscAt(x,v,r,dd.u,dd.w);const X=Math.round(px)-1,Y=Math.round(py);
+    R(X-4,Y,4,1,'#cfd4db');R(X-6,Y-1,2,3,dd.c);R(X,Y,1,1,'#6a6a78')}}           // the dart sticks out of the wall, towards us
+// the throw line (floor tape, parallel to the right wall) and the darts that missed
+function gsOcheTape(){for(let i=0;i<=18;i++){const x=Math.round(GS_OCHE.x+8+i*.82),y=GS_OCHE.y-11+i;R(x,y,3,1,'#e8d25a');R(x+3,y,1,1,'#9a8428');if(i%6<2)R(x+1,y,1,1,'#2a2a33')}}
+function gsFloorDarts(){for(const dd of gi().darts||[])if(dd.floor){R(dd.fx-3,dd.fy,5,1,'#cfd4db');R(dd.fx+2,dd.fy-1,2,2,dd.c)}}
+function gsDartFly(){const f=gi().fly;if(!f)return;const u=(T-f.t0)/.38;
+  if(u>=1){(gi().darts=gi().darts||[]).push(f);gi().fly=null;if(f.floor)gnz('clatter',.05,.05,'highpass',2600);else gnz('thunk',.06,.08,'lowpass',900);return}
+  const [tx,ty]=f.floor?[f.fx,f.fy]:gsDiscAt(GS_DB.x,GS_DB.v,GS_DB.r,f.u,f.w),x=Math.round(lerp(f.x0,tx,u)),y=Math.round(lerp(f.y0,ty,u)-Math.sin(u*Math.PI)*10),L=Math.max(2,Math.round(5*(1-u))+2);
+  R(x-L,y,L,1,'#cfd4db');R(x-L-2,y-1,2,3,f.c)}
+function gsThrow(x0,y0){const s=gi(),r=Math.random(),c=gsPick(['#ff5a5a','#4ea3f2','#ffd34a']);let f,msg;
+  if(r<.22){f={u:0,w:0};msg='Яблучко! 🎯'}
+  else if(r<.8){const a=Math.random()*Math.PI*2,d=.25+Math.random()*.6;f={u:Math.cos(a)*d,w:Math.sin(a)*d};msg=gsPick(['Непогано! 👍','Майже! 😏','+20 🎯','Потрійна! 🔥'])}
+  else{const fx=Math.round(336+Math.random()*16);f={floor:1,fx,fy:Math.round(yf(fx))+3+Math.floor(Math.random()*4)};msg='Мимо 😅'}
+  s.fly=Object.assign(f,{c,t0:T,x0,y0});gnz('swish',.2,.03,'bandpass',1400,3);later(.45,()=>speak('gs-dart',msg,346,Math.round(wy(346,GS_DB.v-GS_DB.r/104))-8,1.2))}
+const gsDartHit=(x,y)=>gsDiscHit(GS_DB.x,GS_DB.v,GS_DB.r,x,y,2);
+function gsDartClick(){gsTap('dart',()=>gsDarts(1),()=>gsDarts(3))}
+// a scene whose actor has left the house (a guest walking out) or lost the scene is stale: free it, so the darts never lock up
+const gsActive=(o,step)=>!!(o&&!o.out&&o.ovr===step&&ROOM&&ROOM.list.includes(o));
+function gsDarts(n){const s=gi();if(s.fly||(s.dscene&&(s.dscene.none||gsActive(s.dscene.e,gsDartStep))))return;s.dscene=null;s.darts=[];               // a new round: the old darts are pulled out
+  const free=q=>q&&!q.out&&!q.ovr&&!q.party&&!q.pback&&q.a.name!=='Fred';
+  const others=ROOM?ROOM.list.filter(free):[],e=[gsEnt('Dean')].find(free)||(others.length?gsPick(others):null);
+  if(!e){let k=0;s.dscene={none:1};const one=()=>{gsThrow(GS_OCHE.x+10,GS_OCHE.y-16);if(++k<n)later(.6,one);else later(.5,()=>{gi().dscene=null})};one();return}
+  s.dscene={n,left:n,ph:'walk',t0:T,w:0,e};e.dart=s.dscene;e.ovr=gsDartStep;e.ovrDraw=gsDartDraw;
+  speak('gs-dean',gsPick(['Моя черга! 🎯','Зараз покажу 😎','Тримайте яблучко!']),e.x,e.y-46,1.4)}
+function gsDartEnd(e){e.dart=null;e.ovr=null;e.ovrDraw=null;e.stT=null;gi().dscene=null}
+function gsDartStep(e,dt){const d=e.dart;if(!d){gsDartEnd(e);return}
+  if(d.ph==='walk'){d.w+=dt;if(hkWalk(e,GS_OCHE,dt,75)||d.w>7){e.x=GS_OCHE.x;e.y=GS_OCHE.y;e.hmov=false;e.dir=1;d.ph='aim';d.t0=T}return}
+  e.hmov=false;e.dir=1;const u=T-d.t0;
+  if(d.ph==='aim'&&u>.55){gsThrow(e.x+12,e.y-15);d.left--;d.ph='rel';d.t0=T}
+  else if(d.ph==='rel'&&u>.5){d.ph=d.left>0?'aim':'done';d.t0=T}
+  else if(d.ph==='done'&&u>1.3)gsDartEnd(e)}
+function gsDartDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),d=e.dart;
+  if(!d||d.ph==='walk'){person(e.a,x,y,Math.floor(t*14+e.a.ph)%2,(e.dir||1)<0,2,'walk',t);return}
+  const aim=d.ph==='aim',lean=aim?Math.round(Math.min(1,(T-d.t0)/.4)*1):0;
+  person(e.a,x-lean,y,0,false,2,aim?'throw':d.ph==='rel'?'give':'thumb',t);
+  if(aim){R(x-lean-6,y-30,1,4,'#cfd4db');R(x-lean-6,y-27,1,1,'#ff5a5a')}}          // the dart in the raised hand
 /* game console with a gamepad on the floor by the right pouf: 1× the pad vibrates, 2× the console boots «Press Start» */
 function gsConsole(){const u1=giAgo('pad1',.7),u2=giAgo('pad2',3),j=u1>=0?(Math.floor(T*40)%2?1:-1):0;
   S.globalAlpha=.25;R(254,205,16,1,'#000');S.globalAlpha=1;R(255,198,14,6,'#1d1f27');R(255,198,14,1,'#3a3a46');R(257,201,6,1,'#0b0d12');
@@ -259,26 +363,65 @@ function gsOrnaments(){const x=GS_TREE.x;
   R(x-4,175,5,1,'#26262e');R(x-5,176,1,2,'#26262e');R(x+1,176,1,2,'#26262e');                      // tiny headset
   disc(x+2,150,1,'#ffd34a')}
 
+/* =================================================================== added 19.12 (evening): curtains, the dog bed */
+
+/* curtains on the window (navy velvet, gold tiebacks): a click opens / closes them; the choice stays for the session.
+   Closed, they cover the moon and the window (so the moon and the weather click wait until they open). */
+function gsCurtK(){const f=gsf(),p=cl((T-(f.curtT==null?-9:f.curtT))/.7,0,1);return f.curt?ez(p):1-ez(p)}   // 0 open … 1 closed
+function gsCurtains(t){const k=gsCurtK(),base=lerp(7,37,k),L=78,Rr=152;
+  for(const [c0,dir] of [[L,1],[Rr,-1]]){
+    for(let y=36;y<90;y++){const sw=Math.round(base+Math.sin(y*.2+dir)*1.2*(1-k*.6)-(k<.5&&y>62&&y<70?2:0));
+      R(dir>0?c0:c0-sw,y,sw,1,y%6<3?'#2c4a8c':'#26407a');R(dir>0?c0+sw-1:c0-sw,y,1,1,'#1a2c58')}
+    const x0=dir>0?c0:c0-base;for(let j=1;j<6;j+=2)for(let y=36;y<90;y+=2)R(Math.round(x0+j*base/6+Math.sin(y*.2)*.5),y,1,1,'#1e3466');
+    if(k<.35){S.globalAlpha=1-k/.35;R(dir>0?c0:c0-base,65,base,2,'#e9c15c');R(dir>0?c0:c0-base,67,base,1,'#b8862a');S.globalAlpha=1}}
+  R(76,34,78,2,'#c9a24a');R(75,33,2,4,'#e9c15c');R(153,33,2,4,'#e9c15c')}
+const gsCurtHit=(x,y)=>y>=33&&y<=90&&(gsCurtK()>.5?x>=76&&x<=154&&y<=77:(x>=76&&x<=86)||(x>=144&&x<=154));
+const gsCurtClick=()=>{const f=gsf(),p=cl((T-(f.curtT==null?-9:f.curtT))/.7,0,1);f.curt=f.curt?0:1;f.curtT=T-(1-p)*.7;
+  gnz('swoosh',.45,.05,'bandpass',1100,1.5);
+  if(f.curt)fredSay(gsPick(['О, екран не відсвічує 😎','Так краще видно 🖥️']),1.8);else speak('gs-curt','О, сніг! ❄️',115,30,1.4)};
+const gsWindowOpen=()=>gsCurtK()<.5;
+
+/* the near left corner: a dog bed with a plush corgi in a Santa hat (PawChamp is about dogs, after all).
+   1× squeeze: it squeaks «Пі-ік! 🐶»; 2× the toy's sound chip: it wags, the ears pop up «Гав-гав! 🐾» and a little heart. */
+const GS_DOG={x:66,y:205};
+function gsDogBed(t){const {x,y}=GS_DOG,u1=giAgo('dog1',.4),u2=giAgo('dog2',1.6),sq=u1>=0?Math.sin(u1/.4*Math.PI):0,wag=u2>=0?Math.round(Math.sin(u2*30)):0,up=u2>=0&&u2<1.4;
+  S.globalAlpha=.3;R(x-18,y+1,36,2,'#000');S.globalAlpha=1;
+  for(let r=0;r<10;r++){const w=Math.round(17*Math.sqrt(1-((r-6)/7)**2));R(x-w,y-9+r,w*2,1,r<3?'#c0392b':r<5?'#a8302a':'#7e2420')}   // the round bed
+  for(let r=0;r<5;r++){const w=Math.round(12*Math.sqrt(1-((r-3)/4)**2));R(x-w,y-7+r,w*2,1,'#f2ead8')}                            // its cushion
+  for(let i=-14;i<15;i+=4)R(x+i,y-9+Math.round(Math.abs(i)/7),2,1,'#ffffff');                                              // fluffy trim
+  const by=y-9+Math.round(sq),bx=x-1;
+  R(bx-8,by-3,15,5,'#e08a3c');R(bx-7,by-3,13,1,'#f0a85a');R(bx-6,by+1,10,1,'#f6e6d0');R(bx+5,by-1,2,2,'#f6e6d0');   // curled body
+  R(bx-10+wag,by-2,3,2,'#e08a3c');R(bx-11+wag,by-2,1,1,'#f6e6d0');                                                  // tail
+  R(bx+5,by-7,6,5,'#e08a3c');R(bx+8,by-4,3,2,'#f6e6d0');R(bx+10,by-4,1,1,'#1d1d24');R(bx+8,by-6,1,1,'#1d1d24');      // head, muzzle, nose, eye
+  R(bx+5,by-9-(up?1:0),2,2,'#c96a28');R(bx+9,by-9-(up?1:0),2,2,'#c96a28');                                          // ears
+  R(bx+4,by-10,7,2,'#e8414f');R(bx+6,by-12,4,2,'#e8414f');R(bx+9,by-13,2,1,'#e8414f');R(bx+11,by-13,2,2,'#ffffff');R(bx+4,by-9,7,1,'#ffffff');  // Santa hat
+  if(u2>=.3&&u2<1.5)bubble(bx+6,by-24,'heart')}
+const gsDogHit=(x,y)=>x>=GS_DOG.x-19&&x<=GS_DOG.x+19&&y>=GS_DOG.y-24&&y<=GS_DOG.y+3;
+const gsDogClick=()=>gsTap('dog',()=>giRun('dog1',.4,()=>{gsnd('squeak',1320,.09,'square',.03);gsnd('squeak2',1660,.07,'square',.025,.08);speak('gs-dog','Пі-ік! 🐶',GS_DOG.x,GS_DOG.y-26,1.1)}),
+  ()=>giRun('dog2',1.6,()=>{gsnd('woof',330,.09,'square',.04);gsnd('woof2',300,.1,'square',.04,.22);speak('gs-dog','Гав-гав! 🐾',GS_DOG.x,GS_DOG.y-30,1.4)}));
+
 /* =================================================================== wiring */
 // clicks in priority order (things in front first); the existing GSCLICKS stay in the middle
 const GS_ITEM_FIRST=[
-  {box:[123,45,137,59],on:gsMoonClick},
+  {hit:gsCurtHit,on:gsCurtClick},
+  {hit:(x,y)=>gsWindowOpen()&&x>=123&&x<=137&&y>=45&&y<=59,on:gsMoonClick},
   {box:[85,80,101,91],on:gsPhoneClick},{box:[111,77,123,90],on:gsTrophyClick},
   {box:[264,110,274,120],on:gsDuckClick},{box:[253,97,266,123],on:gsTowerClick},
   {box:[300,110,310,120],on:gsCanClick},
   {hit:gsBoardHit,on:gsBoardClick}];
 const GS_ITEM_LAST=[
-  {box:[6,34,64,58],on:gsClockClick},
+  {hit:(x,y)=>GS_CLK.some(c=>gsDiscHit(c.x,GS_CLKV,GS_CLKR,x,y,2))||(x>=6&&x<=66&&y>=56&&y<=66),on:gsClockClick},
   {box:[164,99,192,111],on:gsStockClick},
   {box:[102,110,222,148],on:gsSofaClick},
   {box:[136,188,156,204],on:()=>gsPoufClick(0)},{box:[230,188,250,204],on:()=>gsPoufClick(1)},
   {box:[228,116,248,147],on:gsPlantClick},
   {box:[276,140,296,157],on:gsChairClick},
-  {box:[321,168,335,187],on:gsCoffeeClick},
+  {hit:gsMachineHit,on:gsCoffeeClick},{hit:gsBellHit,on:gsBellClick},{hit:gsBasketHit,on:gsBasketClick},
   {hit:gsHeadsetsHit,on:gsHeadsetsClick},{hit:gsChartHit,on:gsChartClick},{hit:gsStkHit,on:gsStkClick},{hit:gsDartHit,on:gsDartClick},
   {box:[252,195,272,209],on:gsPadClick},
   {hit:gsDoorHit,on:gsDoorClick},
   {hit:gsFairyHit,on:gsFairyClick},
+  {hit:gsDogHit,on:gsDogClick},
   {hit:gsRugHit,on:gsRugClick}];
 {const base=GSCLICKS.splice(0);GSCLICKS.push(...GS_ITEM_FIRST,...base,...GS_ITEM_LAST)}
 // in front of people: Fred's headset (over Fred himself) and the ball on a pouf (over whoever sits there)

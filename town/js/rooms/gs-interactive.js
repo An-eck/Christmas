@@ -1,7 +1,7 @@
 /* Rooms: General Support — layout B «Ялинка в центрі» (plan from Obsidian «Будиночки/General Support», chosen 18.12).
    Layout: Fred's gaming desk in the far right corner along the back wall, the tree in the middle of the room on the rug
    with a pouf on each side, the slot machine in the far left corner by the left wall (side against the wall, facing us),
-   the coffee machine with the help-desk bell and a bean bag in the near right corner.
+   the coffee counter along the right wall (bell, machine, candy basket: gs-items.js) and a bean bag in the near right corner.
    Interactive bits:
    - slot machine: a click pulls the lever, the camera flies in (ROOMDEF.cam → main.js), three reels spin and stop one by one,
      the close-up shows the result, the camera flies back; three of a kind = JACKPOT (GS_JACKPOT, ~1 in 100), two of a kind = a small win;
@@ -42,7 +42,7 @@ function gsBox(X0,X1,yB,yF,h,c,e=0){const kB=gsK(yB),kF=gsK(yF),bl=gsX(X0,yB),br
 const GS_PINS=[[180,78],[196,74],[214,82],[226,90],[236,76],[172,92],[204,94]];
 const GS_TREE={x:192,y:194,h:60};
 function gsBG(h,t){shell(PAL.sky,t);
-  roomWindow(86,40,58,48,'#2a3848',t);gsMoonWink();swag(80,150,34,5,'#1f5a3a',t);gsDoorFx();gsPhone();gsTrophy();
+  roomWindow(86,40,58,48,'#2a3848',t);gsMoonWink();gsCurtains(t);swag(80,150,34,5,'#1f5a3a',t);gsDoorFx();gsPhone();gsTrophy();
   // paper snowflakes hanging from the ceiling
   for(const [x,l] of [[110,10],[168,16],[250,12],[300,18],[340,14]]){const top=Math.round(yc(x));Rh(x,top,.5,l,'#c9d3f0');const s=Math.round(Math.sin(t*1.3+x)*1);flake(x+s,top+l+2,2,x)}
   // world map with ticket pins lighting up
@@ -57,7 +57,7 @@ function gsBG(h,t){shell(PAL.sky,t);
   gsHeadsets();
   wallPic(332,356,.24,.5,'#6a8ab0',gsChartPaint);
   gsNeon(t);gsClocks();gsStickers();gsDartboard();
-  gsStockings();rug(GS_TREE.x,GS_TREE.y-4,78,16,'#3a6aa8','#5a8ac8');gsRugFx();gsFairy(t)}
+  gsStockings();rug(GS_TREE.x,GS_TREE.y-4,78,16,'#3a6aa8','#5a8ac8');gsRugFx();gsOcheTape();gsFairy(t)}
 
 /* ---------- neon «GG» on the back wall above the ticket board, Fred's corner ---------- */
 const GS_NEONC=['#ff4ad8','#4af0ff','#7dff6a','#ffd34a'];
@@ -221,12 +221,7 @@ function gsFanDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),f=e.fan;
   if(((t+e.a.ph)%1.6)<1){const ny=y-48-Math.round(((t+e.a.ph)%1.6)*6),nx=x+6;R(nx,ny,2,2,'#ffd34a');R(nx+2,ny-5,1,6,'#ffd34a');R(nx+2,ny-5,3,1,'#ffd34a')}
   if(f.spot&&((t+e.a.ph)%1.4)<.9)bubble(x-3,y-j-44,(Math.floor(t/1.4+e.a.ph*5)%2)?'star':'heart')}
 
-/* ---------- near right corner: coffee machine + help-desk bell on a side table, bean bag ---------- */
-function gsCoffee(t){const dx=110,dy=62,X=v=>v+dx,Y=v=>v+dy;
-  R(X(208),Y(124),24,3,'#8a6446');R(X(208),Y(124),24,1,'#b48660');R(X(210),Y(127),2,14,'#5e3a20');R(X(228),Y(127),2,14,'#5e3a20');
-  R(X(212),Y(108),12,16,'#2a2a33');R(X(212),Y(108),12,2,'#4a4a56');R(X(214),Y(112),8,4,'#1a1a20');Rh(X(215),Y(113),2,1,'#6fdc8c');R(X(216),Y(119),4,3,'#f2efe8');
-  for(let k=0;k<4;k++){const ph=(t*.6+k/4)%1;S.globalAlpha=.6*(1-ph);Rh(X(218)+Math.sin(ph*6+k),Y(118)-ph*10,.5,1,'#ffffff')}S.globalAlpha=1;
-  R(X(226),Y(119),5,3,'#e9c15c');R(X(228),Y(118),1,1,'#fff6c2');R(X(225),Y(122),7,1,'#8a6a2a');gsBrewFx(t)}
+/* ---------- near right corner: the bean bag (the coffee counter along the right wall lives in gs-items.js) ---------- */
 function gsBeanBag(t){const x=292,y=211,g=gss(),q=g.bean&&T-g.bean<.6?Math.sin((T-g.bean)/.6*Math.PI):0;
   for(let r=0;r<18;r++){const v=r/17,w=Math.round((5+13*Math.sqrt(Math.sin(Math.min(1,v*1.15)*Math.PI*.5)))*(1+q*.18)),yy=Math.round(y-18+r+q*4*v);
     R(x-w,yy,w*2,1,'#1b1424');R(x-w+1,yy,w*2-2,1,v<.2?'#b46ae8':v>.8?'#5e2a90':'#8a4ad0')}
@@ -240,11 +235,11 @@ const GSFURN=[{y:140,draw:t=>gsSofaDraw()},{y:147,draw:t=>gsCandyDraw()},{y:149,
   {y:158,draw:t=>{gsSlotTick();gsSlot(t);gsJackpotBoard()}},
   {y:GS_TREE.y,draw:t=>{const fx=curFx(),T0=GS_TREE;xmasTree(T0.x,T0.y,T0.h,t,fx.tree);gsOrnaments();gifts(T0.x-8,T0.y,fx.gifts)}},
   {y:201.5,draw:t=>gsPoufs()},{y:202.5,draw:t=>gsBall()},{y:206,draw:t=>gsConsole()},
-  {y:203,draw:t=>gsCoffee(t)},
+  {y:167,draw:t=>gsFloorDarts()},{y:190,draw:t=>gsCounter(t)},{y:205,draw:t=>gsDogBed(t)},
   {y:210,draw:t=>gsBeanBag(t)},{y:999,draw:t=>gsDartFly()}];
 const GS_SEATS=[{x:134,sy:134,key:148,cup:1},{x:168,sy:134,key:148},{x:202,sy:134,key:148,cup:1},{x:146,sy:190,key:201,side:1,face:1},{x:240,sy:190,key:201,side:1,face:-1}];
 const GSLIGHTS=t=>{const s=gsSlotState(),jack=s.win===3&&T-s.wt<6;return[[205,82,28,'#4ea3f2',.3],[280,72,12,'#ff9a3c',.35],[GS_TREE.x,GS_TREE.y-26,26,'#ffcf6a',.5],
-  [283,104,16,'#9ab4ff',.5],[279,49,14,GS_NEONC[gsf().neon%GS_NEONC.length],.45],[65,124,jack?22:13,'#ff5a7a',jack?.6:.35],[328,178,6,'#6fdc8c',.4],[267,200,6,'#4af0ff',giAgo('pad2',3)>=0?.4:0]]};
+  [283,104,16,'#9ab4ff',.5],[279,49,14,GS_NEONC[gsf().neon%GS_NEONC.length],.45],[65,124,jack?22:13,'#ff5a7a',jack?.6:.35],[gsCt(373,5)[0]-3,gsCt(373,5)[1]-15,6,'#6fdc8c',.4],[267,200,6,'#4af0ff',giAgo('pad2',3)>=0?.4:0]]};
 const GSCLICKS=[
   {box:[84,38,148,94],on:()=>cycleWeather()},
   {gifts:[GS_TREE.x-8,GS_TREE.y]},
@@ -252,6 +247,5 @@ const GSCLICKS=[
   {hit:gsSlotHit,on:()=>gsSpin()},
   {box:[262,40,300,58],on:()=>gsNeonClick()},
   {box:[160,64,250,100],on:()=>{sfx.chime();say('Новий тікет із Японії 🗾',205,62)}},
-  {box:[334,178,344,186],on:()=>{tone(1760,.6,'sine',.15);tone(2637,.5,'sine',.08,.02);say('Дзинь! 🛎️',339,174)}},
   {box:[262,62,298,82],on:()=>toggleLights()},
   {box:[278,194,308,212],on:()=>{gss().bean=T;noise(.3,.06,'lowpass',500,1);say('Пфф… 💤',292,190)}}];
