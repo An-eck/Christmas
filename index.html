@@ -24,6 +24,8 @@ canvas{display:block;width:100%;height:100%}
 #o{position:absolute;inset:0;pointer-events:none}
 .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:center;padding:0 16px;min-height:44px}
 button{font:700 16px 'Pixelify Sans',system-ui,sans-serif;background:var(--acc);color:#1a1430;border:0;border-radius:4px;padding:10px 20px;min-height:44px;cursor:pointer;visibility:hidden}
+#snd{visibility:visible;background:#2a2f5c;color:var(--ink);box-shadow:0 0 0 2px var(--acc) inset}
+#snd[aria-pressed="true"]{background:#1a1f40;box-shadow:0 0 0 2px #5a6290 inset}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 p{margin:0;font-size:14px;opacity:.7;text-align:center}
 .turn{display:none}
@@ -31,9 +33,171 @@ p{margin:0;font-size:14px;opacity:.7;text-align:center}
 </style>
 <main>
 <div class="stage"><canvas id="c" width="256" height="144" aria-label="Анімація: Санта п'є чай біля хатинки, а пара складається в напис Happy New Year 2027"></canvas><canvas id="o" aria-hidden="true"></canvas></div>
-<div class="row"><button id="again" type="button">Ще раз</button><p id="hint">Натисни на картинку, щоб почати спочатку</p></div>
+<div class="row"><button id="snd" type="button" aria-pressed="false">🔔 Увімкнути звук</button><button id="again" type="button">Ще раз</button><p id="hint">Натисни на картинку, щоб почати спочатку</p></div>
 <p class="turn">Поверни телефон горизонтально, так буде більше</p>
 </main>
+<script>
+/* Звук листівки «Санта і чай»: усе синтезується через Web Audio, без аудіофайлів.
+   Шини: music (дзвіночки «Щедрика»), amb (вітер + бубонці), sfx (хрускіт снігу) → master → лімітер.
+   Браузери не дають грати звук без дії людини, тому звук вмикається кнопкою або першим дотиком. */
+window.SantaAudio = (() => {
+  let ctx = null, master, music, amb, sfx, on = false, started = false;
+  let lastStep = -1, crunchBufs = [], noiseBuf = null, musicTimer = null, jingleTimer = null, nextNote = 0, noteIdx = 0;
+
+  const db = d => Math.pow(10, d / 20);
+
+  function makeNoise(sec, brown) {
+    const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < n; i++) {
+      const w = Math.random() * 2 - 1;
+      if (brown) { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w;
+    }
+    return b;
+  }
+
+  // Хрускіт: шум + рідкі «тріщинки» (кристали снігу ламаються), коротка огинаюча. Кілька варіантів, щоб кроки не звучали однаково.
+  function makeCrunch() {
+    const sr = ctx.sampleRate, len = Math.floor(sr * (0.16 + Math.random() * 0.06));
+    const b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
+    const attack = sr * 0.012;
+    for (let i = 0; i < len; i++) {
+      const u = i / len;
+      const env = (i < attack ? i / attack : 1) * Math.pow(1 - u, 1.6);
+      let v = (Math.random() * 2 - 1) * 0.35;
+      if (Math.random() < 0.035) v += (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 0.4); // тріск
+      d[i] = v * env;
+    }
+    return b;
+  }
+
+  function crunch(t0) {
+    const src = ctx.createBufferSource();
+    src.buffer = crunchBufs[Math.floor(Math.random() * crunchBufs.length)];
+    src.playbackRate.value = 0.85 + Math.random() * 0.3;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900 + Math.random() * 400;
+    const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 3200; pk.gain.value = 5; pk.Q.value = 0.9;
+    const g = ctx.createGain(); g.gain.value = db(-4 + Math.random() * 3 - 1.5);
+    src.connect(hp).connect(pk).connect(g).connect(sfx);
+    src.start(t0);
+  }
+
+  // Дзвіночок: негармонічні обертони з різним згасанням (схоже на челесту / ручний дзвоник).
+  function bell(freq, t0, vol, dur) {
+    const parts = [[1, 1, 1], [2, 0.42, 0.55], [3.01, 0.22, 0.35], [4.17, 0.12, 0.25], [5.43, 0.06, 0.18]];
+    const out = ctx.createGain(); out.gain.value = vol; out.connect(music);
+    for (const [r, a, k] of parts) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = freq * r;
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(a, t0 + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * k + 0.15);
+      o.connect(g).connect(out); o.start(t0); o.stop(t0 + dur * k + 0.2);
+    }
+  }
+
+  // «Щедрик» М. Леонтовича (1916, суспільне надбання), соль мінор, 3/4. [нота, тривалість у долях]
+  const N = { G4: 392, A4: 440, Bb4: 466.16, C5: 523.25, D5: 587.33, Eb5: 622.25, F5: 698.46, G5: 783.99, D4: 293.66, G3: 196, D3: 146.83, Eb4: 311.13 };
+  const osti = [['Bb4', 1], ['A4', .5], ['Bb4', .5], ['G4', 1]];
+  const high = [['D5', 1], ['C5', .5], ['D5', .5], ['Bb4', 1]];
+  const fall = [['G5', .5], ['F5', .5], ['Eb5', .5], ['D5', .5], ['C5', .5], ['Bb4', .5], ['C5', 1], ['Bb4', .5], ['A4', .5], ['G4', 1], ['', 1]];
+  const SONG = [].concat(osti, osti, osti, osti, high, high, high, high, fall, fall, osti, osti, [['', 3]]);
+  const BEAT = 0.46;
+
+  function scheduleMusic() {
+    while (nextNote < ctx.currentTime + 0.25) {
+      const [n, len] = SONG[noteIdx];
+      if (n) {
+        bell(N[n], nextNote, 0.32, 1.6);
+        if (noteIdx % 4 === 0) bell(N[n] / 2, nextNote, 0.12, 2.2); // м'який нижній голос
+      }
+      nextNote += len * BEAT;
+      noteIdx = (noteIdx + 1) % SONG.length;
+    }
+  }
+
+  // Бубонці на санях: короткі металеві «дзинь» пачкою, час від часу.
+  function jingle() {
+    const t0 = ctx.currentTime + 0.05, n = 5 + Math.floor(Math.random() * 6);
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i * (0.07 + Math.random() * 0.05);
+      const f = 2600 + Math.random() * 1800;
+      for (const r of [1, 1.47, 2.09]) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = f * r;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.05 / r, t + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        o.connect(g).connect(amb); o.start(t); o.stop(t + 0.25);
+      }
+    }
+    jingleTimer = setTimeout(jingle, 4000 + Math.random() * 5000);
+  }
+
+  // Вітер: коричневий шум через смугу, частота й гучність повільно «дихають».
+  function startWind() {
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = 0.8;
+    const g = ctx.createGain(); g.gain.value = 0.2;
+    const lfo = ctx.createOscillator(), lfoG = ctx.createGain(); lfo.frequency.value = 0.09; lfoG.gain.value = 280;
+    const lfo2 = ctx.createOscillator(), lfo2G = ctx.createGain(); lfo2.frequency.value = 0.13; lfo2G.gain.value = 0.1;
+    lfo.connect(lfoG).connect(bp.frequency); lfo2.connect(lfo2G).connect(g.gain);
+    src.connect(bp).connect(g).connect(amb);
+    src.start(); lfo.start(); lfo2.start();
+  }
+
+  function init() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const lim = ctx.createDynamicsCompressor();
+    lim.threshold.value = -3; lim.knee.value = 4; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25;
+    master = ctx.createGain(); master.gain.value = 0;
+    master.connect(lim).connect(ctx.destination);
+    music = ctx.createGain(); music.gain.value = db(-14); music.connect(master);
+    amb = ctx.createGain(); amb.gain.value = db(-12); amb.connect(master);
+    sfx = ctx.createGain(); sfx.gain.value = db(-1); sfx.connect(master);
+    noiseBuf = makeNoise(6, true);
+    for (let i = 0; i < 6; i++) crunchBufs.push(makeCrunch());
+  }
+
+  function startAll() {
+    if (started) return; started = true;
+    startWind();
+    nextNote = ctx.currentTime + 0.4; noteIdx = 0;
+    musicTimer = setInterval(scheduleMusic, 80); scheduleMusic();
+    jingleTimer = setTimeout(jingle, 1500);
+  }
+
+  function setOn(v) {
+    on = v;
+    if (v) {
+      if (!ctx) init();
+      ctx.resume();
+      startAll();
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setTargetAtTime(1.6, ctx.currentTime, 0.4);
+    } else if (ctx) {
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+    }
+    return on;
+  }
+
+  // Викликається з анімації кожен кадр: хрускіт на кожен крок (стопа торкається снігу двічі за цикл ходи, 4 кроки/с).
+  function tick(t) {
+    const walking = t < 6.8 || (t >= 8 && t < 8.6);
+    const step = Math.floor(t * 4);
+    if (walking && step !== lastStep && on && ctx && ctx.state === 'running') crunch(ctx.currentTime + 0.005);
+    lastStep = walking ? step : -1;
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!ctx) return;
+    if (document.hidden) ctx.suspend(); else if (on) ctx.resume();
+  });
+
+  return { setOn, tick, isOn: () => on, restart: () => { lastStep = -1; } };
+})();
+</script>
 <script>
 {
 const C=document.getElementById('c'),X=C.getContext('2d'),BTN=document.getElementById('again');
@@ -327,9 +491,13 @@ function render(t){
   if(fade>0){X.globalAlpha=fade;R(0,0,W,H,'#05071a');X.globalAlpha=1}}
 let start=performance.now(),last=-1;
 function loop(now){const t=(now-start)/1000,q=Math.floor(t*FPS)/FPS;
-  if(q!==last){last=q;render(q);BTN.style.visibility=q>=27.5?'visible':'hidden'}
+  if(q!==last){last=q;render(q);SantaAudio.tick(q);BTN.style.visibility=q>=27.5?'visible':'hidden'}
   smoke(t);requestAnimationFrame(loop)}
-const restart=()=>{start=performance.now();last=-1};
+const restart=()=>{start=performance.now();last=-1;SantaAudio.restart()};
+const SND=document.getElementById('snd');let sndTouched=false;
+const showSnd=()=>{const v=SantaAudio.isOn();SND.textContent=v?'🔇 Вимкнути звук':'🔔 Увімкнути звук';SND.setAttribute('aria-pressed',String(v))};
+SND.addEventListener('click',()=>{sndTouched=true;SantaAudio.setOn(!SantaAudio.isOn());showSnd()});
+C.addEventListener('click',()=>{if(!sndTouched){sndTouched=true;SantaAudio.setOn(true);showSnd()}});
 C.addEventListener('click',restart);BTN.addEventListener('click',restart);
 requestAnimationFrame(loop);
 }
