@@ -18,7 +18,11 @@ function hsWalk(e,tx,ty,dt,sp=62){const d=Math.hypot(tx-e.x,ty-e.y);if(d<1.2){e.
 function hsTake(e){e.hs={tx:null,ty:null,pose:'idle',face:null,arr:true};e.hmov=false;
   e.ovr=(e,dt)=>{const h=e.hs;if(!h)return;if(h.tx!=null){h.arr=hsWalk(e,h.tx,h.ty,dt,h.sp||62);if(h.arr&&h.snap){e.x=h.snap.x;e.y=h.snap.y}}};
   e.ovrDraw=(e,t)=>{const h=e.hs;if(!h)return;const walk=e.hmov,flip=walk?(e.dir||1)<0:h.face!=null?h.face<0:(e.dir||1)<0;
-    person(e.a,Math.round(e.x),Math.round(e.y),walk?Math.floor(t*10+e.a.ph)%2:0,flip,2,walk?'walk':h.pose,t);if(h.extra)h.extra(e,t)}}
+    if(!walk&&h.pose==='sofa')personFront(e.a,Math.round(e.x),h.sy,t,h.act||null);
+    else if(!walk&&h.pose==='chair')hsOnChair(e.a,Math.round(e.x),Math.round(e.y),h.face||1,t);
+    else person(e.a,Math.round(e.x),Math.round(e.y),walk?Math.floor(t*10+e.a.ph)%2:0,flip,2,walk?'walk':h.pose,t);if(h.extra)h.extra(e,t)}}
+// sitting on a chair, drawn the way people sit on the poufs (rooms/gathering.js): hips on the seat, lower legs hanging down to the floor
+function hsOnChair(a,x,y,face,t){const yb=y-6;person(a,x,yb,0,face<0,2,'sit',t);R(x+(face<0?-6:4),yb,2,6,'#2e2b45');R(x+(face<0?-8:4),yb+6,4,2,'#141018')}
 function hsFree(e){if(!e)return;e.ovr=null;e.ovrDraw=null;e.hs=null;e.hmov=false}
 function hsEnd(){const s=HS.sc;if(!s)return;for(const e of s.ents||[])hsFree(e);if(s.cleanup)s.cleanup();HS.sc=null}
 function hsStart(kind,ents,extra){HS.sc=Object.assign({kind,t0:T,ph:0,pt:T,ents},extra||{});ents.forEach(hsTake);return HS.sc}
@@ -43,13 +47,15 @@ function hsCocoa(){const n=hsE('Nastya');if(!n)return;const pool=['Alina','Vital
   const s=hsStart('cocoa',[n,p]);s.n=n;s.p=p;n.hs.tx=cl(p.x+(p.x>200?-14:14),60,330);n.hs.ty=cl(p.y+2,150,206)}
 function hsCocoaStep(s){const {n,p}=s,u=T-s.pt;
   if(s.ph===0&&(n.hs.arr||u>6)){n.hs.face=p.x>n.x?1:-1;p.hs.face=-n.hs.face;hsSay('n','Давай 1:1? ☕',n.x,n.y-48,1.8);hsPh(s,1)}
-  else if(s.ph===1&&u>1.6){hsSay('p','Залюбки! 💛',p.x,p.y-48,1.4);const L=[148,147],Rr=[168,147];n.hs.tx=L[0];n.hs.ty=L[1]+2;p.hs.tx=Rr[0];p.hs.ty=Rr[1]+2;n.hs.snap={x:L[0],y:L[1]};p.hs.snap={x:Rr[0],y:Rr[1]};hsPh(s,2)}
-  else if(s.ph===2&&((n.hs.arr&&p.hs.arr)||u>7)){for(const [e,f,sp] of [[n,1,n.hs.snap],[p,-1,p.hs.snap]]){e.x=sp.x;e.y=sp.y;e.hs.tx=null;e.hs.pose='sit';e.hs.face=f;e.hs.extra=hsCup}HS.check11=true;hsPh(s,3)}
+  else if(s.ph===1&&u>1.6){hsSay('p','Залюбки! 💛',p.x,p.y-48,1.4);const occ=ROOM.list.filter(e=>!e.out&&e!==n&&e!==p&&e.seated&&e.seat&&e.seat.sy===134).map(e=>e.seat.x),fr=[122,156,190].filter(x=>!occ.includes(x)),xs=fr.length>=2?fr.slice(-2):[156,190];
+    s.seats=xs.map(x=>({x,sy:134,key:148}));const L=s.seats[0],Rr=s.seats[1];n.hs.tx=L.x;n.hs.ty=L.key+3;p.hs.tx=Rr.x;p.hs.ty=Rr.key+3;hsPh(s,2)}
+  else if(s.ph===2&&((n.hs.arr&&p.hs.arr)||u>7)){[[n,s.seats[0]],[p,s.seats[1]]].forEach(([e,st])=>{e.x=st.x;e.y=st.key;e.hs.tx=null;e.hs.pose='sofa';e.hs.sy=st.sy;e.hs.act='cup'});HS.check11=true;hsPh(s,3)}
   else if(s.ph===3){const L=[['n','Як ти? 💛'],['p','Все супер, дякую!'],['n','Чим тобі допомогти?'],['p','Просто дякую, що питаєш ☕']],i=Math.floor(u/2);
-    if(i<4&&s.said!==i){s.said=i;const e=L[i][0]==='n'?n:p;hsSay(L[i][0],L[i][1],e.x,e.y-40,1.9)}
+    if(i<4&&s.said!==i){s.said=i;const e=L[i][0]==='n'?n:p;hsSay(L[i][0],L[i][1],e.x,100,1.9)}
     if(u>8.4)hsEnd()}}
+// the sofa seats are those of stdSeats (rooms/houses.js): x 122/156/190, drawn at sy 134, sorted at key 148
 function hsCup(e,t){const x=e.x+(e.hs.face>0?4:-6),y=e.y-15;R(x,y,3,3,'#ffffff');R(x,y,3,1,'#8a5a34');for(let k=0;k<3;k++){const ph=(t*.7+k/3)%1;S.globalAlpha=.7*(1-ph);Rh(x+1+Math.sin(ph*6+k),y-2-ph*7,.5,.5,'#ffffff')}S.globalAlpha=1}
-function hsHearts(s,t){if(s.kind!=='cocoa'||s.ph!==3)return;const u=T-s.pt;for(let i=0;i<5;i++){const ph=((u*.35+i/5)%1),x=158+Math.sin(ph*5+i)*7,y=126-ph*34;S.globalAlpha=Math.min(1,(1-ph)*1.4);hsHeart(x,y,['#ff5a7a','#ff8fab','#ffc2d1'][i%3])}S.globalAlpha=1}
+function hsHearts(s,t){if(s.kind!=='cocoa'||s.ph!==3)return;const u=T-s.pt;for(let i=0;i<5;i++){const ph=((u*.35+i/5)%1),x=(s.seats[0].x+s.seats[1].x)/2+Math.sin(ph*5+i)*7,y=112-ph*30;S.globalAlpha=Math.min(1,(1-ph)*1.4);hsHeart(x,y,['#ff5a7a','#ff8fab','#ffc2d1'][i%3])}S.globalAlpha=1}
 function hsHeart(x,y,c){const m=['0110110','1111111','1111111','0111110','0011100','0001000'];m.forEach((r,j)=>{for(let i=0;i<7;i++)if(r[i]==='1')Rh(x+i*.5,y+j*.5,.5,.5,c)})}
 
 /* ---------- Nastya #2: eNPS goes out as paper planes ---------- */
@@ -99,9 +105,9 @@ function hsInterview(){const d=hsE('Daryna');if(!d)return;
 function hsCandWalk(c,tx,ty,dt){const d=Math.hypot(tx-c.x,ty-c.y);if(d<1.2){c.x=tx;c.y=ty;c.hmov=false;return true}const w=navStep(c,tx,ty)||{x:tx,y:ty},dx=w.x-c.x,dy=w.y-c.y,dd=Math.hypot(dx,dy)||1,s=Math.min(58*dt,dd);c.x+=dx/dd*s;c.y+=dy/dd*s;if(Math.abs(dx)>.2)c.dir=dx>0?1:-1;c.hmov=true;return false}
 function hsInterviewStep(s,dt){const d=s.ents[0],c=s.c,u=T-s.pt;c.al=Math.min(1,c.al+dt*3);
   if(s.ph===0){const ok=hsCandWalk(c,HSCH[1].x,HSCH[1].y+2,dt);if(ok){c.x=HSCH[1].x;c.y=HSCH[1].y}
-    if((ok&&d.hs.arr)||u>8){c.x=HSCH[1].x;c.y=HSCH[1].y;c.sit=1;c.hmov=false;d.x=HSCH[0].x;d.y=HSCH[0].y;d.hs.tx=null;d.hs.pose='sit';d.hs.face=1;hsPh(s,1)}}
+    if((ok&&d.hs.arr)||u>8){c.x=HSCH[1].x;c.y=HSCH[1].y;c.sit=1;c.hmov=false;d.x=HSCH[0].x;d.y=HSCH[0].y;d.hs.tx=null;d.hs.pose='chair';d.hs.face=1;hsPh(s,1)}}
   else if(s.ph===1){const L=[[0,'Розкажіть про себе 🙂'],[1,'Люблю собак і клієнтів! 🐶'],[0,'Ви нам підходите! 🎉']],i=Math.floor(u/2.2);
-    if(i<3&&s.said!==i){s.said=i;const [w,txt]=L[i];if(w)hsSay('c',txt,c.x,c.y-40,2);else hsSay('d',txt,d.x,d.y-40,2)}
+    if(i<3&&s.said!==i){s.said=i;const [w,txt]=L[i];if(w)hsSay('c',txt,c.x,c.y-46,2);else hsSay('d',txt,d.x,d.y-46,2)}
     if(u>6.8){c.sit=0;d.hs.pose='idle';d.hs.tx=190;d.hs.ty=191;hsPh(s,2)}}
   else if(s.ph===2){const ok=hsCandWalk(c,203,191,dt);if((ok&&d.hs.arr)||u>4){d.hs.face=1;d.hs.pose='shake';c.face=-1;c.shake=1;hsSay('d','Welcome to PawChamp! 🐾',196,148,2.4);burst(196,160);sfx.chime();hsPh(s,3)}}
   else if(s.ph===3&&u>2){c.shake=0;hsFree(d);s.ents=[];hsSay('c','Ура! До зустрічі! 👋',c.x,c.y-44,1.6);hsPh(s,4)}
@@ -109,8 +115,9 @@ function hsInterviewStep(s,dt){const d=s.ents[0],c=s.c,u=T-s.pt;c.al=Math.min(1,
     if(s.chairs<1&&u>.4){s.chairs=1;s.ch0=T;sfx.pop()}if(ok||u>7)hsEnd()}}
 function hsChairs(s){if(!s||s.kind!=='interview')return null;const pin=cl((T-s.t0)/.35,0,1),pout=s.chairs?1-cl((T-s.ch0)/.3,0,1):1;return Math.min(hsBack(pin),pout)}
 function hsChair(x,y,face,k){if(k<=0)return;S.save();S.translate(x,y);S.scale(k,k);const f=face;R(-4,-7,8,2,'#8a5a34');R(-4,-7,8,1,'#a8744a');R(-3,-5,1,5,'#5e3a20');R(2,-5,1,5,'#5e3a20');R(f>0?-5:3,-17,2,12,'#7a4a28');R(f>0?-5:3,-17,2,1,'#a8744a');S.restore()}
-function hsCandDraw(s,t){const c=s.c;S.globalAlpha=c.al;const flip=c.hmov?c.dir<0:(c.face||-1)<0;person(c.a,Math.round(c.x),Math.round(c.y),c.hmov?Math.floor(t*10)%2:0,flip,2,c.hmov?'walk':c.sit?'sit':c.shake?'shake':'idle',t);
-  if(!c.shake&&s.ph<3){const fx=Math.round(c.x)+(c.hmov?(c.dir>0?3:-7):-8),fy=Math.round(c.y)-(c.sit?15:17);R(fx,fy,5,7,'#3a6fd0');R(fx,fy,5,1,'#6a9ae0');R(fx+1,fy+2,3,1,'#dfe6f2')}S.globalAlpha=1}
+function hsCandDraw(s,t){const c=s.c;S.globalAlpha=c.al;const flip=c.hmov?c.dir<0:(c.face||-1)<0;
+  if(c.sit&&!c.hmov)hsOnChair(c.a,Math.round(c.x),Math.round(c.y),-1,t);else person(c.a,Math.round(c.x),Math.round(c.y),c.hmov?Math.floor(t*10)%2:0,flip,2,c.hmov?'walk':c.shake?'shake':'idle',t);
+  if(!c.shake&&s.ph<3){const fx=Math.round(c.x)+(c.hmov?(c.dir>0?3:-7):-8),fy=Math.round(c.y)-(c.sit?21:17);R(fx,fy,5,7,'#3a6fd0');R(fx,fy,5,1,'#6a9ae0');R(fx+1,fy+2,3,1,'#dfe6f2')}S.globalAlpha=1}
 
 /* ---------- Daryna #2: the PDP ladder (camera close-up on the flip chart) ---------- */
 const HSCAM={rect:[256,50,128,72],in:.5,hold:4.4,out:.5};
