@@ -36,5 +36,6 @@
 | [`reputation.md`](reputation.md) | Reputation (id `rep`) |
 | [`head-of-support.md`](head-of-support.md) | Head of Support, будиночок Аліни (id `head`) |
 | [`other-houses.md`](other-houses.md) | General Support, AI, Managers |
+| [`managers.md`](managers.md) | Managers & TL (id `mgr`) — заняття й сцени людей |
 | [`general-support-clickable-ideas.md`](general-support-clickable-ideas.md) | General Support (id `gs`) — ідеї клікабельного інтер'єру |
 | [`town-common.md`](town-common.md) | вулиця і спільні для всіх кімнат речі |
