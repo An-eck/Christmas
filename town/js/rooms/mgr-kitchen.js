@@ -81,8 +81,8 @@ function mkStoveClick(){const one=()=>{MK.lid=T;mksnd.lid();mkSay('stove',['Бо
 /* ---------- taking people over ---------- */
 function mkWalk(e,tx,ty,dt,sp){const d=Math.hypot(tx-e.x,ty-e.y);if(d<1.2){e.x=tx;e.y=ty;e.hmov=false;return true}
   const w=navStep(e,tx,ty)||{x:tx,y:ty},dx=w.x-e.x,dy=w.y-e.y,dd=Math.hypot(dx,dy)||1,s=Math.min(sp*dt,dd);e.x+=dx/dd*s;e.y+=dy/dd*s;if(Math.abs(dx)>.2)e.dir=dx>0?1:-1;e.hmov=true;return false}
-function mkTake(e){e.mk={tx:null,ty:null,sp:62,arr:true,pose:'idle',face:null,seat:null,sat:false,bowl:-9,ph:Math.random()};e.hmov=false;
-  e.ovr=(e,dt)=>{const m=e.mk;if(!m)return;if(m.tx!=null&&!m.sat){m.arr=mkWalk(e,m.tx,m.ty,dt,m.sp);if(m.arr&&m.seat&&MK.sc&&MK.sc.ph>=2){m.sat=true;e.x=m.tx;e.y=m.ty}}};
+function mkTake(e){e.mk={tx:null,ty:null,sp:62,arr:true,pose:'idle',face:null,seat:null,sat:false,bowl:-9,fill:false,q:null,ph:Math.random()};e.hmov=false;
+  e.ovr=(e,dt)=>{const m=e.mk;if(!m)return;if(m.tx!=null&&!m.sat){m.arr=mkWalk(e,m.tx,m.ty,dt,m.sp);if(m.arr&&m.seat&&MK.sc&&MK.sc.ph>=2&&m.q!=='go'&&m.q!=='ladle'){m.sat=true;e.x=m.tx;e.y=m.ty;if(m.q==='back')m.q='eat'}}};
   e.ovrDraw=mkDraw}
 // freed inside the draw pass (mkTick is a furniture item): this frame's draw still reads e.ovrDraw, so leave a plain standing pose there (null would fall back to hkScoldDraw)
 const mkIdleDraw=(e,t)=>person(e.a,Math.round(e.x),Math.round(e.y),0,(e.dir||1)<0,2,'idle',t);
@@ -102,7 +102,7 @@ function mkSeatAll(s){const free=MKSEATS.filter(q=>!q.host),host=MKSEATS.find(q=
   const pairs=[];for(const e of people)for(const q of free){const f=mkFloor(q);pairs.push([Math.hypot(e.x-f.x,e.y-f.y)+(q.kind==='stand'?400:0),e,q])}
   pairs.sort((a,b)=>a[0]-b[0]);const used=new Set(),done=new Set();
   for(const [,e,q] of pairs){if(used.has(q)||done.has(e))continue;used.add(q);done.add(e);const f=mkFloor(q);Object.assign(e.mk,{seat:q,tx:f.x,ty:f.y,sp:80+Math.random()*20,sat:false})}
-  people.forEach((e,i)=>{if(!e.mk.seat)Object.assign(e.mk,{tx:cl(150+i*8,130,262),ty:200,sp:80});if(i<3)setTimeout(()=>{if(MK.sc===s&&!e.out)mkSay('p'+i,['Іду-іду! 🏃','Борщик?! 😍','Я перша! 🥄'][i],e.x,e.y-36,1.4)},250+i*350)});
+  people.forEach((e,i)=>{if(!e.mk.seat){const q={kind:'stand',x:cl(150+i*8,130,262),fy:200,face:1};Object.assign(e.mk,{seat:q,tx:q.x,ty:q.fy,sp:80})}if(i<3)setTimeout(()=>{if(MK.sc===s&&!e.out)mkSay('p'+i,['Іду-іду! 🏃','Борщик?! 😍','Я перша! 🥄'][i],e.x,e.y-36,1.4)},250+i*350)});
   an.mk.host=host}
 
 /* ---------- the scene, stepped once per frame from the furniture list ---------- */
@@ -112,37 +112,51 @@ function mkTick(t){if(MK.room!==ROOM){MK.room=ROOM;mkReset()}const s=MK.sc;if(!s
   else if(s.ph===1){if(Math.random()<.12)mksnd.sizzle();if(Math.random()<.08)mksnd.bubble();if(s.said!==1&&u>1.3){s.said=1;mkSay('an','Майже готово… 🔥',an.x,an.y-36,1.3)}
     if(u>2.6){mksnd.bell();mkSay('an','Їсти подано! 🍲',an.x,an.y-36,2.2);mkSeatAll(s);const h=an.mk.host,f=mkFloor(h);Object.assign(an.mk,{pose:'carry',face:null,tx:f.x,ty:f.y,sp:55});mkPh(s,2)}}
   else if(s.ph===2&&(an.mk.arr||u>8)){an.mk.tx=null;an.mk.face=-1;an.mk.pose='give';mkPh(s,3)}                  // at the table: the pot goes on it
-  else if(s.ph===3&&u>.5){mksnd.plop();burst(MKTABLE.x,MKTABLE.y-8);mkSay('an','Смачного! 💛',an.x,an.y-36,2);an.mk.seat=an.mk.host;an.mk.sat=true;mkPh(s,4)}
-  else if(s.ph===4){const all=s.ents.every(e=>e.out||!e.mk||!e.mk.seat||e.mk.sat);
-    s.ents.forEach((e,i)=>{if(e.mk&&e.mk.bowl<0&&(e.mk.sat||!e.mk.seat)&&u>.15+i*.12){e.mk.bowl=T;mksnd.pop()}});
-    if((all&&u>1.2)||u>7){s.ents.forEach(e=>{if(e.mk&&e.mk.bowl<0)e.mk.bowl=T});mkPh(s,5)}}
-  else if(s.ph===5){if(Math.random()<.05)mksnd.clink();
+  else if(s.ph===3&&u>.5){mksnd.plop();burst(MKTABLE.x,MKTABLE.y-8);mkSay('an','Накладайте, не соромтеся! 🥄',an.x,an.y-36,2.4);an.mk.seat=an.mk.host;an.mk.sat=true;
+    // the serving queue: guests first (nearest to the pot first), Anastasiia last; a new person gets up every ~1.2 s, two places at the pot
+    s.order=s.ents.filter(e=>e!==an&&e.mk).sort((p,q)=>Math.hypot(p.x-MKTABLE.x,p.y-MKTABLE.y)-Math.hypot(q.x-MKTABLE.x,q.y-MKTABLE.y)).concat([an]);
+    s.order.forEach((e,i)=>{e.mk.serveAt=T+.9+i*1.2;e.mk.slot=i%2});mkPh(s,4)}
+  else if(s.ph===4||s.ph===5){mkServe(s);if(s.ph===4){if(s.order.every(e=>e.out||!e.mk||e.mk.q==='eat'))mkPh(s,5);else if(u>40){s.order.forEach(e=>{if(e.mk){e.mk.q='eat';e.mk.fill=true;if(e.mk.bowl<0)e.mk.bowl=T;const f=mkFloor(e.mk.seat);e.x=f.x;e.y=f.y;e.mk.tx=f.x;e.mk.ty=f.y;e.mk.sat=true}});mkPh(s,5)}}
+    if(s.order.some(e=>e.mk&&e.mk.q==='eat')&&Math.random()<.05)mksnd.clink();
+    if(T>s.nextSay&&s.ph===4){const pool=s.order.filter(e=>!e.out&&e.mk&&e.mk.q==='eat'&&e!==an),e=pool[Math.floor(Math.random()*pool.length)];s.nextSay=T+1.6+Math.random()*.6;
+      if(e)mkSay('e'+(s.cl++%3),['Ммм… 🤤','Смакота! 😋','Як у бабусі! 🥰'][Math.floor(Math.random()*3)],e.x,mkHead(e)-8,1.5)}}
+  if(s.ph===5){
     if(T>s.nextSay){const pool=s.ents.filter(e=>!e.out&&e.mk&&e!==an),e=pool[Math.floor(Math.random()*pool.length)];s.nextSay=T+1.1+Math.random()*.5;
       if(e){const L=['Смакота! 😋','Ммм… 🤤','Можна добавки? 🙏','Як у бабусі! 🥰','Анастасіє, ти чарівниця! 💛','Найкращий борщ! 🍲'];mkSay('e'+(s.cl++%3),L[Math.floor(Math.random()*L.length)],e.x,mkHead(e)-8,1.6)}}
-    if(u>7){const pool=s.ents.filter(e=>!e.out&&e!==an),e=pool[0];if(e)mkSay('e0','Дякуємо, Анастасіє! 💛',e.x,mkHead(e)-8,2);setTimeout(()=>{if(MK.sc===s&&!an.out)mkSay('an',"На здоров'я! 😊",an.x,mkHead(an)-8,1.8)},700);mkPh(s,6)}}
+    if(T-s.pt>6.5){const pool=s.ents.filter(e=>!e.out&&e!==an),e=pool[0];if(e)mkSay('e0','Дякуємо, Анастасіє! 💛',e.x,mkHead(e)-8,2);setTimeout(()=>{if(MK.sc===s&&!an.out)mkSay('an',"На здоров'я! 😊",an.x,mkHead(an)-8,1.8)},700);mkPh(s,6)}}
   else if(s.ph===6&&u>2.2){mkPh(s,7);mkReset()}}
+// where a person stands to fill their bowl: behind the table for the sofa, in front of it for everybody else; two places either side of the pot
+const mkSpot=e=>({x:MKTABLE.x+(e.mk.slot?11:-11),y:mkFloor(e.mk.seat).y<175?160:191});
+function mkServe(s){for(const e of s.order){const m=e.mk;if(!m||e.out)continue;
+  if(!m.q&&T>=m.serveAt&&(m.sat||!m.seat)){const sp=mkSpot(e);Object.assign(m,{q:'go',sat:false,tx:sp.x,ty:sp.y,sp:60,goT:T,face:null})}
+  else if(m.q==='go'&&(m.arr||T-m.goT>6)){if(!m.arr){const sp=mkSpot(e);e.x=sp.x;e.y=sp.y}m.q='ladle';m.lt=T;m.bowl=T;m.fill=false;m.face=MKTABLE.x>e.x?1:-1;mksnd.pop()}
+  else if(m.q==='ladle'){const v=T-m.lt;if(!m.fill&&v>.55){m.fill=true;mksnd.plop()}if(v>1.05){const f=mkFloor(m.seat);Object.assign(m,{q:'back',tx:f.x,ty:f.y,goT:T,face:null,arr:false})}}
+  else if(m.q==='back'&&!m.sat&&T-m.goT>7){const f=mkFloor(m.seat);e.x=f.x;e.y=f.y;m.sat=true;m.q='eat'}}}
 const mkHead=e=>{const q=e.mk&&e.mk.sat&&e.mk.seat;return q?(q.kind==='sofa'?q.sy-30:q.kind==='side'?q.fy-36:q.fy-34):e.y-34};
 
 /* ---------- drawing a taken-over person ---------- */
-function mkDraw(e,t){const m=e.mk;if(!m)return;const s=MK.sc,eat=s&&s.ph>=4&&m.bowl>0,q=m.sat?m.seat:null,x=Math.round(e.x);
-  const bk=eat?mkBack(cl((T-m.bowl)/.3,0,1)):0,spoon=eat&&s.ph===5?Math.max(0,Math.sin((t+m.ph*3)*5.2)):0;
+function mkDraw(e,t){const m=e.mk;if(!m)return;const s=MK.sc,eat=!!s&&m.bowl>0,q=m.sat?m.seat:null,x=Math.round(e.x),F=m.fill;
+  const bk=eat?mkBack(cl((T-m.bowl)/.3,0,1)):0,spoon=m.q==='eat'?Math.max(0,Math.sin((t+m.ph*3)*5.2)):0;
   if(q&&q.kind==='sofa'){e.box=[q.x-7,q.sy-30,q.x+7,q.sy+12];personFront(e.a,q.x,q.sy,t,null);
-    if(eat){const bx=q.x-4,by=q.sy-6;mkBowl(bx,by,bk);if(bk>.9){R(bx-1,by,1,2,e.a.skin);R(bx+8,by,1,2,e.a.skin);const sy=Math.round(lerp(by-1,q.sy-17,spoon));R(q.x+3,sy,1,4,'#d8dce4');R(q.x+3,sy,1,1,'#c0283a')}}
+    if(eat){const bx=q.x-4,by=q.sy-6;mkBowl(bx,by,bk,F);if(bk>.9){R(bx-1,by,1,2,e.a.skin);R(bx+8,by,1,2,e.a.skin);const sy=Math.round(lerp(by-1,q.sy-17,spoon));R(q.x+3,sy,1,4,'#d8dce4');R(q.x+3,sy,1,1,'#c0283a')}}
     return}
   if(q&&q.kind==='side'){const yb=q.fy-8,fl=q.face<0;e.box=[x-7,yb-28,x+7,q.fy];
     if(!q.pouf){R(x-6,yb+1,12,2,'#8a6446');R(x-6,yb+1,12,1,'#b48660');R(x-5,yb+3,1,q.fy-yb-3,'#5e3a20');R(x+4,yb+3,1,q.fy-yb-3,'#5e3a20')}   // a little stool
     person(e.a,x,yb,0,fl,2,'sit',t);R(x+(fl?-6:4),yb,2,6,'#2e2b45');R(x+(fl?-8:4),yb+6,4,2,'#141018');
-    if(eat){const bx=x+(fl?-12:5),by=yb-11;mkBowl(bx,by,bk);if(bk>.9){const sy=Math.round(lerp(by-1,yb-21,spoon)),sx=x+(fl?-5:3);R(sx,sy,1,4,'#d8dce4');R(sx,sy,1,1,'#c0283a')}}
+    if(eat){const bx=x+(fl?-12:5),by=yb-11;mkBowl(bx,by,bk,F);if(bk>.9){const sy=Math.round(lerp(by-1,yb-21,spoon)),sx=x+(fl?-5:3);R(sx,sy,1,4,'#d8dce4');R(sx,sy,1,1,'#c0283a')}}
     return}
   // standing / walking
   const walk=e.hmov,flip=walk?(e.dir||1)<0:(q?q.face<0:m.face!=null?m.face<0:(e.dir||1)<0),y=Math.round(e.y);e.box=[x-7,y-30,x+7,y];
-  const pose=walk?(m.pose==='carry'?'give':'walk'):(eat?'cup':m.pose==='carry'?'give':m.pose==='stir'?(Math.floor(t*5)%2?'give':'pat'):m.pose);
+  const pose=walk?(m.pose==='carry'?'give':'walk'):m.q==='ladle'?'give':(eat?'cup':m.pose==='carry'?'give':m.pose==='stir'?(Math.floor(t*5)%2?'give':'pat'):m.pose);
   person(e.a,x,y,walk?Math.floor(t*(m.sp>70?14:10)+e.a.ph)%2:0,flip,2,pose,t);
   if(m.pose==='carry'||(s&&s.ph===3&&e===s.an)){const hx=x+(flip?-15:7),hy=y-14;   // carrying the pot, then it flies onto the table with a little squash
     if(s.ph===3){const v=cl((T-s.pt)/.45,0,1),ax=lerp(hx+5,MKTABLE.x,ez(v)),ay=lerp(hy,MKTABLE.y,ez(v))-Math.sin(v*Math.PI)*10;mkPot(ax,ay,t,false,1,false)}
     else mkPot(hx+5,hy,t,false,1)}
-  if(eat&&!walk&&bk>.9){const bx=x+(flip?-12:5),by=y-18;mkBowl(bx,by,bk)}}
-function mkBowl(x,y,k){if(k<=0)return;const w=Math.max(2,Math.round(8*k)),l=Math.round(x+4-w/2);R(l,y,w,1,'#c0283a');R(l,y+1,w,2,'#f2efe8');R(l+1,y+3,Math.max(1,w-2),1,'#c9c1b0');if(k>.9){R(l+2,y,2,1,'#ffffff');for(let i=0;i<2;i++){const ph=(T*.8+i/2+x*.1)%1;S.globalAlpha=.6*(1-ph);Rh(l+2+i*3+Math.sin(ph*6),y-1-ph*6,.5,1,'#ffffff')}S.globalAlpha=1}}
+  if(eat){const bx=x+(flip?-13:5),by=y-(m.q==='ladle'?15:17);mkBowl(bx,by,bk,F);if(m.q==='eat'&&bk>.9){const sy=Math.round(lerp(by-1,y-26,spoon)),sx=x+(flip?-4:3);R(sx,sy,1,4,'#d8dce4');R(sx,sy,1,1,'#c0283a')}}
+  if(m.q==='ladle'){const v=cl((T-m.lt)/.55,0,1),w=v<1?v:cl(1-(T-m.lt-.55)/.4,0,1),px=MKTABLE.x,py=MKTABLE.y-8,hx=x+(flip?-9:9),hy=y-17;   // the ladle: dips into the pot, pours into the bowl, goes back
+    const lx=Math.round(lerp(px,hx,ez(w))),ly=Math.round(lerp(py,hy-3,ez(w))-Math.sin(w*Math.PI)*6);R(lx-1,ly,3,2,'#b8bcc6');R(lx,ly,1,1,v>.1?'#c0283a':'#8a8e96');R(lx+(hx>px?-1:1)*2,ly-3,1,3,'#8a8e96');R(lx+(hx>px?-1:1)*2,ly-4,1,1,'#5a5e66');
+    if(v>.85&&v<1){S.globalAlpha=.8;R(Math.round(hx)-1,Math.round(hy)-1,1,2,'#c0283a');S.globalAlpha=1}}}
+function mkBowl(x,y,k,full=true){if(k<=0)return;const w=Math.max(2,Math.round(8*k)),l=Math.round(x+4-w/2);R(l,y,w,1,full?'#c0283a':'#d8d2c4');R(l,y+1,w,2,'#f2efe8');R(l+1,y+3,Math.max(1,w-2),1,'#c9c1b0');if(k>.9&&full){R(l+2,y,2,1,'#ffffff');for(let i=0;i<2;i++){const ph=(T*.8+i/2+x*.1)%1;S.globalAlpha=.6*(1-ph);Rh(l+2+i*3+Math.sin(ph*6),y-1-ph*6,.5,1,'#ffffff')}S.globalAlpha=1}}
 // the pot and the bread on the meeting table while everyone eats
 function mkTableFood(t){const s=MK.sc;if(!s||s.ph<4||s.ph>=7)return;const v=cl((T-(s.ph===4?s.pt:s.t0))/.3,0,1),sq=s.ph===4?lerp(.7,1,mkBack(v)):1;
   mkPot(MKTABLE.x,MKTABLE.y+2,t,false,sq);
