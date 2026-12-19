@@ -105,8 +105,9 @@ const MGRFURN=[...stdSofa('#6a5a8a','#4a3a6a','#8a7aaa'),stdTree(),stdPoufs('#b3
   {y:146,draw:t=>plant(76,146,true)},
   // meeting table with laptops and coffee
   {y:178,draw:t=>{R(150,166,92,5,'#8a6446');R(150,166,92,1,'#b48660');R(154,171,3,12,'#5e3a20');R(235,171,3,12,'#5e3a20');
-    for(const lx of [160,190,220]){R(lx,160,12,6,'#c9ccd2');R(lx+1,161,10,4,(Math.floor(t*2+lx)%3)?'#1d2b4a':'#2a4a7a');R(lx-1,166,14,1,'#8a8e96')}
-    for(const cx of [178,208]){R(cx,162,4,4,'#f2efe8');for(let k=0;k<3;k++){const ph=(t*.6+k/3)%1;S.globalAlpha=.5*(1-ph);Rh(cx+2+Math.sin(ph*6),160-ph*8,.5,1,'#fff');S.globalAlpha=1}}}}];
+    const away=typeof mkLaptopsAway==='function'&&mkLaptopsAway();   // while everyone eats (mgr-kitchen.js) the laptops are shut and the middle one is put away
+    for(const lx of [160,190,220]){if(away){if(lx!==190){R(lx,164,12,2,'#c9ccd2');R(lx,164,12,1,'#e2e4e8')}continue}R(lx,160,12,6,'#c9ccd2');R(lx+1,161,10,4,(Math.floor(t*2+lx)%3)?'#1d2b4a':'#2a4a7a');R(lx-1,166,14,1,'#8a8e96')}
+    if(!away)for(const cx of [178,208]){R(cx,162,4,4,'#f2efe8');for(let k=0;k<3;k++){const ph=(t*.6+k/3)%1;S.globalAlpha=.5*(1-ph);Rh(cx+2+Math.sin(ph*6),160-ph*8,.5,1,'#fff');S.globalAlpha=1}}}}];
 
 /* ======================= Head of Support: the library office ======================= */
 function headBG(h,t){shell(PAL.oak,t);
