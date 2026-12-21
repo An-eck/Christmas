@@ -30,8 +30,8 @@ const BLK=.44;                                    // the core around the trunk &
 const BEDS=[{x:318,y:184},{x:334,y:200},{x:262,y:209}];
 const pzEl=document.getElementById('pz'),pzTitle=document.getElementById('pzTitle');
 // depth: things further back (smaller y) are drawn smaller - 1x at the far edge, 2x at the front
-// depth scale: smooth (1/16 steps) instead of jumping 1 → 1.5 → 2 as people walk into the distance
-const dsc=y=>Math.round(cl(lerp(1,2,(y-146)/(212-146)),1,2)*16)/16;
+// depth scale: smooth and gentle instead of jumping 1 → 1.5 → 2 as people walk into the distance
+const dsc=y=>Math.round(cl(lerp(1.35,2,(y-140)/(212-140)),1.35,2)*32)/32;   // gentle: far people are ~2/3 of the near ones, not half
 // a person is always drawn at full size (s=2) on a small canvas and then scaled down with nearest-neighbour,
 // so the size changes smoothly and the pixel art stays crisp
 const PZP=document.createElement('canvas');PZP.width=112;PZP.height=112;const PZPX=28,PZPY=48;
@@ -135,12 +135,15 @@ function startGifts(){if(PZ.round)stopRound();const P=PZ.people;for(const d of P
     p.act={k:'gift',ph:'pile',list,i:0,t:0};p.held=null;p.poseT=0;const g=giftSpot();pzRoute(p,g.x,g.y);p.idle=0}}
 function startRound(){PZ.round=true;PZ.roundA=0;PZ.roundGo=false;for(const p of PZ.people){if(p.bsOn||p.dpOn||(p.act&&p.act.k==='feed'))continue;p.act={k:'ring'};p.held=null;p.path=null;p.poseT=0}for(const d of PZ.dogs)d.petBy=null;pzTitle.classList.remove('hide');PZ.lastFw=-9}
 function stopRound(){PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide');for(const p of PZ.people){if(p.bsOn||p.dpOn||(p.act&&p.act.k==='feed'))continue;p.act=null;p.idle=rnd()*.4}}
-function ringPos(i,n){const a=PZ.roundA+i/n*Math.PI*2;return bsAvoidPt({x:PC.x+Math.cos(a)*PC.rx*.68,y:PC.y-2+Math.sin(a)*PC.ry*.92,a})}
+// round dance: where the big snowman stands, the ring bends in towards the tree (passes between the snowman and the tree, not behind it)
+function ringPos(i,n){const a=PZ.roundA+i/n*Math.PI*2,r={x:PC.x+Math.cos(a)*PC.rx*.68,y:PC.y-2+Math.sin(a)*PC.ry*.92,a},F=BS.foot;
+  if(F){const minX=F.x+F.rx+7;if(r.x<minX+8)r.x=minX+8*Math.exp((r.x-minX-8)/8)}   // soft wall: smooth, no jumps
+  return r}
 function stepPeople(dt){const P=PZ.round?PZ.people.filter(p=>!pzRingOut(p)):PZ.people,n=P.length;
   if(PZ.round){pzBallsStep();for(const p of PZ.people)if(!p.bsOn&&pzRingOut(p)){const ox=p.x,oy=p.y;stepPerson(p,dt);trackSteps(p,ox,oy)}if(!PZ.roundGo&&P.every((p,i)=>{if(p.dpOn)return true;const r=ringPos(i,n);return Math.hypot(p.x-r.x,p.y-r.y)<4}))PZ.roundGo=true;
     if(PZ.roundGo)PZ.roundA+=dt*.32;
-    P.forEach((p,i)=>{if(p.dpOn)return;const r=ringPos(i,n);if(PZ.roundGo){const ox=p.x,oy=p.y;p.x=lerp(p.x,r.x,.3);p.y=lerp(p.y,r.y,.3);trackSteps(p,ox,oy);p.dir=Math.sin(r.a)>0?-1:1;p.moving=true;p.pose='walk'}
-      else{const dx=r.x-p.x,dy=r.y-p.y,d=Math.hypot(dx,dy),sp=p.spd*1.3*dt;if(d>sp){const ox=p.x,oy=p.y;p.x+=dx/d*sp;p.y+=dy/d*sp;trackSteps(p,ox,oy);p.dir=dx>0?1:-1;p.moving=true;p.pose='walk'}else{p.x=r.x;p.y=r.y;p.moving=false;p.pose='idle'}}});return}
+    P.forEach((p,i)=>{if(p.dpOn)return;let r=ringPos(i,n);if(PZ.roundGo){const ox=p.x,oy=p.y;p.x=lerp(p.x,r.x,.3);p.y=lerp(p.y,r.y,.3);trackSteps(p,ox,oy);p.dir=Math.sin(r.a)>0?-1:1;p.moving=true;p.pose='walk'}
+      else{const F=BS.foot,wx=F?F.x+F.rx+15:0;if(F&&p.x<wx&&r.x>=wx-1&&bsCross(p.x,p.y,r.x,r.y,F))r={x:wx,y:cl(p.y,F.y+F.ry+4,212),a:r.a};const dx=r.x-p.x,dy=r.y-p.y,d=Math.hypot(dx,dy),sp=p.spd*1.3*dt;if(d>sp){const ox=p.x,oy=p.y;p.x+=dx/d*sp;p.y+=dy/d*sp;trackSteps(p,ox,oy);p.dir=dx>0?1:-1;p.moving=true;p.pose='walk'}else{p.x=r.x;p.y=r.y;p.moving=false;p.pose='idle'}}});return}
   for(const p of P){const ox=p.x,oy=p.y;stepPerson(p,dt);trackSteps(p,ox,oy)}
   pzBallsStep()}
 function pzBallsStep(){PZ.balls=PZ.balls.filter(b=>{if(T-b.t0>=b.d){PZ.fx.push({x:b.x1,y:b.y1,vx:0,vy:0,t0:T,c:'#ffffff'});for(let i=0;i<6;i++)PZ.fx.push({x:b.x1,y:b.y1,vx:(rnd()-.5)*40,vy:-rnd()*30,t0:T,c:'#ffffff'});pzSay(b.to,'ex',.6);return false}return true})}
