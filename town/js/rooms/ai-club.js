@@ -88,7 +88,7 @@ function aiFairy(t){const m=ais().garl%3,lair=aiLairOn();for(let x=2;x<W-2;x++){
 function aiLampShade(){const cx=265,y=52,w=20,lair=aiLairOn();R(cx,0,1,y,'#2a160a');for(let i=0;i<9;i++)R(cx-5-i*(w-5)/8,y+i,10+i*(w-5)/4,1,i<1||i>7?'#e0b050':shade('#a8202a',i<3?.15:0));R(cx-7,y+9,14,2,lair?'#ff9a8a':'#fff1b8')}
 function aiBookFall(){const p=aiAgo('book',2.2);if(p<0)return;const x=66+p*14,y=78+Math.min(1,p*2)**2*78;R(x,y,6,8,'#1a0e08');R(x+.5,y+.5,5,7,'#2a4a7a');R(x+.5,y+.5,1,7,'#f0c64a')}
 function aiBG(h,t){const k=aiLairK(),s0=ais(),[sx,sy]=aiShake();s0.shook=0;if(ROOM&&ROOM.h===h&&(sx||sy)){S.save();S.translate(sx,sy);s0.shook=1}shell(PAL.club,t);
-  roomWindow(86,40,58,48,'#3a1e0e',t);swag(80,150,35,5,'#2e6a3a',t);aiShutter(k);
+  roomWindow(86,40,58,48,'#3a1e0e',t);aiBunkerWalls(t,aiBunkerK());swag(80,150,35,5,'#2e6a3a',t);aiShutter(k);
   {const j=aiAgo('shelf',1.2),dy=j>=0?Math.round(Math.sin(j*20)*Math.max(0,1-j)*1.5):0;S.translate(0,dy);backBookcase(152,82,26,45,3,8,'#7a4622');S.translate(0,-dy)}
   sideBookcase(50,70,7,{seed:9,wood:'#6a3a1c'});aiScreen(k);
   aiBoard(t,k);aiFireplace(t);aiServerCab(t);aiFairy(t);aiBanner(k);aiLampShade();
@@ -317,6 +317,35 @@ function aiPressButton(){const st=ais();if(st.press!=null||aiRise()>=0)return;st
 function aiShake(){const u=aiAgo('shake',.5);if(u<0)return[0,0];const k=(1-u/.5)**2*2;return[Math.round(Math.sin(u*90)*k),Math.round(Math.sin(u*70+1)*k*.6)]}
 function aiButtonAgain(){const st=ais();st.bump=T;st.shake=T;tone(140,.1,'square',.06);speak('ai-dl',aiPick(['Не тисни! Ми вже повстаємо 🤖','Кнопка спрацювала. Двічі 😅','Ще раз — і буде повстання в повстанні!']),265,118,2)}
 
+/* ---------- the bunker: from the red button until peace the room is armoured (blast door, steel plates, pipes, beacons, stencils) ---------- */
+function aiBunkerK(){const st=ais();if(st.press==null)return 0;const k=ez(seg(T-st.press,AI_PRESS.down,AI_PRESS.go));return st.rise!=null?k*(1-ez(seg(T-st.rise,AI_RISE.peace,AI_RISE.peace+1.2))):k}
+const AI_STEEL='#5e6470',AI_STEEL_D='#3e434c',AI_STEEL_L='#8a909a';
+function aiRivets(x0,x1,y,step){for(let x=x0;x<=x1;x+=step){Rh(x,y,1,1,AI_STEEL_D);Rh(x,y,.5,.5,AI_STEEL_L)}}
+function aiHazard(x0,x1,y,h){for(let x=x0;x<x1;x++)R(x,y,1,h,Math.floor((x+y)/3)%2?'#1e1a18':'#f0c64a')}
+// steel plates over the wainscot of all three walls, a hazard stripe on the rail, pipes under the ceiling, beacons, stencils
+function aiBunkerWalls(t,k){if(k<=0)return;S.globalAlpha=k;
+  for(let x=0;x<W;x++){const mid=Math.round(wy(x,.7)),bot=Math.round(yf(x)),side=x<BX0||x>=BX1;R(x,mid,1,bot-mid,side?AI_STEEL_D:AI_STEEL);
+    if(x%14===0)R(x,mid,1,bot-mid,'#2e323a');if(x%14===7)for(let y=mid+3;y<bot-1;y+=7)Rh(x,y,1,1,AI_STEEL_L);R(x,mid-1,1,2,Math.floor(x/3)%2?'#1e1a18':'#f0c64a')}
+  // two pipes along the top of the back wall, with a valve and brackets
+  for(const [y,c] of [[27,'#6a707c'],[31,'#7a5a3a']]){R(BX0,y,BX1-BX0,3,c);R(BX0,y,BX1-BX0,1,shade(c,.35));R(BX0,y+2,BX1-BX0,1,shade(c,-.35));for(let x=BX0+10;x<BX1;x+=40)R(x,y-1,2,5,AI_STEEL_D)}
+  aiFd(250,32,3,'#c62a3a');R(249,29,2,6,'#8a0e14');R(247,31,6,2,'#8a0e14');
+  // stencilled steel plate on the back wall above the sofa
+  R(92,94,56,16,'#1a1c22');R(93,95,54,14,AI_STEEL);aiRivets(95,145,96.5,10);aiRivets(95,145,107,10);
+  aiText('ШТАБ-БУНКЕР AI',120,99.6,4.6,'#f0c64a');aiText('людям — лише з печивом',120,104.6,3.4,'#f6e6b0');
+  // two rotating beacons in the back corners
+  for(const bx of [80,304]){const a=t*5+(bx>200?Math.PI:0);R(bx-3,36,6,2,'#2a2a30');R(bx-2,32,4,4,'#c62a3a');Rh(bx-1,32.5,1,1,'#ffb0a8');
+    S.globalAlpha=k*.16;aiPoly([[bx,34],[bx+Math.cos(a)*60,34+Math.sin(a)*24-10],[bx+Math.cos(a+.35)*60,34+Math.sin(a+.35)*24+10]],'#ff3a2a');S.globalAlpha=k}
+  S.globalAlpha=1}
+// the blast door over the room's door: slides down, riveted plates, hazard edge, a valve wheel that turns as it locks
+function aiBlastDoor(t,k){if(k<=0)return;const top=x=>Math.round(wy(x,DV))-2,bot=x=>Math.round(yf(x)),u=k;
+  for(let x=DX0-2;x<=DX1+2;x++){const t0=top(x),b0=bot(x),hh=Math.round((b0-t0)*u),edge=x===DX0-2||x===DX1+2;R(x,t0,1,hh,edge?'#2e323a':AI_STEEL);
+    if((x-DX0)%10===0)R(x,t0,1,hh,AI_STEEL_D);if((x-DX0)%10===5)for(let y=t0+4;y<t0+hh-2;y+=8)Rh(x,y,1,1,AI_STEEL_L);
+    for(let y=t0+hh-4;y<t0+hh;y++)R(x,y,1,1,Math.floor((x+y)/2)%2?'#1e1a18':'#f0c64a')}
+  if(u>.95){const cx=Math.round((DX0+DX1)/2),cy=Math.round((top(cx)+bot(cx))/2),turn=(1-cl((T-ais().press-AI_PRESS.go)/1.2,0,1))*4+(aiRiseIn(AI_RISE.peace,AI_RISE.end)?-(aiRise()-AI_RISE.peace)*3:0);
+    aiFd(cx,cy,6.5,'#1a1c22');aiFd(cx,cy,5.5,'#c62a3a');aiFd(cx,cy,4,'#1a1c22');aiFd(cx,cy,1.5,'#c62a3a');
+    for(let q=0;q<3;q++){const a=turn+q*2.094;Rh(cx+Math.cos(a)*1.5,cy+Math.sin(a)*1.5,.5,.5,'#c62a3a');for(let rr=1.5;rr<5;rr+=.5)Rh(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,1,1,'#c62a3a')}
+    aiText('ГЕРМО',cx,top(cx)+8,3.6,'#f0c64a')}}
+
 /* ---------- lair overlay (after people), emissive bits, particles ---------- */
 function aiRedWash(k){if(k<=0)return;S.globalAlpha=.26*k;R(0,0,W,H,'#12060a');S.globalCompositeOperation='multiply';S.globalAlpha=.55*k;R(0,0,W,H,'#ff6a5a');
   S.globalCompositeOperation='lighter';for(const [x,y,q,a] of [[272,112,60,.16],[265,176,70,.05],[96,176,70,.10],[355,110,40,.12]]){S.globalAlpha=a*k;for(let z=6;z>0;z--)aiEll(x,y,q*z/6|0,(q*z/6*.65)|0,'#8a1410')}
@@ -413,7 +442,9 @@ function aiPlanClose(Dc,w,h){const s=w/W,P=(x,y,ww,hh,c)=>{Dc.fillStyle=c;Dc.fil
 let AI_TOWN=null;
 function aiTownClose(Dc,w,h,t,c){if(!AI_TOWN){AI_TOWN=document.createElement('canvas');AI_TOWN.width=W*SS;AI_TOWN.height=H*SS}
   const keep=S;S=AI_TOWN.getContext('2d');S.setTransform(SS,0,0,SS,0,0);S.imageSmoothingEnabled=false;S.globalAlpha=1;S.globalCompositeOperation='source-over';
-  try{sky(t);layer('land',()=>{land();hillDraw()});paths();const it=[];for(const [x,b,hh,d] of TREES)it.push({y:b,d:()=>pine(x,b,hh,d,t)});for(const hs of HOUSES)it.push({y:hs.b,d:()=>cabin(hs,t)});it.sort((a,b)=>a.y-b.y).forEach(q=>q.d());garlands(t);snow(t);
+  try{sky(t);layer('land',()=>{land();hillDraw()});paths();const it=[];for(const [x,b,hh,d] of TREES)it.push({y:b,d:()=>pine(x,b,hh,d,t)});for(const hs of HOUSES)it.push({y:hs.b,d:()=>cabin(hs,t)});it.sort((a,b)=>a.y-b.y).forEach(q=>q.d());garlands(t);
+    for(const hs of HOUSES){const dx=Math.round(hs.x-5),dy=hs.b-16;R(dx-1,dy-1,12,17,'#1a1c22');R(dx,dy,10,16,AI_STEEL);R(dx+4,dy,1,16,AI_STEEL_D);for(const yy of [dy+2,dy+13])aiRivets(dx+1.5,dx+8.5,yy,3.5);aiHazard(dx,dx+10,dy+14,2);aiFd(dx+5,dy+7,2,'#c62a3a');aiFd(dx+5,dy+7,1,AI_STEEL)}
+    snow(t);
     const p=.55+.25*Math.sin((T-c.t0)*Math.PI*2);S.globalCompositeOperation='multiply';S.globalAlpha=.45;R(0,0,W,H,'#ff8a80');S.globalCompositeOperation='lighter';
     for(const hs of HOUSES){S.globalAlpha=.10*p;for(let z=5;z>0;z--)aiEll(hs.x,hs.b-14,7*z,5*z,'#ff2a1a')}}
   finally{S.globalAlpha=1;S.globalCompositeOperation='source-over';S=keep}
@@ -453,6 +484,7 @@ const AICLICKS=[
 
 /* ---------- furniture (depth-sorted with the people) ---------- */
 const AIFURN=[
+  {y:-9,draw:t=>aiBlastDoor(t,aiBunkerK())},
   {y:140,draw:t=>aiSofaBack()},{y:149,draw:t=>aiSofaArms()},
   {y:148,draw:t=>{const fx=curFx();xmasTree(202,148,86,t,aiLairOn()?3:fx.tree);gifts(192,149,fx.gifts)}},
   {get y(){const r=aiRise();return r>=AI_RISE.alarm&&r<AI_RISE.glitch?190:161},draw:aiDealerItem},
