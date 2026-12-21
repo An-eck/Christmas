@@ -443,7 +443,7 @@ const gsCurtClick=()=>{const f=gsf(),p=cl((T-(f.curtT==null?-9:f.curtT))/.7,0,1)
   gnz('swoosh',.45,.05,'bandpass',1100,1.5);
   if(f.curt)fredSay(gsPick(['О, екран не відсвічує 😎','Так краще видно 🖥️']),1.8);else speak('gs-curt','О, сніг! ❄️',115,30,1.4)};
 // closed curtains: the room goes dark and only things that give light glow (garlands, monitor, boards, neon, tree, slot machine…)
-function gsFG(h,t){const k=gsCurtK();if(!curFx().dark)gsWarm(t);gxDiscoFX(t);if(k<.03||curFx().dark)return;
+function gsFG(h,t){const k=gsCurtK(),hand=curFx().dark&&!curFx().curtDark;if(!hand)gsWarm(t);gxDiscoFX(t);if(k<.03||hand)return;   // curtDark: the curtains switched the light off — keep their own dimming
   const L=GSLIGHTS(t).filter(l=>l[4]>0).map(l=>[l[0],l[1],l[2],l[3],l[4]+.12]);
   for(let x=8;x<W-4;x+=8)L.push([x,Math.round(yc(x))+5,4,BUL[(x/8|0)%5],.5]);                                  // fairy lights under the ceiling
   for(let x=84;x<150;x+=8)L.push([x,38,3,'#ffd98a',.45]);                                                       // the garland over the window

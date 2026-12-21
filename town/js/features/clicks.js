@@ -25,7 +25,7 @@ const CLICKABLES={
 const clickablesHere=()=>{const D=cur&&ROOMDEF[cur.id];return(D&&D.clicks)||CLICKABLES[D?cur.id:'def']};
 function cycleWeather(){const fx=curFx();fx.weather=(fx.weather+1)%3;fx.weather===1?sfx.whoosh():fx.weather===2?sfx.chime():sfx.click()}
 function cycleTree(){const fx=curFx();fx.tree=(fx.tree+1)%4;sfx.chime()}
-function toggleLights(){const fx=curFx();fx.dark=!fx.dark;sfx.click()}
+function toggleLights(){const fx=curFx();fx.dark=!fx.dark;fx.curtDark=false;sfx.click()}   // a hand switch takes over from the curtains
 function toggleMusic(){const fx=curFx();fx.music=!fx.music;if(fx.music&&!SND.on)setSound(true);sfx.click()}
 function openGift(gx,gb,i){const fx=curFx();if(fx.gifts[i])return;fx.gifts[i]=1;const b=giftBox(gx,gb,i);burst((b[0]+b[2])/2,b[1]);sfx.pop();
   const team=AGENTS.filter(a=>a.team===cur.id),from=team.length?pickOne(team).name:'Санта';say('🎁 Від '+from+': '+pickOne(WISHES),(b[0]+b[2])/2,b[1]-4)}

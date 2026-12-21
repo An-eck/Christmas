@@ -121,7 +121,7 @@ function dxCurtains(t){const k=curtK(),base=lerp(8,41,k);
     if(hdOn()&&k<.3){S.globalAlpha=1-k/.3;const tx=dir>0?c0:c0-8;Rh(tx,70,8,1.5,'#e9b949');Rh(tx,71.5,8,.5,'#b8862a');S.globalAlpha=1}}
   R(74,32,84,2,'#3a2433')}
 // garlands, the tree and the neon stay lit when the curtains are closed
-function curtainDim(t){const k=curtK();if(k<.05||fxOf('dog').dark)return;
+function curtainDim(t){const k=curtK();if(k<.05||(fxOf('dog').dark&&!fxOf('dog').curtDark))return;   // curtDark: the curtains switched the light off — keep their own dimming
   const L=[];for(let x=8;x<W;x+=24)L.push([x,fairyY(x)+2,8,'#ffe2a8',.55]);for(let x=78;x<158;x+=16)L.push([x,GARY(x)+3,5,'#ffd98a',.5]);
   L.push([244,112,26,'#fff1b0',.45],[288,54,14,pawGlow(),.45],[56,42,5,'#ffd98a',.4]);
   S.globalAlpha=.42*k;R(0,0,W,H,'#070616');S.globalAlpha=1;S.globalCompositeOperation='lighter';
