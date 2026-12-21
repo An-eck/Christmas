@@ -31,7 +31,7 @@ const BEDS=[{x:318,y:184},{x:334,y:200},{x:262,y:209}];
 const pzEl=document.getElementById('pz'),pzTitle=document.getElementById('pzTitle');
 // depth: things further back (smaller y) are drawn smaller - 1x at the far edge, 2x at the front
 // depth scale: smooth and gentle instead of jumping 1 → 1.5 → 2 as people walk into the distance
-const dsc=y=>Math.round(cl(lerp(1.35,2,(y-140)/(212-140)),1.35,2)*32)/32;   // gentle: far people are ~2/3 of the near ones, not half
+const dsc=y=>Math.round(cl(lerp(1.6,2,(y-140)/(212-140)),1.6,2)*32)/32;   // gentle: far people are 4/5 of the near ones, not half
 // a person is always drawn at full size (s=2) on a small canvas and then scaled down with nearest-neighbour,
 // so the size changes smoothly and the pixel art stays crisp
 const PZP=document.createElement('canvas');PZP.width=112;PZP.height=112;const PZPX=28,PZPY=48;
