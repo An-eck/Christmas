@@ -142,7 +142,7 @@ function mkDraw(e,t){const m=e.mk;if(!m)return;const s=MK.sc,eat=!!s&&m.bowl>0,q
     return}
   if(q&&q.kind==='side'){const yb=q.fy-8,fl=q.face<0;e.box=[x-7,yb-28,x+7,q.fy];
     if(!q.pouf){R(x-6,yb+1,12,2,'#8a6446');R(x-6,yb+1,12,1,'#b48660');R(x-5,yb+3,1,q.fy-yb-3,'#5e3a20');R(x+4,yb+3,1,q.fy-yb-3,'#5e3a20')}   // a little stool
-    person(e.a,x,yb,0,fl,2,'sit',t);R(x+(fl?-6:4),yb,2,6,'#2e2b45');R(x+(fl?-8:4),yb+6,4,2,'#141018');
+    person(e.a,x,yb,0,fl,2,'sit',t);R(x+(fl?-6:4),yb,2,6,PANTS2(e.a));R(x+(fl?-8:4),yb+6,4,2,SHOE(e.a));
     if(eat){const bx=x+(fl?-12:5),by=yb-11;mkBowl(bx,by,bk,F);if(bk>.9){const sy=Math.round(lerp(by-1,yb-21,spoon)),sx=x+(fl?-5:3);R(sx,sy,1,4,'#d8dce4');R(sx,sy,1,1,'#c0283a')}}
     return}
   // standing / walking

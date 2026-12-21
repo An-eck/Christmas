@@ -329,7 +329,7 @@ function lisaCase(e,t,u){const a=e.a,x0=146,y0=205;
   else if(u<1.4){person(a,x0,y0,0,true,2,'pet',t);sweater(136,202)}
   else if(u<1.9){person(a,x0,y0,0,false,2,'give',t);const v=(u-1.4)/.5;sweater(lerp(140,170,v),lerp(196,198,v)-Math.sin(v*Math.PI)*14)}
   else if(u<2.4){const v=(u-1.9)/.5;person(a,Math.round(lerp(x0,170,v)),Math.round(lerp(y0,199,v)-Math.sin(v*Math.PI)*8),Math.floor(t*10)%2,false,2,'walk',t)}
-  else if(u<4.4){const yb=199+(Math.floor(t*4)%2);person(a,170,yb,0,false,2,'sit',t);R(174,yb,2,6,'#2e2b45');R(174,yb+6,4,2,'#141018');
+  else if(u<4.4){const yb=199+(Math.floor(t*4)%2);person(a,170,yb,0,false,2,'sit',t);R(174,yb,2,6,PANTS2(a));R(174,yb+6,4,2,SHOE(a));
     if(u>=4.2&&!dxs().case.said){dxs().case.said=1;sfx.click();sp('lisa','Закрилась! 💪',170,160,2)}}
   else if(u<4.9){const v=(u-4.4)/.5;person(a,Math.round(lerp(170,x0,v)),Math.round(lerp(199,y0,v)-Math.sin(v*Math.PI)*8),Math.floor(t*10)%2,true,2,'walk',t)}
   else person(a,x0,y0,0,false,2,'idle',t)}
@@ -535,7 +535,7 @@ const DOGPRE=[
 {const st=STATIONS.Ave,d0=st.draw;st.draw=(e,t)=>{if(!e.hph){const w=ago('wrap',6.5);if(w>=0){aveWrap(e,t,w);return}}d0(e,t);
   if(!e.hph&&ago('mark',3.6)>=0){R(100,173,1,8,'#c62a3a');R(99,181,1,1,'#c62a3a');R(101,181,1,1,'#c62a3a')}}}
 {const st=STATIONS.Ashlyn,d0=st.draw;st.draw=(e,t)=>{if(e.hph){d0(e,t);return}const ph=spinPh();
-  if(ph>=0){const f=ph===2||ph===1;person(e.a,318,178,0,f,2,'sit',t);R(318+(f?-6:4),178,2,6,'#2e2b45');R(318+(f?-8:4),184,4,2,'#141018');return}
+  if(ph>=0){const f=ph===2||ph===1;person(e.a,318,178,0,f,2,'sit',t);R(318+(f?-6:4),178,2,6,PANTS2(e.a));R(318+(f?-8:4),184,4,2,SHOE(e.a));return}
   d0(e,t);const dr=ago('drink',2.4);
   if(dr>=0&&dr<2.1){R(323,158,4,4,'#e9dcc3');R(327,159,1,2,'#e9dcc3');R(323,158,4,1,'#7a4a2a');const dk=dxs().drink;if(dr>.9&&!dk.said){dk.said=1;sp('ash','Какао охололо 😤',318,140,2)}}}}
 {const st=STATIONS.Lisa,d0=st.draw;st.draw=(e,t)=>{const c=ago('case',5.2);if(!e.hph&&c>=0){lisaCase(e,t,c);return}d0(e,t)}}

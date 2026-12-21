@@ -138,7 +138,7 @@ function cxPlankDraw(e,t){if(e.pl!=='hold'){person(e.a,Math.round(e.x),Math.roun
   const keep=OVR;OVR='#1b1424';FINE=true;for(const [ox,oy] of [[-.5,0],[.5,0],[0,-.5],[0,.5]])plankFig(e.a,t,ox,oy);FINE=false;OVR=keep;plankFig(e.a,t,0,0)}
 // a plank on the mat, head to the left, on the forearms; the body trembles a little
 function plankFig(a,t,ox,oy){const G=138,sh=Math.sin(t*9)*.3,L=(x0,y0,x1,y1,c,w)=>cxLine(x0+ox,y0+oy,x1+ox,y1+oy,c,w);
-  L(110,G-7+sh,124,G-5,a.coat,4);L(125,G-4,136,G-1,'#2e2b45',3);R(136+ox,G-1+oy,3,2,'#141018');
+  L(110,G-7+sh,124,G-5,a.coat,4);L(125,G-4,136,G-1,PANTS2(a),3);R(136+ox,G-1+oy,3,2,SHOE(a));
   L(110,G-5,110,G+1,a.coat,2);L(110,G+1,116,G+1,a.coat,2);R(116+ox,G+1+oy,2,2,a.skin);
   R(103+ox,G-10+sh+oy,6,5,a.skin);R(102+ox,G-11+sh+oy,7,2,a.hair);R(102+ox,G-9+sh+oy,2,3,a.hair);R(105+ox,G-8+sh+oy,1,1,'#2a1d14')}
 
@@ -266,7 +266,7 @@ function cxLisaStep(e,dt){const g=cxs().lz,P=POUFS[LZPOUF];if(!e.lz)e.lz='go';
   if(e.lz==='walk'){if(hkWalk(e,g.spotL,dt,55)){e.lz='stand';e.dir=1}return}
   e.hmov=false}
 function cxLisaDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),g=cxs().lz,talk=g&&(g.ph==='tell1'||g.ph==='tell2'),k=Math.floor(t*3)%2;
-  if(e.lz==='sit'){const P=POUFS[LZPOUF],yb=P.y-8;person(e.a,P.x,yb,0,false,2,talk&&k?'pat':'sit',t);R(P.x+4,yb,2,6,'#2e2b45');R(P.x+4,yb+6,4,2,'#141018');return}
+  if(e.lz==='sit'){const P=POUFS[LZPOUF],yb=P.y-8;person(e.a,P.x,yb,0,false,2,talk&&k?'pat':'sit',t);R(P.x+4,yb,2,6,PANTS2(e.a));R(P.x+4,yb+6,4,2,SHOE(e.a));return}
   if(e.hmov){person(e.a,x,y,Math.floor(t*12+e.a.ph)%2,(e.dir||1)<0,2,'walk',t);return}
   person(e.a,x,y,0,(e.dir||1)<0,2,talk?(k?'give':'scold'):'idle',t)}
 // Misha follows Lisa to Taylor and comes back to his can afterwards
@@ -416,7 +416,7 @@ function cxMcStep(e,dt){const g=cxs().mc;if(!g){e.ovr=null;e.ovrDraw=null;e.pil=
   if(g.ph==='dash'||g.ph==='done'){if(e.mcSeat!=null){const P=POUFS[e.mcSeat];if(e.mc!=='sit'&&hkWalk(e,{x:P.x,y:P.y-1.4},dt,110))e.mc='sit'}
     else if(e.mc!=='lost'&&hkWalk(e,{x:166,y:190},dt,60))e.mc='lost';if(e.mc==='sit'||e.mc==='lost')e.hmov=false}}
 function cxMcDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),g=cxs().mc;
-  if(e.mc==='sit'){const P=POUFS[e.mcSeat],yb=P.y-8;person(e.a,P.x,yb,0,false,2,'sit',t);R(P.x+4,yb,2,6,'#2e2b45');R(P.x+4,yb+6,4,2,'#141018');if(g&&g.said&&Math.floor(t*2)%2)bubble(P.x-3,yb-40,'star');return}
+  if(e.mc==='sit'){const P=POUFS[e.mcSeat],yb=P.y-8;person(e.a,P.x,yb,0,false,2,'sit',t);R(P.x+4,yb,2,6,PANTS2(e.a));R(P.x+4,yb+6,4,2,SHOE(e.a));if(g&&g.said&&Math.floor(t*2)%2)bubble(P.x-3,yb-40,'star');return}
   if(e.mc==='lost'){person(e.a,x,y,0,false,2,'sad',t);return}
   person(e.a,x,y,e.hmov?Math.floor(t*10+e.a.ph)%2:0,(e.dir||1)<0,2,e.hmov?'walk':'idle',t)}
 function mcTick(){const d=cxs(),g=d.mc;if(!g)return;const L=g.L.filter(e=>!e.out&&e.ovr===cxMcStep);
@@ -631,7 +631,7 @@ function cxTayStep(e,dt){const g=e.tay;if(!g)return;const spot=g.want==='dance'?
   e.hmov=false}
 // standing, seen from behind (looking out of the window): personBack for the upper half + legs
 function tayBackStanding(a,x,y,t){const sy=y-10,tilt=Math.round(Math.sin(t*.7)*.6);
-  R(x-5,sy-2,10,13,'#1b1424');R(x-4,sy-2,3,10,'#26233a');R(x+1,sy-2,3,10,'#2e2b45');R(x-4,sy+8,3,2,'#141018');R(x+1,sy+8,3,2,'#141018');
+  R(x-5,sy-2,10,13,'#1b1424');R(x-4,sy-2,3,10,PANTS(a));R(x+1,sy-2,3,10,PANTS2(a));R(x-4,sy+8,3,2,SHOE(a));R(x+1,sy+8,3,2,SHOE(a));
   personBack(a,x,sy+tilt,t)}
 function cxTayDraw(e,t){const g=e.tay,x=Math.round(e.x),y=Math.round(e.y);
   if(!g||g.ph!=='act'){person(e.a,x,y,e.hmov?Math.floor(t*10+e.a.ph)%2:0,(e.dir||1)<0,2,e.hmov?'walk':'idle',t);return}

@@ -19,7 +19,7 @@ function rjMutter(n,lines,x,top,every=15){const j=rj()[n];if(T<j.say||rpActing()
 function rjTick(){const s=rs();for(const n of RJ_NAMES){const j=rj()[n],e=rpEnt(n);if(T-j.t0>j.len&&rpFree(e)&&!rpActing()&&(j.one==null||T-j.one>4))rjSwitch(n)}
   if(s.fort)rjFortStep();if(s.pup)rjPupStep()}
 // who is called what when somebody speaks to them
-const RJ_CALL={Matthew:'Метью',Sarah:'Саро',Lily:'Лілю',Julie:'Julie',Rose:'Rose'},rjCall=a=>RJ_CALL[a.name]||a.nick||a.name;
+const RJ_CALL={Matthew:'Метью',Sarah:'Саро',Lily:'Lily',Julie:'Julie',Rose:'Rose'},rjCall=a=>RJ_CALL[a.name]||a.nick||a.name;
 // where to stand next to somebody: [x, y, facing]
 function rjBeside(e){const n=e.a.name,at=e.st&&e.seated;if(at&&n==='Lily')return[256,175,1];if(at&&n==='Sarah')return[114,186,-1];if(at&&n==='Matthew')return[288,197,1];if(at&&n==='Julie')return[108,158,1];if(at&&n==='Rose')return rjK('Rose')?[254,190,1]:[204,158,-1];
   if(e.seat&&e.seat.side)return[190,196,e.seat.x<190?-1:1];if(e.seat)return[172,158,-1];const l=e.x>200;return[cl(e.x+(l?-20:20),50,330),cl(e.y,158,208),l?1:-1]}

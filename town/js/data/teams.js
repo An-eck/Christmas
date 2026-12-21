@@ -22,7 +22,7 @@ HOUSES.forEach(h=>{h.open=0;h.hot=0;h.doorT=0});
 const TEAMN={dog:'Dog Experts',gs:'General Support',qc:'CX',mgr:'Managers & TL',ai:'AI Automation',rep:'Reputation',head:'Head of Support'};
 const ROSTER=[['Ashlyn','dog','Dog Expert'],['Teresa','dog','Dog Expert'],['Ave','dog','Dog Expert'],['Lisa','dog','Dog Expert'],['Daimon','dog','Dog Expert',1],
  ['Dana','gs','General Support'],['Fred','gs','General Support',1],['Dean','gs','General Support',1],
- ['Bobert','qc','CX',1],['Taylor','qc','CX'],['Ashley','qc','CX Team Lead'],
+ ['Bobert','qc','CX',1],['Taylor','qc','CX',1],['Ashley','qc','CX Team Lead'],
  ['Sophia','mgr','Support Manager'],['Melissa','mgr','Support Manager'],['April','mgr','Support Manager'],['Anna','mgr','Team Lead'],['Anastasiia','mgr','Operations Manager'],
  ['Bohdan','ai','AI Operations Lead',1],['Borys','ai','AI & Automations Operations Manager',1],
  ['Julie','rep','Reputation'],['Matthew','rep','Reputation',1],['Sarah','rep','Reputation'],['Lily','rep','Reputation'],['Rose','rep','Reputation'],

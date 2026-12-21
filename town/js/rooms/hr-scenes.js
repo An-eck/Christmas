@@ -22,7 +22,7 @@ function hsTake(e){e.hs={tx:null,ty:null,pose:'idle',face:null,arr:true};e.hmov=
     else if(!walk&&h.pose==='chair')hsOnChair(e.a,Math.round(e.x),Math.round(e.y),h.face||1,t);
     else person(e.a,Math.round(e.x),Math.round(e.y),walk?Math.floor(t*10+e.a.ph)%2:0,flip,2,walk?'walk':h.pose,t);if(h.extra)h.extra(e,t)}}
 // sitting on a chair, drawn the way people sit on the poufs (rooms/gathering.js): hips on the seat, lower legs hanging down to the floor
-function hsOnChair(a,x,y,face,t){const yb=y-6;person(a,x,yb,0,face<0,2,'sit',t);R(x+(face<0?-6:4),yb,2,6,'#2e2b45');R(x+(face<0?-8:4),yb+6,4,2,'#141018')}
+function hsOnChair(a,x,y,face,t){const yb=y-6;person(a,x,yb,0,face<0,2,'sit',t);R(x+(face<0?-6:4),yb,2,6,PANTS2(a));R(x+(face<0?-8:4),yb+6,4,2,SHOE(a))}
 function hsFree(e){if(!e)return;e.ovr=null;e.ovrDraw=null;e.hs=null;e.hmov=false}
 function hsEnd(){const s=HS.sc;if(!s)return;for(const e of s.ents||[])hsFree(e);if(s.cleanup)s.cleanup();HS.sc=null}
 function hsStart(kind,ents,extra){HS.sc=Object.assign({kind,t0:T,ph:0,pt:T,ents},extra||{});ents.forEach(hsTake);return HS.sc}

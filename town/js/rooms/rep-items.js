@@ -227,7 +227,7 @@ function rpCeremony(){const m=rpMatIn(),r=rpEnt('Rose'),c=['Julie','Sarah','Lily
   [523,523,659,784].forEach((q,i)=>gsnd('fan'+i,q,.28,'triangle',.07,i*.18));
   const env=(e,x,y)=>rpEnv(x+((e.dir||1)<0?-14:7),y-18),paw=(e,x,y)=>{S.globalAlpha=.3;disc(x+8,y-33,6,'#ffd34a');S.globalAlpha=1;rpPaw(x+5,y-37,'#ffd34a')};
   rpAct(m,[{t:3.2,pose:'thumb',say:'Вітаю на «Золотій лапі»! 🐾',sd:2.8},{t:4.4,pose:'give',face:-1},{t:6,pose:'scold',hop:1}]);
-  rpAct(r,[{go:{x:252,y:180},sp:80,draw:env},{t:1.6,pose:'give',face:1,say:'І перемагає…',draw:env,fn:()=>{for(let i=0;i<14;i++)gnz('drum'+i,.04,.04,'lowpass',300,1,i*.1)}},{t:1.8,pose:'thumb',face:-1,say:({Julie:'Julie',Sarah:'Сара',Lily:'Ліля'})[w.a.name]+'!!! 🎉',fn:()=>{s.won=T}},{t:4,pose:'scold',hop:1,face:-1}]);
+  rpAct(r,[{go:{x:252,y:180},sp:80,draw:env},{t:1.6,pose:'give',face:1,say:'І перемагає…',draw:env,fn:()=>{for(let i=0;i<14;i++)gnz('drum'+i,.04,.04,'lowpass',300,1,i*.1)}},{t:1.8,pose:'thumb',face:-1,say:({Julie:'Julie',Sarah:'Сара',Lily:'Lily'})[w.a.name]+'!!! 🎉',fn:()=>{s.won=T}},{t:4,pose:'scold',hop:1,face:-1}]);
   rpAct(w,[{till:()=>s.won>s.cer,t:0},{t:.6,hop:1,pose:'scold',say:'Я?! 😳',sd:1.3},{go:{x:216,y:186},sp:95},{t:3.4,pose:'thumb',face:1,say:pickOne(['Дякую мамі й песикам! 🥹','Це за всі п\'ять зірок! ⭐','Я плачу! Я не плачу! 😭']),sd:3,draw:paw,fn:()=>{burst(216,150);burst(236,150);sfx.chime();rpClap(3.4)}}],rpCerEnd);
   return true}
 function rpCerLight(){const s=rs();if(s.cer==null)return;const e=s.won>s.cer?rpEnt(rpf().lastWin):rpEnt('Rose');if(!e)return;const b=e.box||[e.x-7,e.y-30,e.x+7,e.y];S.globalAlpha=.13;poly([[343,150],[345,154],[b[2]+9,b[3]+2],[b[0]-9,b[3]+2]],'#fff1b0');S.globalAlpha=1}

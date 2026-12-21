@@ -122,7 +122,7 @@ const ASH={x:60,y:194};
 function ashleyAt(e,t){const a=e.a,{x,y}=ASH;if(!ROOM.pbnT)ROOM.pbnT=T;
   if(typeof cxAshleyLift==='function'&&cxAshleyLift(e,t))return;   // turned to us, holding the finished canvas up (cx-interactive.js)
   R(x-6,y-4,14,3,'#6a5a8a');R(x-6,y-4,14,1,'#8a7aae');R(x,y-1,2,10,'#3a3050');R(x-4,y+9,10,1,'#3a3050');
-  person(a,x,y,0,false,2,'type',t);R(x+4,y,2,8,'#2e2b45');R(x+4,y+8,4,2,'#141018');
+  person(a,x,y,0,false,2,'type',t);R(x+4,y,2,8,PANTS2(a));R(x+4,y+8,4,2,SHOE(a));
   // brush from the hand to the region being painted
   const st=pbnState();if(!st.fin){let cx=0,cy=0,best=1e9;const seed=Math.floor(T*(st.fast?12:1.5));for(let k=0;k<40;k++){const qx=(seed*7+k*11)%28,qy=(seed*3+k*5)%18;if(pbnD().reg(qx,qy)===st.cur){cx=qx;cy=qy;break}}
     const tx=78+cx+cy*.4,ty=181.5+cy*.5,hx=x+12,hy=y-8;for(let i=0;i<=12;i++){const v=i/12;Rh(lerp(hx,tx,v),lerp(hy,ty-4,v)-Math.sin(v*Math.PI)*2,.5,.5,i>9?'#3a2a20':'#c9a26a')}Rh(tx-.5,ty-.5,1.5,1,pbnD().col[st.cur])}
@@ -210,7 +210,7 @@ function drawPilates(e,t){const x=Math.round(e.x),y=Math.round(e.y);
   const keep=OVR;OVR='#1b1424';FINE=true;for(const [ox,oy] of [[-.5,0],[.5,0],[0,-.5],[0,.5]])pilFigure(e.a,ex,k,ox,oy);FINE=false;OVR=keep;pilFigure(e.a,ex,k,0,0);
   if((u%4)<1.2)bubble(118,114,['smile','heart','thumb'][ex])}
 // lying on the mat, head to the left; ex 0 = leg raises, 1 = bridge, 2 = "the hundred"
-function pilFigure(a,ex,k,ox,oy){const X=x=>x+ox,Y=y=>y+oy,G=138,pants='#2e2b45';
+function pilFigure(a,ex,k,ox,oy){const X=x=>x+ox,Y=y=>y+oy,G=138,pants=PANTS2(a);
   const line=(x0,y0,x1,y1,c,w=2)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0));for(let i=0;i<=n;i++){const v=n?i/n:0;R(Math.round(X(lerp(x0,x1,v))),Math.round(Y(lerp(y0,y1,v))),w,w,c)}};
   const hipY=ex===1?G-2-Math.round(k*5):G,headUp=ex===2?3:0;
   // torso from shoulders (110) to hips (122)
@@ -221,6 +221,6 @@ function pilFigure(a,ex,k,ox,oy){const X=x=>x+ox,Y=y=>y+oy,G=138,pants='#2e2b45'
   if(ex===2){const p=Math.round(k*2);line(112,G-1,120,G-2-p,a.coat,2);R(X(121),Y(G-2-p),2,2,a.skin)}
   else{line(112,G+1,120,G+2,a.coat,2);R(X(121),Y(G+2),2,2,a.skin)}
   // legs
-  if(ex===0){const th=k*1.3,lx=125+Math.cos(th)*13,ly=hipY-Math.sin(th)*13;line(123,hipY+1,lx,ly,pants,3);R(X(Math.round(lx)),Y(Math.round(ly)),3,2,'#141018')}
-  else if(ex===1){line(123,hipY+1,131,G-6,pants,3);line(131,G-6,134,G+1,pants,3);R(X(133),Y(G+2),4,2,'#141018')}
-  else{line(123,hipY+1,136,G-7,pants,3);R(X(136),Y(G-8),3,2,'#141018')}}
+  if(ex===0){const th=k*1.3,lx=125+Math.cos(th)*13,ly=hipY-Math.sin(th)*13;line(123,hipY+1,lx,ly,pants,3);R(X(Math.round(lx)),Y(Math.round(ly)),3,2,SHOE(a))}
+  else if(ex===1){line(123,hipY+1,131,G-6,pants,3);line(131,G-6,134,G+1,pants,3);R(X(133),Y(G+2),4,2,SHOE(a))}
+  else{line(123,hipY+1,136,G-7,pants,3);R(X(136),Y(G-8),3,2,SHOE(a))}}

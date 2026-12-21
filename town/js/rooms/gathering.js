@@ -27,9 +27,9 @@ function newEntry(a,h,snap){const st=STATIONS[a.name],e={a,x:RDOOR.x,y:RDOOR.y,b
 // one person sitting on a sofa/armchair, facing you (sy = top of the seat)
 function personFront(a,x,sy,t,act,raw){if(!raw){const keep=OVR;OVR='#1b1424';FINE=true;for(const [ox,oy] of [[-.5,0],[.5,0],[0,-.5],[0,.5]])personFront(a,x+ox,sy+oy,t,act,1);FINE=false;OVR=keep;personFront(a,x,sy,t,act,1);hdFront(a,x,sy,t,act);return}
   const s=2,P=(dx,dy,w,h,c)=>R(x+dx*s,sy+dy*s,w*s,h*s,c),col=HID[a.team].col;
-  if(act==='lotus'){P(-5,-1,10,2,'#26233a');P(-5,-1,5,1,'#2e2b45');P(-6,0,2,1,'#141018');P(4,0,2,1,'#141018')}
-  else{P(-3,-1,6,2,'#26233a');P(-3,-1,3,2,'#2e2b45');P(-3,1,2,4,'#26233a');P(1,1,2,4,'#2e2b45');P(-3,5,2,1,'#141018');P(1,5,2,1,'#141018')}
-  P(-3,-7,6,6,a.coat);P(-3,-7,1,6,'rgba(0,0,0,.18)');
+  if(act==='lotus'){P(-5,-1,10,2,PANTS(a));P(-5,-1,5,1,PANTS2(a));P(-6,0,2,1,SHOE(a));P(4,0,2,1,SHOE(a))}
+  else{P(-3,-1,6,2,PANTS(a));P(-3,-1,3,2,PANTS2(a));P(-3,1,2,4,PANTS(a));P(1,1,2,4,PANTS2(a));P(-3,5,2,1,SHOE(a));P(1,5,2,1,SHOE(a))}
+  P(-3,-7,6,6,a.coat);P(-3,-7,1,6,'rgba(0,0,0,.18)');if(a.inner)P(-1,-7,2,6,a.inner);
   if(act==='read'){P(-4,-6,1,3,a.coat);P(3,-6,1,3,a.coat)}
   else if(act==='phone'){P(-4,-6,1,5,a.coat);P(-4,-1,1,1,a.skin);P(3,-6,1,3,a.coat);P(2,-4,2,1,a.skin);P(2,-6,1,2,'#1d1d24')}
   else if(act==='pocket'){P(-4,-6,1,5,a.coat);P(-4,-1,1,1,a.skin);P(3,-6,1,4,a.coat);P(3,-2,1,1,a.skin);P(4,-3,1,2,'#1d1d24')}
@@ -41,8 +41,10 @@ function personFront(a,x,sy,t,act,raw){if(!raw){const keep=OVR;OVR='#1b1424';FIN
   else{P(-4,-6,1,5,a.coat);P(3,-6,1,5,a.coat);P(-4,-1,1,1,a.skin);P(3,-1,1,1,a.skin)}
   P(-3,-8,6,1,col);P(1,-7,1,2,col);
   P(-2,-12,5,4,a.skin);P(-1,-10,1,1,'#2a1d14');P(1,-10,1,1,'#2a1d14');S.globalAlpha*=.6;P(-2,-9,1,1,'#e8907f');P(2,-9,1,1,'#e8907f');S.globalAlpha/=.6;
-  const hr=a.hair,Hh=(dx,dy,w,h)=>P(dx,dy,w,h,hr);Hh(-2,-13,5,1);
-  if(a.style===0){Hh(-2,-12,5,1)}else if(a.style===1){Hh(-2,-12,2,1);Hh(-3,-12,1,2)}else if(a.style===2){Hh(-2,-12,1,1);Hh(2,-12,1,1)}
+  const hr=a.hair,Hh=(dx,dy,w,h)=>P(dx,dy,w,h,hr);
+  if(a.hs)hairFront(a,(dx,dy,w,h,c)=>P(dx,dy,w,h,c||hr));
+  else{Hh(-2,-13,5,1);}
+  if(a.hs);else if(a.style===0){Hh(-2,-12,5,1)}else if(a.style===1){Hh(-2,-12,2,1);Hh(-3,-12,1,2)}else if(a.style===2){Hh(-2,-12,1,1);Hh(2,-12,1,1)}
   else if(a.style===3){Hh(-3,-12,1,6);Hh(3,-12,1,6);Hh(-2,-12,5,1)}else if(a.style===4){Hh(-3,-12,1,5);Hh(3,-12,1,5);Hh(-1,-14,3,1)}else{Hh(-3,-12,1,5);Hh(3,-12,1,5);Hh(-2,-12,2,1)}
   if(a.hat&&!a.hatOff){P(-2,-15,5,2,col);P(-2,-14,5,1,'rgba(0,0,0,.2)');P(0,-16,1,1,'#ffffff')}}
 
@@ -53,26 +55,28 @@ function personBack(a,x,sy,t,raw){
   P(-3,-7,6,6,a.coat);P(-3,-7,1,6,'rgba(0,0,0,.18)');P(-4,-6,1,4,a.coat);P(3,-6,1,4,a.coat);P(-3,-8,6,1,col);
   const Q=(dx,dy,w,h,c)=>P(dx,dy+b/2,w,h,c);
   Q(-2,-12,5,4,a.skin);Q(-3,-10,1,1,shade(a.skin,-.15));Q(3,-10,1,1,shade(a.skin,-.15));
-  Q(-2,-13,5,4,a.hair);if(a.style>=3){const L=a.style===4?5:6;Q(-3,-12,1,L,a.hair);Q(3,-12,1,L,a.hair);Q(-2,-9,5,a.style===4?1:3,a.hair)}
-  if(a.style===4)Q(-1,-14,3,1,a.hair);
+  if(a.hs)hairBack(a,(dx,dy,w,h,c)=>Q(dx,dy,w,h,c||a.hair));else{Q(-2,-13,5,4,a.hair);}if(a.hs);else if(a.style>=3){const L=a.style===4?5:6;Q(-3,-12,1,L,a.hair);Q(3,-12,1,L,a.hair);Q(-2,-9,5,a.style===4?1:3,a.hair)}
+  if(!a.hs&&a.style===4)Q(-1,-14,3,1,a.hair);
   if(a.bow)Q(2,-13,2,1,a.bow);
   if(a.hat&&!a.hatOff){Q(-2,-15,5,2,col);Q(0,-16,1,1,'#ffffff')}
   Rh(x-2,sy-26+b,3,.5,shade(a.hair,.3))}
 // 1px details on top of a seated person facing you
 function hdFront(a,x,sy,t,act){const Q=(px,py,w,h,c)=>R(x+px,sy+py,w,h,c),sk=shade(a.skin,-.22),hd=shade(a.hair,-.35),cd=shade(a.coat,-.3),cl=shade(a.coat,.18);
-  Q(-1,-13,1,10,cd);Q(-5,-6,3,1,cd);Q(2,-6,3,1,cd);
-  if(a.pat===1){Q(-6,-12,12,1,cl);Q(-6,-9,12,1,cl)}else if(a.pat===2){for(const [px,py] of [[-4,-12],[3,-11],[-3,-8],[2,-7]])Q(px,py,1,1,cl)}
+  if(a.inner){Q(-3,-13,1,10,cd);Q(2,-13,1,10,cd)}else Q(-1,-13,1,10,cd);Q(-5,-6,3,1,cd);Q(2,-6,3,1,cd);
+  if(a.pat===3){Q(-6,-12,12,1,cd);Q(-6,-9,12,1,cd);Q(-4,-13,1,10,cd);Q(4,-13,1,10,cd);Q(-6,-11,12,1,cl)}
+  else if(a.pat===1){Q(-6,-12,12,1,cl);Q(-6,-9,12,1,cl)}else if(a.pat===2){for(const [px,py] of [[-4,-12],[3,-11],[-3,-8],[2,-7]])Q(px,py,1,1,cl)}
   const blink=(t*.7+a.ph)%4<.12;
-  if(blink){Q(-2,-19,2,1,'#1e1418');Q(2,-19,2,1,'#1e1418')}
+  if(blink){Q(-2,-20,2,2,a.skin);Q(2,-20,2,2,a.skin);Q(-2,-19,2,1,'#1e1418');Q(2,-19,2,1,'#1e1418')}
   else if(act==='read'){Q(-2,-20,2,2,a.skin);Q(2,-20,2,2,a.skin);const L='#3a2830';Q(-2,-19,2,1,L);Q(2,-19,2,1,L);if(!a.m){Q(-3,-20,1,1,L);Q(4,-20,1,1,L)}}
   else{Q(-2,-20,2,2,'#ffffff');Q(2,-20,2,2,'#ffffff');Q(-1,-20,1,2,'#1e1418');Q(3,-20,1,2,'#1e1418');if(!a.m){Q(-3,-21,1,1,'#1e1418');Q(4,-21,1,1,'#1e1418')}}
   Q(0,-18,1,1,sk);
   if(a.m){Q(-3,-22,3,1,hd);Q(2,-22,3,1,hd);Q(-1,-16,3,1,'#9a5a50')}
-  else{Q(-2,-22,2,1,hd);Q(2,-22,2,1,hd);Q(-1,-16,3,1,'#d0606e');Q(-2,-17,1,1,'#d0606e');Q(2,-17,1,1,'#d0606e');S.globalAlpha*=.55;Q(-4,-18,2,1,'#f08a8a');Q(3,-18,2,1,'#f08a8a');S.globalAlpha/=.55}
+  else{Q(-2,-22,2,1,hd);Q(2,-22,2,1,hd);Q(-1,-16,3,1,a.lip||'#d0606e');Q(-2,-17,1,1,a.lip||'#d0606e');Q(2,-17,1,1,a.lip||'#d0606e');S.globalAlpha*=.55;Q(-4,-18,2,1,'#f08a8a');Q(3,-18,2,1,'#f08a8a');S.globalAlpha/=.55}
   if(a.freck){Q(-3,-18,1,1,'#b9785a');Q(3,-18,1,1,'#b9785a')}
-  if(a.beard){Q(-4,-18,2,2,a.hair);Q(3,-18,2,2,a.hair);Q(-3,-16,7,1,a.hair);Q(-1,-17,3,1,'#a8504a')}
-  if(a.ear){Q(-5,-18,1,2,'#f0c64a');Q(5,-18,1,2,'#f0c64a')}
-  if(a.glasses){const g='#c9a25c';for(const gx of [-3,1]){Q(gx,-21,4,1,g);Q(gx,-20,1,1,g);Q(gx+3,-20,1,1,g)}}
+  if(a.beard==='mous')Q(-2,-17,5,1,a.hair);else if(a.beard){Q(-4,-18,2,2,a.hair);Q(3,-18,2,2,a.hair);Q(-3,-16,7,1,a.hair);Q(-1,-17,3,1,'#a8504a')}
+  if(a.ear){Q(-5,-18,1,2,a.earC||'#f0c64a');Q(5,-18,1,2,a.earC||'#f0c64a')}
+  if(a.glasses)glassesFront(a,(px,py,w,h,c)=>Rh(x+px,sy+py,w,h,c));
+  if(a.neck)Q(0,-13,1,1,a.neck);
   if(a.bow&&!(a.hat&&!a.hatOff)){Q(3,-27,2,3,a.bow);Q(5,-26,1,1,shade(a.bow,-.3));Q(6,-27,2,3,a.bow)}
   if(!(a.hat&&!a.hatOff))Q(-2,-26,3,1,shade(a.hair,.3));else{Q(-4,-28,10,1,shade(HID[a.team].col,.35))}
   Q(-6,9,4,1,'#000000');Q(2,9,4,1,'#000000');
@@ -160,7 +164,7 @@ function drawRoom(h,t){
     items.push({y:key,draw:()=>{S.globalAlpha=al;const nd=D.nod&&!e.out?D.nod(e,t):0;if(nd)S.translate(0,nd);   // optional per-room nodding / jumping
       if(e.seated&&e.st)e.st.draw(e,t);
       else if(e.seated&&e.seat.back){if(D.turned&&D.turned(e))personFront(e.a,e.seat.x,e.seat.sy,t,null);else personBack(e.a,e.seat.x,e.seat.sy,t)}
-      else if(e.seated&&e.seat.side){const yb=e.seat.sy+4;person(e.a,e.seat.x,yb,0,e.seat.face<0,2,ROOM.talker===e?'pat':'sit',t);R(e.seat.x+(e.seat.face<0?-6:4),yb,2,6,'#2e2b45');R(e.seat.x+(e.seat.face<0?-8:4),yb+6,4,2,'#141018')}
+      else if(e.seated&&e.seat.side){const yb=e.seat.sy+4;person(e.a,e.seat.x,yb,0,e.seat.face<0,2,ROOM.talker===e?'pat':'sit',t);R(e.seat.x+(e.seat.face<0?-6:4),yb,2,6,PANTS2(e.a));R(e.seat.x+(e.seat.face<0?-8:4),yb+6,4,2,SHOE(e.a))}
       else if(e.seated)personFront(e.a,e.seat.x,e.seat.sy,t,e.waveT&&T-e.waveT<1.3?'wave':(Math.floor(t/6+i)%3===0&&e.seat.cup)?'cup':null);
       else{const bob=e.moving?0:Math.round(Math.sin(t*2+i)*.6);person(e.a,Math.round(e.x),Math.round(e.y)+bob,e.moving?Math.floor(t*10+e.a.ph)%2:0,(e.dir||1)<0,2,e.moving?(e.book?'bookw':'walk'):(e.vpose||(e.book?'bookw':'idle')),t)}
       if(nd)S.translate(0,-nd);S.globalAlpha=1}});

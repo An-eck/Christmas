@@ -40,7 +40,7 @@ function hkGuest(e,dt){const cfg=HK[e.a.name];if(!e.hph)e.hph='go';
 const hkSpeaker=()=>ROOM&&ROOM.hk&&ROOM.hk.talkT?(Math.floor((T-ROOM.hk.talkT)/1.5)%2?'Ave':'Ashlyn'):null;
 const hkCalling=()=>ROOM&&ROOM.hk&&ROOM.hk.called&&T-ROOM.hk.called<2.8;
 function hkDraw(e,t){const cfg=HK[e.a.name],x=Math.round(e.x),y=Math.round(e.y);
-  if(e.hph==='smoke'){const c=cfg.seat,sx=c.x,f=c.face,yb=c.y-9;person(e.a,sx,yb,0,f<0,2,'sit',t);R(sx+(f<0?-6:4),yb,2,6,'#2e2b45');R(sx+(f<0?-8:4),yb+6,4,2,'#141018');
+  if(e.hph==='smoke'){const c=cfg.seat,sx=c.x,f=c.face,yb=c.y-9;person(e.a,sx,yb,0,f<0,2,'sit',t);R(sx+(f<0?-6:4),yb,2,6,PANTS2(e.a));R(sx+(f<0?-8:4),yb+6,4,2,SHOE(e.a));
     // Ashlyn on the phone: phone at her ear, little ringing arcs
     if(e.a.name==='Ashlyn'&&hkCalling()){const px=sx+(f<0?3:-5);R(px,yb-19,2,5,'#1d1d24');Rh(px+.5,yb-18,1,1,'#9fe7ff');R(px,yb-14,2,2,e.a.skin);
       if(Math.floor(t*4)%2)for(let i=0;i<3;i++)Rh(px+(f<0?4:-3)+(f<0?i:-i)*.5,yb-21+i*1.5,.5,1,'#ffffff')}

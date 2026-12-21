@@ -116,7 +116,7 @@ STATIONS.Nastya={house:'head',x:HR.x,y:HR.y,key:HR.y,box:[HR.x-8,HR.y-30,HR.x+8,
     if(T>=e.hrT){e.hrT=T+8+Math.random()*5;e.hrSay=T;speak('nastya',pickOne(HR_PHR),x,y-48,3.2)}
     const talking=T-(e.hrSay||-9)<3.2;
     R(x-6,y-4,14,3,'#3a4a6a');R(x-6,y-4,14,1,'#5a6a8e');R(x-8,y-18,3,15,'#3a4a6a');R(x,y-1,2,8,'#2a2a33');R(x-4,y+7,10,1,'#2a2a33');
-    person(a,x,y,0,!talking?false:true,2,talking?'give':'type',t);R(x+4,y,2,8,'#2e2b45');R(x+4,y+8,4,2,'#141018')}};
+    person(a,x,y,0,!talking?false:true,2,talking?'give':'type',t);R(x+4,y,2,8,PANTS2(a));R(x+4,y+8,4,2,SHOE(a))}};
 
 /* ---------- Head of Support: Daryna, the HR Business Partner, by a flip-chart board hung on the right wall (growth chart / 9-box / team plan) ---------- */
 const DAR={x:347,y:181},DAR_X0=357,DAR_X1=377,DAR_V0=.4,DAR_V1=.66;   // board: right-wall columns x0..x1, heights v0..v1
