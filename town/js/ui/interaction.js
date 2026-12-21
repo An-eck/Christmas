@@ -40,7 +40,7 @@ function hideTip(){tip.classList.add('hide');tipA=null;tipR=null;tipH=null}
 function pointAt(e){
   const [x,y]=toLocal(e);
   if(PZ.mode!=='off'){if(PZ.mode==='on')plazaPoint(x,y);return false}
-  if(mode==='inside'&&roomCam()){if(tipR||tipH)hideTip();DC.style.cursor='default';return false}   // no clicks during a close-up
+  if(mode==='inside'&&roomCam()){if(tipR||tipH)hideTip();const cc=(ROOMDEF[cur.id]||{}).camCursor;DC.style.cursor=cc&&cc(x,y)?'pointer':'default';return false}   // no room clicks during a close-up (ROOMDEF.camCursor: the close-up's own hot spots)
   if(mode==='inside'){const en=entryAt(x,y);if(en){if(tipR!==en){tipA=null;tipH=null;fillTip(en.a);tipR=en}placeTipR(en)}
     else{const ht=typeof roomHoverText==='function'?roomHoverText(x,y):null;if(ht){if(tipH!==ht.key){tipR=null;tipA=null;tipText(ht.name,ht.sub);tipH=ht.key}placeTip(ht.x,ht.y)}else if(tipR||tipH)hideTip()}
     DC.style.cursor=roomCursor(x,y)?'pointer':'default';return !!en}
@@ -56,7 +56,7 @@ let tappedPerson=false;
 DC.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;tappedPerson=pointAt(e);clearTimeout(tipTimer);if(tappedPerson)tipTimer=setTimeout(hideTip,2800)});
 DC.addEventListener('click',e=>{const [x,y]=toLocal(e);tappedPerson=false;
   if(PZ.mode!=='off'){if(PZ.mode==='on')plazaClick(x,y);return}
-  if(mode==='inside'){if(!roomCam())roomClick(x,y);else if(ROOMDEF[cur.id].camClick)ROOMDEF[cur.id].camClick();return}
+  if(mode==='inside'){if(!roomCam())roomClick(x,y);else if(ROOMDEF[cur.id].camClick)ROOMDEF[cur.id].camClick(x,y);return}
   if(mode!=='town')return;
   if(typeof sgClick==='function'&&sgClick(x,y))return;   // Santa's presents (features/santa-gifts.js)
   if(sunAt(x,y)){cycleTOD();return}

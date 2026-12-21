@@ -3,7 +3,7 @@
 'use strict';
 /* ---------- speech bubbles ---------- */
 const SPEECH={},SPEECH_LAST={text:''};   // SPEECH_LAST: the last thing anybody said (Reputation's parrot repeats it)
-// a full-screen play (Reputation) is running: rooms with ROOMDEF.camClick; other cameras keep all bubbles
+// a full-screen close-up of a room with ROOMDEF.camClick (Reputation's plays, AI's poker game) is running; other cameras keep all bubbles
 const ownCam=()=>mode==='inside'&&!!cur&&!!(ROOMDEF[cur.id]||{}).camClick&&!!roomCam();
 // key: who speaks (one bubble per key), x/top: logical canvas position of the bubble's tip
 function speak(key,text,x,top,dur=3){if(ownCam()&&!key.startsWith('show-'))return;   // a full-screen play shows only its own bubbles

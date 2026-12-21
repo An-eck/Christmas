@@ -25,7 +25,7 @@ const ROOMDEF={
   dog:{bg:dogBG,furn:DOGFURN,seats:DOGSEATS,stand:[150,250,192],lights:LIGHTS.dog,clicks:DOGCLICKS,pre:DOGPRE,petClick:dogPetClick,miss:dogMiss,fg:dogFG,obst:OBST.dog},
   qc:{bg:cxBG,furn:CXFURN,seats:CXSEATS,stand:[130,260,192],lights:LIGHTS.qc,clicks:CXCLICKS,fg:cxFG,treeClick:cxTreeClick,nod:cxNod,turned:cxTurned,personClick:cxPersonClick,obst:OBST.qc},
   gs:{bg:gsBG,furn:GSFURN,seats:GS_SEATS,stand:[126,270,213],lights:GSLIGHTS,clicks:GSCLICKS,personClick:gsPersonClick,cam:gsCam,closeup:gsCloseup,doorMax:.86,pre:GSPRE,fg:gsFG,obst:OBST.gs},
-  ai:{bg:aiBG,furn:AIFURN,seats:AISEATS,stand:[176,252,200],lights:AILIGHTS,clicks:AICLICKS,personClick:aiPersonClick,cam:aiCam,closeup:aiCloseup,fg:aiFG,doorMax:.9,obst:OBST.ai},
+  ai:{bg:aiBG,furn:AIFURN,seats:AISEATS,stand:[176,252,200],lights:AILIGHTS,clicks:AICLICKS,personClick:aiPersonClick,cam:aiCam,closeup:aiCloseup,camClick:aiCamClick,camCursor:aiCamCursor,fg:aiFG,doorMax:.9,obst:OBST.ai},
   rep:{bg:repBG,furn:REPFURN,seats:REP_SEATS,stand:[186,250,192],lights:REPLIGHTS,clicks:REPCLICKS,pre:REPPRE,fg:repFG,nod:rpNod,miss:rpMiss,personClick:rpPersonClick,cam:rpCam,closeup:rpCloseup,camClick:rpShowSkip,obst:OBST.rep},
   mgr:{bg:mgrBG,furn:MGRFURN,seats:stdSeats(),stand:[130,260,196],lights:HOUSE_LIGHTS.mgr,clicks:HOUSE_CLICKS.mgr,obst:OBST.mgr},
   head:{bg:headBG,furn:HEADFURN,seats:stdSeats(),stand:[130,260,192],lights:HOUSE_LIGHTS.head,clicks:HOUSE_CLICKS.head,fire:true,obst:OBST.head},

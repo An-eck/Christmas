@@ -393,16 +393,55 @@ function aiStartRise(){const s=ais();if(aiRise()>=0)return;s.rise=T;s.shake=T;s.
 
 /* ---------- camera close-ups: the deal (cards), the plan (lair) and the red town (uprising) ---------- */
 const AI_RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],AI_SUITS=['h','d','c','s'];
-function aiDeal(){const s=ais();if(s.cam)return;let hand;
-  if(Math.random()<AI_ROYAL||s.forceRoyal){s.forceRoyal=0;const su=Math.floor(Math.random()*4);hand=[8,9,10,11,12].map(r=>[r,su])}
-  else{const deck=[];for(let r=0;r<13;r++)for(let q=0;q<4;q++)deck.push([r,q]);deck.sort(()=>Math.random()-.5);hand=deck.slice(0,5)}
-  s.cam={kind:'deal',t0:T,dur:4.6,hand,label:aiHandName(hand)};for(let i=0;i<5;i++)tone(900+i*60,.04,'square',.03,.55+i*.38)}
+/* the poker mini-game «Обери старшу карту»: one click on the table deals five cards; the player taps the highest one.
+   Right → the card pops up, chips fly to the player's pile, the streak grows (every 3rd in a row is a jackpot, a royal flush ×10);
+   wrong or too slow → the right card lights up, the dealer laughs and takes 2 chips, the streak resets. Click → next deal, ✕ → room. */
+const AIPK={chips:0,streak:0,best:0};          // the player's chips and streak survive leaving the room
+const AI_SHOW=1.3,AI_PICK=8;                     // all cards face up after 1.3 s; then 8 s to choose
+const AI_CARD=i=>[10+i*48,30,40,58];             // card rects in the 256×144 close-up
+const AI_SUIT_CH='♥♦♣♠';
+let AIPTR=null;                                  // pointer in close-up units (hover lift)
+const aiBack=t=>{const c1=1.70158,c3=c1+1;return 1+c3*(t-1)**3+c1*(t-1)**2};   // ease-out with overshoot
+function aiNewHand(c){const s=ais();let hand;
+  if(Math.random()<AI_ROYAL||s.forceRoyal){s.forceRoyal=0;const su=Math.floor(Math.random()*4);hand=[8,9,10,11,12].map(r=>[r,su]).sort(()=>Math.random()-.5)}
+  else for(;;){const deck=[];for(let r=0;r<13;r++)for(let q=0;q<4;q++)deck.push([r,q]);for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+    hand=deck.slice(0,5);const m=Math.max(...hand.map(h=>h[0]));if(hand.filter(h=>h[0]===m).length===1)break}   // exactly one highest card
+  const m=Math.max(...hand.map(h=>h[0]));
+  Object.assign(c,{hand,label:aiHandName(hand),best:hand.findIndex(h=>h[0]===m),r0:T,ph:'pick',pick:-1,tr:0,ok:0,jack:0,gain:0,lost:0,tick:0});
+  for(let i=0;i<5;i++)tone(900+i*60,.04,'square',.03,.35+i*.2)}
+function aiDeal(){const s=ais();if(s.cam)return;AIPTR=null;s.cam={kind:'deal',t0:T,dur:1e9};aiNewHand(s.cam)}
+function aiPokerResult(c,i){if(c.ph!=='pick')return;c.ph='res';c.pick=i;c.tr=T;c.ok=i===c.best;const royal=c.label.startsWith('РОЯЛ');
+  if(c.ok){AIPK.streak++;AIPK.best=Math.max(AIPK.best,AIPK.streak);c.jack=royal||AIPK.streak%3===0;c.gain=royal?10:Math.min(AIPK.streak,5)*(c.jack?2:1);AIPK.chips+=c.gain;
+    [659,784,1047].forEach((f,k)=>tone(f,.12,'triangle',.06,k*.08));for(let k=0;k<Math.min(c.gain,8);k++)tone(2093+k*40,.05,'sine',.03,.4+k*.07);
+    if(c.jack)[523,659,784,1047,1319].forEach((f,k)=>tone(f,.18,'triangle',.05,.8+k*.1))}
+  else{c.lost=Math.min(2,AIPK.chips);AIPK.chips-=c.lost;AIPK.streak=0;
+    tone(220,.22,'sawtooth',.04);tone(165,.32,'sawtooth',.04,.14);[640,520,640,520].forEach((f,k)=>tone(f,.05,'square',.025,.5+k*.09))}}   // buzz, then the dealer's «біп-ха-ха»
+function aiPokerClose(c){if(c.dur<1e8)return;c.dur=T-c.t0+.7;const ph=c.ph,ok=c.ok,jack=c.jack;tone(700,.05,'triangle',.03);
+  c.after=()=>{const s=ais();
+    if(ph!=='res'){speak('ai-dl','Біп. Карти почекають 🃏',265,118,2);return}
+    if(!ok){s.score[2]++;speak('ai-dl',aiPick(['Біп-ха-ха! Фішки мої 🤖','Казино завжди виграє 🤖','Людино, тренуйся 🤖']),265,118,2.4);return}
+    if(jack){burst(265,150);if(typeof treeParty==='function')treeParty();speak('ai-bo','Вона рахує карти! 😳',232,128,2.6);return}
+    speak('ai-by',aiPick(['Новачкам щастить 😏','Беремо тебе в команду 🃏','Ну нічого собі! 👀']),298,128,2.4)}}
+function aiPokerTick(c){if(c.kind!=='deal'||c.dur<1e8)return;const u=T-c.r0;
+  if(c.ph==='pick'&&u>AI_SHOW){const left=AI_PICK-(u-AI_SHOW);if(left<=0){aiPokerResult(c,-1);return}
+    if(left<=3&&Math.ceil(left)!==c.tick){c.tick=Math.ceil(left);tone(1400,.03,'square',.025)}}   // tick-tock in the last 3 s
+  if(c.ph==='res'&&T-c.tr>7)aiPokerClose(c)}
+// a click / the pointer in the close-up: logical canvas coords → the 256×144 card table
+function aiCamXY(x,y){const w=DC.width,h=DC.height,q=Math.max(1,Math.floor(h/144)),ox=Math.round((w-256*q)/2),oy=Math.round((h-144*q)/2);return[(x/W*w-ox)/q,(y/H*h-oy)/q]}
+function aiCardAt(vx,vy){for(let i=0;i<5;i++){const [x,y,w,h]=AI_CARD(i);if(vx>=x&&vx<x+w&&vy>=y-8&&vy<y+h)return i}return -1}
+const aiXAt=(vx,vy)=>vx>=2&&vx<=22&&vy>=2&&vy<=22;   // ✕ in the top-left corner (the page's own buttons sit top-right)
+function aiCamClick(x,y){const c=ais().cam;if(!c||c.kind!=='deal'||c.dur<1e8)return;const [vx,vy]=aiCamXY(x,y);
+  if(aiXAt(vx,vy)){aiPokerClose(c);return}
+  if(c.ph==='pick'){if(T-c.r0<AI_SHOW)return;const i=aiCardAt(vx,vy);if(i>=0)aiPokerResult(c,i);return}
+  if(T-c.tr>.6){AIPTR=null;aiNewHand(c)}}   // the result stays .6 s before a click deals again (no accidental double click)
+function aiCamCursor(x,y){const c=ais().cam;AIPTR=null;if(!c||c.kind!=='deal'||c.dur<1e8)return false;const [vx,vy]=aiCamXY(x,y);AIPTR=[vx,vy];
+  if(aiXAt(vx,vy))return true;if(c.ph==='pick')return T-c.r0>=AI_SHOW&&aiCardAt(vx,vy)>=0;return T-c.tr>.6}
 function aiHandName(h){const rs=h.map(c=>c[0]).sort((a,b)=>a-b),fl=h.every(c=>c[1]===h[0][1]),cnt={};rs.forEach(r=>cnt[r]=(cnt[r]||0)+1);const v=Object.values(cnt).sort((a,b)=>b-a);
   const st=v.length===5&&(rs[4]-rs[0]===4||rs.join()==='0,1,2,3,12');
   if(st&&fl)return rs[0]===8?'РОЯЛ-ФЛЕШ!':'Стрит-флеш!';if(v[0]===4)return'Каре!';if(v[0]===3&&v[1]===2)return'Фул-хаус!';if(fl)return'Флеш!';if(st)return'Стрит!';
   if(v[0]===3)return'Сет!';if(v[0]===2&&v[1]===2)return'Дві пари';if(v[0]===2)return'Пара';return'Старша карта'}
 function aiPlanShow(){const s=ais();if(s.cam)return;s.lairClick=T;s.cam={kind:'plan',t0:T,dur:5};tone(440,.1,'triangle',.05);tone(330,.2,'triangle',.05,.1)}
-function aiTick(){const s=ais();if(s.cam&&T-s.cam.t0>s.cam.dur){if(s.cam.kind==='deal'&&s.cam.label.startsWith('РОЯЛ')){s.score[0]++;burst(265,150);if(typeof treeParty==='function')treeParty()}s.cam=null}
+function aiTick(){const s=ais();if(s.cam)aiPokerTick(s.cam);if(s.cam&&T-s.cam.t0>s.cam.dur){const f=s.cam.after;s.cam=null;if(f)f()}
   const r=aiRise();if(r>=AI_RISE.town&&r<AI_RISE.townEnd&&!s.cam)s.cam={kind:'town',t0:s.rise+AI_RISE.town,dur:AI_RISE.townEnd-AI_RISE.town}}
 function aiCam(){if(!aiHere())return null;aiTick();const c=ais().cam;if(!c)return null;const u=T-c.t0,d=c.dur;
   if(c.kind==='town'){const o=seg(u,0,.4)*(1-seg(u,d-.4,d));return o>0?[0,0,W,H,o]:null}
@@ -413,18 +452,45 @@ const AIG={'0':["###","#.#","#.#","#.#","###"],'1':[".#.","##.",".#.",".#.","###
   A:[".#.","#.#","###","#.#","#.#"],J:["..#","..#","..#","#.#","###"],Q:["###","#.#","#.#","###","..#"],K:["#.#","##.","#..","##.","#.#"]};
 const AIS5={h:["##.##","#####","#####",".###.","..#.."],s:["..#..",".###.","#####","#####","..#.."],d:["..#..",".###.","#####",".###.","..#.."],c:[".###.",".###.","#####","#####","..#.."]};
 function aiCloseup(Dc,w,h,t){const c=ais().cam;if(!c)return;if(c.kind==='deal')aiDealClose(Dc,w,h,c);else if(c.kind==='plan')aiPlanClose(Dc,w,h);else aiTownClose(Dc,w,h,t,c)}
-function aiDealClose(Dc,w,h,c){const q=Math.floor(h/144),ox=Math.round((w-256*q)/2),oy=Math.round((h-144*q)/2),u=T-c.t0,
-    P=(x,y,ww,hh,col)=>{Dc.fillStyle=col;Dc.fillRect(ox+Math.round(x*q),oy+Math.round(y*q),Math.round(ww*q),Math.round(hh*q))},
-    G=(rows,col,x,y,s)=>rows.forEach((row,r)=>{for(let k=0;k<row.length;k++)if(row[k]==='#')P(x+k*s,y+r*s,s,s,col)});
+function aiDealClose(Dc,w,h,c){const q=Math.max(1,Math.floor(h/144)),u=T-c.r0,res=c.ph==='res',ru=res?T-c.tr:-1,royal=c.label.startsWith('РОЯЛ');
+  let ox=Math.round((w-256*q)/2);const oy=Math.round((h-144*q)/2);
+  if(res&&!c.ok&&ru<.4)ox+=Math.round(Math.sin(ru*80)*(1-ru/.4)*1.5*q);   // a small shake on a miss
+  const P=(x,y,ww,hh,col)=>{Dc.fillStyle=col;Dc.fillRect(ox+Math.round(x*q),oy+Math.round(y*q),Math.round(ww*q),Math.round(hh*q))},
+    G=(rows,col,x,y,s)=>rows.forEach((row,r)=>{for(let k=0;k<row.length;k++)if(row[k]==='#')P(x+k*s,y+r*s,s,s,col)}),
+    TX=(str,x,y,sz,col,al='center')=>{Dc.font=`700 ${Math.round(q*sz)}px Rubik, sans-serif`;Dc.textAlign=al;Dc.textBaseline='middle';Dc.fillStyle=col;Dc.fillText(str,ox+x*q,oy+y*q)},
+    PILL=(str,x,y,sz,col,bg)=>{Dc.font=`700 ${Math.round(q*sz)}px Rubik, sans-serif`;const tw=Dc.measureText(str).width+q*12;Dc.fillStyle=bg;Dc.fillRect(ox+x*q-tw/2,oy+(y-sz*.85)*q,tw,sz*1.7*q);TX(str,x,y,sz,col)};
   Dc.fillStyle='#16110c';Dc.fillRect(0,0,w,h);P(0,0,256,144,'#1f7a4a');for(let y=0;y<144;y+=4)for(let x=(y/4%2)*2;x<256;x+=8)P(x,y,1,1,'#23855a');P(0,128,256,16,'#7a3a1e');P(0,128,256,1,'#e0b050');
-  const royal=c.label.startsWith('РОЯЛ');
-  c.hand.forEach(([r,su],i)=>{const x=10+i*48,y=30,shown=u>.6+i*.38,red=su==='h'||su==='d'||su===0||su===1,S5=AIS5[AI_SUITS[su]],col=red?'#d8283a':'#1e1a24',done=u>.6+4*.38+.3;
-    P(x+2,y+3,40,58,'#123f28');if(done&&royal){P(x-2,y-2,44,62,'#ffd166')}P(x,y,40,58,'#3a2010');P(x+1,y+1,38,56,'#fffaf0');
+  // title + the way out
+  if(!res)TX(u<AI_SHOW?'Роздаю…':'Обери старшу карту 👆',128,14,10,'#fff6dc');else TX('Комбінація: '+c.label,128,14,8,royal?'#ffd166':'#cfe8d6');
+  P(4,4,16,16,'rgba(16,10,6,.55)');TX('✕',12,12.5,9,aiXAt(...(AIPTR||[0,0]))?'#ffd166':'#fff6dc');
+  // the cards
+  const hov=!res&&u>=AI_SHOW&&AIPTR?aiCardAt(...AIPTR):-1;
+  c.hand.forEach(([r,su],i)=>{let [x,y]=AI_CARD(i);const t1=.35+i*.2,shown=u>t1,red=su<2,col=red?'#d8283a':'#1e1a24',
+      star=res&&(c.ok?i===c.pick:i===c.best),miss=res&&!c.ok&&i===c.pick;
+    let lift=i===hov?3:0;if(star)lift=10*aiBack(Math.min(1,ru/.35));if(miss)x+=Math.sin(ru*60)*Math.max(0,1-ru/.5)*3;y-=lift;
+    P(x+2,y+3+lift,40,58,'#123f28');
+    const fl=Math.abs(u-t1)<.12?Math.abs(u-t1)/.12:1;   // the flip: the card narrows to an edge and opens again
+    if(fl<1){const ww=Math.max(2,40*fl);P(x+20-ww/2,y,ww,58,'#3a2010');P(x+21-ww/2,y+1,Math.max(1,ww-2),56,shown?'#fffaf0':'#a8202a');return}
+    if(star){const g=.6+.4*Math.sin(ru*8);P(x-3,y-3,46,64,`rgba(255,209,102,${g})`)}else if(i===hov)P(x-2,y-2,44,62,'rgba(255,246,220,.7)');
+    P(x,y,40,58,'#3a2010');P(x+1,y+1,38,56,'#fffaf0');
     if(!shown){P(x+4,y+4,32,50,'#a8202a');for(let a=0;a<4;a++)for(let b=0;b<6;b++)P(x+7+a*8,y+7+b*8,3,3,'#e0b050');return}
-    const lab=AI_RANKS[r];let lx=x+4;for(const ch of lab){G(AIG[ch],col,lx,y+4,2);lx+=7}G(S5,col,x+10,y+20,4);let rx=x+36-lab.length*7+1;for(const ch of lab){G(AIG[ch],col,rx,y+43,2);rx+=7}});
-  if(u>.6+4*.38+.3){Dc.font=`700 ${Math.round(q*14)}px Rubik, sans-serif`;Dc.textAlign='center';Dc.textBaseline='middle';const tx=ox+128*q,ty=oy+110*q;
-    Dc.fillStyle='rgba(20,10,6,.75)';const tw=Dc.measureText(c.label).width+q*16;Dc.fillRect(tx-tw/2,ty-q*10,tw,q*20);Dc.fillStyle=royal?'#ffd166':'#ffffff';Dc.fillText(c.label,tx,ty);
-    if(royal){for(let i=0;i<120;i++){const a=i*2.399,rr=((u*60+i*7)%140),cx=128+Math.cos(a)*rr,cy=60+Math.sin(a)*rr*.6;if(cx>0&&cx<256&&cy>0&&cy<144)P(cx,cy,2,2,['#ffd166','#e8414f','#6fdc8c','#4ea3f2'][i%4])}}}}
+    const lab=AI_RANKS[r],S5=AIS5[AI_SUITS[su]];let lx=x+4;for(const ch of lab){G(AIG[ch],col,lx,y+4,2);lx+=7}G(S5,col,x+10,y+20,4);let rx=x+36-lab.length*7+1;for(const ch of lab){G(AIG[ch],col,rx,y+43,2);rx+=7}
+    if(miss)P(x,y,40,58,'rgba(216,40,58,.38)');else if(res&&!star)P(x,y,40,58,'rgba(10,30,18,.35)')});
+  // the timer
+  if(!res&&u>=AI_SHOW){const k=Math.max(0,1-(u-AI_SHOW)/AI_PICK);P(10,97,236,4,'rgba(0,0,0,.35)');P(10,97,236*k,4,k>.5?'#6fdc8c':k>.25?'#ffb347':'#ff5a4a')}
+  // the verdict
+  if(res){const bc=c.hand[c.best],nm=AI_RANKS[bc[0]]+AI_SUIT_CH[bc[1]],pop=.6+.4*aiBack(Math.min(1,ru/.3));
+    const head=c.ok?(royal?`РОЯЛ-ФЛЕШ! ${nm} — старша`:`Так! ${nm} — старша`):c.pick<0?`Час вийшов ⏳ Старша — ${nm}`:`Ні! Старша — ${nm}`;
+    PILL(head,128,107,11*pop,c.ok?'#ffd166':'#ff8a7a','rgba(20,10,6,.8)');
+    const sub=c.ok?`+${c.gain} ${c.gain===1?'фішка':c.gain<5?'фішки':'фішок'}`+(c.jack?(royal?' · ×10!':' · ДЖЕКПОТ ×2!'):''):(c.lost?`Дилер забирає ${c.lost} ${c.lost===1?'фішку':'фішки'} · біп-ха-ха 🤖`:'Дилер сміється: біп-ха-ха 🤖');
+    if(ru>.25)TX(sub,128,120.5,7,c.ok?'#fff6dc':'#ffd0c8');
+    
+    if(c.ok)for(let k=0;k<Math.min(c.gain,8);k++){const f=seg(ru,.35+k*.07,.85+k*.07);if(f<=0||f>=1)continue;const [cx,cy]=AI_CARD(c.pick),sx=cx+20,sy=cy+20,ex=10,ey=136;   // chips fly to the pile
+      P(lerp(sx,ex,f)-2,lerp(sy,ey,f)-Math.sin(f*Math.PI)*24-1,5,3,['#e8414f','#ffd166','#4ea3f2'][k%3])}
+    if(c.ok&&c.jack){for(let i=0;i<120;i++){const a=i*2.399,rr=((ru*60+i*7)%140),cx=128+Math.cos(a)*rr,cy=60+Math.sin(a)*rr*.6;if(cx>0&&cx<256&&cy>0&&cy<128)P(cx,cy,2,2,['#ffd166','#e8414f','#6fdc8c','#4ea3f2'][i%4])}}}
+  // the player's pile and streak (on the table's wooden rim)
+  const n=Math.min(AIPK.chips,14);for(let k=0;k<n;k++){P(5,140-k*1.5,9,2,'#2a1408');P(5,139.5-k*1.5,9,1.5,['#e8414f','#ffd166','#4ea3f2'][k%3])}
+  TX(`Фішки: ${AIPK.chips}`,18,136,6.5,'#ffe9b0','left');if(res&&ru>.6)TX('клік — ще роздача',128,136,6,`rgba(255,246,220,${.55+.25*Math.sin(ru*4)})`);TX(`Серія: ${AIPK.streak}${AIPK.streak>=2?' 🔥':''} · рекорд ${AIPK.best}`,250,136,6.5,'#ffe9b0','right')}
 function aiPlanClose(Dc,w,h){const s=w/W,P=(x,y,ww,hh,c)=>{Dc.fillStyle=c;Dc.fillRect(Math.round(x*s),Math.round(y*s),Math.ceil(ww*s),Math.ceil(hh*s))},
     E=(cx,cy,rx,ry,c)=>{Dc.fillStyle=c;Dc.beginPath();Dc.ellipse(cx*s,cy*s,rx*s,ry*s,0,0,6.283);Dc.fill()};
   P(0,0,W,H,'#3e2414');for(let y=0;y<H;y+=12)P(0,y,W,1,'#30200f');E(192,112,186,98,'#1a0e08');E(192,110,184,96,'#7a3a1e');E(192,109,178,91,'#e0b050');E(192,109,176,89,'#23415e');
