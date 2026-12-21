@@ -99,7 +99,7 @@ function rpRain(){const u=rpAgo('rain',4.5);if(u<0)return;for(let i=0;i<46;i++){
 function rpMailbox(){const u=rpAgo('mail1',1.6),av=rpAgo('mail2',6),sh=av>=0&&av<2.6?Math.round(Math.sin(T*40)):0;S.save();S.translate(sh,0);wallBox(345,355,.5,.63,8,{front:'#c62a3a',end:'#8a1a26',tb:'#e05868',paint:(xs,a,b,q)=>{R(xs,a,1,1,'#e8727a');if(q>.2&&q<.8)R(xs,a+Math.round((b-a)*.3),1,2,'#3a0a10');if(q>.35&&q<.65)R(xs,a+Math.round((b-a)*.6),1,3,'#ffd34a')}});S.restore();
   if(u>=0){const p=ez(Math.min(1,u/.9)),x=lerp(270,338,p),y=lerp(70,100,p)-Math.sin(p*Math.PI)*24;if(p<1)rpEnv(x,y)}}
 const rpEnv=(x,y,c='#f6efd8')=>{R(x,y,8,5,c);R(x,y,8,1,'#ffffff');Rh(x+3,y+2,2,1.5,'#e8414f')};
-const RPPILE={x:254,y:196};
+const RPPILE={x:222,y:194};
 function rpPile(){const u=rpAgo('mail2',7);if(u<0)return;const n=Math.floor(seg(u,.9,2.8)*34),fade=u>5.6?1-(u-5.6)/1.4:1;S.globalAlpha=fade;for(let i=0;i<n;i++){const r=Math.floor(i/9),k=i%9;rpEnv(RPPILE.x-20+k*4+r*3+(i*7)%3,RPPILE.y-3-r*4+(i*5)%3,i%3?'#f6efd8':'#e8d8f0')}S.globalAlpha=1}
 function rpLettersFly(){const u=rpAgo('mail2',7);if(u<0)return;for(let i=0;i<34;i++){const p=(u-.35-i*.055)/.75;if(p<=0||p>=1)continue;const x=lerp(338,RPPILE.x-14+(i*11)%30,p),y=lerp(102,RPPILE.y-8,p)-Math.sin(p*Math.PI)*(30+i%4*6);rpEnv(x,y)}}
 const rpMailClick=()=>rpTap('mail',()=>rpRun('mail1',1.6,()=>{gnz('paper',.15,.04,'highpass',3000);rpLater(.9,()=>rpSay('mail','Новий відгук! 📬',342,90,1.6))}),
@@ -172,7 +172,7 @@ const RPTB={x:272,y:208};
 function rpTable(t){const {x,y}=RPTB,u=rpAgo('tb1',2.4);S.globalAlpha=.3;R(x-9,y-1,20,2,'#000');S.globalAlpha=1;R(x,y-11,2,10,'#8a6a2a');R(x-4,y-2,10,2,'#8a6a2a');for(let r=0;r<4;r++){const w=[8,10,10,8][r];R(x+1-w,y-14+r,w*2,1,r>2?'#c9ccd2':'#f5f3ef')}
   R(x-6,y-24,3,11,'#2e6a3a');R(x-5.5,y-28,2,4,'#e9c15c');R(x-6,y-20,3,3,'#f0c64a');for(const g of [0,4]){R(x+g,y-19,2,4,'#ffe9a0');R(x+g,y-15,1,2,'#dfe6f7')}R(x+7,y-17,4,4,'#c62a3a');R(x+7,y-18,4,1,'#5a3018');
   if(u>=0)for(let i=0;i<10;i++){const p=(u*.9+i*.1)%1;S.globalAlpha=1-p;Rh(x+(i%2)*4+Math.sin(p*9+i),y-19-p*16,1,1,'#fff6d0')}S.globalAlpha=1}
-const rpTableClick=()=>rpTap('tb',()=>rpRun('tb1',2.4,()=>{for(let i=0;i<6;i++)gsnd('bub'+i,1500+i*130,.04,'sine',.025,i*.12);rpSay('tb','Бульк-бульк 🥂',272,178,1.3)}),()=>{const e=rpShuffle(rpFreeAll())[0];if(!e||!rpBig(8))return;const gl=(_e,X,Y)=>{R(X+9,Y-20,2,5,'#ffe9a0');R(X+9,Y-15,2,1,'#dfe6f7')};
+const rpTableClick=()=>rpTap('tb',()=>rpRun('tb1',2.4,()=>{for(let i=0;i<6;i++)gsnd('bub'+i,1500+i*130,.04,'sine',.025,i*.12);rpSay('tb','Бульк-бульк 🥂',272,178,1.3)}),()=>{if(rjOn('Rose',1)){rjRoundStart();return}const e=rpShuffle(rpFreeAll())[0];if(!e||!rpBig(8))return;const gl=(_e,X,Y)=>{R(X+9,Y-20,2,5,'#ffe9a0');R(X+9,Y-15,2,1,'#dfe6f7')};
     rpAct(e,[{go:{x:254,y:202},sp:105},{t:2.6,pose:'cup',face:1,say:pickOne(['За п\'ять зірок! 🥂','За терплячих клієнтів! 🥂','За песиків! 🐶🥂']),sd:2.4,draw:gl,fn:()=>{gsnd('cl',2093,.4,'sine',.05);gsnd('cl2',2637,.4,'sine',.04,.06);rpClap(2)}}])});
 /* photo camera on a tripod: 1× a flash, 2× the whole team poses; the photo stays over the door */
 const RPCAM={x:240,y:208};
@@ -223,7 +223,7 @@ const rpDoorClick=()=>rpTap('door',()=>rpRun('knock',1,()=>{for(const w of [0,.1
 
 /* =================================================================== the ceremony «Золота лапа»: after all three cups were clicked */
 function rpCeremony(){const m=rpMatIn(),r=rpEnt('Rose'),c=['Julie','Sarah','Lily'].map(rpEnt).filter(rpFree);const s0=rs();if(!m||!rpFree(r)||!c.length)return false;if(!rpBig(17))return false;
-  const s=rs(),f=rpf(),w=pickOne(c.length>1?c.filter(e=>e.a.name!==f.lastWin):c),fx=fxOf('rep');f.lastWin=w.a.name;f.wasDark=!!fx.dark;fx.dark=true;s.cer=T;
+  const s=rs(),f=rpf(),w=pickOne(c.length>1?c.filter(e=>e.a.name!==f.lastWin):c);f.lastWin=w.a.name;rpDim();s.cer=T;
   [523,523,659,784].forEach((q,i)=>gsnd('fan'+i,q,.28,'triangle',.07,i*.18));
   const env=(e,x,y)=>rpEnv(x+((e.dir||1)<0?-14:7),y-18),paw=(e,x,y)=>{S.globalAlpha=.3;disc(x+8,y-33,6,'#ffd34a');S.globalAlpha=1;rpPaw(x+5,y-37,'#ffd34a')};
   rpAct(m,[{t:3.2,pose:'thumb',say:'Вітаю на «Золотій лапі»! 🐾',sd:2.8},{t:4.4,pose:'give',face:-1},{t:6,pose:'scold',hop:1}]);
@@ -233,27 +233,28 @@ function rpCeremony(){const m=rpMatIn(),r=rpEnt('Rose'),c=['Julie','Sarah','Lily
 function rpCerLight(){const s=rs();if(s.cer==null)return;const e=s.won>s.cer?rpEnt(rpf().lastWin):rpEnt('Rose');if(!e)return;const b=e.box||[e.x-7,e.y-30,e.x+7,e.y];S.globalAlpha=.13;poly([[343,150],[345,154],[b[2]+9,b[3]+2],[b[0]-9,b[3]+2]],'#fff1b0');S.globalAlpha=1}
 
 /* =================================================================== the room */
-function repBG(h,t){shell(PAL.velvet,t);roomWindow(86,40,58,48,'#c9a24e',t);rpWindowFx();rpLetter();rpTinsel();for(let i=0;i<4;i++)rpFrame(i);rpAutographs();
+function repBG(h,t){shell(PAL.velvet,t);roomWindow(86,40,58,48,'#c9a24e',t);rpWindowFx();rpLetter();rpTinsel();for(let i=0;i<4;i++)rpFrame(i);rjThreads();rpAutographs();
   backBookcase(262,46,40,80,4,31,'#5a2a30');rpBooksFx();rpScales(t);sideBookcase(313,331,7,{seed:41,wood:'#5a2a30',v0:.2,v1:1,plinth:.1,shelves:4});rpWorm();   // stands on the floor; ends before the stage, so its base stays in sight
   rpPhotoWall();rpPoster();rpTrophies();rpBoard(t);rpHung(t);rpMailbox();
-  rpCarpet();rpFame(t);rpFootDraw();rpFairy(t);rpParrot(t)}
+  rpCarpet();rpFame(t);rjPrints();rpFootDraw();rpFairy(t);rpParrot(t)}
 const RP_CHAIR=['#2f5a4a','#24463a','#3f7a62'],rpChair=arms=>{S.save();S.translate(0,hopY(rpAgo('cozy',.5),.5,1));armchairFront(284,-42,...RP_CHAIR,arms);S.restore()};
 const REPFURN=[{y:1,draw:()=>rpWreathFx()},{y:140,draw:()=>rpSofaDraw()},{y:149,draw:()=>{S.save();S.translate(0,rpSofaU());sofaArms(98,148,shade('#8a2a3a',-.1),'#5a1a24','#b84a5a');S.restore()}},
   stdTree(236),{y:150.5,draw:t=>rpOrnaments(t)},{y:146,draw:()=>rpPlant()},{y:149,draw:()=>rpLamp()},{y:150,draw:()=>rpChair(false)},{y:163,draw:()=>rpChair(true)},
   {y:167,draw:()=>rpBox()},{y:170,draw:()=>{rpPost(...RPROPE[0]);rpPost(...RPROPE[2])}},{y:180,draw:()=>{rpRope(0);rpRope(1)}},{y:188,draw:()=>{rpPost(...RPROPE[1]);rpPost(...RPROPE[3])}},
   {y:184,draw:t=>rpDetector(t)},{y:189,draw:()=>rpRoll()},{y:204.5,draw:t=>rpStageBack(t)},{y:211,draw:t=>rpStageFront(t)},{y:212,draw:()=>rpRoses()},{y:198,draw:()=>rpPile()},{y:206,draw:()=>rpSpill()},
-  {y:206.5,draw:()=>rpPoufs()},{y:208,draw:t=>rpTable(t)},{y:208.5,draw:()=>rpTripod()},{y:209,draw:t=>rpMosaicTable(t)},
-  {get y(){const e=rs().shop;return e?e.y:2},draw:t=>{rpShopStep();rpShopDraw(t)}},{y:998,draw:()=>rpShowTick()}];
+  {y:206.5,draw:()=>rpPoufs()},{y:208,draw:t=>rpTable(t)},{y:208.2,draw:t=>rjPot(t)},{y:208.5,draw:()=>rpTripod()},{get y(){const p=rs().pup;return p?p.y:2},draw:t=>rjPupDraw(t)},{y:209,draw:t=>rpMosaicTable(t)},
+  {get y(){const e=rs().shop;return e?e.y:2},draw:t=>{rpShopStep();rpShopDraw(t)}},{y:998,draw:()=>{rpShowTick();rjTick()}}];
 const REP_SEATS=[{x:156,sy:134,key:148},{x:166,sy:196,key:207,side:1,face:1},{x:214,sy:196,key:207,side:1,face:-1}];   // Julie and Rose have the ends of the sofa
-const REPLIGHTS=t=>{const L=[[236,118,24,'#ffcf6a',.5],[ST.mx,184,26,rpSpotC(),.55],[353,62,14,'#ff9a3c',.45],[122,128,10,'#fff1b0',.4],[196,177,18,'#ffd34a',rpAgo('fame1',2.4)>=0||rpAgo('fame2',6)>=0?.5:.12]];if(rpLampOn())L.push([307,100,28,'#ffcf6a',.6]);const s=rs();if(s.cer!=null){const e=s.won>s.cer?rpEnt(rpf().lastWin):rpEnt('Rose');if(e)L.push([Math.round(e.x),Math.round(e.y-16),30,'#fff1b0',.7])}return L};
+const REPLIGHTS=t=>{const L=[[236,118,24,'#ffcf6a',.5],[ST.mx,184,26,rpSpotC(),.55],[353,62,14,'#ff9a3c',.45],[196,177,18,'#ffd34a',rpAgo('fame1',2.4)>=0||rpAgo('fame2',6)>=0?.5:.12]];if(rpLampOn())L.push([307,100,28,'#ffcf6a',.6]);rjLights(L);const s=rs();if(s.cer!=null){const e=s.won>s.cer?rpEnt(rpf().lastWin):rpEnt('Rose');if(e)L.push([Math.round(e.x),Math.round(e.y-16),30,'#fff1b0',.7])}return L};
 // a scene ended without its last step (its actor left the house): put everything back
-function rpSweep(){const s=rs();if(T-(s.big0||0)<3||rpActing())return;if(s.bad)s.bad=null;if(s.cupOut!=null)s.cupOut=null;if(s.roll!=null)s.roll=null;if(s.cer!=null)rpCerEnd()}
+function rpSweep(){const s=rs();if(T-(s.big0||0)<3||rpActing())return;if(s.bad)s.bad=null;if(s.cupOut!=null)s.cupOut=null;if(s.roll!=null)s.roll=null;if(s.cer!=null||rpf().wasDark!=null)rpCerEnd();if(s.th!=null&&s.thEnd==null)s.thEnd=T;s.shine=null;s.round=null}
+function rpDim(){const f=rpf(),fx=fxOf('rep');if(f.wasDark==null)f.wasDark=!!fx.dark;fx.dark=true}   // lights off for a scene, rpCerEnd puts them back
 function rpCerEnd(){const f=rpf(),fx=fxOf('rep');if(f.wasDark!=null){if(fx.dark)fx.dark=f.wasDark;f.wasDark=null}rs().cer=null}   // lights the player switched on meanwhile stay on
 // drawn over people: glitter, flying things, beams
-function repFG(h,t){rpSweep();rpGlitter();rpRain();rpLettersFly();rpHangFly();rpDetFly();rpBeam();rpCerLight();rpFlashes();rpMood()}
+function repFG(h,t){rpSweep();rpGlitter();rpRain();rjCups(t);rjBigCup();rpLettersFly();rpHangFly();rpDetFly();rpBeam();rpCerLight();rpFlashes();rpMood()}
 // seated people bounce with the sofa and clap after a show
-function rpNod(e,t){let y=0;if(e.seated&&(e.a.name==='Julie'||e.a.name==='Rose'||(e.seat&&!e.seat.side)))y+=rpSofaU();const s=rs();if(s.clapT!=null&&T-s.clapT<s.clapD&&e.seated&&e.a.name!=='Matthew')y-=Math.round(Math.abs(Math.sin(t*8+e.a.ph*3))*2);return y}
-function rpPersonClick(en){if(en.a.name==='Matthew'&&en.st&&en.seated&&!en.ovr&&!en.party){rpShowStart();return true}return false}
+function rpNod(e,t){let y=0;if(e.seated&&(e.a.name==='Julie'||(e.a.name==='Rose'&&!rjK('Rose'))||(e.seat&&!e.seat.side)))y+=rpSofaU();const s=rs();if(s.clapT!=null&&T-s.clapT<s.clapD&&e.seated&&e.a.name!=='Matthew')y-=Math.round(Math.abs(Math.sin(t*8+e.a.ph*3))*2);return y}
+function rpPersonClick(en){if(en.a.name==='Matthew'&&en.st&&en.seated&&!en.ovr&&!en.party){rpShowStart();return true}return rjPersonClick(en)}
 const REPPRE=[...[0,1,2,3].map(i=>({when:()=>!(ROOM&&ROOM.party),hit:(x,y)=>inBox(giftBox(228,150,i),x,y)&&!entryAt(x,y),on:()=>rpGiftClick(i)})),   // before the tree, whose box covers them
   {box:[314,ST.top-1,341,ST.top+8],on:()=>rpMaskClick()},{box:[342,ST.top-10,356,ST.top-1],on:()=>rpSpotClick()},
   {when:()=>!!rpMatIn(),hit:(x,y)=>{const p=rpSkullPos(rpMatIn(),T);return x>=p.x-1.5&&x<=p.x+7.5&&y>=p.y-1.5&&y<=p.y+6.5},on:()=>rpSkullClick()},

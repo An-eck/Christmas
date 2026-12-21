@@ -1,7 +1,7 @@
 /* Rooms: Reputation — «hall of fame and theatre» (ideas from Obsidian «Будиночки/Reputation», approved by the owner 21.12).
    Layout: Sarah's diamond-painting table near left by the door, Matthew's bigger stage near right, Lily's reading nook far right,
-   Julie (catches flying stars) and Rose (writes thank-you letters) on the sofa, the red carpet with ropes in the middle left.
-   This file: state and scene helpers, the four stations, the stage and the full-screen mini plays.
+   Julie and Rose on the sofa (rooms/rep-julie-rose.js), the red carpet with ropes in the middle left.
+   This file: state and scene helpers, the stations of Matthew, Lily and Sarah, the stage and the full-screen mini plays.
    Clickable objects, decor and scenes with several people: rooms/rep-items.js (loaded next).
    - a click on the stage or on Matthew: the camera flies in (ROOMDEF.cam → main.js) and a ~12 s play runs in the close-up;
      a click during the play skips it (ROOMDEF.camClick → interaction.js); three plays take turns, the poster picks the next one;
@@ -27,7 +27,7 @@ const rpFree=e=>!!e&&!e.out&&!e.ovr&&!e.party&&!e.pback&&!(ROOM&&ROOM.party)&&T-
 const rpFreeAll=()=>ROOM?ROOM.list.filter(rpFree):[];
 const rpShuffle=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
 // one big scene at a time: d = its longest length; it is over sooner when nobody acts any more
-const rpActing=()=>rs().shop||rpShow()||(ROOM&&ROOM.list.some(e=>e.ovr===rpStep));
+const rpActing=()=>rs().shop||rs().fort||rs().pup||rpShow()||(ROOM&&ROOM.list.some(e=>e.ovr===rpStep));
 function rpBig(d){const b=rs();if(((b.big||0)>T&&(T-b.big0<3||rpActing()))||(ROOM&&ROOM.party)){rpSay('busy','Хвилинку, тут уже сценка 🎬',192,166,1.4);sfx.click();return false}b.big0=T;b.big=T+d;return true}
 const rpClap=(d=2.6)=>{rs().clapT=T;rs().clapD=d;for(let i=0;i<22;i++)gnz('clap'+i,.05,.035,'bandpass',1500+(i%5)*260,1.2,.02+i*.09)};
 
@@ -40,6 +40,7 @@ function rpStep(e,dt){const r=e.rp,s=r&&r.steps[r.i];
   const u=T-r.t0,done=s.go?hkWalk(e,s.go,dt,s.sp||85)||u>(s.max||7):s.till?s.till()||u>12:u>=s.t;
   if(!s.go)e.hmov=false;if(done){e.hmov=false;r.i++;r.on=false}}
 function rpDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),r=e.rp,s=(r&&r.steps[r.i])||{},u=r?T-r.t0:0,hop=s.hop&&!e.hmov?Math.round(Math.abs(Math.sin(t*7+e.a.ph))*3):0;
+  if(s.own){s.draw(e,x,y,u,t);return}   // the step paints the person itself
   person(e.a,x,y-hop,e.hmov?Math.floor(t*14+e.a.ph)%2:0,(e.dir||1)<0,2,e.hmov?(s.wpose||'walk'):(s.pose||'idle'),t+(s.hop?e.a.ph:0));if(s.draw)s.draw(e,x,y-hop,u,t)}
 
 /* ---------- the stage: near right, 30% bigger than before ---------- */
@@ -113,29 +114,10 @@ function rpMosaicTable(t){const {x,y}=MOS,s=rs(),dt=Math.min(.05,Math.max(0,T-(s
 STATIONS.Sarah={house:'rep',x:MOS.sx,y:194,key:193,box:[MOS.sx-8,164,MOS.sx+8,194],
   draw(e,t){R(MOS.sx-8,186,16,10,'#6a3a30');R(MOS.sx-8,186,16,1,'#8a5a48');personFront(e.a,MOS.sx,197,t,e.waveT&&T-e.waveT<1.3?'wave':null)}};
 
-// Julie: stars fly out of her laptop, she catches them in a net; now and then one falls — «Ой, 4,9…»
-STATIONS.Julie={house:'rep',x:122,y:151,key:148,box:[114,104,130,146],
-  draw(e,t){const x=122,sy=134,L=2.6;if(e.jT==null)e.jT=T;const u=T-e.jT,k=Math.floor(u/L),p=(u%L)/L,miss=k%6===5;
-    personFront(e.a,x,sy,t,null);
-    R(x-8,sy-1,16,2,'#8a92a4');R(x-7,sy-10,14,9,'#c9ced8');R(x-1,sy-6,2,2,'#f0c64a');S.globalAlpha=.2+.1*Math.sin(t*4);R(x-8,sy-12,16,2,'#fff1b0');S.globalAlpha=1;
-    const q=Math.min(1,p/.62),sx=x+4+q*15,yy=sy-12-Math.sin(q*Math.PI*.62)*24,nx=miss?x+22:sx,ny=miss?sy-30:p<.62?lerp(sy-20,yy,q):yy+(p-.62)*10;
-    // the net in her hand
-    for(let i=0;i<=8;i++)Rh(lerp(x+7,nx,i/8),lerp(sy-6,ny+3,i/8),1,1,'#8a6a46');R(nx-3,ny-1,8,1,'#e9c15c');for(let r=0;r<5;r++)for(let c=r%2;c<7-r;c+=2)Rh(nx-2+c+r*.5,ny+r,1,1,'#ffffff');
-    if(p<.62||miss){const fall=miss&&p>.62?(p-.62)*70:0;if(yy+fall<sy+14)rpStar(sx-2,yy-2+fall,'#ffd34a')}else rpStar(nx-1,ny,'#ffd34a');
-    if(e.jk!==k){e.jk=k;if(rpHere()&&!rpCam()){if(miss)rpLater(L*.7,()=>rpSay('julie','Ой, 4,9… 😬',x,sy-34,1.6));else if(k%6===2)rpSay('julie','Є ще п\'ять! ⭐',x,sy-34,1.5)}}}};
+// Julie and Rose: rooms/rep-julie-rose.js. Shared little pictures:
 const RPSTAR=["..#..","#####",".###.",".#.#."];
 const rpStar=(x,y,c,s=1)=>{for(let r=0;r<4;r++)for(let k=0;k<5;k++)if(RPSTAR[r][k]==='#')Rh(x+k*s,y+r*s,s,s,c)};
 function rpPaw(x,y,c){R(x+1,y+3,4,3,c);R(x,y+1,1,2,c);R(x+2,y,1,2,c);R(x+4,y,1,2,c);R(x+6,y+1,1,2,c)}
-
-// Rose: writes a letter with a quill, stamps it with a paw seal and sends it off
-STATIONS.Rose={house:'rep',x:190,y:151,key:148,box:[182,104,198,146],
-  draw(e,t){const x=190,sy=134,L=9;if(e.oT==null)e.oT=T-2;const u=T-e.oT,k=Math.floor(u/L),p=u%L;
-    personFront(e.a,x,sy,t,null);R(x-11,sy-3,22,2,'#8a5a34');R(x-11,sy-3,22,1,'#b07a48');
-    if(p<8){const up=p>7?(p-7)*26:0,px=x-6+up*.7,py=sy-11-up;S.globalAlpha=p>7?8-p:1;R(px,py,12,8,'#f6efd8');R(px,py,12,1,'#ffffff');for(let r=0;r<3;r++)R(px+2,py+2+r*2,cl(Math.floor((p-r*1.6)*5),0,8),1,'#6a5a8a');
-      if(p>6.2){R(px+7,py+3,5,5,'#c62a3a');Rh(px+8,py+5,3,2,'#ffb0a8');Rh(px+8,py+4,1,1,'#ffb0a8');Rh(px+10,py+4,1,1,'#ffb0a8')}S.globalAlpha=1}
-    if(p<5){const r=Math.min(2,Math.floor(p/1.6)),qx=x-4+((p*5)%8),qy=sy-9+r*2;for(let i=0;i<7;i++)Rh(qx+i*.6,qy-i,1,1,i>2?'#ffffff':'#d8cfbf');R(qx-1,qy+1,2,2,e.a.skin)}   // the quill
-    else if(p>5.4&&p<6.6){const d=Math.abs(p-6)*14;R(x+1,sy-13-d,5,4,'#8a4a24');R(x+2,sy-16-d,3,3,'#c98a3a');R(x+2,sy-18-d,3,2,e.a.skin)}   // the seal comes down
-    if(e.ok!==k&&p>6){e.ok=k;if(rpHere()&&!rpCam()){gnz('seal',.08,.05,'lowpass',420);if(k%2===0)rpSay('rose','Дякуємо за відгук! 💌',x,sy-34,1.8)}}}};
 
 /* ---------- the plays ---------- */
 // lines: [second, who, text, seconds on screen]; who → where the bubble points (256×144 grid of the close-up)
