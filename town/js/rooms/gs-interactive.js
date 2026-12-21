@@ -41,9 +41,9 @@ function gsBox(X0,X1,yB,yF,h,c,e=0){const kB=gsK(yB),kF=gsK(yF),bl=gsX(X0,yB),br
 /* ---------- the room ---------- */
 const GS_TREE={x:192,y:194,h:72,wk:1.2};   // taller and fuller (owner's wish, 19.12 evening)
 function gsBG(h,t){gsShell(t);
-  roomWindow(86,40,58,48,'#5a3a24',t);gsFrost();gsMoonWink();gsDoorFx();gsPhone();gsTrophy();
+  roomWindow(86,40,58,48,'#5a3a24',t);gxWindow(t);gsFrost();gxSplat();gsMoonWink();gsDoorFx();gsPhone();gsTrophy();
   // paper snowflakes hanging from the ceiling
-  gsGarland(t);gsStars(t);
+  gsGarland(t);gsStars(t);gxAdvent(t);gxMistletoe(t);
   for(const [x,l] of [[110,10],[168,16],[250,12],[300,18],[340,14]]){const top=Math.round(yc(x));Rh(x,top,.5,l,'#c9d3f0');const s=Math.round(Math.sin(t*1.3+x)*1);flake(x+s,top+l+2,2,x)}
   // world map with ticket pins lighting up on real cities (gs-items.js)
   gsWorldMap(t);gsJapanFlash();
@@ -54,7 +54,7 @@ function gsBG(h,t){gsShell(t);
   gsHeadsets();
   wallPic(332,356,.24,.5,'#6a8ab0',gsChartPaint);
   gsNeon(t);gsClocks();gsStickers();gsDartboard();
-  gsStockings();rug(GS_TREE.x,GS_TREE.y-4,78,16,'#9a3236','#8a2a2e');gsTartan();gsRugFx();gsOcheTape();gsFairy(t)}
+  gsStockings();rug(GS_TREE.x,GS_TREE.y-4,78,16,'#9a3236','#8a2a2e');gsTartan();gxTrack();gsRugFx();gsOcheTape();gsFairy(t)}
 
 /* ---------- neon «GG» on the back wall above the ticket board, Fred's corner ---------- */
 const GS_NEONC=['#ff4ad8','#4af0ff','#7dff6a','#ffd34a'];
@@ -236,7 +236,7 @@ const GSFURN=[{y:1,draw:t=>{gsCurtains(t);swag(80,150,34,5,'#1f5a3a',t)}},   // 
   {y:167,draw:t=>gsFloorDarts()},{y:170,draw:t=>gsCounter(t)},{y:205,draw:t=>gsDogBed(t)},
   {y:210,draw:t=>gsBeanBag(t)},{y:999,draw:t=>gsDartFly()}];
 const GS_SEATS=[{x:134,sy:134,key:148,cup:1},{x:168,sy:134,key:148},{x:202,sy:134,key:148,cup:1},{x:146,sy:190,key:201,side:1,face:1},{x:240,sy:190,key:201,side:1,face:-1}];
-const GSLIGHTS=t=>{const s=gsSlotState(),jack=s.win===3&&T-s.wt<6;return[[205,82,28,'#4ea3f2',.3],[280,72,12,'#ff9a3c',.35],[GS_TREE.x,GS_TREE.y-31,31,'#ffcf6a',.5],
+const GSLIGHTS=t=>{const s=gsSlotState(),jack=s.win===3&&T-s.wt<6;return[[205,82,28,'#4ea3f2',.3],[280,72,12,'#ff9a3c',.35],[GS_TREE.x,GS_TREE.y-Math.round(GS_TREE.h*.43),Math.round(GS_TREE.h*.43),'#ffcf6a',.5],
   [283,104,16,'#9ab4ff',.5],[279,49,14,GS_NEONC[gsf().neon%GS_NEONC.length],.45],[65,124,jack?22:13,'#ff5a7a',jack?.6:.35],[gsCt(364,5)[0]-3,gsCt(364,5)[1]-12,6,'#6fdc8c',.4],[267,200,6,'#4af0ff',giAgo('pad2',3)>=0?.4:0]]};
 const GSCLICKS=[
   {box:[84,38,148,94],on:()=>cycleWeather()},

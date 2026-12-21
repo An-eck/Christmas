@@ -20,6 +20,9 @@ const wob=(u,d,a=1,f=18)=>u<0?0:Math.round(Math.sin(u*f)*a*(1-u/d));            
 const fredFree=()=>{const e=gsEnt('Fred');return e&&e.st&&e.seated?e:null};
 const fredSay=(txt,dur=2)=>{if(fredFree())speak('fred',txt,FRED.x,FRED.sy-34,dur)};
 function later(s,fn){const r=ROOM;setTimeout(()=>{if(gsHere()&&ROOM===r)fn()},s*1000)}    // a delayed step that dies with the visit
+// digits for the boards and signs (the pixel font had none, so numbers drew as blanks)
+Object.assign(PF,{'0':["###","#.#","#.#","#.#","###"],'1':[".#.","##.",".#.",".#.","###"],'2':["###","..#","###","#..","###"],'3':["###","..#",".##","..#","###"],'4':["#.#","#.#","###","..#","..#"],
+  '5':["###","#..","###","..#","###"],'6':["###","#..","###","#.#","###"],'7':["###","..#",".#.",".#.",".#."],'8':["###","#.#","###","#.#","###"],'9':["###","#.#","###","..#","###"]});
 Object.assign(PF,{K:["#.#","#.#","##.","#.#","#.#"],Y:["#.#","#.#",".#.",".#.",".#."]});
 
 /* =================================================================== existing objects */
@@ -116,7 +119,7 @@ function gsCounter(t){const {x0,x1,v,d}=GS_CT,vb=v+.025;
   {for(let x=x0;x<=x1;x++){const X=Math.round(x+sideOff(x,d/2)),y=Math.round(wy(x,.965));R(X,y,1,1,'#6e4c32')}}  // lower shelf rail
   wallBox(x0,x1,v,vb,d,{front:'#8a6446',tb:'#b48660',end:'#5e3a20',paint:(xs,a,b)=>{R(xs,a,1,1,'#b48660');R(xs,b-1,1,1,'#5e3a20')}});
   gsBell();gsMachine(t);gsBasket(t);gsCupOnCounter()}
-function gsBell(){const [x,y]=gsCt(355,5),g=gss(),q=g.bellT&&T-g.bellT<.4?wob(T-g.bellT,.4,1,40):0;
+function gsBell(){const [x,y]=gsCt(378,8.5),g=gss(),q=g.bellT&&T-g.bellT<.4?wob(T-g.bellT,.4,1,40):0;
   R(x-3,y-1,7,1,'#8a6a2a');R(x-2+q,y-4,5,3,'#e9c15c');R(x-1+q,y-4,1,1,'#fff6c2');R(x+q,y-5,1,1,'#fff6c2')}
 function gsMachine(t){const [x,y]=gsCt(364,5),X=x-6,Y=y-16,c=gi().cup;
   S.globalAlpha=.3;R(X+2,Y+2,12,16,'#000');S.globalAlpha=1;
@@ -140,8 +143,8 @@ function gsBasket(t){const [x,y]=gsCt(374,5),u1=giAgo('bask1',.6),u2=giAgo('bask
 const gsBasketHit=(x,y)=>{const [bx,by]=gsCt(374,5);return x>=bx-8&&x<=bx+8&&y>=by-13&&y<=by+1};
 const gsBasketClick=()=>gsTap('bask',()=>giRun('bask1',.6,()=>{gnz('rustle',.15,.03,'highpass',3000);speak('gs-bask','Цукерочку? 🍬',gsCt(374,5)[0],gsCt(374,5)[1]-24,1.4)}),
   ()=>giRun('bask2',1.2,()=>{gsnd('pop',880,.08,'sine',.05);later(1.1,()=>gsnd('pop2',660,.06,'sine',.04));speak('gs-bask','Ням! 🍭',gsCt(374,5)[0],gsCt(374,5)[1]-30,1.4)}));
-function gsBellClick(){gss().bellT=T;tone(1760,.6,'sine',.15);tone(2637,.5,'sine',.08,.02);const [x,y]=gsCt(355,5);speak('gs-bell','Дзинь! 🛎️',x,y-16,1.2)}
-const gsBellHit=(x,y)=>{const [bx,by]=gsCt(355,5);return x>=bx-4&&x<=bx+4&&y>=by-6&&y<=by+1};
+function gsBellClick(){gss().bellT=T;tone(1760,.6,'sine',.15);tone(2637,.5,'sine',.08,.02);const [x,y]=gsCt(378,8.5);speak('gs-bell','Дзинь! 🛎️',x,y-16,1.2)}
+const gsBellHit=(x,y)=>{const [bx,by]=gsCt(378,8.5);return x>=bx-4&&x<=bx+4&&y>=by-6&&y<=by+1};
 
 // the cup is ready → someone free (not Fred: he's mid-match) comes for it, drinks at the counter, puts the cup back, goes back
 function gsCoffeeReady(){const s=gi();s.cup='ready';const [x,y]=gsCt(364,5);speak('gs-coffee','Ваше лате ☕',x,y-28,1.6);
@@ -205,8 +208,8 @@ const gsFairyClick=(x,y)=>gsTap('fairy',()=>{const f=gsf();f.fairy=((f.fairy||0)
 function gsDoorFx(){const u=giAgo('door1',1.2);if(u<0)return;const wx=31,wyy=Math.round(lerp(wy(31,.36),yf(31),.3));for(let k=0;k<5;k++){const a=k*1.3+u*6;if(Math.floor(u*8+k)%2)R(Math.round(wx+Math.cos(a)*6),Math.round(wyy+Math.sin(a)*6),1,1,'#fff1a0')}}
 const gsDoorHit=(x,y)=>x>=14&&x<=48&&y>=wy(x,.34)&&y<=yf(x);
 const gsDoorClick=()=>gsTap('door',()=>giRun('door1',1.2,()=>{[2093,2637,2349,3136].forEach((f,i)=>gsnd('bell'+i,f,.35,'sine',.035,i*.07));speak('gs-door','Дзінь-дзінь 🔔',31,58,1.2)}),
-  ()=>giRun('door2',3.4,()=>{for(const w of [0,.2,.4])noise(.09,.08,'lowpass',240,1,w);speak('gs-door','Тук-тук!',31,58,1);
-    later(.7,()=>{ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+2.2)});later(1.1,()=>speak('gs-door','А тут ігровий автомат? 👀',40,70,2))}));
+  ()=>giRun('door2',3.4,()=>{for(const w of [0,.2,.4])noise(.09,.08,'lowpass',240,1,w);speak('gs-door','Тук-тук! Доставка піци 🍕',40,58,1.6);   // 21.12: pizza delivery (gs-extras.js)
+    later(.7,()=>{if(!gxPizzaStart()){ROOM.doorUntil=Math.max(ROOM.doorUntil||0,T+2.2);later(.4,()=>speak('gs-door','А тут ігровий автомат? 👀',40,70,2))}})}));
 
 /* the moon in the window: 1× it winks */
 function gsMoonWink(){const u=giAgo('moon',.7);if(u<0||u>.55)return;const x=86,y=40,w=58,h=48,cx=x+w-14,cy=y+12,uu=(cy-y)/h;
@@ -439,11 +442,12 @@ const gsCurtClick=()=>{const f=gsf(),p=cl((T-(f.curtT==null?-9:f.curtT))/.7,0,1)
   gnz('swoosh',.45,.05,'bandpass',1100,1.5);
   if(f.curt)fredSay(gsPick(['О, екран не відсвічує 😎','Так краще видно 🖥️']),1.8);else speak('gs-curt','О, сніг! ❄️',115,30,1.4)};
 // closed curtains: the room goes dark and only things that give light glow (garlands, monitor, boards, neon, tree, slot machine…)
-function gsFG(h,t){const k=gsCurtK();if(!curFx().dark)gsWarm(t);if(k<.03||curFx().dark)return;
+function gsFG(h,t){const k=gsCurtK();if(!curFx().dark)gsWarm(t);gxDiscoFX(t);if(k<.03||curFx().dark)return;
   const L=GSLIGHTS(t).filter(l=>l[4]>0).map(l=>[l[0],l[1],l[2],l[3],l[4]+.12]);
   for(let x=8;x<W-4;x+=8)L.push([x,Math.round(yc(x))+5,4,BUL[(x/8|0)%5],.5]);                                  // fairy lights under the ceiling
   for(let x=84;x<150;x+=8)L.push([x,38,3,'#ffd98a',.45]);                                                       // the garland over the window
   if(gsf().lamp!==0)L.push([GS_LAMP.x+1,GS_LAMP.y-40,14,'#ffcf6a',.6]);for(let x=78;x<312;x+=9)L.push([x,32,2,'#ffd98a',.3]);
+  L.push(...gxLights(t));
   L.push([gsSlotTop().x,98,8,'#ffd34a',.4],[278,108,10,'#ffffff',.25]);GS_CITIES.forEach(([lo,la])=>{const [x,y]=gsMapXY(lo,la);L.push([x,y,2,'#ff5a5a',.35])});
   S.globalAlpha=.6*k;R(0,0,W,H,'#070616');S.globalAlpha=1;S.globalCompositeOperation='lighter';
   for(const [x,y,r,c,a] of L)for(let s2=7;s2>=1;s2--){S.globalAlpha=a*k*.1;disc(x,y,Math.max(1,Math.round(r*s2/7)),c)}
