@@ -25,15 +25,15 @@ Object.assign(PF,{K:["#.#","#.#","##.","#.#","#.#"],Y:["#.#","#.#",".#.",".#.","
 /* =================================================================== existing objects */
 
 /* sofa: 1× the whole sofa bounces «Пуф!», 2× the three cushions bounce one after another */
-function gsSofaDraw(){const u1=giAgo('sofa1',.35),u2=giAgo('sofa2',.9),x=GS_SOFA,y=148,c='#4a6a9a',cd='#2e4a72',cl2='#6a8ab8',a=hopY(u1,.35,2);
+function gsSofaDraw(){const u1=giAgo('sofa1',.35),u2=giAgo('sofa2',.9),x=GS_SOFA,y=148,c='#3e6a4a',cd='#2a4a34',cl2='#5e8e68',a=hopY(u1,.35,2);
   R(x,y-36+a,104,22,cd);
   for(let i=0;i<3;i++){const o=a+(u2>=0?hopY(u2-i*.18,.36,3):0);R(x+3+i*33,y-34+o,32,18,c);R(x+3+i*33,y-34+o,32,1,cl2)}
-  R(x,y-16,104,8,c);R(x,y-16,104,1,cl2);R(x,y-8,104,8,cd);R(x+2,y,3,2,'#2a1d14');R(x+99,y,3,2,'#2a1d14')}
+  R(x,y-16,104,8,c);R(x,y-16,104,1,cl2);R(x,y-8,104,8,cd);R(x+2,y,3,2,'#2a1d14');R(x+99,y,3,2,'#2a1d14');gsPillows()}
 const gsSofaClick=()=>gsTap('sofa',()=>giRun('sofa1',.35,()=>{gnz('sofa',.18,.07,'lowpass',380);speak('gs-sofa','Пуф!',162,106,1.1)}),
   ()=>giRun('sofa2',.9,()=>{for(let i=0;i<3;i++)gnz('sofa',.16,.06,'lowpass',360+i*40,1,i*.18);speak('gs-sofa','Пуф-пуф-пуф! 🛋️',162,106,1.4)}));
 
 /* poufs: 1× hop and spin, 2× they roll and swap places (if nobody sits on them) */
-const GSPOUF=[{x:146,c:'#4ea3f2'},{x:240,c:'#f0c64a'}];
+const GSPOUF=[{x:146,c:'#c0443e'},{x:240,c:'#e8d8b0'}];   // knitted red and cream (21.12)
 // taken = someone with this seat who is physically on it right now (a party or dance can leave a stale `seated` flag)
 const poufTaken=i=>!!ROOM&&ROOM.list.some(e=>!e.out&&e.seat&&e.seat.side&&Math.abs(e.seat.x-GSPOUF[i].x)<2&&Math.abs(e.x-e.seat.x)<3&&Math.abs(e.y-(e.seat.key+3))<3);
 function gsPoufs(){const s=gi();if(s.pflipAt&&T>=s.pflipAt){gsf().pswap=!gsf().pswap;s.pflipAt=0}
@@ -49,9 +49,10 @@ function gsPoufClick(i){gsTap('pouf'+i,()=>{if(poufTaken(i)){speak('gs-pouf','З
 
 /* plant: 1× the leaves wiggle «Полий мене 💧», 2× a watering can, drops, and the plant grows a little (for this visit) */
 function gsPlantDraw(){const x=238,y=146,u1=giAgo('plant1',1.2),u2=giAgo('plant2',2.4),dx=wob(u1,1.2,1,16),grow=gi().grow||0;
-  R(x-4,y-8,9,8,'#a0522d');R(x-4,y-8,9,2,'#7a3b22');
+  R(x-4,y-8,9,8,'#c9a24a');R(x-4,y-8,9,2,'#e9c15c');R(x-4,y-4,9,1,'#c62a3a');   // pot wrapped in gold foil with a red ribbon
   const L=[[0,-20],[-5,-16],[4,-17],[-7,-11],[6,-12],[-2,-14],[2,-24]].concat([[-4,-27],[4,-28],[0,-31]].slice(0,grow));
-  for(const [lx,ly] of L)R(x+lx-1+(ly<-15?dx:0),y+ly,3,5,'#5fa36a');for(const [lx,ly] of L)R(x+lx+(ly<-15?dx:0),y+ly+5,1,3,'#3c6e48');
+  for(const [lx,ly] of L)R(x+lx-1+(ly<-15?dx:0),y+ly+3,3,4,'#2e6a3e');                                     // poinsettia: green leaves below,
+  for(const [lx,ly] of L)if(ly<-10){R(x+lx-1+(ly<-15?dx:0),y+ly,3,3,'#d0303f');R(x+lx+(ly<-15?dx:0),y+ly+1,1,1,'#ffd34a')}   // red bracts with gold centres on top
   if(u2>=0&&u2<1.7){const cx=x-16,cy=y-38,tilt=Math.min(1,u2/.3);R(cx,cy,7,5,'#6a8ab8');R(cx,cy,7,1,'#9ab4dc');R(cx-2,cy+1,2,3,'#4a6a98');   // watering can + handle
     for(let k=0;k<4;k++)R(cx+7+k,cy+1+Math.round(k*tilt*.8),1,1,'#4a6a98');
     if(u2>.3)for(let k=0;k<6;k++){const ph=((u2-.3)*1.8+k/6)%1;R(cx+11+(k%2),Math.round(cy+4+ph*16),1,2,'#7bc8ff')}}}
@@ -429,8 +430,8 @@ function gsCurtK(){const f=gsf(),p=cl((T-(f.curtT==null?-9:f.curtT))/.7,0,1);ret
 function gsCurtains(t){const k=gsCurtK(),base=lerp(7,37,k),L=78,Rr=152;
   for(const [c0,dir] of [[L,1],[Rr,-1]]){
     for(let y=36;y<93;y++){const sw=Math.round(base+Math.sin(y*.2+dir)*1.2*(1-k*.6)-(k<.5&&y>62&&y<70?2:0));
-      R(dir>0?c0:c0-sw,y,sw,1,y%6<3?'#2c4a8c':'#26407a');R(dir>0?c0+sw-1:c0-sw,y,1,1,'#1a2c58')}
-    const x0=dir>0?c0:c0-base;for(let j=1;j<6;j+=2)for(let y=36;y<93;y+=2)R(Math.round(x0+j*base/6+Math.sin(y*.2)*.5),y,1,1,'#1e3466');
+      R(dir>0?c0:c0-sw,y,sw,1,y%6<3?'#2e6a40':'#285c38');R(dir>0?c0+sw-1:c0-sw,y,1,1,'#163a22')}
+    const x0=dir>0?c0:c0-base;for(let j=1;j<6;j+=2)for(let y=36;y<93;y+=2)R(Math.round(x0+j*base/6+Math.sin(y*.2)*.5),y,1,1,'#1e4a2c');
     if(k<.35){S.globalAlpha=1-k/.35;R(dir>0?c0:c0-base,65,base,2,'#e9c15c');R(dir>0?c0:c0-base,67,base,1,'#b8862a');S.globalAlpha=1}}
   R(76,34,78,2,'#c9a24a');R(75,33,2,4,'#e9c15c');R(153,33,2,4,'#e9c15c')}
 const gsCurtHit=(x,y)=>y>=33&&y<=93&&(gsCurtK()>.5?x>=76&&x<=154:(x>=76&&x<=86)||(x>=144&&x<=154));
@@ -438,10 +439,11 @@ const gsCurtClick=()=>{const f=gsf(),p=cl((T-(f.curtT==null?-9:f.curtT))/.7,0,1)
   gnz('swoosh',.45,.05,'bandpass',1100,1.5);
   if(f.curt)fredSay(gsPick(['О, екран не відсвічує 😎','Так краще видно 🖥️']),1.8);else speak('gs-curt','О, сніг! ❄️',115,30,1.4)};
 // closed curtains: the room goes dark and only things that give light glow (garlands, monitor, boards, neon, tree, slot machine…)
-function gsFG(h,t){const k=gsCurtK();if(k<.03||curFx().dark)return;
+function gsFG(h,t){const k=gsCurtK();if(!curFx().dark)gsWarm(t);if(k<.03||curFx().dark)return;
   const L=GSLIGHTS(t).filter(l=>l[4]>0).map(l=>[l[0],l[1],l[2],l[3],l[4]+.12]);
   for(let x=8;x<W-4;x+=8)L.push([x,Math.round(yc(x))+5,4,BUL[(x/8|0)%5],.5]);                                  // fairy lights under the ceiling
   for(let x=84;x<150;x+=8)L.push([x,38,3,'#ffd98a',.45]);                                                       // the garland over the window
+  if(gsf().lamp!==0)L.push([GS_LAMP.x+1,GS_LAMP.y-40,14,'#ffcf6a',.6]);for(let x=78;x<312;x+=9)L.push([x,32,2,'#ffd98a',.3]);
   L.push([gsSlotTop().x,98,8,'#ffd34a',.4],[278,108,10,'#ffffff',.25]);GS_CITIES.forEach(([lo,la])=>{const [x,y]=gsMapXY(lo,la);L.push([x,y,2,'#ff5a5a',.35])});
   S.globalAlpha=.6*k;R(0,0,W,H,'#070616');S.globalAlpha=1;S.globalCompositeOperation='lighter';
   for(const [x,y,r,c,a] of L)for(let s2=7;s2>=1;s2--){S.globalAlpha=a*k*.1;disc(x,y,Math.max(1,Math.round(r*s2/7)),c)}
@@ -467,9 +469,94 @@ const gsDogHit=(x,y)=>x>=GS_DOG.x-19&&x<=GS_DOG.x+19&&y>=GS_DOG.y-24&&y<=GS_DOG.
 const gsDogClick=()=>gsTap('dog',()=>giRun('dog1',.4,()=>{gsnd('squeak',1320,.09,'square',.03);gsnd('squeak2',1660,.07,'square',.025,.08);speak('gs-dog','Пі-ік! 🐶',GS_DOG.x,GS_DOG.y-26,1.1)}),
   ()=>giRun('dog2',1.6,()=>{gsnd('woof',330,.09,'square',.04);gsnd('woof2',300,.1,'square',.04,.22);speak('gs-dog','Гав-гав! 🐾',GS_DOG.x,GS_DOG.y-30,1.4)}));
 
+/* =================================================================== cozy & festive restyle (21.12)
+   The owner found the room cold and not New-Year-ish. Warm palette (burgundy wallpaper with thin gold stripes and a
+   damask dot, wood wainscoting with a gold rail, honey floor), a green velvet sofa with a plaid and Christmas pillows,
+   a red tartan rug, knitted poufs, green curtains, a poinsettia, and new clickable festive things: a spruce garland with
+   red bows and pinecones along the back wall, a floor lamp with a warm pool of light, a mug of cocoa on the sofa arm,
+   a nutcracker by the door, gold stars among the paper snowflakes, frost and snow on the window. A soft warm wash on top. */
+PAL.gscozy={id:'gscozy',ceil:'#2a1812',back:'#7a2e2c',side:'#6a2826',wood:'#5e3c24',woodS:'#523420',trim:'#c9a24a',seam:'#4a2e1c',
+  corner:'#241210',base:'#2a1a10',floorA:'#8a5a36',floorB:'#946440',floorSeam:'#6a4228'};
+function gsShell(t){shell(PAL.gscozy,t);
+  layer('gs-wallpaper',()=>{let ph=0;
+    for(let x=0;x<W;x++){const top=Math.round(yc(x)),mid=Math.round(wy(x,.7)),bot=Math.round(yf(x)),side=x<BX0||x>=BX1;
+      if(!side){
+        if(x%8<2){R(x,top,1,mid-top,'#86352f')}                                                   // wallpaper stripes
+        if(x%8===4)for(let y=top+5;y<mid-2;y+=10)R(x,y+((x>>3)%2?5:0),1,1,'#b08a4a');            // damask dots
+        if(x%24===0||x%24===23)R(x,mid+3,1,bot-mid-6,'#4a2e1c');else if(x%24===1||x%24===22)R(x,mid+3,1,bot-mid-6,'#6e4a2e');   // wainscot panels
+        R(x,mid+3,1,1,'#4a2e1c');R(x,bot-4,1,1,'#6e4a2e');R(x,mid,1,2,'#c9a24a');R(x,mid+2,1,1,'#8a6a2a');R(x,top,1,2,'#3a1c16')}
+      else{ph+=1/Math.max(1,kAt(x));const k=Math.floor(ph/4.2);
+        if(k%2===0)R(x,top,1,mid-top,'#74302c');
+        R(x,mid,1,Math.max(1,Math.round(kAt(x)*1.6)),'#c9a24a')}}});
+}
+// the spruce garland drooping along the top of the back wall: red bows at the hooks, pinecones, tiny warm bulbs
+const GS_GARH=[72,120,168,216,264,312];
+function gsGarland(t){const u1=giAgo('gar1',.8),u2=giAgo('gar2',2.4);
+  for(let i=0;i<GS_GARH.length-1;i++){const a=GS_GARH[i],b=GS_GARH[i+1];
+    for(let x=a;x<=b;x++){const v=(x-a)/(b-a),y=28+Math.round(5*Math.sin(v*Math.PI)+(u1>=0?Math.sin(u1*20+x*.2)*(1-u1/.8):0));
+      R(x,y,1,3,(x*3)%5<2?'#2e6a3e':'#1f5030');if(x%3===0)R(x,y-1,1,1,'#3e8a50');if(x%4===2)R(x,y+3,1,1,'#1a4026');
+      if(x%9===4){const on=u2>=0?((x/9|0)+Math.floor(u2*8))%3===0:Math.sin(t*2+x)>-.2;R(x,y+3,1,1,on?'#ffd98a':'#7a6a3a');if(on){S.globalAlpha=.25;R(x-1,y+2,3,3,'#ffd98a');S.globalAlpha=1}}
+      if(x%16===8){R(x,y+3,2,3,'#7a4a24');R(x,y+3,2,1,'#9a6a3a')}}}                               // pinecones
+  for(const x of GS_GARH){const y=28;R(x-3,y-1,3,3,'#c62a3a');R(x+1,y-1,3,3,'#c62a3a');R(x-1,y,2,2,'#e8414f');R(x-2,y+2,1,4,'#a01e2c');R(x+1,y+2,1,4,'#a01e2c');R(x-2,y-1,1,1,'#ff6a7a')}}
+const gsGarHit=(x,y)=>x>=70&&x<=314&&y>=31&&y<=37;   // just under the fairy lights (they keep y ≤ 30)
+const gsGarClick=()=>gsTap('gar',()=>giRun('gar1',.8,()=>{for(let i=0;i<4;i++)gsnd('jg'+i,[2093,2637,3136,2349][i],.12,'sine',.025,i*.06);speak('gs-gar','Дзінь-дзінь 🎀',192,40,1.2)}),
+  ()=>giRun('gar2',2.4,()=>{gnz('rustle',.3,.04,'highpass',2500);speak('gs-gar','Хвоя пахне святом 🌲',192,40,1.8)}));
+// gold stars among the paper snowflakes under the ceiling: a click spins them
+const GS_STARS=[[136,14],[196,10],[226,16],[324,12]];
+function gsStars(t){const u=giAgo('stars',1.2);for(const [x,l] of GS_STARS){const top=Math.round(yc(x));Rh(x,top,.5,l,'#d9c08a');const y=top+l+3,sp=u>=0?Math.floor(u*12)%2:Math.floor(t*.8+x)%6===0;
+    if(sp){R(x-1,y,3,1,'#ffd34a');R(x,y-2,1,5,'#ffd34a')}else{R(x-2,y,5,1,'#e9c15c');R(x,y-2,1,5,'#e9c15c');R(x-1,y-1,3,3,'#ffd34a')}R(x,y,1,1,'#fff6c2')}}
+const gsStarHit=(x,y)=>GS_STARS.some(([sx,l])=>{const sy=Math.round(yc(sx))+l+3;return Math.abs(x-sx)<=4&&Math.abs(y-sy)<=4});
+const gsStarClick=()=>giRun('stars',1.2,()=>{gsnd('twinkle',2637,.3,'sine',.03);gsnd('twinkle2',3520,.3,'sine',.02,.12);speak('gs-star','✨',196,26,.9)});
+// frost in the window corners and snow on the outer sill (drawn right over the window view)
+function gsFrost(){for(const [x0,y0,dx,dy] of [[86,40,1,1],[143,40,-1,1],[86,87,1,-1],[143,87,-1,-1]])for(let i=0;i<9;i++)for(let j=0;j<9-i;j++)if((i*7+j*5)%3===0){S.globalAlpha=.45-(i+j)*.04;R(x0+dx*i,y0+dy*j,1,1,'#eef6ff')}
+  S.globalAlpha=1;for(let x=86;x<144;x++)if(x<113||x>116)R(x,85+Math.round(Math.sin(x*.7)),1,3-Math.round(Math.sin(x*.7)),'#f2f6ff')}
+// the floor lamp between the slot machine and the sofa: warm shade, a pool of light; a click switches it
+const GS_LAMP={x:95,y:151};
+function gsLamp(t){const {x,y}=GS_LAMP,on=gsf().lamp!==0;
+  R(x-4,y-1,9,2,'#2a1a10');R(x,y-36,1,35,'#3a2a1c');R(x+1,y-36,1,35,'#5a4230');
+  for(let r=0;r<9;r++){const w=4+Math.round(r*.6);R(x-w+1,y-46+r,w*2,1,on?(r<2?'#ffe8b0':'#f0c070'):(r<2?'#b8a070':'#9a7a48'))}
+  R(x-8,y-38,18,1,on?'#d09040':'#7a5a30');R(x-3,y-47,8,1,on?'#ffe8b0':'#a88a58');
+  if(on){S.globalAlpha=.16+.03*Math.sin(t*3);disc(x+1,y-40,10,'#ffd98a');S.globalAlpha=.08;disc(x+1,y-20,18,'#ffcf6a');S.globalAlpha=1}}
+const gsLampHit=(x,y)=>x>=GS_LAMP.x-5&&x<=GS_LAMP.x+10&&y>=GS_LAMP.y-48&&y<=GS_LAMP.y+1;
+const gsLampClick=()=>{const f=gsf();f.lamp=f.lamp===0?1:0;gsnd('click',f.lamp?1400:900,.04,'square',.03);if(f.lamp)speak('gs-lamp','Затишно 🛋️',GS_LAMP.x,GS_LAMP.y-56,1.2)};
+// a mug of cocoa with marshmallows on the right sofa arm: 1× steam «Какао ☕», 2× a marshmallow plops in «Плюх! 🍫»
+function gsCocoa(t){const x=GS_SOFA+106,y=120,u2=giAgo('cocoa2',1);
+  R(x,y,5,5,'#c62a3a');R(x,y,5,1,'#e8414f');R(x+5,y+1,1,3,'#c62a3a');R(x+1,y+2,3,1,'#ffffff');R(x+1,y,3,1,'#6a3a1e');R(x+1,y,1,1,'#f6f0e6');R(x+3,y,1,1,'#f6f0e6');
+  if(u2>=0&&u2<.5){const yy=Math.round(y-10+u2*20);R(x+2,yy,2,2,'#f6f0e6')}
+  const strong=giAgo('cocoa1',1.4)>=0;for(let k=0;k<(strong?5:2);k++){const ph=(t*.8+k/(strong?5:2))%1;S.globalAlpha=(strong?.7:.35)*(1-ph);Rh(x+2+Math.sin(ph*6+k),y-1-ph*(strong?10:6),.5,1,'#ffffff')}S.globalAlpha=1}
+const gsCocoaHit=(x,y)=>x>=GS_SOFA+104&&x<=GS_SOFA+113&&y>=110&&y<=126;
+const gsCocoaClick=()=>gsTap('cocoa',()=>giRun('cocoa1',1.4,()=>{gnz('slurp',.2,.03,'bandpass',700,2);speak('gs-cocoa','Какао ☕',GS_SOFA+108,104,1.3)}),
+  ()=>giRun('cocoa2',1,()=>{later(.25,()=>gnz('plop',.08,.05,'lowpass',500));speak('gs-cocoa','Плюх! 🍫',GS_SOFA+108,104,1.3)}));
+// a plaid over the left end of the sofa and two Christmas pillows
+function gsPlaid(){const x=GS_SOFA,y=148;
+  for(let r=0;r<20;r++)for(let c=0;c<12;c++){const X=x-6+c,Y=y-28+r;let col=(c%6<2||r%6<2)?'#2e5a3a':'#b8423e';if(c%6===3||r%6===3)col='#e9c15c';R(X,Y,1,1,col)}
+  for(let c=0;c<12;c+=2)R(x-6+c,y-8,1,2,'#b8423e');                                                // fringe
+}
+function gsPillows(){const x=GS_SOFA,y=148;   // drawn with the sofa, so the people sit in front of them
+  for(const [px,c1,c2] of [[x+4,'#c62a3a','#f6f0e6'],[x+87,'#f6f0e6','#c62a3a']]){R(px,y-31,13,11,c1);R(px,y-31,13,1,shade(c1,.15));R(px+5,y-28,3,5,c2);R(px+4,y-27,5,3,c2);R(px+6,y-29,1,1,c2);R(px+6,y-23,1,1,c2)}}
+// the nutcracker by the dog bed: 1× the jaw clacks «Клац! 🥜», 2× a drum roll and a salute «Тра-та-та! 🥁»
+const GS_NUT={x:97,y:207};
+function gsNutcracker(t){const {x,y}=GS_NUT,u1=giAgo('nut1',.5),u2=giAgo('nut2',1.6),jaw=u1>=0&&Math.floor(u1*10)%2===0?1:0,sal=u2>=0&&u2<1.4;
+  S.globalAlpha=.3;R(x-5,y,11,2,'#000');S.globalAlpha=1;R(x-4,y-2,9,2,'#c9a24a');
+  R(x-2,y-8,2,6,'#1d1d24');R(x+1,y-8,2,6,'#1d1d24');R(x-3,y-15,7,7,'#c62a3a');R(x-3,y-11,7,1,'#e9c15c');R(x,y-15,1,4,'#e9c15c');
+  R(x-5,y-15,2,5,'#c62a3a');if(sal){R(x+4,y-21,2,7,'#c62a3a');R(x+4,y-22,2,1,'#f2d4b0')}else R(x+4,y-15,2,5,'#c62a3a');
+  R(x-2,y-20,5,5,'#f2d4b0');R(x-1,y-19,1,1,'#1d1d24');R(x+1,y-19,1,1,'#1d1d24');R(x-2,y-16+jaw,5,2,'#f6f0e6');                    // face, beard (jaw)
+  R(x-3,y-27,7,7,'#1d1d24');R(x-3,y-22,7,1,'#e9c15c');R(x-1,y-26,3,2,'#e9c15c');
+  if(sal){const d=Math.floor(u2*12)%2;R(x-9,y-12,5,4,'#e8414f');R(x-9,y-12,5,1,'#f6f0e6');R(x-7+d,y-15,1,3,'#c9a24a')}}
+const gsNutHit=(x,y)=>x>=GS_NUT.x-6&&x<=GS_NUT.x+7&&y>=GS_NUT.y-28&&y<=GS_NUT.y+1;
+const gsNutClick=()=>gsTap('nut',()=>giRun('nut1',.5,()=>{gsnd('clack',520,.04,'square',.04);gsnd('clack2',480,.04,'square',.04,.1);speak('gs-nut','Клац! 🥜',GS_NUT.x,GS_NUT.y-34,1.1)}),
+  ()=>giRun('nut2',1.6,()=>{for(let i=0;i<8;i++)gnz('drum',.04,.05,'bandpass',900,2,i*.08);speak('gs-nut','Тра-та-та! 🥁',GS_NUT.x,GS_NUT.y-38,1.5)}));
+// the tartan pattern over the rug
+function gsTartan(){const cx=GS_TREE.x,cy=GS_TREE.y-4,rx=78,ry=16;for(let r=-ry;r<=ry;r++){const w=Math.round(rx*Math.sqrt(1-(r/ry)**2));
+  for(let x=cx-w;x<cx+w;x++){const gx=Math.round((x-cx)+(r*1.5));if(((gx%14)+14)%14<2)R(x,cy+r,1,1,'#2e5a3a');else if(((gx%14)+14)%14===7)R(x,cy+r,1,1,'#c9a24a')}
+  if(Math.abs(r)%8===2)R(cx-w,cy+r,w*2,1,'#2e5a3a')}}
+// a soft warm wash over the whole room (not when the lights are off or the curtains are closed: gsFG does those)
+function gsWarm(t){S.globalCompositeOperation='soft-light';S.globalAlpha=.35;R(0,0,W,H,'#ff9a3c');S.globalCompositeOperation='source-over';S.globalAlpha=1}
+
 /* =================================================================== wiring */
 // clicks in priority order (things in front first); the existing GSCLICKS stay in the middle
 const GS_ITEM_FIRST=[
+  {hit:gsStarHit,on:gsStarClick},{hit:gsLampHit,on:gsLampClick},{hit:gsNutHit,on:gsNutClick},
   {hit:gsCurtHit,on:gsCurtClick},
   {hit:(x,y)=>gsWindowOpen()&&x>=123&&x<=137&&y>=45&&y<=59,on:gsMoonClick},
   {box:[85,80,101,91],on:gsPhoneClick},{box:[111,77,123,90],on:gsTrophyClick},
@@ -477,6 +564,7 @@ const GS_ITEM_FIRST=[
   {box:[300,110,310,120],on:gsCanClick},
   {hit:gsBoardHit,on:gsBoardClick}];
 const GS_ITEM_LAST=[
+  {hit:gsGarHit,on:gsGarClick},
   {hit:(x,y)=>GS_CLK.some(c=>gsDiscHit(c.x,GS_CLKV,GS_CLKR,x,y,2))||(x>=6&&x<=66&&y>=56&&y<=66),on:gsClockClick},
   {box:[164,99,192,111],on:gsStockClick},
   {box:[102,110,222,148],on:gsSofaClick},
@@ -494,4 +582,5 @@ const GS_ITEM_LAST=[
 // in front of people: Fred's headset (over Fred himself) and the ball on a pouf (over whoever sits there)
 // the keyboard peeks out on both sides of Fred: only those visible bits take the click, the middle stays Fred's
 const gsKeyHit=(x,y)=>y>=116&&y<=124&&((x>=272&&x<278)||(x>292&&x<=298));
-const GSPRE=[{hit:(x,y)=>gsCurtK()>.5&&gsCurtHit(x,y),on:gsCurtClick},{hit:gsHeadHit,on:gsHeadClick},{hit:gsBallHit,on:gsBallClick},{hit:gsKeyHit,on:gsKeyClick}];
+const GSPRE=[{hit:gsCocoaHit,on:gsCocoaClick},   // before the (wide) tree box
+  {hit:(x,y)=>gsCurtK()>.5&&gsCurtHit(x,y),on:gsCurtClick},{hit:gsHeadHit,on:gsHeadClick},{hit:gsBallHit,on:gsBallClick},{hit:gsKeyHit,on:gsKeyClick}];

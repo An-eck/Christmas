@@ -40,9 +40,10 @@ function gsBox(X0,X1,yB,yF,h,c,e=0){const kB=gsK(yB),kF=gsK(yF),bl=gsX(X0,yB),br
 
 /* ---------- the room ---------- */
 const GS_TREE={x:192,y:194,h:72,wk:1.2};   // taller and fuller (owner's wish, 19.12 evening)
-function gsBG(h,t){shell(PAL.sky,t);
-  roomWindow(86,40,58,48,'#2a3848',t);gsMoonWink();gsDoorFx();gsPhone();gsTrophy();
+function gsBG(h,t){gsShell(t);
+  roomWindow(86,40,58,48,'#5a3a24',t);gsFrost();gsMoonWink();gsDoorFx();gsPhone();gsTrophy();
   // paper snowflakes hanging from the ceiling
+  gsGarland(t);gsStars(t);
   for(const [x,l] of [[110,10],[168,16],[250,12],[300,18],[340,14]]){const top=Math.round(yc(x));Rh(x,top,.5,l,'#c9d3f0');const s=Math.round(Math.sin(t*1.3+x)*1);flake(x+s,top+l+2,2,x)}
   // world map with ticket pins lighting up on real cities (gs-items.js)
   gsWorldMap(t);gsJapanFlash();
@@ -53,7 +54,7 @@ function gsBG(h,t){shell(PAL.sky,t);
   gsHeadsets();
   wallPic(332,356,.24,.5,'#6a8ab0',gsChartPaint);
   gsNeon(t);gsClocks();gsStickers();gsDartboard();
-  gsStockings();rug(GS_TREE.x,GS_TREE.y-4,78,16,'#3a6aa8','#5a8ac8');gsRugFx();gsOcheTape();gsFairy(t)}
+  gsStockings();rug(GS_TREE.x,GS_TREE.y-4,78,16,'#9a3236','#8a2a2e');gsTartan();gsRugFx();gsOcheTape();gsFairy(t)}
 
 /* ---------- neon «GG» on the back wall above the ticket board, Fred's corner ---------- */
 const GS_NEONC=['#ff4ad8','#4af0ff','#7dff6a','#ffd34a'];
@@ -220,13 +221,13 @@ function gsFanDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),f=e.fan;
 /* ---------- near right corner: the bean bag (the coffee counter along the right wall lives in gs-items.js) ---------- */
 function gsBeanBag(t){const x=292,y=211,g=gss(),q=g.bean&&T-g.bean<.6?Math.sin((T-g.bean)/.6*Math.PI):0;
   for(let r=0;r<18;r++){const v=r/17,w=Math.round((5+13*Math.sqrt(Math.sin(Math.min(1,v*1.15)*Math.PI*.5)))*(1+q*.18)),yy=Math.round(y-18+r+q*4*v);
-    R(x-w,yy,w*2,1,'#1b1424');R(x-w+1,yy,w*2-2,1,v<.2?'#b46ae8':v>.8?'#5e2a90':'#8a4ad0')}
-  R(x-7,y-15+Math.round(q*2),7,2,'#d0a0f4');R(x+3,y-8,1,2,'#5e2a90');R(x-2,y-6,4,1,'#5e2a90')}
+    R(x-w,yy,w*2,1,'#2a1a10');R(x-w+1,yy,w*2-2,1,v<.2?'#e0a85a':v>.8?'#8a5a22':'#c98a3a')}
+  R(x-7,y-15+Math.round(q*2),7,2,'#f0c88a');R(x+3,y-8,1,2,'#8a5a22');R(x-2,y-6,4,1,'#8a5a22')}
 
 /* ---------- furniture, seats, lights, clicks (wired up in rooms/registry.js) ---------- */
 const GS_SOFA=110;   // moved 12 px right of the standard spot, so it doesn't touch the slot machine
 const GSFURN=[{y:1,draw:t=>{gsCurtains(t);swag(80,150,34,5,'#1f5a3a',t)}},   // over the sill things and the boombox
-  {y:140,draw:t=>gsSofaDraw()},{y:147,draw:t=>gsCandyDraw()},{y:149,draw:t=>sofaArms(GS_SOFA,148,shade('#4a6a9a',-.1),'#2e4a72','#6a8ab8')},
+  {y:140,draw:t=>gsSofaDraw()},{y:147,draw:t=>gsCandyDraw()},{y:149,draw:t=>{sofaArms(GS_SOFA,148,shade('#3e6a4a',-.1),'#2a4a34','#5e8e68');gsPlaid();gsCocoa(t)}},{y:151,draw:t=>gsLamp(t)},{y:207,draw:t=>gsNutcracker(t)},
   {y:138,draw:t=>gsDesk(t)},
   {y:146,draw:t=>gsPlantDraw()},
   {y:158,draw:t=>{gsSlotTick();gsSlot(t);gsJackpotBoard()}},
