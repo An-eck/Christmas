@@ -39,7 +39,7 @@ function gsBox(X0,X1,yB,yF,h,c,e=0){const kB=gsK(yB),kF=gsK(yF),bl=gsX(X0,yB),br
   return{fl,fr,ft,fb,bt}}
 
 /* ---------- the room ---------- */
-const GS_TREE={x:192,y:194,h:60};
+const GS_TREE={x:192,y:194,h:72,wk:1.2};   // taller and fuller (owner's wish, 19.12 evening)
 function gsBG(h,t){shell(PAL.sky,t);
   roomWindow(86,40,58,48,'#2a3848',t);gsMoonWink();gsDoorFx();gsPhone();gsTrophy();
   // paper snowflakes hanging from the ceiling
@@ -230,13 +230,13 @@ const GSFURN=[{y:1,draw:t=>{gsCurtains(t);swag(80,150,34,5,'#1f5a3a',t)}},   // 
   {y:138,draw:t=>gsDesk(t)},
   {y:146,draw:t=>gsPlantDraw()},
   {y:158,draw:t=>{gsSlotTick();gsSlot(t);gsJackpotBoard()}},
-  {y:GS_TREE.y,draw:t=>{const fx=curFx(),T0=GS_TREE;xmasTree(T0.x,T0.y,T0.h,t,fx.tree);gsOrnaments();gifts(T0.x-8,T0.y,fx.gifts)}},
+  {y:GS_TREE.y,draw:t=>{const fx=curFx(),T0=GS_TREE;xmasTree(T0.x,T0.y,T0.h,t,fx.tree,T0.wk);gsOrnaments();gifts(T0.x-8,T0.y,fx.gifts)}},
   {y:201.5,draw:t=>gsPoufs()},{y:202.5,draw:t=>gsBall()},{y:206,draw:t=>gsConsole()},
   {y:167,draw:t=>gsFloorDarts()},{y:170,draw:t=>gsCounter(t)},{y:205,draw:t=>gsDogBed(t)},
   {y:210,draw:t=>gsBeanBag(t)},{y:999,draw:t=>gsDartFly()}];
 const GS_SEATS=[{x:134,sy:134,key:148,cup:1},{x:168,sy:134,key:148},{x:202,sy:134,key:148,cup:1},{x:146,sy:190,key:201,side:1,face:1},{x:240,sy:190,key:201,side:1,face:-1}];
-const GSLIGHTS=t=>{const s=gsSlotState(),jack=s.win===3&&T-s.wt<6;return[[205,82,28,'#4ea3f2',.3],[280,72,12,'#ff9a3c',.35],[GS_TREE.x,GS_TREE.y-26,26,'#ffcf6a',.5],
-  [283,104,16,'#9ab4ff',.5],[279,49,14,GS_NEONC[gsf().neon%GS_NEONC.length],.45],[65,124,jack?22:13,'#ff5a7a',jack?.6:.35],[gsCt(349,3.5)[0]-2,gsCt(349,3.5)[1]-9,5,'#6fdc8c',.4],[267,200,6,'#4af0ff',giAgo('pad2',3)>=0?.4:0]]};
+const GSLIGHTS=t=>{const s=gsSlotState(),jack=s.win===3&&T-s.wt<6;return[[205,82,28,'#4ea3f2',.3],[280,72,12,'#ff9a3c',.35],[GS_TREE.x,GS_TREE.y-31,31,'#ffcf6a',.5],
+  [283,104,16,'#9ab4ff',.5],[279,49,14,GS_NEONC[gsf().neon%GS_NEONC.length],.45],[65,124,jack?22:13,'#ff5a7a',jack?.6:.35],[gsCt(364,5)[0]-3,gsCt(364,5)[1]-12,6,'#6fdc8c',.4],[267,200,6,'#4af0ff',giAgo('pad2',3)>=0?.4:0]]};
 const GSCLICKS=[
   {box:[84,38,148,94],on:()=>cycleWeather()},
   {gifts:[GS_TREE.x-8,GS_TREE.y]},

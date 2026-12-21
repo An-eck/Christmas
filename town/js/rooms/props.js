@@ -44,14 +44,14 @@ function shepherd(p,e,t){if(!p.moving&&typeof gsdDraw==='function'&&gsdDraw(p,e,
     if(pet){if(Math.floor(t*1.5)%3===0)sprite(ICO.heart,{'#':'#e8414f'},x+4,y-40)}}
   if(hdOn())hdShepherd(p,!p.moving)}
 
-function xmasTree(cx,base,hh,t,mode=0){if(ROOM)ROOM.treePos={x:cx,y:base,h:hh};
+function xmasTree(cx,base,hh,t,mode=0,wk=1){if(ROOM)ROOM.treePos={x:cx,y:base,h:hh,wk};   // wk: optional extra fullness (width), 1 = as before
   R(cx-2,base-6,5,6,'#5e3a20');
   const tiers=4,th=(hh-8)/tiers;
-  for(let r=0;r<hh-8;r++){const ti=Math.floor(r/th),wi=r-ti*th,hw=Math.floor(2+wi*.9+ti*2.2),y=base-hh+2+r;
+  for(let r=0;r<hh-8;r++){const ti=Math.floor(r/th),wi=r-ti*th,hw=Math.floor((2+wi*.9+ti*2.2)*wk),y=base-hh+2+r;
     R(cx-hw,y,hw*2+1,1,'#1f5a3a');R(cx-hw,y,Math.ceil(hw*.7),1,'#2e7a4e');if(wi<1)R(cx-hw,y,hw*2+1,1,'#e1e8f8');
     if(r%5===3)for(let k=-hw+1;k<hw;k+=4){const on=mode===1?((k+r+Math.floor(t*10))%12+12)%12<4:mode===2?true:mode===3?Math.sin(t*9+k*2.1+r*1.7)>.2:Math.sin(t*3+k*1.3+r)>-.1,lc=mode===2?'#ffd98a':mode===3?BUL[Math.abs(k+r+Math.floor(t*6))%5]:BUL[Math.abs(k+r)%5];R(cx+k,y,1,1,on?lc:'#2a3a3a');if(on){S.globalAlpha=.25;R(cx+k-1,y-1,3,3,lc);S.globalAlpha=1}}
     if(r%9===6){R(cx-hw+3,y,2,2,'#e8414f');R(cx+hw-4,y+1,2,2,'#f0c64a')}}
-  for(let r=0;r<hh-10;r+=7){const hw=Math.floor(2+(r%th)*.9+Math.floor(r/th)*2.2);for(let k=-hw;k<=hw;k++)if((k+r)%2===0)R(cx+k,base-hh+4+r+Math.round(Math.abs(k)*.3),1,1,'#f0c64a')}
+  for(let r=0;r<hh-10;r+=7){const hw=Math.floor((2+(r%th)*.9+Math.floor(r/th)*2.2)*wk);for(let k=-hw;k<=hw;k++)if((k+r)%2===0)R(cx+k,base-hh+4+r+Math.round(Math.abs(k)*.3),1,1,'#f0c64a')}
   const g=.6+.4*Math.sin(t*4);S.globalAlpha=.35*g;disc(cx,base-hh,5,'#fff1a8');S.globalAlpha=1;R(cx-1,base-hh-2,3,3,'#ffd166');R(cx,base-hh-4,1,7,'#ffd166');R(cx-3,base-hh-1,7,1,'#ffd166')}
 const GIFTS=[[0,9,8,'#c62a3a','#f0c64a'],[10,7,6,'#2e7a4e','#e8414f'],[-9,8,7,'#3a6fd0','#f5f3ef'],[18,6,10,'#c86b8a','#f5f3ef']];
 const giftBox=(x,base,i)=>{const [dx,w,h]=GIFTS[i];return[x+dx,base-h-2,x+dx+w,base]};

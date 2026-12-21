@@ -12,7 +12,7 @@ function speechTick(){for(const k in SPEECH){const s=SPEECH[k];if(s.until&&(T>s.
 /* ---------- click on a Christmas tree: everybody runs to it and celebrates ---------- */
 const PARTY_LEN=7;
 // every room's tree registers itself while it is drawn (see xmasTree)
-function treeBox(){const p=ROOM&&ROOM.treePos;if(!p)return null;return[p.x-p.h*.34,p.y-p.h,p.x+p.h*.34,p.y+2]}
+function treeBox(){const p=ROOM&&ROOM.treePos;if(!p)return null;const w=p.h*.34*(p.wk||1);return[p.x-w,p.y-p.h,p.x+w,p.y+2]}
 function treeParty(){if(!ROOM||!ROOM.treePos)return;const p=ROOM.treePos;
   if(ROOM.party&&T-ROOM.party.t0<PARTY_LEN+3){burst(p.x,p.y-p.h*.6);return}   // already partying: just extra sparkles
   ROOM.party={t0:T,x:p.x,y:p.y,h:p.h};let i=0;for(const e of ROOM.list)if(!e.out)e.pslot=i++;

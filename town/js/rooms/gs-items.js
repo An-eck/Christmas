@@ -106,7 +106,7 @@ const gsHeadClick=()=>gsTap('head',()=>giRun('head1',1.6,()=>{for(let i=0;i<3;i+
    counter and puts the empty cup back; 2× «Молоко закінчилось 🥲». Everything on the counter sits on its top face. */
 // sized to the people (they are drawn at one size everywhere, so the table can't take the wall's big near-corner scale):
 // waist-high to a standing person, a shallow wall table further back along the wall; the person stands at its front edge
-const GS_CT={x0:336,x1:362,v:.9,d:7},GS_CUPSPOT={x:331,y:178};
+const GS_CT={x0:352,x1:378,v:.92,d:10},GS_CUPSPOT={x:332,y:196};   // 21.12: moved towards us, deeper, same length
 const gsCt=(x,dd)=>[Math.round(x+sideOff(x,dd)),Math.round(wy(x,GS_CT.v))];      // a point on the counter top: wall column x, dd units out
 function gsCounter(t){const {x0,x1,v,d}=GS_CT,vb=v+.025;
   // legs first (the two at the wall, then the two in front), then the thick top on them
@@ -115,34 +115,35 @@ function gsCounter(t){const {x0,x1,v,d}=GS_CT,vb=v+.025;
   {for(let x=x0;x<=x1;x++){const X=Math.round(x+sideOff(x,d/2)),y=Math.round(wy(x,.965));R(X,y,1,1,'#6e4c32')}}  // lower shelf rail
   wallBox(x0,x1,v,vb,d,{front:'#8a6446',tb:'#b48660',end:'#5e3a20',paint:(xs,a,b)=>{R(xs,a,1,1,'#b48660');R(xs,b-1,1,1,'#5e3a20')}});
   gsBell();gsMachine(t);gsBasket(t);gsCupOnCounter()}
-function gsBell(){const [x,y]=gsCt(339,4),g=gss(),q=g.bellT&&T-g.bellT<.4?wob(T-g.bellT,.4,1,40):0;
-  R(x-2,y-1,5,1,'#8a6a2a');R(x-1+q,y-3,3,2,'#e9c15c');R(x+q,y-4,1,1,'#fff6c2')}
-function gsMachine(t){const [x,y]=gsCt(349,3.5),X=x-4,Y=y-12,c=gi().cup;
-  S.globalAlpha=.3;R(X+1,Y+2,9,12,'#000');S.globalAlpha=1;
-  R(X,Y,9,12,'#2a2a33');R(X,Y,9,1,'#4a4a56');R(X+8,Y+1,1,11,'#1a1a20');R(X+1,Y+2,6,3,'#1a1a20');R(X+2,Y+3,1,1,'#6fdc8c');
-  R(X+2,Y+6,5,1,'#3a3a44');R(X+4,Y+7,1,1,'#6a6a78');R(X+1,Y+11,7,1,'#3a3a44');                                   // spout and drip tray
+function gsBell(){const [x,y]=gsCt(355,5),g=gss(),q=g.bellT&&T-g.bellT<.4?wob(T-g.bellT,.4,1,40):0;
+  R(x-3,y-1,7,1,'#8a6a2a');R(x-2+q,y-4,5,3,'#e9c15c');R(x-1+q,y-4,1,1,'#fff6c2');R(x+q,y-5,1,1,'#fff6c2')}
+function gsMachine(t){const [x,y]=gsCt(364,5),X=x-6,Y=y-16,c=gi().cup;
+  S.globalAlpha=.3;R(X+2,Y+2,12,16,'#000');S.globalAlpha=1;
+  R(X,Y,12,16,'#2a2a33');R(X,Y,12,2,'#4a4a56');R(X+11,Y+2,1,14,'#1a1a20');R(X+2,Y+3,8,4,'#1a1a20');Rh(X+3,Y+4,2,1,'#6fdc8c');R(X+8,Y+4,1,1,'#ff9a3c');
+  R(X+2,Y+8,8,2,'#3a3a44');R(X+5,Y+10,2,1,'#6a6a78');R(X+1,Y+14,10,2,'#3a3a44');                                // spout and drip tray
   const u=giAgo('brew',2.6);
-  if(u>=0||c==='ready'){R(X+3,Y+9,3,2,'#f2efe8');R(X+6,Y+9,1,1,'#f2efe8');const f=u>=0?Math.min(1,u/1.6):1;if(f>.5)R(X+3,Y+9,3,1,'#a0703a');
-    if(u>=0&&u<1.6)R(X+4,Y+8,1,1,'#a0703a');
-    for(let k=0;k<4;k++){const ph=(t*.9+k/4)%1;S.globalAlpha=.6*(1-ph);Rh(X+4+Math.sin(ph*7+k),Y+8-ph*9,.5,1,'#ffffff')}S.globalAlpha=1}
-  for(let k=0;k<2;k++){const ph=(t*.5+k/2)%1;S.globalAlpha=.25*(1-ph);Rh(X+7+Math.sin(ph*6+k)*.5,Y-ph*6,.5,1,'#ffffff')}S.globalAlpha=1}
-const gsMachineHit=(x,y)=>{const [mx,my]=gsCt(349,3.5);return x>=mx-6&&x<=mx+7&&y>=my-14&&y<=my+1};
-function gsCupOnCounter(){if(gi().cup!=='empty')return;const [x,y]=gsCt(354,5.5);R(x-1,y-2,3,2,'#f2efe8');R(x+2,y-2,1,1,'#f2efe8');R(x,y-2,1,1,'#c9b8a0')}
+  if(u>=0||c==='ready'){R(X+4,Y+11,4,3,'#f2efe8');R(X+8,Y+12,1,1,'#f2efe8');const f=u>=0?Math.min(1,u/1.6):1;if(f>.3)R(X+4,Y+11+(f<.7?1:0),4,f<.7?1:2,'#a0703a');
+    if(u>=0&&u<1.6)R(X+5,Y+10,1,1,'#a0703a');
+    for(let k=0;k<4;k++){const ph=(t*.9+k/4)%1;S.globalAlpha=.6*(1-ph);Rh(X+6+Math.sin(ph*7+k),Y+10-ph*10,.5,1,'#ffffff')}S.globalAlpha=1}
+  for(let k=0;k<2;k++){const ph=(t*.5+k/2)%1;S.globalAlpha=.25*(1-ph);Rh(X+10+Math.sin(ph*6+k)*.5,Y-ph*7,.5,1,'#ffffff')}S.globalAlpha=1}
+const gsMachineHit=(x,y)=>{const [mx,my]=gsCt(364,5);return x>=mx-7&&x<=mx+7&&y>=my-17&&y<=my+1};
+function gsCupOnCounter(){if(gi().cup!=='empty')return;const [x,y]=gsCt(369,8.5);R(x-2,y-3,4,3,'#f2efe8');R(x+2,y-2,1,1,'#f2efe8');R(x-1,y-3,2,1,'#c9b8a0')}
 // the candy basket: 1× the candy jiggles «Цукерочку? 🍬», 2× one hops out and drops back «Ням! 🍭»
 const GS_CANDY=['#e8414f','#4ea3f2','#ffd34a','#7dff6a','#ff9ad8'];
-function gsBasket(t){const [x,y]=gsCt(358,3.5),u1=giAgo('bask1',.6),u2=giAgo('bask2',1.2),j=u1>=0?wob(u1,.6,1,30):0;
-  R(x-4,y-4,9,4,'#b07a3a');for(let i=0;i<9;i+=2)R(x-4+i,y-4,1,4,'#8a5a28');R(x-5,y-5,11,1,'#c99050');
-  for(let a=0;a<=6;a++){const an=Math.PI*a/6;R(Math.round(x+Math.cos(an)*4),Math.round(y-5-Math.sin(an)*4),1,1,'#8a5a28')}   // the handle
-  GS_CANDY.forEach((c,i)=>R(x-4+i*2,y-6+(i%2)+(i===2?j:0),1+(i%2),1,c));R(x+2,y-8,1,3,'#f2ead8');R(x+2,y-8,2,1,'#e8414f');  // candies + a candy cane
-  if(u2>=0){const f=u2/1.2,hy=Math.round(-Math.sin(f*Math.PI)*12);R(x-1,y-7+hy,2,2,'#ff9ad8');R(x-2,y-7+hy,1,1,'#ff9ad8');R(x+1,y-7+hy,1,1,'#ff9ad8')}}
-const gsBasketHit=(x,y)=>{const [bx,by]=gsCt(358,3.5);return x>=bx-6&&x<=bx+6&&y>=by-10&&y<=by+1};
-const gsBasketClick=()=>gsTap('bask',()=>giRun('bask1',.6,()=>{gnz('rustle',.15,.03,'highpass',3000);speak('gs-bask','Цукерочку? 🍬',gsCt(358,3.5)[0],gsCt(358,3.5)[1]-24,1.4)}),
-  ()=>giRun('bask2',1.2,()=>{gsnd('pop',880,.08,'sine',.05);later(1.1,()=>gsnd('pop2',660,.06,'sine',.04));speak('gs-bask','Ням! 🍭',gsCt(358,3.5)[0],gsCt(358,3.5)[1]-30,1.4)}));
-function gsBellClick(){gss().bellT=T;tone(1760,.6,'sine',.15);tone(2637,.5,'sine',.08,.02);const [x,y]=gsCt(339,4);speak('gs-bell','Дзинь! 🛎️',x,y-16,1.2)}
-const gsBellHit=(x,y)=>{const [bx,by]=gsCt(339,4);return x>=bx-3&&x<=bx+3&&y>=by-5&&y<=by+1};
+function gsBasket(t){const [x,y]=gsCt(374,5),u1=giAgo('bask1',.6),u2=giAgo('bask2',1.2),j=u1>=0?wob(u1,.6,1,30):0;
+  R(x-6,y-5,12,5,'#b07a3a');for(let i=0;i<12;i+=2)R(x-6+i,y-5,1,5,'#8a5a28');R(x-6,y-2,12,1,'#8a5a28');R(x-7,y-6,14,1,'#c99050');
+  for(let a=0;a<=8;a++){const an=Math.PI*a/8;R(Math.round(x+Math.cos(an)*6),Math.round(y-6-Math.sin(an)*6),1,1,'#8a5a28')}   // the handle
+  GS_CANDY.forEach((c,i)=>{const cx=x-5+i*2.2,cy=y-8+(i%2)+(i===2?j:0);R(Math.round(cx),cy,2,2,c);R(Math.round(cx)+(i%2?2:-1),cy,1,1,c)});
+  R(x+3,y-11,1,4,'#f2ead8');R(x+3,y-11,2,1,'#e8414f');R(x+4,y-10,1,1,'#f2ead8');                       // a candy cane
+  if(u2>=0){const f=u2/1.2,hy=Math.round(-Math.sin(f*Math.PI)*14);R(x-1,y-8+hy,3,2,'#ff9ad8');R(x-2,y-8+hy,1,1,'#ff9ad8');R(x+2,y-8+hy,1,1,'#ff9ad8')}}
+const gsBasketHit=(x,y)=>{const [bx,by]=gsCt(374,5);return x>=bx-8&&x<=bx+8&&y>=by-13&&y<=by+1};
+const gsBasketClick=()=>gsTap('bask',()=>giRun('bask1',.6,()=>{gnz('rustle',.15,.03,'highpass',3000);speak('gs-bask','Цукерочку? 🍬',gsCt(374,5)[0],gsCt(374,5)[1]-24,1.4)}),
+  ()=>giRun('bask2',1.2,()=>{gsnd('pop',880,.08,'sine',.05);later(1.1,()=>gsnd('pop2',660,.06,'sine',.04));speak('gs-bask','Ням! 🍭',gsCt(374,5)[0],gsCt(374,5)[1]-30,1.4)}));
+function gsBellClick(){gss().bellT=T;tone(1760,.6,'sine',.15);tone(2637,.5,'sine',.08,.02);const [x,y]=gsCt(355,5);speak('gs-bell','Дзинь! 🛎️',x,y-16,1.2)}
+const gsBellHit=(x,y)=>{const [bx,by]=gsCt(355,5);return x>=bx-4&&x<=bx+4&&y>=by-6&&y<=by+1};
 
 // the cup is ready → someone free (not Fred: he's mid-match) comes for it, drinks at the counter, puts the cup back, goes back
-function gsCoffeeReady(){const s=gi();s.cup='ready';const [x,y]=gsCt(349,3.5);speak('gs-coffee','Ваше лате ☕',x,y-28,1.6);
+function gsCoffeeReady(){const s=gi();s.cup='ready';const [x,y]=gsCt(364,5);speak('gs-coffee','Ваше лате ☕',x,y-28,1.6);
   const free=ROOM?ROOM.list.filter(q=>!q.out&&!q.ovr&&!q.party&&!q.pback&&q.a.name!=='Fred'):[];if(!free.length)return;
   const e=gsPick(free);e.cof={ph:'walk',t0:T,w:0};e.ovr=gsCofStep;e.ovrDraw=gsCofDraw;s.cofBy=e.a.name;s.cofE=e}
 function gsCofEnd(e){e.cof=null;e.ovr=null;e.ovrDraw=null;e.stT=null;gi().cofBy=null;gi().cofE=null}
@@ -160,7 +161,7 @@ function gsCofDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),c=e.cof;
     for(let k=0;k<3;k++){const ph=(t*.9+k/3)%1;S.globalAlpha=.5*(1-ph);Rh(x+6+Math.sin(ph*6+k),cy-1-ph*7,.5,1,'#ffffff')}S.globalAlpha=1;return}
   person(e.a,x,y,0,false,2,c.ph==='put'||c.ph==='take'?'give':'idle',t)}
 const gsCoffeeClick=()=>gsTap('coffee',()=>{const s=gi();if(s.cofBy&&gsActive(s.cofE,gsCofStep))return;if(s.cofBy){s.cofBy=null;s.cofE=null;if(s.cup==='hand')s.cup='empty'}giRun('brew',2.6,()=>{s.cup=null;for(let i=0;i<6;i++)gnz('bubble',.08,.03,'lowpass',600,1,i*.2);later(1.6,gsCoffeeReady)})},
-  ()=>giRun('nomilk',2,()=>{const [x,y]=gsCt(349,3.5);gsnd('sad',523,.18,'triangle',.05);gsnd('sad2',392,.3,'triangle',.05,.18);speak('gs-coffee','Молоко закінчилось 🥲',x,y-28,2)}));
+  ()=>giRun('nomilk',2,()=>{const [x,y]=gsCt(364,5);gsnd('sad',523,.18,'triangle',.05);gsnd('sad2',392,.3,'triangle',.05,.18);speak('gs-coffee','Молоко закінчилось 🥲',x,y-28,2)}));
 
 /* headsets on the right wall: 1× swing on the hook, 2× a client call rings — nobody is free, Fred is in a match */
 function gsHeadsets(){const u2=giAgo('hs2',3.2),ring=u2>=0&&u2<2.2,sw=wob(giAgo('hs1',1.4),1.4,2,10);
@@ -299,7 +300,7 @@ const gsTrophyClick=()=>gsTap('tr',()=>giRun('tr1',.8,()=>gsnd('ting',2637,.25,'
    line taped on the floor, winds up and throws; 1× one dart, 2× three in a row; then he goes back to his seat.
    Hits stick in the board, misses drop onto the floor under it. If Dean isn't here, someone else free comes;
    if nobody is, a dart still flies from the line. */
-const GS_DB={x:344,v:.62,r:10},GS_OCHE={x:298,y:180};
+const GS_DB={x:344,v:.62,r:10},GS_OCHE={x:282,y:178};   // 21.12: the throw line moved further from the board
 const GS_DBC=['#e8414f','#2e9a4e'];
 function gsDartboard(){const {x,v,r}=GS_DB;
   gsWallDisc(x,v,r,(u,w,d)=>{const sg=Math.floor((Math.atan2(w,u)+Math.PI)/(Math.PI/10)+.5)%2;
@@ -310,7 +311,8 @@ function gsDartboard(){const {x,v,r}=GS_DB;
   for(const dd of gi().darts||[])if(!dd.floor){const [px,py]=gsDiscAt(x,v,r,dd.u,dd.w);const X=Math.round(px)-1,Y=Math.round(py);
     R(X-4,Y,4,1,'#cfd4db');R(X-6,Y-1,2,3,dd.c);R(X,Y,1,1,'#6a6a78')}}           // the dart sticks out of the wall, towards us
 // the throw line (floor tape, parallel to the right wall) and the darts that missed
-function gsOcheTape(){for(let i=0;i<=18;i++){const x=Math.round(GS_OCHE.x+8+i*.82),y=GS_OCHE.y-11+i;R(x,y,3,1,'#e8d25a');R(x+3,y,1,1,'#9a8428');if(i%6<2)R(x+1,y,1,1,'#2a2a33')}}
+function gsOcheTape(){for(let i=-7;i<=10;i++){const x=Math.round(GS_OCHE.x+11+i*.82),y=GS_OCHE.y+1+i;   // runs parallel to the right wall, just in front of the thrower's toes
+    R(x,y,3,1,'#e8d25a');R(x+3,y,1,1,'#9a8428');if(i%6<2)R(x+1,y,1,1,'#2a2a33')}}
 function gsFloorDarts(){for(const dd of gi().darts||[])if(dd.floor){R(dd.fx-3,dd.fy,5,1,'#cfd4db');R(dd.fx+2,dd.fy-1,2,2,dd.c)}}
 function gsDartFly(){const f=gi().fly;if(!f)return;const u=(T-f.t0)/.38;
   if(u>=1){(gi().darts=gi().darts||[]).push(f);gi().fly=null;if(f.floor)gnz('clatter',.05,.05,'highpass',2600);else gnz('thunk',.06,.08,'lowpass',900);return}
@@ -319,7 +321,7 @@ function gsDartFly(){const f=gi().fly;if(!f)return;const u=(T-f.t0)/.38;
 function gsThrow(x0,y0){const s=gi(),r=Math.random(),c=gsPick(['#ff5a5a','#4ea3f2','#ffd34a']);let f,msg;
   if(r<.22){f={u:0,w:0};msg='Яблучко! 🎯'}
   else if(r<.8){const a=Math.random()*Math.PI*2,d=.25+Math.random()*.6;f={u:Math.cos(a)*d,w:Math.sin(a)*d};msg=gsPick(['Непогано! 👍','Майже! 😏','+20 🎯','Потрійна! 🔥'])}
-  else{f={floor:1,fx:Math.round(314+Math.random()*10),fy:Math.round(158+Math.random()*7)};msg='Мимо 😅'}
+  else{f={floor:1,fx:Math.round(318+Math.random()*14),fy:Math.round(158+Math.random()*8)};msg='Мимо 😅'}
   s.fly=Object.assign(f,{c,t0:T,x0,y0});gnz('swish',.2,.03,'bandpass',1400,3);later(.45,()=>speak('gs-dart',msg,346,Math.round(wy(346,GS_DB.v-GS_DB.r/104))-8,1.2))}
 const gsDartHit=(x,y)=>gsDiscHit(GS_DB.x,GS_DB.v,GS_DB.r,x,y,2);
 function gsDartClick(){gsTap('dart',()=>gsDarts(1),()=>gsDarts(3))}
@@ -360,10 +362,10 @@ const gsBoardHit=(x,y)=>{const {x:cx}=gsSlotTop();return x>=cx-12&&x<=cx+11&&y>=
 
 /* themed ornaments on the tree (no click of their own: the tree click is the party) */
 function gsOrnaments(){const x=GS_TREE.x;
-  R(x-9,157,5,3,'#3a3a46');R(x-8,158,1,1,'#7dff6a');R(x-6,158,1,1,'#e8414f');                    // gamepad
-  disc(x+7,168,2,'#d0303f');R(x+7,166,1,1,'#ffffff');R(x+5,168,1,1,'#ffffff');R(x+9,168,1,1,'#ffffff');   // casino chip
-  R(x-4,175,5,1,'#26262e');R(x-5,176,1,2,'#26262e');R(x+1,176,1,2,'#26262e');                      // tiny headset
-  disc(x+2,150,1,'#ffd34a')}
+  R(x-11,152,5,3,'#3a3a46');R(x-10,153,1,1,'#7dff6a');R(x-8,153,1,1,'#e8414f');                    // gamepad
+  disc(x+9,166,2,'#d0303f');R(x+9,164,1,1,'#ffffff');R(x+7,166,1,1,'#ffffff');R(x+11,166,1,1,'#ffffff');   // casino chip
+  R(x-6,176,5,1,'#26262e');R(x-7,177,1,2,'#26262e');R(x-1,177,1,2,'#26262e');                      // tiny headset
+  disc(x+2,142,1,'#ffd34a');disc(x-14,170,1,'#4ea3f2');disc(x+15,181,1,'#ff9ad8')}
 
 /* the world map on the back wall (19.12, evening: «more realistic and detailed»). Continents from Natural Earth (public
    domain), shrunk to 86×32 px, equirectangular 180°W…180°E × 80°N…58°S. Letters: . ocean, g land, d taiga, s tundra,
