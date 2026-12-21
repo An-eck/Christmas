@@ -269,7 +269,7 @@ const treeHit=(x,y)=>Math.abs(x-PT.x)<=6+(y-(PT.b-PT.h))*.32&&y>=PT.b-PT.h-8&&y<
 function plazaClick(x,y){if(PZ.mode!=='on')return;
   if(sackHit(x,y)){sfxSafe('chime');startFeed();return}
   if(giftHit(x,y)){sfxSafe('chime');startGifts();return}
-  if(treeHit(x,y)){sfxSafe('chime');PZ.round?stopRound():startRound()}}
+  if(treeHit(x,y)){sfxSafe('chime');if(!PZ.round&&!BS.done){bsSay(BS.crew[0]||'snow','Спершу доліпимо сніговика! ⛄',2.2);return}PZ.round?stopRound():startRound()}}
 function plazaPoint(x,y){const sk=sackHit(x,y);PZ.hotGift=!sk&&giftHit(x,y);DC.style.cursor=sk||PZ.hotGift||treeHit(x,y)?'pointer':'default'}
 function sfxSafe(k){try{if(typeof sfx!=='undefined'&&sfx[k])sfx[k]()}catch(e){}}
 

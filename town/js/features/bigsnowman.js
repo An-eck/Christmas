@@ -114,6 +114,22 @@ function bsPhBase(dt){const b=BS.balls[0],v=BS.victim;
     if(ok&&b.s>=BSVS-b.rv*.45){BS.ph='oops';BS.pt=0;BS.vic={rot0:b.rot,ext:0,ev:{}};v.hidden=true;sfxSafe('chime')}}
   if(bsRoll(b,dt)){b.mode='placed';BS.built[0]=1;BS.foot={x:SNM.x,y:SNM.b,rx:34,ry:8};BS.balls.splice(BS.balls.indexOf(b),1);
     for(const p of b.crew){p.pose='thumb';p.moving=false}if(b.crew[0])bsSay(b.crew[0],'Є перший!!! 🎉',1.6);if(b.crew[2])bsSay(b.crew[2],'Він величезний!',1.6);BS.ph='base2';BS.pt=0;BS.crew0=b.crew}}
+// keeps the space in front of the ball (and the pulled-out person) free of bystanders during the rescue
+function bsClearFront(b){const x0=b.cx-6,x1=b.cx+b.rv+48,y0=b.y-6,inZ=(x,y)=>x>x0&&x<x1&&y>y0,
+    crosses=(ax,ay,pts)=>{let px=ax,py=ay;for(const q of pts){for(let k=1;k<=8;k++){const u=k/8;if(inZ(lerp(px,q.x,u),lerp(py,q.y,u)))return true}px=q.x;py=q.y}return false};
+  for(const p of PZ.people){if(p.bsOn||p.dpOn||BS.team.includes(p)||p===BS.victim||(p.act&&(p.act.k==='feed'||p.act.k==='ring')))continue;
+    const rest=p.path?p.path.slice(p.pi||0):[],here=inZ(p.x,p.y);
+    if(here){if(p.bsClr&&p.act&&p.act.k==='wander')continue}   // already leaving
+    else{p.bsClr=0;if(p.act&&p.act.k==='snowman')continue;if(!rest.length||!crosses(p.x,p.y,rest))continue}
+    // let go of whatever they were doing (a dog being petted, a small snowman, a chat)
+    if(p.act&&p.act.k==='pet'&&p.act.d)p.act.d.petBy=null;
+    if(p.act&&p.act.k==='snowman'&&p.act.sm&&!p.act.sm.nose){const i=PZ.snowmen.indexOf(p.act.sm);if(i>=0)PZ.snowmen.splice(i,1)}
+    if(p.act&&p.act.k==='pair'&&typeof endPair==='function')endPair(p.act.M);
+    p.act=null;p.held=null;p.path=null;
+    if(here){const left=p.x<(x0+x1)/2,tx=left?Math.max(12,b.cx-b.rv-12):Math.min(372,x1+10),ty=left?Math.min(212,Math.max(p.y,b.y+9)):cl(p.y,146,212);
+      pzRoute(p,tx,ty);p.act={k:'wander'};p.bsClr=1;continue}
+    let ok=false;for(let k=0;k<14&&!ok;k++){const c=randSpot();if(inZ(c.x,c.y))continue;pzRoute(p,c.x,c.y);if(p.path&&!crosses(p.x,p.y,p.path))ok=true}
+    if(ok)p.act={k:'wander'};else{p.path=null;p.idle=1;p.moving=false}}}
 function bsPhOops(dt){const b=BS.balls[0],v=BS.victim,V=BS.vic,t=BS.pt,E=V.ev,cr=b.crew;
   const once=(k,c)=>{if(!E[k]){E[k]=1;c()}};
   if(t<2.6){const k=t/2.6;b.rot=V.rot0+Math.PI*2*ez(k);const s0=b.s;b.s+=5*dt*(1-k);bsBallPos(b);bsTrack(b,b.s-s0);
@@ -122,14 +138,17 @@ function bsPhOops(dt){const b=BS.balls[0],v=BS.victim,V=BS.vic,t=BS.pt,E=V.ev,cr
   once('a',()=>bsSay(v,'АААА!!! 😱',1.4));if(t>.6)once('b',()=>{if(cr[0])bsSay(cr[0],'Ой!',1.2)});if(t>1)once('c',()=>{if(cr[2])bsSay(cr[2],'Там хтось є?!',1.6)});
   if(t>1.5)once('d',()=>{bsSay(v,'ВИ ЩО, ОСЛІПЛИ?!',2.3);if(cr[1])bsSay(cr[1],'СТОП-СТОП-СТОП!',1.6)});
   V.curse=t<4.2||(V.pull&&!V.out);
+  bsClearFront(b);
   if(t<2.6)return;
   const rs=V.rs||(V.rs=cr.slice().sort((a,c)=>Math.hypot(a.x-b.cx-b.rv,a.y-b.y)-Math.hypot(c.x-b.cx-b.rv,c.y-b.y)).slice(0,2));
-  for(const p of cr)if(!rs.includes(p)){p.moving=false;p.pose=Math.floor(T*2)%2?'idle':'thumb';bsFace(p,b.x)}
+  // a clear stage: the other pushers step to the left side of the ball, bystanders leave the front, so the rescue is seen
+  let j=0;for(const p of cr)if(!rs.includes(p)){const k=j++;if(bsGo(p,b.cx-b.rv-7-k*8,b.y-5-k*2,dt,'idle',1.5)){p.pose=Math.floor(T*2+k)%2?'idle':'thumb';bsFace(p,b.x)}}
+  bsClearFront(b);
   if(!V.out){const s=dsc(b.y);let ok=0;rs.forEach((p,i)=>{const tx=b.cx+b.rv+5*s/2+i*7,ty=b.y+(i?-2.5:2);if(V.pull){p.x=tx+Math.sin(T*28+i)*.8;p.y=ty;p.pose='pull';p.dir=-1;p.moving=false}else if(bsGo(p,tx,ty,dt,'pull',1.6)){ok++;p.dir=-1}});
     if(!V.pull&&(ok===rs.length||t>4.8)){V.pull=t;bsSay(rs[0],'Тягни за ноги!',1.2)}
     if(V.pull&&t-V.pull>.8)once('h',()=>{if(rs[1])bsSay(rs[1],'Раз-два — ТЯГНИ!',1.2)})
     if(V.pull){V.ext=cl((t-V.pull)/1.5,0,1);if(t-V.pull>=1.5){V.out=t;v.hidden=false;v.x=b.cx+b.rv+1;v.y=b.y+1;v.dir=-1;v.snowy=T+6;v.pose='scold';pzSay(v,'curse',2.6);bsSay(v,'Ви що, сліпі?! 😤',2.4);
-      bsBurst(v.x,v.y-12,26);rs.forEach((p,i)=>{p.x+=8+i*3})}}
+      bsBurst(v.x,v.y-12,26);rs.forEach((p,i)=>{p.x+=16+i*6;p.y-=3})}}
     return}
   const u=t-V.out,s=dsc(v.y);v.moving=false;
   if(u<2.2){v.pose=Math.floor(T*6)%2?'scold':'idle';v.dir=1;if(u>.3)once('e',()=>bsSay(rs[0],'Вибач!!! 🙏',1.4));if(u>1.1)once('e2',()=>{if(rs[1])bsSay(rs[1],'Ми тебе не бачили!',1.4)});rs.forEach(p=>{p.pose='idle';bsFace(p,v.x)});return}
@@ -243,7 +262,7 @@ function bsPhFinal(dt){bsPlanksOut(dt);const t=BS.pt,c=BS.climber,hd=BS.holder,L
   if(BS.ev.fl&&T>BS.flash+3.6&&!BS.ladder&&!BS.planks){for(const p of BS.crew.slice())bsLeave(p);BS.done=1;BS.ph='idle';BS.flash=0}}
 const BSPH={base:bsPhBase,oops:bsPhOops,base2:dt=>{const cr=BS.crew0||[];for(const p of cr){p.moving=false}if(BS.pt>1.3)bsMid()},mid:bsPhMid,
   ramp1:dt=>{bsPhRamp1(dt);if(BS.built[1])bsPhAfterRamp1()},swap:bsPhSwap,ramp2:bsPhRamp2,kit:bsPhKit,decor:bsPhDecor,final:bsPhFinal};
-function bsStep(dt){if(PZ.mode==='on'){if(BS.ph==='idle'){if(!BS.done){BS.wait-=dt;if(BS.wait<=0)bsBegin()}}else{BS.pt+=dt;BSPH[BS.ph](dt)}}
+function bsStep(dt){if(PZ.mode==='on'){if(BS.ph==='idle'){if(!BS.done&&!PZ.round){BS.wait-=dt;if(BS.wait<=0)bsBegin()}}else{BS.pt+=dt;BSPH[BS.ph](dt)}}
   bsPushOut();BS.parts=BS.parts.filter(q=>T-q.t0<q.life);for(const q of BS.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt}}
 
 /* ---------- drawing ---------- */
