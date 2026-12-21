@@ -30,7 +30,15 @@ const BLK=.44;                                    // the core around the trunk &
 const BEDS=[{x:318,y:184},{x:334,y:200},{x:262,y:209}];
 const pzEl=document.getElementById('pz'),pzTitle=document.getElementById('pzTitle');
 // depth: things further back (smaller y) are drawn smaller - 1x at the far edge, 2x at the front
-const dsc=y=>Math.round(cl(lerp(1,2,(y-146)/(212-146)),1,2)*2)/2;
+// depth scale: smooth (1/16 steps) instead of jumping 1 → 1.5 → 2 as people walk into the distance
+const dsc=y=>Math.round(cl(lerp(1,2,(y-146)/(212-146)),1,2)*16)/16;
+// a person is always drawn at full size (s=2) on a small canvas and then scaled down with nearest-neighbour,
+// so the size changes smoothly and the pixel art stays crisp
+const PZP=document.createElement('canvas');PZP.width=112;PZP.height=112;const PZPX=28,PZPY=48;
+function pzDrawPerson(a,x,y,f,flip,s,pose,t){const keep=S,k=FINE;S=PZP.getContext('2d');S.setTransform(1,0,0,1,0,0);S.clearRect(0,0,PZP.width,PZP.height);
+  S.setTransform(SS,0,0,SS,0,0);S.imageSmoothingEnabled=false;S.globalAlpha=1;FINE=true;person(a,PZPX,PZPY,f,flip,2,pose,t);S=keep;FINE=k;
+  const m=s/2,w=56*m,h=56*m,lx=Math.round((x-PZPX*m)*2)/2,ty=Math.round((y-PZPY*m)*2)/2;S.imageSmoothingEnabled=false;S.drawImage(PZP,lx,ty,Math.round(w*2)/2,Math.round(h*2)/2)}
+
 const nrm=(x,y)=>[(x-PC.x)/PC.rx,(y-PC.y)/PC.ry];
 const fromN=(a,r)=>({x:PC.x+Math.cos(a)*r*PC.rx,y:PC.y+Math.sin(a)*r*PC.ry});
 function randSpot(rmin=.55,rmax=1){for(let k=0;k<12;k++){const p=fromN(rnd()*Math.PI*2,rmin+rnd()*(rmax-rmin));p.x=cl(p.x,12,372);p.y=cl(p.y,146,212);const [nx,ny]=nrm(p.x,p.y);if(Math.hypot(nx,ny)>BLK+.06&&!(BS.foot&&bsIn(p.x,p.y,BS.foot,6))&&!dpBlock(p.x,p.y))return p}return{x:250,y:206}}
@@ -234,7 +242,7 @@ function pzSnowman(sm){if(sm.r<=0)return;const s=dsc(sm.y),x=Math.round(sm.x),y=
   if(sm.nose){const hr=Math.max(1,Math.round(2.6*s));R(x+1,y-2*r-hr+1,Math.round(2*s)+1,1,'#f08a24');R(x-r-3,y-r-2,3,1,'#5e3a20');R(x+r+1,y-r-2,3,1,'#5e3a20')}}
 function pzPerson(p,t){if(p.hidden)return;const s=dsc(p.y),lift=p.lift||0,f=p.moving?Math.floor(t*(p.aspd||9)+p.ph)%2:0,x=Math.round(p.x+(p.jx||0)+(p.pose==='push'&&p.moving&&f?.5:0)),y=Math.round(p.y-lift);let pose=(p.poseT&&T<p.poseT)?'throw':p.pose;if(pose==='walk'&&!p.moving)pose='idle';
   const gc=p.held||(p.got&&T-p.gotT<4?p.got:null);if(gc&&pose==='idle')pose='give';if(gc&&pose==='walk')pose='carry';
-  if(lift<1)pzShadow(x,y,s);const k=FINE;FINE=true;person(p.a,x,y,f,p.dir<0,s,pose==='carry'?'give':pose,t);
+  if(lift<1)pzShadow(x,y,s);const k=FINE;FINE=true;pzDrawPerson(p.a,x,y,f,p.dir<0,s,pose==='carry'?'give':pose,t);
   if(p.snowy>T){S.globalAlpha=cl((p.snowy-T)/2.5,0,1)*.9;R(x-3*s,y-15*s,6*s,2*s,'#ffffff');for(let i=0;i<10;i++)R(x+(((i*37)%9)-4)*s*.8,y-(((i*53)%13)+1)*s,s,s,'#ffffff');S.globalAlpha=1}
   if(gc&&(pose==='carry'||pose==='give')){const gx=x+(p.dir<0?-8*s:4*s),gw=Math.round(4*s),gh=Math.round(3.5*s);pzGiftBox(Math.round(gx),Math.round(y-5*s),gw,gh,gc[0],gc[1])}
   if(p.bowl){const bx=x+(p.dir<0?-7*s:4*s);R(bx,y-6*s,4*s,1.5*s,'#9aa3bb');R(bx,y-6*s,4*s,.5*s,'#d6dcec')}
