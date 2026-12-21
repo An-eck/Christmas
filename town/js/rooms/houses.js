@@ -1,8 +1,7 @@
-/* Rooms: unique interiors for General Support, AI Automation, Managers & TL and Head of Support. */
+/* Rooms: unique interiors for General Support, Managers & TL and Head of Support. */
 'use strict';
 Object.assign(PAL,{
   sky:{id:'sky',ceil:'#17223a',back:'#2a3e5a',side:'#243652',wood:'#3a4a5e',woodS:'#334256',trim:'#6a8ab0',seam:'#2a3848',corner:'#121a2c',base:'#1a2436',floorA:'#6a5040',floorB:'#735746',floorSeam:'#5a4234'},
-  circuit:{id:'circuit',ceil:'#0a1020',back:'#101a2e',side:'#0d1628',wood:'#162238',woodS:'#131d32',trim:'#2a6a80',seam:'#0e1828',corner:'#060a16',base:'#0a1222',floorA:'#1c2232',floorB:'#21283a',floorSeam:'#151a28'},
   velvet:{id:'velvet',ceil:'#260c12',back:'#4a1a24',side:'#3e1620',wood:'#5a2a30',woodS:'#50242a',trim:'#c9a24e',seam:'#3a1218',corner:'#1a0609',base:'#2a0c10',floorA:'#3a241c',floorB:'#422a20',floorSeam:'#2e1c16'},
   lilac:{id:'lilac',ceil:'#221d34',back:'#3a3350',side:'#332d48',wood:'#4a4160',woodS:'#433a58',trim:'#8a7ab0',seam:'#2e2842',corner:'#161226',base:'#201a30',floorA:'#6a5040',floorB:'#735746',floorSeam:'#5a4234'},
   oak:{id:'oak',logs:1,ceil:'#24140a',wallA:'#4a2c18',wallB:'#52321c',seam:'#2e1a0c',knot:'#3a2210',corner:'#1e1006',base:'#1e1006',floorA:'#3e2a1c',floorB:'#463020',floorSeam:'#2e1e12'}});
@@ -19,40 +18,7 @@ const stockRow=(x,y,n)=>stockings(x,y,n,9);
 
 /* General Support (layout B, slot machine, Fred's gaming desk) lives in rooms/gs-interactive.js */
 
-/* ======================= AI Automation: the lab ======================= */
-const TRACES=[[[150,64],[150,48],[190,48]],[[260,100],[260,56],[300,56]],[[80,100],[80,60],[110,60]],[[300,110],[280,110],[280,70]]];
-function aiTraces(){for(const tr of TRACES)for(let i=0;i<tr.length-1;i++){const [a,b]=[tr[i],tr[i+1]];if(a[0]===b[0])R(a[0],Math.min(a[1],b[1]),1,Math.abs(a[1]-b[1])+1,'#1d4a5e');else R(Math.min(a[0],b[0]),a[1],Math.abs(a[0]-b[0])+1,1,'#1d4a5e')}
-  for(const tr of TRACES)for(const p of tr){R(p[0]-1,p[1]-1,3,3,'#1d4a5e');R(p[0],p[1],1,1,'#7bdff2')}
-  const r=prng(9);for(let i=0;i<120;i++){const x=74+r()*236,y=28+r()*96;Rh(x,y,.5,.5,'#1a3346')}}
-function aiBG(h,t){shell(PAL.circuit,t);layer('aiTraces',aiTraces);
-  // pulses running along the traces
-  TRACES.forEach((tr,i)=>{const L=[];for(let k=0;k<tr.length-1;k++)L.push(Math.hypot(tr[k+1][0]-tr[k][0],tr[k+1][1]-tr[k][1]));const tot=L.reduce((a,b)=>a+b,0);let d=((t*30+i*37)%tot);
-    for(let k=0;k<L.length;k++){if(d<=L[k]){const u=d/L[k],x=lerp(tr[k][0],tr[k+1][0],u),y=lerp(tr[k][1],tr[k+1][1],u);S.globalAlpha=.4;disc(Math.round(x),Math.round(y),2,'#7bdff2');S.globalAlpha=1;R(x,y,1,1,'#e6fbff');break}d-=L[k]}});
-  roomWindow(86,40,58,48,'#1d4a5e',t);
-  // big screen: code on the left, a live graph on the right
-  depthBack(158,64,92,40,4,'#05080e','#141c2a');R(158,64,92,40,'#0a0f18');R(160,66,88,36,'#06101a');
-  for(let i=0;i<8;i++){const ln=(Math.floor(t*3)+i)%14,w=8+((ln*37)%26),ind=(ln%3)*3;R(163+ind,68+i*4,w,2,['#7bdff2','#6fdc8c','#f0c64a','#b388ff'][ln%4])}
-  for(let x=0;x<36;x++){const v=Math.sin((x+t*8)*.35)*5+Math.sin((x+t*5)*.13)*4;R(208+x,86-v,1,1,'#6fdc8c');Rh(208+x,86-v+1,1,.5,'#1d5a3a')}R(206,72,1,26,'#1d4a5e');R(206,97,40,1,'#1d4a5e');
-  // server rack with blinking LEDs
-  depthBack(252,72,18,56,14,'#0a0f1c','#1a2234');R(252,72,18,56,'#111827');R(252,72,18,1,'#3a4a66');for(let r=0;r<7;r++){R(254,75+r*7,14,5,'#1a2234');for(let k=0;k<3;k++){const on=Math.sin(t*(3+k)+r*2+k*1.3)>0;R(256+k*4,77+r*7,2,1,on?['#6fdc8c','#7bdff2','#f0c64a'][(r+k)%3]:'#22304a')}}
-  wallPic(330,356,.24,.5,'#2a6a80',(x,y,hh,u)=>{R(x,y,1,hh,'#0a1424');if(u>.2&&u<.8){R(x,y+Math.round(hh*.35),1,Math.round(hh*.3),'#7bdff2')}});
-  fairy(t,'#7bdff2');rug(196,182,72,15,'#1d3a5a','#2a5a7a')}
-function robot(t){const x=336,b=200,blink=(t%4)<.15,wave=(t%7)<1.6,bob=Math.round(Math.sin(t*2));
-  S.globalAlpha=.3;R(x-10,b-1,20,2,'#000');S.globalAlpha=1;
-  R(x-7,b-16+bob,14,14,'#c9d3e0');R(x-7,b-16+bob,14,1,'#e6ecf4');R(x-7,b-3+bob,14,1,'#8a96a8');R(x-3,b-12+bob,6,5,'#7bdff2');Rh(x-2,b-11+bob,2,1,'#e6fbff');
-  R(x-5,b-2,3,2,'#5a6476');R(x+2,b-2,3,2,'#5a6476');
-  R(x-6,b-28+bob,12,10,'#dfe6f0');R(x-6,b-28+bob,12,1,'#ffffff');R(x-5,b-25+bob,10,4,'#0a1424');
-  if(blink){R(x-4,b-23+bob,3,1,'#7bdff2');R(x+1,b-23+bob,3,1,'#7bdff2')}else{R(x-4,b-24+bob,3,2,'#7bdff2');R(x+1,b-24+bob,3,2,'#7bdff2')}
-  R(x,b-32+bob,1,4,'#8a96a8');R(x-1,b-34+bob,3,2,Math.sin(t*6)>0?'#ff5a5a':'#7a2a2a');
-  // santa hat
-  R(x-6,b-30+bob,12,2,'#f5f3ef');R(x-4,b-33+bob,9,3,'#c62a3a');R(x+3,b-35+bob,4,2,'#c62a3a');R(x+6,b-36+bob,3,3,'#f5f3ef');
-  // arms (one waves)
-  R(x-10,b-14+bob,3,8,'#a9b4c4');if(wave){const k=Math.floor(t*8)%2;R(x+7,b-22+bob-k,3,8,'#a9b4c4');R(x+7+k,b-24+bob-k,3,2,'#c9d3e0')}else R(x+7,b-14+bob,3,8,'#a9b4c4')}
-const AIFURN=[...stdSofa('#2a5a7a','#1a3a5a','#4a8ab0'),stdTree(),stdPoufs('#7bdff2','#b388ff'),
-  {y:200,draw:t=>robot(t)},
-  // 3D printer printing a tiny tree
-  {y:141,draw:t=>{R(208,124,24,3,'#3a4a66');R(210,127,2,14,'#1a2234');R(228,127,2,14,'#1a2234');R(210,104,20,20,'#1a2234');R(211,105,18,18,'#0e1626');
-    const p=(t%8)/8,hh=Math.floor(p*10);for(let r=0;r<hh;r++){const w=Math.max(1,Math.floor((10-r)*.6));R(220-w,121-r,w*2,1,'#6fdc8c')}R(212+((t*20)%16),110,4,2,'#c9d3e0');R(219,112,2,121-hh-112,'#7bdff2')}}];
+/* AI Automation (poker club, the villains' lair and the AI uprising) lives in rooms/ai-club.js */
 
 /* Reputation (stage with plays, carpet, every object clickable) lives in rooms/rep-interactive.js and rooms/rep-items.js */
 
@@ -102,11 +68,9 @@ const HEADFURN=[...stdSofa('#6a3a20','#4a2410','#8a5a38'),{y:150,draw:t=>{const 
 
 /* ---------- light sources (when the lights are off) and clickable things ---------- */
 const HOUSE_LIGHTS={
-  ai:t=>[[204,84,30,'#7bdff2',.45],[261,100,14,'#6fdc8c',.35],[292,118,24,'#7bdff2',.45],[336,176,10,'#7bdff2',.5]],
   mgr:t=>[[204,85,30,'#e9e6f2',.25],[282,62,10,'#f2ead8',.3],[292,118,24,'#ffcf6a',.5],[196,160,16,'#9ab4ff',.3]],
   head:t=>[[250,112,40,'#ffb347',.65+.1*Math.sin(t*9)],[322,118,24,'#ffcf6a',.5],[250,52,12,'#ffd166',.35]]};
 const HOUSE_CLICKS={
-  ai:stdClicks([{box:[326,162,348,200],on:()=>{tone(880,.08,'square',.06);tone(1320,.1,'square',.06,.1);say('Біп-буп! Свят без багів 🤖',336,156)}},{box:[158,64,250,104],on:()=>toggleLights()},{box:[252,72,270,128],on:()=>{sfx.click();say('Сервери: все 🟢',261,68)}}]),
   mgr:stdClicks([{box:[156,64,252,106],on:()=>{sfx.click();say('Ще один тікет у «Готово» ✅',204,60)}},{box:[272,52,292,72],on:()=>{tone(1200,.05,'square',.05);tone(900,.05,'square',.05,.5);say('Стендап о 10:00!',282,48)}},{box:[326,60,362,120],on:()=>toggleLights()}]),
   head:[{box:[84,38,148,94],on:()=>cycleWeather()},{box:[296,80,348,139],on:()=>cycleTree()},{gifts:[314,150]},{box:[204,70,296,128],on:()=>toggleLights()},{box:[240,44,260,58],on:()=>{sfx.chime();burst(250,52);say('Найкраща команда підтримки 👑',250,40)}}]};
 
