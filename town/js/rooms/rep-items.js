@@ -43,7 +43,7 @@ const RP_TITLES=['«Як відповісти котові»','«Війна і �
 function rpBooksFx(){const u=rpAgo('book1',2.6),d=rpAgo('domino',4.4);
   if(u>=0){const s=rs(),x=266+s.bk%4*8,y=[52,72,92][s.bk%3],o=Math.round((u<.25?ez(u/.25):u>2.3?(2.6-u)/.3:1)*4);R(x-o*.5,y-o*.4,5+o,11+o,'#c8a030');R(x-o*.5,y-o*.4,1+o*.4,11+o,'#8a6a1a');R(x+1,y+3,3+o*.6,1,'#fff1b0')}
   if(d>=0){R(263,66,38,18,'#1e0e04');for(let i=0;i<11;i++){const back=seg(d,3.4+i*.05,3.8+i*.05),a=ez(seg(d,.1+i*.13,.4+i*.13))*(1-ez(back))*1.05,x=264+i*3.3,c=BOOKC[(i*3)%8];S.save();S.translate(x+3,84);S.rotate(a);R(-3,-13-(i%3),3,13+(i%3),c);R(-3,-11,3,1,'#f0c64a');S.restore()}}}
-function rpWorm(){const u=rpAgo('worm',2.8);if(u<0)return;const k=u<.3?u/.3:u>2.5?(2.8-u)/.3:1,x=323-Math.round(k*7),y=92,b=Math.round(Math.sin(u*7));R(x+3,y+2,9,4,'#7ab84a');R(x-1,y-2+b,6,7,'#9ad86a');Rh(x-1,y-2+b,6,1,'#c8f09a');for(const q of [-1,2]){R(x+q,y+b,2,2,'#ffffff');Rh(x+q-.5,y-.5+b,3,.5,'#1b1424');Rh(x+q-.5,y+2+b,3,.5,'#1b1424');Rh(x+q+.5,y+.5+b,1,1,'#1b1424')}}
+function rpWorm(){const u=rpAgo('worm',2.8);if(u<0)return;const k=u<.3?u/.3:u>2.5?(2.8-u)/.3:1,x=318-Math.round(k*6),y=92,b=Math.round(Math.sin(u*7));R(x+3,y+2,9,4,'#7ab84a');R(x-1,y-2+b,6,7,'#9ad86a');Rh(x-1,y-2+b,6,1,'#c8f09a');for(const q of [-1,2]){R(x+q,y+b,2,2,'#ffffff');Rh(x+q-.5,y-.5+b,3,.5,'#1b1424');Rh(x+q-.5,y+2+b,3,.5,'#1b1424');Rh(x+q+.5,y+.5+b,1,1,'#1b1424')}}
 const rpBackCaseClick=()=>rpTap('case',()=>rpRun('book1',2.6,()=>{const s=rs();s.bk=((s.bk||0)+1)%12;gnz('slide',.15,.03,'bandpass',1200);rpSay('book',RP_TITLES[s.bk%6]+' 📚',280,50,2.2)}),
   ()=>rpRun('domino',4.4,()=>{for(let i=0;i<11;i++)gnz('dom'+i,.05,.05,'lowpass',700,1,.2+i*.13);rpLater(1.7,()=>rpSay('lily','Excuse me?! 😳',284,112,2))}));
 const rpSideCaseClick=()=>rpTap('side',()=>rpRun('worm',2.8,()=>{gsnd('worm',980,.09,'sine',.04);gsnd('worm2',1240,.1,'sine',.04,.1);rpSay('worm','Ням. Гарний сюжет 🐛',316,84,2)}),
@@ -234,7 +234,7 @@ function rpCerLight(){const s=rs();if(s.cer==null)return;const e=s.won>s.cer?rpE
 
 /* =================================================================== the room */
 function repBG(h,t){shell(PAL.velvet,t);roomWindow(86,40,58,48,'#c9a24e',t);rpWindowFx();rpLetter();rpTinsel();for(let i=0;i<4;i++)rpFrame(i);rpAutographs();
-  backBookcase(262,46,40,80,4,31,'#5a2a30');rpBooksFx();rpScales(t);sideBookcase(313,336,7,{seed:41,wood:'#5a2a30',v0:.2,v1:1});rpWorm();   // v1:1 = stands on the floor
+  backBookcase(262,46,40,80,4,31,'#5a2a30');rpBooksFx();rpScales(t);sideBookcase(313,331,7,{seed:41,wood:'#5a2a30',v0:.2,v1:1,plinth:.1,shelves:4});rpWorm();   // stands on the floor; ends before the stage, so its base stays in sight
   rpPhotoWall();rpPoster();rpTrophies();rpBoard(t);rpHung(t);rpMailbox();
   rpCarpet();rpFame(t);rpFootDraw();rpFairy(t);rpParrot(t)}
 const RP_CHAIR=['#2f5a4a','#24463a','#3f7a62'],rpChair=arms=>{S.save();S.translate(0,hopY(rpAgo('cozy',.5),.5,1));armchairFront(284,-42,...RP_CHAIR,arms);S.restore()};
@@ -274,5 +274,5 @@ const REPCLICKS=[
   {box:[246,38,260,60],on:()=>rpParrotClick()},{box:[272,28,295,43],on:()=>rpScalesClick()},
   {box:[84,38,148,94],on:()=>rpTap('win',()=>cycleWeather(),()=>rpRun('win2',5,()=>gnz('glass',.9,.02,'highpass',5000)))},
   ...RPFR.map(([x,y],i)=>({box:[x,y,x+42,y+20],on:()=>rpFrameClick(i)})),
-  {box:[299,87,315,98],on:()=>rpLampClick()},{box:[304,98,310,160],on:()=>rpLampClick()},{box:[262,118,306,161],on:()=>rpChairClick()},{box:[258,43,304,128],on:()=>rpBackCaseClick()},{box:[305,43,338,158],on:()=>rpSideCaseClick()},
+  {box:[299,87,315,98],on:()=>rpLampClick()},{box:[304,98,310,160],on:()=>rpLampClick()},{box:[262,118,306,161],on:()=>rpChairClick()},{box:[258,43,304,128],on:()=>rpBackCaseClick()},{box:[305,43,332,152],on:()=>rpSideCaseClick()},
   {box:[66,118,86,147],on:()=>rpPlantClick()},{box:[56,196,108,214],on:()=>rpMosaicClick()},{box:[90,112,210,151],on:()=>rpSofaClick()},{hit:rpCarpHit,on:()=>rpCarpetClick()},{hit:(x,y)=>((x-196)/21)**2+((y-177)/9)**2<=1,on:()=>rpFameClick()}];

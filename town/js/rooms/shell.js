@@ -103,9 +103,12 @@ function backBookcase(x,y,w,h,shelves,seed,wood='#6a4020'){const D=8,dark=shade(
   for(const bx of [x-2,x+w]){depthBack(bx,y-2,2,h+2,D,dark,lite,false);R(bx,y-2,2,h+2,wood)}
   depthBack(x-2,y-3,w+4,2,D,dark,lite,false);R(x-2,y-3,w+4,2,lite)}
 // a bookcase against a side wall between columns X0..X1 (end board towards the viewer)
-function sideBookcase(X0,X1,D,o={}){const v0=o.v0||.16,v1=o.v1||.9,n=o.shelves||5,step=(v1-v0-.02)/n,wood=o.wood||'#6a4020',end=shade(wood,-.2);
+// o.plinth: height of a solid base under the shelves + a shadow on the floor, so the case clearly stands on it (use with v1:1)
+function sideBookcase(X0,X1,D,o={}){const v0=o.v0||.16,v1=o.v1||.9,pl=o.plinth||0,n=o.shelves||5,step=(v1-pl-v0-.02)/n,wood=o.wood||'#6a4020',end=shade(wood,-.2);
   for(let x=X0;x<X1;x++){const a=Math.round(wy(x,v0)),b=Math.round(wy(x,v1));R(x,a,1,b-a,'#1e0e04')}
   wallBox(X0,X1,v0,v1,D,{shadow:o.shadow!==false,end,tb:wood});
   for(let k=0;k<n;k++){const v=v0+.02+k*step;wallBooks(X0+1,X1-1,v+.01,v+step-.015,D-1.5,(o.seed||1)+k,o.mod?{mod:bs=>o.mod(bs,k,v)}:{});
     wallBox(X0,X1,v+step-.015,v+step,D,{shadow:false,front:wood,end:shade(wood,-.35),tb:shade(wood,.25)})}
+  if(pl){const s=X0>=BX1?-1:1,fx=x=>x+sideOff(x,D);S.globalAlpha=.4;poly([[fx(X0),wy(X0,v1)],[fx(X1),wy(X1,v1)],[fx(X1)+s*6,wy(X1,v1)+2],[fx(X0)+s*4,wy(X0,v1)+1]],'#000000');poly([[fx(X1),wy(X1,v1)],[X1,wy(X1,v1)],[X1,wy(X1,v1)+3],[fx(X1)+s*6,wy(X1,v1)+3]],'#000000');S.globalAlpha=1;
+    wallBox(X0,X1,v1-pl,v1,D,{shadow:false,end,tb:wood,paint:(xs,a,b)=>{R(xs,a,1,b-a+1,shade(wood,-.12));R(xs,a,1,1,shade(wood,.3));R(xs,b-1,1,2,shade(wood,-.5))}})}
   const EX=X0>=BX1?X1:X0;wallBox(EX,EX,v0,v1,D,{shadow:false,end,tb:wood,front:shade(wood,-.1)})}
