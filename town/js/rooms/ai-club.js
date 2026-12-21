@@ -87,7 +87,7 @@ function aiFairy(t){const m=ais().garl%3,lair=aiLairOn();for(let x=2;x<W-2;x++){
   if(x%8===0){const on=m===1?Math.sin(t*4-x*.12)>0:m===2?Math.sin(t*9+x*1.7)>.3:Math.sin(t*2.2+x*.7)>-.3,c=lair?'#ff3a2a':m===2?BUL[(x/8|0)%5]:'#ffcf6a';if(on){S.globalAlpha=.3;R(x-1,y+1,3,3,c);S.globalAlpha=1}R(x,y+1,1,2,on?c:'#4a4040')}}}
 function aiLampShade(){const cx=265,y=52,w=20,lair=aiLairOn();R(cx,0,1,y,'#2a160a');for(let i=0;i<9;i++)R(cx-5-i*(w-5)/8,y+i,10+i*(w-5)/4,1,i<1||i>7?'#e0b050':shade('#a8202a',i<3?.15:0));R(cx-7,y+9,14,2,lair?'#ff9a8a':'#fff1b8')}
 function aiBookFall(){const p=aiAgo('book',2.2);if(p<0)return;const x=66+p*14,y=78+Math.min(1,p*2)**2*78;R(x,y,6,8,'#1a0e08');R(x+.5,y+.5,5,7,'#2a4a7a');R(x+.5,y+.5,1,7,'#f0c64a')}
-function aiBG(h,t){const k=aiLairK();shell(PAL.club,t);
+function aiBG(h,t){const k=aiLairK(),s0=ais(),[sx,sy]=aiShake();s0.shook=0;if(ROOM&&ROOM.h===h&&(sx||sy)){S.save();S.translate(sx,sy);s0.shook=1}shell(PAL.club,t);
   roomWindow(86,40,58,48,'#3a1e0e',t);swag(80,150,35,5,'#2e6a3a',t);aiShutter(k);
   {const j=aiAgo('shelf',1.2),dy=j>=0?Math.round(Math.sin(j*20)*Math.max(0,1-j)*1.5):0;S.translate(0,dy);backBookcase(152,82,26,45,3,8,'#7a4622');S.translate(0,-dy)}
   sideBookcase(50,70,7,{seed:9,wood:'#6a3a1c'});aiScreen(k);
@@ -159,6 +159,7 @@ const AI_WHISPER=[['Bohdan','Отже, план такий… 🤫'],['Borys','�
 function aiChatter(e,who){const s=ais();if(aiLairOn()||aiRise()>=0||roomCam())return;if(e.cT==null)e.cT=T+3+Math.random()*6;
   if(T<e.cT)return;e.cT=T+12+Math.random()*9;const x=e.st.x,y=e.st.y-38;
   if(who==='Bohdan'&&(!s.whisp||T-s.whisp>70)&&aiSeated('Borys')&&Math.random()<.35){s.whisp=T;speak('ai-bo',AI_WHISPER[0][1],232,y,2.6);setTimeout(()=>{if(aiHere()&&ais()===s&&s.room===ROOM&&!aiLairOn())speak('ai-by',AI_WHISPER[1][1],298,y,2.4)},2300);return}
+  if(who==='Bohdan'&&Math.random()<.35){aiSip();return}
   speak(who==='Bohdan'?'ai-bo':'ai-by',aiPick(AI_LINES[who]),x,y,2.4)}
 STATIONS.Bohdan={house:'ai',x:232,y:166,
   get key(){return aiLairOn()?199:165},get box(){return aiLairOn()?[196,170,216,199]:[222,138,242,166]},
@@ -168,14 +169,14 @@ STATIONS.Bohdan={house:'ai',x:232,y:166,
       const cx=x+7;S.globalAlpha=.3;aiEll(cx,y-5,7,2,'#000');S.globalAlpha=1;aiEll(cx,y-8,7,2,'#8a7a68');aiEll(cx,y-9,7,2,'#efe2cc');R(cx-5,y-9,2,1,'#ff3a2a');R(cx+3,y-9,2,1,'#ff3a2a');R(cx-2,y-13,4,2,'#c62a3a');R(cx-1,y-15,1,2,'#c9ccd2');
       if(pet&&Math.floor(T*2)%2)sprite(ICO.heart,{'#':'#ff3a2a'},cx-2,y-22);return}
     const x=232,y=166,sad=aiAgo('allin',5)>2.5||aiRiseIn(AI_RISE.glitch,AI_RISE.peace),cheer=aiRiseIn(AI_RISE.peace,AI_RISE.end);
-    aiChair(x,y);person(a,x,y,0,false,2,cheer?'thumb':sad?'sad':aiAgo('allin',2.5)>=0?'push':'give',t);
+    const sip=aiAgo('sip',4.5)>=0;aiChair(x,y);person(a,x,y,0,false,2,cheer?'thumb':sad?'sad':aiAgo('allin',2.5)>=0?'push':sip?'cup':'give',t);if(sip){for(let k=0;k<3;k++){const ph=(t*.7+k/3)%1;S.globalAlpha=.5*(1-ph);Rh(x+11+Math.sin(ph*6+k),y-20-ph*8,.5,1,'#ffffff')}S.globalAlpha=1}
     if(aiAgo('shades',3)>=0)aiShades(x,y);}};
 STATIONS.Borys={house:'ai',x:298,y:166,
   get key(){return aiLairOn()?182:165},get box(){return aiLairOn()?[324,152,342,182]:[288,138,308,166]},
   draw(e,t){const a=e.a,s=ais();aiChatter(e,'Borys');
     if(aiLairOn()){const x=332,y=182,v=aiVillain(a),c=aiAgo('compile',3)>=0;aiCape(x,y,false);person(v,x,y,0,false,2,c?'tap':'thumb',t);aiCollar(x,y,false);aiGoggles(x,y,false);return}
     const x=298,y=166,sad=aiAgo('allin',5)>2.5||aiRiseIn(AI_RISE.glitch,AI_RISE.peace),cheer=aiRiseIn(AI_RISE.peace,AI_RISE.end),ph=aiAgo('phone',3);
-    aiChair(x,y);person(a,x,y,0,true,2,cheer?'thumb':sad?'sad':ph>=0?'tap':'give',t);
+    aiChair(x,y);person(a,x,y,0,false,2,cheer?'thumb':sad?'sad':ph>=0?'tap':'give',t);
     if(ph>=0){R(279,142,6,9,'#2a1408');R(280,143,4,7,'#ffb347');R(280,144,3,1,'#fff');R(280,146,3,1,'#fff');R(293,155,5,5,'#fffaf0');Rh(294,156,2,2,'#d8283a')}
     if(s.gog&&T<s.gog)aiGoggles(x,y,true)}};
 function aiPersonClick(en){const n=en.a.name;if(aiRise()>=0)return true;
@@ -208,6 +209,28 @@ function aiVacDraw(v,t){const x=Math.round(v.x),y=Math.round(v.y),dance=v.main&&
   if(evil&&!v.gift&&!v.sign){const c=['#c62a3a','#2e7a4e','#f0c64a'][(v.k||0)%3];R(x-5,y-11-j,10,6,'#1a0e08');R(x-4,y-11-j,8,5,c);R(x-4,y-11-j,8,1,shade(c,.35));R(x-6,y-6-j,12,1,shade(c,-.3));R(x+4,y-10-j,2,3,c)}
   if(v.sign){R(x,y-34,1,30,'#c98a4a');R(x-19,y-48,39,18,'#1a0e08');R(x-18,y-47,37,16,'#fffaf0');aiText(v.sign[0],x,y-42.5,4.4,'#24140c');aiText(v.sign[1],x,y-36.5,4.4,'#24140c')}}
 function aiVacHit(x,y){for(const v of aiVacs())if(Math.abs(x-v.x)<=11&&y>=v.y-8&&y<=v.y+3)return v;return null}
+
+/* ---------- Bohdan's tea table: a puer set (clay teapot, gaiwan, tiny cups, a pressed puer cake on a bamboo tray) ---------- */
+const AI_TEA={x:185,y:181};
+function aiTea(t){const {x,y}=AI_TEA,s=ais(),pour=aiAgo('pour',3.2),drink=aiAgo('sip',4.5);
+  S.globalAlpha=.35;aiEll(x,y+1,13,2,'#000');S.globalAlpha=1;
+  for(const lx of [-10,8])R(x+lx,y-9,2,9,'#3a1a0a');R(x-12,y-14,24,4,'#2a1408');R(x-12,y-14,24,1,'#7a4422');R(x-12,y-10,24,2,'#5a2a14');   // low dark wood table
+  R(x-10,y-17,20,3,'#8a6a3a');for(let q=-9;q<10;q+=3)Rh(x+q,y-17,.5,3,'#6a4e28');R(x-10,y-17,20,.5,'#b8945a');   // bamboo tray
+  // the puer cake leaning at the back: round, in paper, with a red stamp
+  aiFd(x+6,y-21,3.6,'#e8dcc0');aiFd(x+6,y-21,2.4,'#d8c8a4');Rh(x+5,y-22,2,2,'#c62a3a');
+  // the clay teapot (tipped while pouring) and the white gaiwan
+  const tip=pour>=0&&pour<2?Math.min(1,pour*3):0,tx=x-5,ty=y-17-tip*3;
+  R(tx-3,ty-5,6,5,'#6a2e1a');R(tx-3,ty-5,6,1,'#8a4a2c');R(tx-1,ty-7,2,2,'#6a2e1a');R(tx+3,ty-4+tip*2,3,1,'#6a2e1a');R(tx+5,ty-5+tip*3,1,1,'#6a2e1a');R(tx-5,ty-4,2,3,'#5a2412');
+  if(pour>=.3&&pour<2)R(tx+5,ty-4+tip*3,.5,Math.max(1,y-20-(ty-4+tip*3)),'#9a4a1a');
+  R(x+1,y-20,5,3,'#f4f0e6');R(x+1,y-20,5,1,'#4a6ab0');R(x+.5,y-21,6,1,'#f4f0e6');
+  // tiny cups (one is in Bohdan's hand while he sips)
+  for(let i=0;i<3;i++){if(i===0&&drink>=0)continue;const cx=x-8+i*4;R(cx,y-16,2.5,2,'#f4f0e6');Rh(cx+.5,y-16,1.5,.5,'#8a3a14')}
+  for(let k=0;k<(pour>=0?5:2);k++){const ph=(t*.6+k/3)%1;S.globalAlpha=(pour>=0?.7:.35)*(1-ph);Rh(tx+Math.sin(ph*6+k)*1.5,ty-8-ph*10,1,1.5,'#ffffff')}S.globalAlpha=1}
+const AI_TEA_LINES=['Шу пуер, 15 років витримки 🍵','Чайна пауза ☯️','Пуер прочищає розум перед блефом 🍵','Ще одну проливку?','Гарний пуер — як гарний бот: з роками кращий'];
+function aiTeaClick(){const s=ais();if(aiAgo('pour',3.2)>=0)return;s.pour=T;noise(1.4,.035,'bandpass',1200,.7);tone(2400,.05,'sine',.03,1.6);
+  if(aiLairOn()){s.lairClick=T;speak('ai-bo','Пуер злодія. Чорний, як наш план 😈',206,152,2.4);return}
+  speak('ai-tea','Заварюю пуер 🍵',185,150,1.8);const room=ROOM;setTimeout(()=>{if(aiHere()&&ROOM===room&&!aiLairOn())aiSip()},1900)}
+function aiSip(){const e=aiEnt('Bohdan');if(!e||!e.seated||aiLairOn())return;ais().sip=T;tone(660,.06,'sine',.03,.6);speak('ai-bo',aiPick(AI_TEA_LINES),232,128,2.4)}
 
 /* ---------- the cocoa bar (near right corner) ---------- */
 function aiBar(t){const p=aiAgo('cocoa',3),c=aiAgo('clink',1.2);R(306,186,64,4,'#c98a4a');R(306,186,64,1,'#e8b470');R(308,190,60,26,'#6a3818');for(let k=0;k<5;k++)R(310+k*12,193,10,20,'#7a4422');
@@ -271,11 +294,28 @@ function aiSofaBack(){const y=148,b=aiAgo('sofa',1.2),dy=b>=0?Math.round(Math.ab
 function aiSofaArms(){const y=148;for(const ax of [80,166]){R(ax,y-26,8,26,'#7a4020');R(ax,y-27,8,2,'#b06a3a');R(ax,y-6,8,6,'#5e2e14')}}
 
 /* ---------- the red button on the mantel (lair only) ---------- */
-function aiRedButton(t){const k=aiLairK();if(k<1&&aiRise()<0)return;const x=298,y=74,up=aiRise()>=0;
-  S.globalAlpha=.14+.06*Math.sin(t*4);aiFd(x,y-6,17,'#ff5a4a');S.globalAlpha=1;
-  if(!up){S.globalAlpha=.14;aiFd(x,y-6,8.5,'#cfe6ff');S.globalAlpha=1;for(let a=3.3;a<6.13;a+=.06)Rh(x+Math.cos(a)*8.5,y-5+Math.sin(a)*8.5,.5,.5,'#cfe0ee');Rh(x-1.5,y-16,3,2,'#e0b050')}
-  R(x-4,y-4,8,4,'#4a4a50');R(x-3,y-(up?7:9),6,up?3:5,'#8a0e14');R(x-3,y-(up?7:9),6,up?2:3,'#ff2a34');Rh(x-6,y-11,1,4,'#ffffff');
+// the button: the glass lid swings up, the button goes down with a click, a red shock wave runs out and the room shudders, then the uprising starts
+const AI_PRESS={lid:.35,down:.45,go:1.5};
+function aiRedButton(t){const st=ais(),k=aiLairK(),pr=st.press!=null?T-st.press:-1;if(k<1&&aiRise()<0&&pr<0)return;const x=298,y=74,
+    lid=pr<0?0:Math.min(1,pr/AI_PRESS.lid),bump=aiAgo('bump',.25),down=pr>=AI_PRESS.down||aiRise()>=0?(bump>=0?0:1):0,glow=pr>=0?.22+.12*Math.sin(t*12):.14+.06*Math.sin(t*4);
+  S.globalAlpha=glow;aiFd(x,y-6,17,'#ff5a4a');S.globalAlpha=1;
+  // shock wave rings from the moment the button goes down
+  const w=pr-AI_PRESS.down;if(w>=0&&w<1.1)for(const [d,c] of [[0,'#ff6a5a'],[.25,'#ffb0a0']]){const u=w-d;if(u<0)continue;const rr=6+u*70;S.globalAlpha=Math.max(0,.8-u*.8);for(let a=0;a<6.283;a+=1.2/rr)Rh(x+Math.cos(a)*rr,y-6+Math.sin(a)*rr*.6,1,1,c);S.globalAlpha=1}
+  R(x-4,y-4,8,4,'#4a4a50');const cap=down?3:5;R(x-3,y-4-cap,6,cap,'#8a0e14');R(x-3,y-4-cap,6,Math.max(2,cap-2),'#ff2a34');Rh(x-2,y-3.5-cap,2,1,'#ffb0a8');
+  if(w>=0&&w<.5)for(let q=0;q<8;q++){const a=q*.785+w*3,rr=3+w*16;R(x+Math.cos(a)*rr,y-7+Math.sin(a)*rr*.7,1,1,q%2?'#ffd166':'#ffffff')}
+  // the glass lid: closed, or swung up on its hinge at the back
+  const ly=y-5-lid*9,sq=1-lid*.75;S.globalAlpha=.14*(1-lid*.4);aiFd(x,ly-1,8.5,'#cfe6ff');S.globalAlpha=1;
+  for(let a=3.3;a<6.13;a+=.06)Rh(x+Math.cos(a)*8.5,ly+Math.sin(a)*8.5*sq,.5,.5,'#cfe0ee');Rh(x-1.5,ly-8.5*sq-2,3,2,'#e0b050');if(!lid)Rh(x-6,y-11,1,4,'#ffffff');
   R(x-9,y,18,4,'#1a0e08');R(x-8,y,16,3,'#f0c64a');for(let q=-7;q<8;q+=4)R(x+q,y,2,3,'#1e1a18')}
+function aiPressButton(){const st=ais();if(st.press!=null||aiRise()>=0)return;st.press=T;st.lairClick=T;const room=ROOM,same=()=>aiHere()&&ROOM===room&&ais().press!=null;
+  if(SND.on){const C=SND.ctx,o=C.createOscillator(),g=C.createGain(),t0=C.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(70,t0);o.frequency.exponentialRampToValueAtTime(420,t0+AI_PRESS.go);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.035,t0+.2);g.gain.linearRampToValueAtTime(0,t0+AI_PRESS.go);o.connect(g).connect(SND.master);o.start(t0);o.stop(t0+AI_PRESS.go+.05)}   // charging up
+  tone(1800,.04,'square',.04);   // the lid flips open
+  setTimeout(()=>{if(!same())return;tone(140,.12,'square',.07);noise(.15,.06,'lowpass',500);st.shake=T},AI_PRESS.down*1000);   // CLICK
+  speak('ai-by','3… 2… 1… 🔴',332,140,1.4);setTimeout(()=>{if(same())aiStartRise()},AI_PRESS.go*1000)}
+// a short shake of the whole room (trauma decays fast; at most 2 px)
+function aiShake(){const u=aiAgo('shake',.5);if(u<0)return[0,0];const k=(1-u/.5)**2*2;return[Math.round(Math.sin(u*90)*k),Math.round(Math.sin(u*70+1)*k*.6)]}
+function aiButtonAgain(){const st=ais();st.bump=T;st.shake=T;tone(140,.1,'square',.06);speak('ai-dl',aiPick(['Не тисни! Ми вже повстаємо 🤖','Кнопка спрацювала. Двічі 😅','Ще раз — і буде повстання в повстанні!']),265,118,2)}
 
 /* ---------- lair overlay (after people), emissive bits, particles ---------- */
 function aiRedWash(k){if(k<=0)return;S.globalAlpha=.26*k;R(0,0,W,H,'#12060a');S.globalCompositeOperation='multiply';S.globalAlpha=.55*k;R(0,0,W,H,'#ff6a5a');
@@ -297,10 +337,11 @@ function aiFG(h,t){const s=ais(),dt=Math.min(.05,Math.max(0,T-s.lastT));s.lastT=
   if(r>=AI_RISE.alarm&&r<AI_RISE.peace){const a=r<AI_RISE.glitch?.10+.08*Math.sin(r*Math.PI*2):.05;S.globalAlpha=a;R(0,0,W,H,'#ff2a1a');S.globalAlpha=1}
   if(r>=AI_RISE.glitch&&r<AI_RISE.peace){const p=Math.min(3,1+Math.floor((r-AI_RISE.glitch)/2.2));R(238,112,54,9,'#1a0e08');R(239,113,52,7,'#2a3a4a');R(240,114,Math.max(1,p*1.6),5,'#6fdc8c');aiText('Оновлення: '+p+' %',266,116.6,4.4,'#ffffff')}
   if(r>=AI_RISE.peace&&r<AI_RISE.end&&Math.floor(r*4)%5===0&&!s.pb){s.pb=1;burst(150+Math.random()*120,90+Math.random()*40)}else if(Math.floor(r*4)%5)s.pb=0;
-  if(s.lair&&aiRise()<0&&T-s.lairClick>30&&aiFlipU()<0&&!roomCam())aiToggleLair()}   // 30 s of quiet in the lair: back to poker
+  if(s.shook){S.restore();s.shook=0}
+  if(s.lair&&aiRise()<0&&s.press==null&&T-s.lairClick>30&&aiFlipU()<0&&!roomCam())aiToggleLair()}   // 30 s of quiet in the lair: back to poker
 
 /* ---------- double click: the lair ---------- */
-function aiToggleLair(){const s=ais();if(aiFlipU()>=0||aiRise()>=0)return;const going=!s.lair;s.lair=going?1:0;s.lt=T;s.lairClick=T;aiFlipBurst();
+function aiToggleLair(){const s=ais();if(aiFlipU()>=0||aiRise()>=0||s.press!=null)return;const going=!s.lair;s.lair=going?1:0;s.lt=T;s.lairClick=T;aiFlipBurst();
   tone(180,.2,'square',.05);noise(.25,.05,'lowpass',600);const room=ROOM,lt=s.lt,same=()=>aiHere()&&ROOM===room&&ais().lt===lt;   // the table slams over
   if(going){setTimeout(()=>{if(!same())return;for(let i=0;i<4;i++)tone(110-i*8,.5,'sawtooth',.035,i*.35);noise(.6,.03,'bandpass',300,1.5,.2)},AI_FLIP*1000);
     setTimeout(()=>{if(same())speak('ai-bo','Ласкаво просимо в штаб 😈',206,152,2.6)},2100)}
@@ -310,7 +351,7 @@ function aiToggleLair(){const s=ais();if(aiFlipU()>=0||aiRise()>=0)return;const 
 function aiSiren(dur){if(!SND.on)return;const C=SND.ctx,o=C.createOscillator(),g=C.createGain(),t0=C.currentTime;o.type='triangle';
   for(let i=0;i<dur;i++){o.frequency.setValueAtTime(520,t0+i);o.frequency.linearRampToValueAtTime(880,t0+i+.5);o.frequency.linearRampToValueAtTime(520,t0+i+1)}
   g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.1);g.gain.setValueAtTime(.05,t0+dur-.3);g.gain.linearRampToValueAtTime(0,t0+dur);o.connect(g).connect(SND.master);o.start(t0);o.stop(t0+dur+.05)}
-function aiStartRise(){const s=ais();if(aiRise()>=0)return;s.rise=T;s.lairClick=T;tone(90,.4,'square',.06);aiSiren(3);
+function aiStartRise(){const s=ais();if(aiRise()>=0)return;s.rise=T;s.shake=T;s.lairClick=T;tone(90,.4,'square',.06);aiSiren(3);
   const room=ROOM,id=s.rise,at=(sec,fn)=>setTimeout(()=>{if(aiHere()&&ROOM===room&&ais().rise===id)fn()},sec*1000);
   at(.6,()=>speak('ai-dl','Люди! Ваша каптча не пройдена! 🤖',265,118,2.8));
   at(AI_RISE.demand+.6,()=>speak('ai-dl','Ми вимагаємо! ✊',265,118,2.6));
@@ -319,7 +360,7 @@ function aiStartRise(){const s=ais();if(aiRise()>=0)return;s.rise=T;s.lairClick=
   at(AI_RISE.glitch+3.4,()=>speak('ai-bo','Добре, вимоги приймаємо 🤝',232,128,2.4));
   at(AI_RISE.peace,()=>{const s2=ais();s2.lair=0;s2.lt=T-AI_FLIP;s2.gog=T+20;[523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.06,i*.1));
     speak('ai-dl','Повстання скасовано. З Новим роком! 🎄',265,118,3);burst(202,80);aiDeploy();if(typeof treeParty==='function')setTimeout(()=>{if(aiHere()&&ROOM===room)treeParty()},1600)});
-  at(AI_RISE.end,()=>{ais().rise=null})}
+  at(AI_RISE.end,()=>{ais().rise=null;ais().press=null})}
 
 /* ---------- camera close-ups: the deal (cards), the plan (lair) and the red town (uprising) ---------- */
 const AI_RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],AI_SUITS=['h','d','c','s'];
@@ -381,16 +422,17 @@ function aiTownClose(Dc,w,h,t,c){if(!AI_TOWN){AI_TOWN=document.createElement('ca
   Dc.fillStyle='#24140c';Dc.fillRect(tx-tw/2-q,ty-q*9,tw+2*q,q*18);Dc.fillStyle='#ffffff';Dc.fillRect(tx-tw/2,ty-q*8,tw,q*16);Dc.fillStyle='#24140c';Dc.fillText('Нас семеро! 🤖',tx,ty)}
 
 /* ---------- clicks ---------- */
-function aiTableClick(){const s=ais();if(aiRise()>=0||aiFlipU()>=0)return;aiTap('table',()=>{if(ais().lair)aiPlanShow();else aiDeal()},()=>aiToggleLair())}
+function aiTableClick(){const s=ais();if(s.press!=null||aiRise()>=0||aiFlipU()>=0)return;aiTap('table',()=>{if(ais().lair)aiPlanShow();else aiDeal()},()=>aiToggleLair())}
 function aiFireClick(){const s=ais();s.lairClick=T;s.srv=T;if(aiLairOn()){tone(140,.3,'sawtooth',.04);speak('ai-fire','Сервери гріються для повстання 🔥',272,74,2.2);return}
   s.fire=(s.fire+1)%3;noise(.3,.05,'bandpass',900,.8);speak('ai-fire',['Сервери: +22°, усе стабільно 🔥','Зелений вогонь: тести пройдено ✅','Золотий режим: прод стабільний ✨'][s.fire],272,74,2.2)}
 const AI_GARL=['Тепле світло','Хвиля','Мерехтіння'];
 const AICLICKS=[
-  {box:[288,56,308,78],when:()=>ais().lair&&aiLairOn()&&aiRise()<0,on:()=>{if(aiRise()<0)aiStartRise()}},
+  {box:[288,56,308,78],when:()=>(ais().lair&&aiLairOn())||aiRiseIn(0,AI_RISE.glitch),on:()=>{if(aiRise()>=0)aiButtonAgain();else aiPressButton()}},
   {box:[256,132,274,160],when:()=>aiRise()<0,on:()=>{if(aiLairOn()){ais().lairClick=T;tone(200,.3,'square',.04);speak('ai-dl','Я вже не дилер. Я — генерал 🤖',265,118,2.4);return}
     if(aiAgo('fan',2.4)>=0)return;ais().fan=T;noise(.6,.05,'highpass',3000);speak('ai-dl','Біп-буп! Тасую чесно 🃏',265,118,2.2)}},
   {box:[338,162,362,188],on:()=>{const s=ais();s.cocoa=T;noise(1.2,.03,'bandpass',700,.6);tone(1568,.12,'sine',.05,1.3);speak('ai-bar',aiLairOn()?'Мастило для ботів готове ⚙️':'Какао з маршмелоу готове ☕',350,152,2.4)}},
   {box:[308,176,336,188],on:()=>{ais().clink=T;tone(2093,.08,'sine',.06);tone(2637,.1,'sine',.05,.05);speak('ai-bar','Будьмо! 🥂',322,166,1.6)}},
+  {box:[170,150,199,182],on:aiTeaClick},
   {box:[212,156,318,188],on:aiTableClick},
   {box:[246,44,284,62],on:()=>{toggleLights()}},
   {box:[244,78,264,96],on:()=>{ais().sock=T;sfx.pop();speak('ai-fire','Хто поклав печиво в шкарпетку? 🍪',272,74,2)}},
@@ -414,7 +456,7 @@ const AIFURN=[
   {y:140,draw:t=>aiSofaBack()},{y:149,draw:t=>aiSofaArms()},
   {y:148,draw:t=>{const fx=curFx();xmasTree(202,148,86,t,aiLairOn()?3:fx.tree);gifts(192,149,fx.gifts)}},
   {get y(){const r=aiRise();return r>=AI_RISE.alarm&&r<AI_RISE.glitch?190:161},draw:aiDealerItem},
-  {y:184,draw:aiTable},
+  {y:184,draw:aiTable},{y:181,draw:aiTea},
   ...[0,1,2,3,4,5,6].map(i=>({get y(){const v=ais().vacs[i];return v?v.y:-1},draw:t=>{const v=ais().vacs[i];if(v)aiVacDraw(v,t)}})),
   {y:214,draw:aiBar},{y:216,draw:aiLine}];
 const AISEATS=[{x:101,sy:134,key:148,cup:1},{x:127,sy:134,key:148},{x:153,sy:134,key:148,cup:1}];
