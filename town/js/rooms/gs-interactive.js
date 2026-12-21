@@ -54,7 +54,7 @@ function gsBG(h,t){gsShell(t);
   gsHeadsets();
   wallPic(332,356,.24,.5,'#6a8ab0',gsChartPaint);
   gsNeon(t);gsClocks();gsStickers();gsDartboard();
-  gsStockings();rug(GS_TREE.x,GS_TREE.y-4,78,16,'#9a3236','#8a2a2e');gsTartan();gxTrack();gsRugFx();gsOcheTape();gsFairy(t)}
+  gsStockings();gsRug();gxTrack();gsRugFx();gsOcheTape();gsFairy(t)}
 
 /* ---------- neon «GG» on the back wall above the ticket board, Fred's corner ---------- */
 const GS_NEONC=['#ff4ad8','#4af0ff','#7dff6a','#ffd34a'];
@@ -227,7 +227,7 @@ function gsBeanBag(t){const x=292,y=211,g=gss(),q=g.bean&&T-g.bean<.6?Math.sin((
 /* ---------- furniture, seats, lights, clicks (wired up in rooms/registry.js) ---------- */
 const GS_SOFA=110;   // moved 12 px right of the standard spot, so it doesn't touch the slot machine
 const GSFURN=[{y:1,draw:t=>{gsCurtains(t);swag(80,150,34,5,'#1f5a3a',t)}},   // over the sill things and the boombox
-  {y:140,draw:t=>gsSofaDraw()},{y:147,draw:t=>gsCandyDraw()},{y:149,draw:t=>{sofaArms(GS_SOFA,148,shade('#3e6a4a',-.1),'#2a4a34','#5e8e68');gsPlaid();gsCocoa(t)}},{y:151,draw:t=>gsLamp(t)},{y:207,draw:t=>gsNutcracker(t)},
+  {y:140,draw:t=>gsSofaDraw()},{y:147,draw:t=>gsCandyDraw()},{y:149,draw:t=>{sofaArms(GS_SOFA,148,shade('#3e6a4a',-.1),'#2a4a34','#5e8e68');gsPlaid();gsCocoa(t)}},{y:151,draw:t=>gsLamp(t)},{y:212,draw:t=>gsNutcracker(t)},{get y(){const r=gi().dogRun;return r?r.y:0},draw:t=>{gsDogRunStep();gsDogRunDraw(t)}},
   {y:138,draw:t=>gsDesk(t)},
   {y:146,draw:t=>gsPlantDraw()},
   {y:158,draw:t=>{gsSlotTick();gsSlot(t);gsJackpotBoard()}},
@@ -237,7 +237,7 @@ const GSFURN=[{y:1,draw:t=>{gsCurtains(t);swag(80,150,34,5,'#1f5a3a',t)}},   // 
   {y:210,draw:t=>gsBeanBag(t)},{y:999,draw:t=>gsDartFly()}];
 const GS_SEATS=[{x:134,sy:134,key:148,cup:1},{x:168,sy:134,key:148},{x:202,sy:134,key:148,cup:1},{x:146,sy:190,key:201,side:1,face:1},{x:240,sy:190,key:201,side:1,face:-1}];
 const GSLIGHTS=t=>{const s=gsSlotState(),jack=s.win===3&&T-s.wt<6;return[[205,82,28,'#4ea3f2',.3],[280,72,12,'#ff9a3c',.35],[GS_TREE.x,GS_TREE.y-Math.round(GS_TREE.h*.43),Math.round(GS_TREE.h*.43),'#ffcf6a',.5],
-  [283,104,16,'#9ab4ff',.5],[279,49,14,GS_NEONC[gsf().neon%GS_NEONC.length],.45],[65,124,jack?22:13,'#ff5a7a',jack?.6:.35],[gsCt(364,5)[0]-3,gsCt(364,5)[1]-12,6,'#6fdc8c',.4],[267,200,6,'#4af0ff',giAgo('pad2',3)>=0?.4:0]]};
+  [283,104,16,'#9ab4ff',.5],[279,49,14,GS_NEONC[gsf().neon%GS_NEONC.length],.45],[65,124,jack?22:13,'#ff5a7a',jack?.6:.35],[gsCt(362,6)[0]-3,gsCt(362,6)[1]-12,6,'#6fdc8c',.4],[267,200,6,'#4af0ff',giAgo('pad2',3)>=0?.4:0]]};
 const GSCLICKS=[
   {box:[84,38,148,94],on:()=>cycleWeather()},
   {gifts:[GS_TREE.x-8,GS_TREE.y]},

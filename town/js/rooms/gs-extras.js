@@ -87,15 +87,15 @@ const gxSnowClick=()=>gsTap('snow',()=>giRun('snow1',1.4,()=>{gsnd('hi',880,.08,
 
 /* ---------- 5. a gingerbread house on the coffee table ---------- */
 // 1× icing sparkles «Дзінь 🍪»; 2× someone free comes over and takes a bite (3 bites, then only crumbs)
-function gxGinger(t){const [x,y]=gsCt(355,6),b=Math.min(3,gi().bites||0),u1=giAgo('gin1',1);
+function gxGinger(t){const [x,y]=gsCt(352,7),b=Math.min(3,gi().bites||0),u1=giAgo('gin1',1);
   R(x-5,y-7,10,7,'#b06a32');R(x-5,y-1,10,1,'#8a4a22');R(x-1,y-4,3,4,'#6a3a1a');R(x-4,y-6,2,2,'#ffd34a');R(x+3,y-6,2,2,'#ffd34a');
   for(let r=0;r<5;r++)R(x-6+r,y-8-r,12-r*2,1,r===0?'#f6f0e6':'#c97a3a');R(x-1,y-13,2,1,'#f6f0e6');
   for(let i=-5,k=0;i<6;i+=3,k++)R(x+i,y-8,1,1,['#e8414f','#4ea3f2','#7dff6a'][k%3]);
   if(b>=1){R(x+3,y-11,3,3,'#3a2618');R(x+5,y-8,1,2,'#3a2618')}if(b>=2){R(x-6,y-10,3,3,'#3a2618');R(x-6,y-7,2,3,'#3a2618')}if(b>=3){R(x-2,y-13,5,4,'#3a2618');R(x+4,y-5,2,4,'#3a2618')}
   if(u1>=0)for(let k=0;k<4;k++){const ph=(u1*1.5+k/4)%1;S.globalAlpha=1-ph;R(x-5+k*3,y-10-Math.round(ph*6),1,1,'#fff6c2')}S.globalAlpha=1}
-const gxGinHit=(x,y)=>{const [gx,gy]=gsCt(355,6);return x>=gx-7&&x<=gx+7&&y>=gy-14&&y<=gy+1};
-const gxGinClick=()=>gsTap('gin',()=>giRun('gin1',1,()=>{gsnd('ding',2349,.2,'sine',.03);const [x,y]=gsCt(355,6);speak('gs-gin','Дзінь 🍪',x,y-22,1.1)}),()=>{
-  const s=gi(),[x,y]=gsCt(355,6);if(s.ginE&&gxActive(s.ginE,gxStep))return;if((s.bites||0)>=3){speak('gs-gin','Залишились самі крихти 🥲',x,y-22,1.6);return}
+const gxGinHit=(x,y)=>{const [gx,gy]=gsCt(352,7);return x>=gx-7&&x<=gx+7&&y>=gy-14&&y<=gy+1};
+const gxGinClick=()=>gsTap('gin',()=>giRun('gin1',1,()=>{gsnd('ding',2349,.2,'sine',.03);const [x,y]=gsCt(352,7);speak('gs-gin','Дзінь 🍪',x,y-22,1.1)}),()=>{
+  const s=gi(),[x,y]=gsCt(352,7);if(s.ginE&&gxActive(s.ginE,gxStep))return;if((s.bites||0)>=3){speak('gs-gin','Залишились самі крихти 🥲',x,y-22,1.6);return}
   const free=ROOM?ROOM.list.filter(q=>gxFree(q)&&q.a.name!=='Fred'):[];if(!free.length){speak('gs-gin','Нікому куштувати 🤷',x,y-22,1.4);return}
   const e=gsPick(free);s.ginE=e;
   gxScene(e,GS_CUPSPOT,[{t:.5,pose:'give',at:()=>{s.bites=(s.bites||0)+1;gnz('crunch',.12,.05,'highpass',1800)}},{t:1.6,pose:'idle',at:q=>speak('gs-gin',gsPick(['Ням! 🍪','Хрум-хрум 😋','Імбирно! 🫚']),q.x,q.y-46,1.4)}]);});

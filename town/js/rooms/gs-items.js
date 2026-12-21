@@ -51,7 +51,8 @@ function gsPoufClick(i){gsTap('pouf'+i,()=>{if(poufTaken(i)){speak('gs-pouf','З
     giRun('poufSwap',1,()=>{gi().pflipAt=T+1;gnz('roll',1,.05,'lowpass',220);speak('gs-pouf','Міняємось! 🔄',193,176,1.2)})})}
 
 /* plant: 1× the leaves wiggle «Полий мене 💧», 2× a watering can, drops, and the plant grows a little (for this visit) */
-function gsPlantDraw(){const x=238,y=146,u1=giAgo('plant1',1.2),u2=giAgo('plant2',2.4),dx=wob(u1,1.2,1,16),grow=gi().grow||0;
+function gsPlantDraw(){const x=246,y=146,   // 21.12: moved right to make room for the floor lamp
+  u1=giAgo('plant1',1.2),u2=giAgo('plant2',2.4),dx=wob(u1,1.2,1,16),grow=gi().grow||0;
   R(x-4,y-8,9,8,'#c9a24a');R(x-4,y-8,9,2,'#e9c15c');R(x-4,y-4,9,1,'#c62a3a');   // pot wrapped in gold foil with a red ribbon
   const L=[[0,-20],[-5,-16],[4,-17],[-7,-11],[6,-12],[-2,-14],[2,-24]].concat([[-4,-27],[4,-28],[0,-31]].slice(0,grow));
   for(const [lx,ly] of L)R(x+lx-1+(ly<-15?dx:0),y+ly+3,3,4,'#2e6a3e');                                     // poinsettia: green leaves below,
@@ -59,8 +60,8 @@ function gsPlantDraw(){const x=238,y=146,u1=giAgo('plant1',1.2),u2=giAgo('plant2
   if(u2>=0&&u2<1.7){const cx=x-16,cy=y-38,tilt=Math.min(1,u2/.3);R(cx,cy,7,5,'#6a8ab8');R(cx,cy,7,1,'#9ab4dc');R(cx-2,cy+1,2,3,'#4a6a98');   // watering can + handle
     for(let k=0;k<4;k++)R(cx+7+k,cy+1+Math.round(k*tilt*.8),1,1,'#4a6a98');
     if(u2>.3)for(let k=0;k<6;k++){const ph=((u2-.3)*1.8+k/6)%1;R(cx+11+(k%2),Math.round(cy+4+ph*16),1,2,'#7bc8ff')}}}
-const gsPlantClick=()=>gsTap('plant',()=>giRun('plant1',1.2,()=>{gnz('leaf',.25,.03,'highpass',3800);speak('gs-plant','Полий мене 💧',238,112,1.6)}),
-  ()=>giRun('plant2',2.4,()=>{gnz('water',1.3,.03,'highpass',2200,1,.3);later(1.7,()=>{gi().grow=Math.min(3,(gi().grow||0)+1);gsnd('grow',880,.12,'triangle',.05);gsnd('grow2',1175,.14,'triangle',.05,.1);speak('gs-plant','Дякую! 🌱',238,104,1.6)})}));
+const gsPlantClick=()=>gsTap('plant',()=>giRun('plant1',1.2,()=>{gnz('leaf',.25,.03,'highpass',3800);speak('gs-plant','Полий мене 💧',246,112,1.6)}),
+  ()=>giRun('plant2',2.4,()=>{gnz('water',1.3,.03,'highpass',2200,1,.3);later(1.7,()=>{gi().grow=Math.min(3,(gi().grow||0)+1);gsnd('grow',880,.12,'triangle',.05);gsnd('grow2',1175,.14,'triangle',.05,.1);speak('gs-plant','Дякую! 🌱',246,104,1.6)})}));
 
 /* rug: 1× a ripple runs across it, 2× a lost ticket peeks out from under the edge */
 function gsRugFx(){const cx=GS_TREE.x,cy=GS_TREE.y-4,rx=78,ry=16,u1=giAgo('rug1',.9),u2=giAgo('rug2',3.2);
@@ -110,7 +111,7 @@ const gsHeadClick=()=>gsTap('head',()=>giRun('head1',1.6,()=>{for(let i=0;i<3;i+
    counter and puts the empty cup back; 2× «Молоко закінчилось 🥲». Everything on the counter sits on its top face. */
 // sized to the people (they are drawn at one size everywhere, so the table can't take the wall's big near-corner scale):
 // waist-high to a standing person, a shallow wall table further back along the wall; the person stands at its front edge
-const GS_CT={x0:352,x1:378,v:.92,d:10},GS_CUPSPOT={x:332,y:196};   // 21.12: moved towards us, deeper, same length
+const GS_CT={x0:348,x1:380,v:.92,d:13},GS_CUPSPOT={x:331,y:195};   // 21.12 (2): longer and deeper again   // 21.12: moved towards us, deeper, same length
 const gsCt=(x,dd)=>[Math.round(x+sideOff(x,dd)),Math.round(wy(x,GS_CT.v))];      // a point on the counter top: wall column x, dd units out
 function gsCounter(t){const {x0,x1,v,d}=GS_CT,vb=v+.025;
   // legs first (the two at the wall, then the two in front), then the thick top on them
@@ -119,9 +120,9 @@ function gsCounter(t){const {x0,x1,v,d}=GS_CT,vb=v+.025;
   {for(let x=x0;x<=x1;x++){const X=Math.round(x+sideOff(x,d/2)),y=Math.round(wy(x,.965));R(X,y,1,1,'#6e4c32')}}  // lower shelf rail
   wallBox(x0,x1,v,vb,d,{front:'#8a6446',tb:'#b48660',end:'#5e3a20',paint:(xs,a,b)=>{R(xs,a,1,1,'#b48660');R(xs,b-1,1,1,'#5e3a20')}});
   gsBell();gsMachine(t);gsBasket(t);gsCupOnCounter()}
-function gsBell(){const [x,y]=gsCt(378,8.5),g=gss(),q=g.bellT&&T-g.bellT<.4?wob(T-g.bellT,.4,1,40):0;
+function gsBell(){const [x,y]=gsCt(378,11),g=gss(),q=g.bellT&&T-g.bellT<.4?wob(T-g.bellT,.4,1,40):0;
   R(x-3,y-1,7,1,'#8a6a2a');R(x-2+q,y-4,5,3,'#e9c15c');R(x-1+q,y-4,1,1,'#fff6c2');R(x+q,y-5,1,1,'#fff6c2')}
-function gsMachine(t){const [x,y]=gsCt(364,5),X=x-6,Y=y-16,c=gi().cup;
+function gsMachine(t){const [x,y]=gsCt(362,6),X=x-6,Y=y-16,c=gi().cup;
   S.globalAlpha=.3;R(X+2,Y+2,12,16,'#000');S.globalAlpha=1;
   R(X,Y,12,16,'#2a2a33');R(X,Y,12,2,'#4a4a56');R(X+11,Y+2,1,14,'#1a1a20');R(X+2,Y+3,8,4,'#1a1a20');Rh(X+3,Y+4,2,1,'#6fdc8c');R(X+8,Y+4,1,1,'#ff9a3c');
   R(X+2,Y+8,8,2,'#3a3a44');R(X+5,Y+10,2,1,'#6a6a78');R(X+1,Y+14,10,2,'#3a3a44');                                // spout and drip tray
@@ -130,24 +131,24 @@ function gsMachine(t){const [x,y]=gsCt(364,5),X=x-6,Y=y-16,c=gi().cup;
     if(u>=0&&u<1.6)R(X+5,Y+10,1,1,'#a0703a');
     for(let k=0;k<4;k++){const ph=(t*.9+k/4)%1;S.globalAlpha=.6*(1-ph);Rh(X+6+Math.sin(ph*7+k),Y+10-ph*10,.5,1,'#ffffff')}S.globalAlpha=1}
   for(let k=0;k<2;k++){const ph=(t*.5+k/2)%1;S.globalAlpha=.25*(1-ph);Rh(X+10+Math.sin(ph*6+k)*.5,Y-ph*7,.5,1,'#ffffff')}S.globalAlpha=1}
-const gsMachineHit=(x,y)=>{const [mx,my]=gsCt(364,5);return x>=mx-7&&x<=mx+7&&y>=my-17&&y<=my+1};
-function gsCupOnCounter(){if(gi().cup!=='empty')return;const [x,y]=gsCt(369,8.5);R(x-2,y-3,4,3,'#f2efe8');R(x+2,y-2,1,1,'#f2efe8');R(x-1,y-3,2,1,'#c9b8a0')}
+const gsMachineHit=(x,y)=>{const [mx,my]=gsCt(362,6);return x>=mx-7&&x<=mx+7&&y>=my-17&&y<=my+1};
+function gsCupOnCounter(){if(gi().cup!=='empty')return;const [x,y]=gsCt(368,10.5);R(x-2,y-3,4,3,'#f2efe8');R(x+2,y-2,1,1,'#f2efe8');R(x-1,y-3,2,1,'#c9b8a0')}
 // the candy basket: 1× the candy jiggles «Цукерочку? 🍬», 2× one hops out and drops back «Ням! 🍭»
 const GS_CANDY=['#e8414f','#4ea3f2','#ffd34a','#7dff6a','#ff9ad8'];
-function gsBasket(t){const [x,y]=gsCt(374,5),u1=giAgo('bask1',.6),u2=giAgo('bask2',1.2),j=u1>=0?wob(u1,.6,1,30):0;
+function gsBasket(t){const [x,y]=gsCt(373,6),u1=giAgo('bask1',.6),u2=giAgo('bask2',1.2),j=u1>=0?wob(u1,.6,1,30):0;
   R(x-6,y-5,12,5,'#b07a3a');for(let i=0;i<12;i+=2)R(x-6+i,y-5,1,5,'#8a5a28');R(x-6,y-2,12,1,'#8a5a28');R(x-7,y-6,14,1,'#c99050');
   for(let a=0;a<=8;a++){const an=Math.PI*a/8;R(Math.round(x+Math.cos(an)*6),Math.round(y-6-Math.sin(an)*6),1,1,'#8a5a28')}   // the handle
   GS_CANDY.forEach((c,i)=>{const cx=x-5+i*2.2,cy=y-8+(i%2)+(i===2?j:0);R(Math.round(cx),cy,2,2,c);R(Math.round(cx)+(i%2?2:-1),cy,1,1,c)});
   R(x+3,y-11,1,4,'#f2ead8');R(x+3,y-11,2,1,'#e8414f');R(x+4,y-10,1,1,'#f2ead8');                       // a candy cane
   if(u2>=0){const f=u2/1.2,hy=Math.round(-Math.sin(f*Math.PI)*14);R(x-1,y-8+hy,3,2,'#ff9ad8');R(x-2,y-8+hy,1,1,'#ff9ad8');R(x+2,y-8+hy,1,1,'#ff9ad8')}}
-const gsBasketHit=(x,y)=>{const [bx,by]=gsCt(374,5);return x>=bx-8&&x<=bx+8&&y>=by-13&&y<=by+1};
-const gsBasketClick=()=>gsTap('bask',()=>giRun('bask1',.6,()=>{gnz('rustle',.15,.03,'highpass',3000);speak('gs-bask','Цукерочку? 🍬',gsCt(374,5)[0],gsCt(374,5)[1]-24,1.4)}),
-  ()=>giRun('bask2',1.2,()=>{gsnd('pop',880,.08,'sine',.05);later(1.1,()=>gsnd('pop2',660,.06,'sine',.04));speak('gs-bask','Ням! 🍭',gsCt(374,5)[0],gsCt(374,5)[1]-30,1.4)}));
-function gsBellClick(){gss().bellT=T;tone(1760,.6,'sine',.15);tone(2637,.5,'sine',.08,.02);const [x,y]=gsCt(378,8.5);speak('gs-bell','Дзинь! 🛎️',x,y-16,1.2)}
-const gsBellHit=(x,y)=>{const [bx,by]=gsCt(378,8.5);return x>=bx-4&&x<=bx+4&&y>=by-6&&y<=by+1};
+const gsBasketHit=(x,y)=>{const [bx,by]=gsCt(373,6);return x>=bx-8&&x<=bx+8&&y>=by-13&&y<=by+1};
+const gsBasketClick=()=>gsTap('bask',()=>giRun('bask1',.6,()=>{gnz('rustle',.15,.03,'highpass',3000);speak('gs-bask','Цукерочку? 🍬',gsCt(373,6)[0],gsCt(373,6)[1]-24,1.4)}),
+  ()=>giRun('bask2',1.2,()=>{gsnd('pop',880,.08,'sine',.05);later(1.1,()=>gsnd('pop2',660,.06,'sine',.04));speak('gs-bask','Ням! 🍭',gsCt(373,6)[0],gsCt(373,6)[1]-30,1.4)}));
+function gsBellClick(){gss().bellT=T;tone(1760,.6,'sine',.15);tone(2637,.5,'sine',.08,.02);const [x,y]=gsCt(378,11);speak('gs-bell','Дзинь! 🛎️',x,y-16,1.2)}
+const gsBellHit=(x,y)=>{const [bx,by]=gsCt(378,11);return x>=bx-4&&x<=bx+4&&y>=by-6&&y<=by+1};
 
 // the cup is ready → someone free (not Fred: he's mid-match) comes for it, drinks at the counter, puts the cup back, goes back
-function gsCoffeeReady(){const s=gi();s.cup='ready';const [x,y]=gsCt(364,5);speak('gs-coffee','Ваше лате ☕',x,y-28,1.6);
+function gsCoffeeReady(){const s=gi();s.cup='ready';const [x,y]=gsCt(362,6);speak('gs-coffee','Ваше лате ☕',x,y-28,1.6);
   const free=ROOM?ROOM.list.filter(q=>!q.out&&!q.ovr&&!q.party&&!q.pback&&q.a.name!=='Fred'):[];if(!free.length)return;
   const e=gsPick(free);e.cof={ph:'walk',t0:T,w:0};e.ovr=gsCofStep;e.ovrDraw=gsCofDraw;s.cofBy=e.a.name;s.cofE=e}
 function gsCofEnd(e){e.cof=null;e.ovr=null;e.ovrDraw=null;e.stT=null;gi().cofBy=null;gi().cofE=null}
@@ -165,7 +166,7 @@ function gsCofDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),c=e.cof;
     for(let k=0;k<3;k++){const ph=(t*.9+k/3)%1;S.globalAlpha=.5*(1-ph);Rh(x+6+Math.sin(ph*6+k),cy-1-ph*7,.5,1,'#ffffff')}S.globalAlpha=1;return}
   person(e.a,x,y,0,false,2,c.ph==='put'||c.ph==='take'?'give':'idle',t)}
 const gsCoffeeClick=()=>gsTap('coffee',()=>{const s=gi();if(s.cofBy&&gsActive(s.cofE,gsCofStep))return;if(s.cofBy){s.cofBy=null;s.cofE=null;if(s.cup==='hand')s.cup='empty'}giRun('brew',2.6,()=>{s.cup=null;for(let i=0;i<6;i++)gnz('bubble',.08,.03,'lowpass',600,1,i*.2);later(1.6,gsCoffeeReady)})},
-  ()=>giRun('nomilk',2,()=>{const [x,y]=gsCt(364,5);gsnd('sad',523,.18,'triangle',.05);gsnd('sad2',392,.3,'triangle',.05,.18);speak('gs-coffee','Молоко закінчилось 🥲',x,y-28,2)}));
+  ()=>giRun('nomilk',2,()=>{const [x,y]=gsCt(362,6);gsnd('sad',523,.18,'triangle',.05);gsnd('sad2',392,.3,'triangle',.05,.18);speak('gs-coffee','Молоко закінчилось 🥲',x,y-28,2)}));
 
 /* headsets on the right wall: 1× swing on the hook, 2× a client call rings — nobody is free, Fred is in a match */
 function gsHeadsets(){const u2=giAgo('hs2',3.2),ring=u2>=0&&u2<2.2,sw=wob(giAgo('hs1',1.4),1.4,2,10);
@@ -304,7 +305,7 @@ const gsTrophyClick=()=>gsTap('tr',()=>giRun('tr1',.8,()=>gsnd('ting',2637,.25,'
    line taped on the floor, winds up and throws; 1× one dart, 2× three in a row; then he goes back to his seat.
    Hits stick in the board, misses drop onto the floor under it. If Dean isn't here, someone else free comes;
    if nobody is, a dart still flies from the line. */
-const GS_DB={x:344,v:.62,r:10},GS_OCHE={x:282,y:178};   // 21.12: the throw line moved further from the board
+const GS_DB={x:344,v:.62,r:10},GS_OCHE={x:272,y:168};   // 21.12 (2): the throw line is nearer Fred's chair, further left   // 21.12: the throw line moved further from the board
 const GS_DBC=['#e8414f','#2e9a4e'];
 function gsDartboard(){const {x,v,r}=GS_DB;
   gsWallDisc(x,v,r,(u,w,d)=>{const sg=Math.floor((Math.atan2(w,u)+Math.PI)/(Math.PI/10)+.5)%2;
@@ -457,21 +458,39 @@ const gsWindowOpen=()=>gsCurtK()<.5;
 /* the near left corner: a dog bed with a plush corgi in a Santa hat (PawChamp is about dogs, after all).
    1× squeeze: it squeaks «Пі-ік! 🐶»; 2× the toy's sound chip: it wags, the ears pop up «Гав-гав! 🐾» and a little heart. */
 const GS_DOG={x:66,y:205};
-function gsDogBed(t){const {x,y}=GS_DOG,u1=giAgo('dog1',.4),u2=giAgo('dog2',1.6),sq=u1>=0?Math.sin(u1/.4*Math.PI):0,wag=u2>=0?Math.round(Math.sin(u2*30)):0,up=u2>=0&&u2<1.4;
+// the corgi seen from the side, standing or running (frame 0/1), with its Santa hat
+function gsDogSide(x,y,dir,fr){const X=(dx,dy,w,h,c)=>R(dir>0?x+dx:x-dx-w+1,y+dy,w,h,c);
+  X(-6,-7,11,4,'#e08a3c');X(-5,-7,9,1,'#f0a85a');X(-5,-4,9,1,'#f6e6d0');X(-8,-8,2,2,'#e08a3c');                   // body, belly, tail
+  X(-5,-3,2,fr?3:2,'#c96a28');X(-1,-3,2,fr?2:3,'#c96a28');X(2,-3,2,fr?3:2,'#c96a28');                          // little legs
+  X(4,-11,5,5,'#e08a3c');X(7,-8,3,2,'#f6e6d0');X(9,-8,1,1,'#1d1d24');X(6,-10,1,1,'#1d1d24');X(4,-13,2,2,'#c96a28');X(7,-13,2,2,'#c96a28');   // head, muzzle, nose, eye, ears
+  X(3,-14,6,2,'#e8414f');X(5,-16,3,2,'#e8414f');X(8,-17,2,2,'#ffffff');X(3,-13,6,1,'#ffffff')}
+function gsDogBed(t){const {x,y}=GS_DOG,u1=giAgo('dog1',.4),u2=giAgo('dog2',1.6),run=gi().dogRun,sq=u1>=0?Math.sin(u1/.4*Math.PI):0,
+    wake=gi().dogWake&&T-gi().dogWake<1.4,wag=u2>=0||wake?Math.round(Math.sin(T*30)):0,up=(u2>=0&&u2<1.4)||wake;
   S.globalAlpha=.3;R(x-18,y+1,36,2,'#000');S.globalAlpha=1;
   for(let r=0;r<10;r++){const w=Math.round(17*Math.sqrt(1-((r-6)/7)**2));R(x-w,y-9+r,w*2,1,r<3?'#c0392b':r<5?'#a8302a':'#7e2420')}   // the round bed
   for(let r=0;r<5;r++){const w=Math.round(12*Math.sqrt(1-((r-3)/4)**2));R(x-w,y-7+r,w*2,1,'#f2ead8')}                            // its cushion
   for(let i=-14;i<15;i+=4)R(x+i,y-9+Math.round(Math.abs(i)/7),2,1,'#ffffff');                                              // fluffy trim
+  if(run)return;                                                                                                      // the dog is out for a run
   const by=y-9+Math.round(sq),bx=x-1;
   R(bx-8,by-3,15,5,'#e08a3c');R(bx-7,by-3,13,1,'#f0a85a');R(bx-6,by+1,10,1,'#f6e6d0');R(bx+5,by-1,2,2,'#f6e6d0');   // curled body
   R(bx-10+wag,by-2,3,2,'#e08a3c');R(bx-11+wag,by-2,1,1,'#f6e6d0');                                                  // tail
   R(bx+5,by-7,6,5,'#e08a3c');R(bx+8,by-4,3,2,'#f6e6d0');R(bx+10,by-4,1,1,'#1d1d24');R(bx+8,by-6,1,1,'#1d1d24');      // head, muzzle, nose, eye
   R(bx+5,by-9-(up?1:0),2,2,'#c96a28');R(bx+9,by-9-(up?1:0),2,2,'#c96a28');                                          // ears
   R(bx+4,by-10,7,2,'#e8414f');R(bx+6,by-12,4,2,'#e8414f');R(bx+9,by-13,2,1,'#e8414f');R(bx+11,by-13,2,2,'#ffffff');R(bx+4,by-9,7,1,'#ffffff');  // Santa hat
-  if(u2>=.3&&u2<1.5)bubble(bx+6,by-24,'heart')}
-const gsDogHit=(x,y)=>x>=GS_DOG.x-19&&x<=GS_DOG.x+19&&y>=GS_DOG.y-24&&y<=GS_DOG.y+3;
+  if(u1>=0&&u1<.4)bubble(bx+6,by-22,'heart')}
+// 2×: the dog runs over to someone, gets a pat (hearts), and runs back to its bed
+function gsDogRunStep(){const r=gi().dogRun;if(!r)return;const dt=gxDt('dogdt'),e=r.tgt,home={x:GS_DOG.x+4,y:GS_DOG.y-2};
+  let tx,ty;if(r.ph==='go'){if(!e||e.out){r.ph='back'}else{tx=e.x-12;ty=e.y+1}}if(r.ph==='back'){tx=home.x;ty=home.y}
+  if(r.ph==='pat'){if(T-r.t0>1.6){r.ph='back'}return}
+  const dx=tx-r.x,dy=ty-r.y,d=Math.hypot(dx,dy),sp=70*dt;if(Math.abs(dx)>.5)r.dir=dx>0?1:-1;
+  if(d<=sp+.5){r.x=tx;r.y=ty;if(r.ph==='go'){r.ph='pat';r.t0=T;r.dir=e.x>=r.x?1:-1;gsnd('woof',360,.08,'square',.035);speak('gs-dog',gsPick(['Гав! Погладь мене 🐶','Хто тут хороший? 🐾','Гав-гав! ❤️']),r.x,r.y-24,1.5)}else{gi().dogRun=null}}
+  else{r.x+=dx/d*sp;r.y+=dy/d*sp}}
+function gsDogRunDraw(t){const r=gi().dogRun;if(!r)return;const run=r.ph!=='pat';gsDogSide(Math.round(r.x),Math.round(r.y),r.dir,run?Math.floor(t*12)%2:0);
+  if(r.ph==='pat')for(let k=0;k<3;k++){const ph=((T-r.t0)*.9+k/3)%1;S.globalAlpha=1-ph;sprite(ICO.heart,{'#':'#e8414f'},Math.round(r.x)-6+k*5,Math.round(r.y-22-ph*10));S.globalAlpha=1}}
+const gsDogHit=(x,y)=>!gi().dogRun&&x>=GS_DOG.x-19&&x<=GS_DOG.x+19&&y>=GS_DOG.y-24&&y<=GS_DOG.y+3;
 const gsDogClick=()=>gsTap('dog',()=>giRun('dog1',.4,()=>{gsnd('squeak',1320,.09,'square',.03);gsnd('squeak2',1660,.07,'square',.025,.08);speak('gs-dog','Пі-ік! 🐶',GS_DOG.x,GS_DOG.y-26,1.1)}),
-  ()=>giRun('dog2',1.6,()=>{gsnd('woof',330,.09,'square',.04);gsnd('woof2',300,.1,'square',.04,.22);speak('gs-dog','Гав-гав! 🐾',GS_DOG.x,GS_DOG.y-30,1.4)}));
+  ()=>{const s=gi();if(s.dogRun)return;const c=ROOM?ROOM.list.filter(e=>!e.out&&!e.ovr):[];if(!c.length){giRun('dog2',1.6,()=>{gsnd('woof',330,.09,'square',.04);speak('gs-dog','Гав-гав! 🐾',GS_DOG.x,GS_DOG.y-30,1.4)});return}
+    const e=gsPick(c);s.dogRun={ph:'go',tgt:e,x:GS_DOG.x+4,y:GS_DOG.y-2,dir:1};gsnd('woof',330,.09,'square',.04);gsnd('woof2',300,.1,'square',.04,.22);speak('gs-dog',`Біжу до ${e.a.name}! 🐾`,GS_DOG.x,GS_DOG.y-30,1.4)});
 
 /* =================================================================== cozy & festive restyle (21.12)
    The owner found the room cold and not New-Year-ish. Warm palette (burgundy wallpaper with thin gold stripes and a
@@ -515,7 +534,7 @@ const gsStarClick=()=>giRun('stars',1.2,()=>{gsnd('twinkle',2637,.3,'sine',.03);
 function gsFrost(){for(const [x0,y0,dx,dy] of [[86,40,1,1],[143,40,-1,1],[86,87,1,-1],[143,87,-1,-1]])for(let i=0;i<9;i++)for(let j=0;j<9-i;j++)if((i*7+j*5)%3===0){S.globalAlpha=.45-(i+j)*.04;R(x0+dx*i,y0+dy*j,1,1,'#eef6ff')}
   S.globalAlpha=1;for(let x=86;x<144;x++)if(x<113||x>116)R(x,85+Math.round(Math.sin(x*.7)),1,3-Math.round(Math.sin(x*.7)),'#f2f6ff')}
 // the floor lamp between the slot machine and the sofa: warm shade, a pool of light; a click switches it
-const GS_LAMP={x:95,y:151};
+const GS_LAMP={x:229,y:150};   // 21.12: at the right end of the sofa (it used to hide behind the slot machine)
 function gsLamp(t){const {x,y}=GS_LAMP,on=gsf().lamp!==0;
   R(x-4,y-1,9,2,'#2a1a10');R(x,y-36,1,35,'#3a2a1c');R(x+1,y-36,1,35,'#5a4230');
   for(let r=0;r<9;r++){const w=4+Math.round(r*.6);R(x-w+1,y-46+r,w*2,1,on?(r<2?'#ffe8b0':'#f0c070'):(r<2?'#b8a070':'#9a7a48'))}
@@ -538,19 +557,34 @@ function gsPlaid(){const x=GS_SOFA,y=148;
 }
 function gsPillows(){const x=GS_SOFA,y=148;   // drawn with the sofa, so the people sit in front of them
   for(const [px,c1,c2] of [[x+4,'#c62a3a','#f6f0e6'],[x+87,'#f6f0e6','#c62a3a']]){R(px,y-31,13,11,c1);R(px,y-31,13,1,shade(c1,.15));R(px+5,y-28,3,5,c2);R(px+4,y-27,5,3,c2);R(px+6,y-29,1,1,c2);R(px+6,y-23,1,1,c2)}}
-// the nutcracker by the dog bed: 1× the jaw clacks «Клац! 🥜», 2× a drum roll and a salute «Тра-та-та! 🥁»
-const GS_NUT={x:97,y:207};
-function gsNutcracker(t){const {x,y}=GS_NUT,u1=giAgo('nut1',.5),u2=giAgo('nut2',1.6),jaw=u1>=0&&Math.floor(u1*10)%2===0?1:0,sal=u2>=0&&u2<1.4;
-  S.globalAlpha=.3;R(x-5,y,11,2,'#000');S.globalAlpha=1;R(x-4,y-2,9,2,'#c9a24a');
-  R(x-2,y-8,2,6,'#1d1d24');R(x+1,y-8,2,6,'#1d1d24');R(x-3,y-15,7,7,'#c62a3a');R(x-3,y-11,7,1,'#e9c15c');R(x,y-15,1,4,'#e9c15c');
-  R(x-5,y-15,2,5,'#c62a3a');if(sal){R(x+4,y-21,2,7,'#c62a3a');R(x+4,y-22,2,1,'#f2d4b0')}else R(x+4,y-15,2,5,'#c62a3a');
-  R(x-2,y-20,5,5,'#f2d4b0');R(x-1,y-19,1,1,'#1d1d24');R(x+1,y-19,1,1,'#1d1d24');R(x-2,y-16+jaw,5,2,'#f6f0e6');                    // face, beard (jaw)
-  R(x-3,y-27,7,7,'#1d1d24');R(x-3,y-22,7,1,'#e9c15c');R(x-1,y-26,3,2,'#e9c15c');
-  if(sal){const d=Math.floor(u2*12)%2;R(x-9,y-12,5,4,'#e8414f');R(x-9,y-12,5,1,'#f6f0e6');R(x-7+d,y-15,1,3,'#c9a24a')}}
-const gsNutHit=(x,y)=>x>=GS_NUT.x-6&&x<=GS_NUT.x+7&&y>=GS_NUT.y-28&&y<=GS_NUT.y+1;
-const gsNutClick=()=>gsTap('nut',()=>giRun('nut1',.5,()=>{gsnd('clack',520,.04,'square',.04);gsnd('clack2',480,.04,'square',.04,.1);speak('gs-nut','Клац! 🥜',GS_NUT.x,GS_NUT.y-34,1.1)}),
-  ()=>giRun('nut2',1.6,()=>{for(let i=0;i<8;i++)gnz('drum',.04,.05,'bandpass',900,2,i*.08);speak('gs-nut','Тра-та-та! 🥁',GS_NUT.x,GS_NUT.y-38,1.5)}));
-// the tartan pattern over the rug
+// the nutcracker by the dog bed (21.12: bigger). 1× he cracks a walnut «Клац! 🥜» and the shells fly; 2× he marches
+// over to the dog with a drum roll «Тра-та-та! 🥁», the dog wakes up and barks, and he marches back
+const GS_NUT={x:112,y:212};   // between the dog bed and the rug, clear of Dean at the slot machine
+function gsNutX(){const u=giAgo('nut2',2.6);return u<0?GS_NUT.x:GS_NUT.x-Math.round(Math.sin(Math.min(1,u/2.6)*Math.PI)*16)}
+function gsNutcracker(t){const x=gsNutX(),y=GS_NUT.y,u1=giAgo('nut1',1),u2=giAgo('nut2',2.6),jaw=u1>=0&&u1<.5&&Math.floor(u1*10)%2===0?1:0,march=u2>=0,step=march?Math.floor(u2*8)%2:0,bob=march?-step:0;
+  S.globalAlpha=.3;R(x-7,y,15,2,'#000');S.globalAlpha=1;R(x-6,y-2,13,2,'#c9a24a');R(x-6,y-2,13,1,'#e9c15c');
+  const Y=y+bob;
+  R(x-3,Y-12-(step?1:0),3,10+(step?1:0),'#1d1d24');R(x+1,Y-12-(step?0:1),3,10+(step?0:1),'#1d1d24');R(x-3,Y-17,7,5,'#f6f0e6');   // boots, white trousers
+  R(x-4,Y-28,9,11,'#c62a3a');R(x-4,Y-28,9,1,'#e8414f');R(x-4,Y-20,9,1,'#e9c15c');for(let k=0;k<4;k++)R(x,Y-27+k*2,1,1,'#e9c15c');   // red coat, belt, buttons
+  R(x-6,Y-27,2,9,'#c62a3a');R(x-6,Y-19,2,1,'#f2d4b0');
+  if(march){R(x+5,Y-34,2,8,'#c62a3a');R(x+5,Y-35,2,1,'#f2d4b0')}else{R(x+5,Y-27,2,9,'#c62a3a');R(x+5,Y-19,2,1,'#f2d4b0')}
+  R(x-3,Y-36,7,8,'#f2d4b0');R(x-2,Y-34,1,1,'#1d1d24');R(x+2,Y-34,1,1,'#1d1d24');R(x-1,Y-33,3,1,'#e0a080');R(x-2,Y-32,5,1,'#1d1d24');   // face, moustache
+  R(x-3,Y-30+jaw,7,2,'#f6f0e6');if(jaw)R(x-2,Y-30,5,1,'#3a1c16');                                                                 // the jaw (white beard)
+  R(x-4,Y-44,9,8,'#1d1d24');R(x-4,Y-38,9,1,'#e9c15c');R(x-1,Y-43,3,3,'#e9c15c');R(x,Y-47,1,3,'#e8414f');R(x-1,Y-47,3,1,'#e8414f');  // tall hat, plume
+  if(u1>=0&&u1<.5)R(x-1,Y-30,3,2,'#8a5a2a');                                                                                      // the walnut
+  if(u1>=.45)for(let k=0;k<5;k++){const f=(u1-.45)/.55,a=k*1.3+.4;R(Math.round(x+Math.cos(a)*f*12),Math.round(Y-30-Math.sin(a)*f*10+f*f*14),2,1,'#8a5a2a')}
+  if(march){const d=Math.floor(u2*12)%2;R(x-11,Y-16,6,5,'#e8414f');R(x-11,Y-16,6,1,'#f6f0e6');R(x-11,Y-12,6,1,'#f6f0e6');R(x-9+d,Y-19,1,3,'#c9a24a');R(x-6-d,Y-19,1,3,'#c9a24a')}}
+const gsNutHit=(x,y)=>{const nx=gsNutX();return x>=nx-8&&x<=nx+8&&y>=GS_NUT.y-48&&y<=GS_NUT.y+1};
+const gsNutClick=()=>gsTap('nut',()=>giRun('nut1',1,()=>{later(.25,()=>{gsnd('crack',380,.05,'square',.05);gnz('crack',.06,.06,'highpass',2600)});speak('gs-nut','Клац! 🥜',GS_NUT.x,GS_NUT.y-54,1.2)}),
+  ()=>giRun('nut2',2.6,()=>{for(let i=0;i<14;i++)gnz('drum',.04,.05,'bandpass',900,2,i*.16);speak('gs-nut','Тра-та-та! 🥁',GS_NUT.x,GS_NUT.y-56,1.6);
+    later(1.1,()=>{gi().dogWake=T;gsnd('woof',330,.09,'square',.04);speak('gs-dog','Гав! 🐶',GS_DOG.x,GS_DOG.y-30,1.2)})}));
+// 21.12 (2): one calm colour instead of the busy tartan — deep green with a soft cream fur edge, so it stands apart from
+// the red and cream poufs and the honey floor; just a faint ring inside
+function gsRug(){const cx=GS_TREE.x,cy=GS_TREE.y-4,rx=78,ry=16;
+  for(let r=-ry;r<=ry;r++){const w=Math.round(rx*Math.sqrt(1-(r/ry)**2));R(cx-w,cy+r,w*2,1,'#2f5a40');if(w>2){R(cx-w,cy+r,2,1,'#e8dcc0');R(cx+w-2,cy+r,2,1,'#e8dcc0')}}
+  R(cx-Math.round(rx*.2),cy-ry,Math.round(rx*.4),1,'#e8dcc0');R(cx-Math.round(rx*.2),cy+ry,Math.round(rx*.4),1,'#e8dcc0');
+  for(let i=0;i<180;i++){const a=i/180*Math.PI*2;R(Math.round(cx+Math.cos(a)*(rx-7)),Math.round(cy+Math.sin(a)*(ry-3)),1,1,'#3c6c4e')}}
+// (old) the tartan pattern over the rug
 function gsTartan(){const cx=GS_TREE.x,cy=GS_TREE.y-4,rx=78,ry=16;for(let r=-ry;r<=ry;r++){const w=Math.round(rx*Math.sqrt(1-(r/ry)**2));
   for(let x=cx-w;x<cx+w;x++){const gx=Math.round((x-cx)+(r*1.5));if(((gx%14)+14)%14<2)R(x,cy+r,1,1,'#2e5a3a');else if(((gx%14)+14)%14===7)R(x,cy+r,1,1,'#c9a24a')}
   if(Math.abs(r)%8===2)R(cx-w,cy+r,w*2,1,'#2e5a3a')}}
@@ -573,7 +607,7 @@ const GS_ITEM_LAST=[
   {box:[164,99,192,111],on:gsStockClick},
   {box:[102,110,222,148],on:gsSofaClick},
   {box:[136,188,156,204],on:()=>gsPoufClick(0)},{box:[230,188,250,204],on:()=>gsPoufClick(1)},
-  {box:[228,116,248,147],on:gsPlantClick},
+  {box:[236,116,256,147],on:gsPlantClick},
   {box:[276,140,296,157],on:gsChairClick},
   {hit:gsMachineHit,on:gsCoffeeClick},{hit:gsBellHit,on:gsBellClick},{hit:gsBasketHit,on:gsBasketClick},
   {hit:gsHeadsetsHit,on:gsHeadsetsClick},{hit:gsChartHit,on:gsChartClick},{hit:gsStkHit,on:gsStkClick},{hit:gsDartHit,on:gsDartClick},
