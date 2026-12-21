@@ -83,7 +83,7 @@ function cxBobertDraw(e,t){const a=e.a,x=CAN.x,top=CAN.top;
 
 /* ---------- 2. TV: next scene / power off with a CRT collapse, Taylor turns round ---------- */
 function tvPower(){const f=cxf(),d=cxs();f.tvOff=!f.tvOff;d.tvA={t0:T,off:f.tvOff};tone(f.tvOff?220:440,.15,'square',.05);
-  const tl=cxEnt('Taylor');if(tl){if(tl.seat&&tl.seat.back)d.turn={t0:T,n:'Taylor'};setTimeout(()=>{if(cxHere())cxSay('Taylor',f.tvOff?'Гей! Я ж дивилася! 😤':'О, нарешті! 📺',2.4)},450)}}
+  const tl=cxEnt('Taylor');if(tl){if(tl.seat&&tl.seat.back)d.turn={t0:T,n:'Taylor'};setTimeout(()=>{if(cxHere())cxSay('Taylor',f.tvOff?'Гей! Я ж дивився! 😤':'О, нарешті! 📺',2.4)},450)}}
 function tvClick1(){if(cxf().tvOff){cxSp('tv','Телевізор вимкнено. Двічі клацни, щоб увімкнути 📺',202,72,2.2);return}const fx=curFx();fx.ch=(fx.ch||0)+1;sfx.click()}
 // called first thing from tvScreen(); true = it drew the screen itself
 function cxTvOverride(){const f=cxf(),u=cxAgo('tvA',.5),x=TVX,y=TVY,w=TVW,h=TVH;
