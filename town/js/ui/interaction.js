@@ -56,7 +56,7 @@ let tappedPerson=false;
 DC.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;tappedPerson=pointAt(e);clearTimeout(tipTimer);if(tappedPerson)tipTimer=setTimeout(hideTip,2800)});
 DC.addEventListener('click',e=>{const [x,y]=toLocal(e);tappedPerson=false;
   if(PZ.mode!=='off'){if(PZ.mode==='on')plazaClick(x,y);return}
-  if(mode==='inside'){if(!roomCam())roomClick(x,y);return}
+  if(mode==='inside'){if(!roomCam())roomClick(x,y);else if(ROOMDEF[cur.id].camClick)ROOMDEF[cur.id].camClick();return}
   if(mode!=='town')return;
   if(typeof sgClick==='function'&&sgClick(x,y))return;   // Santa's presents (features/santa-gifts.js)
   if(sunAt(x,y)){cycleTOD();return}

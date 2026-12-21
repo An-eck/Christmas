@@ -15,7 +15,7 @@
 - Клік по будь-якій ялинці в кімнаті — спільна функція `treeParty()` (`features/speech.js`); ялинка реєструє себе в `xmasTree()`.
 - Текстові бульбашки для кількох людей одночасно — `speak(key, text, x, top, dur)` (`features/speech.js`); стара `say()` — одна на всю сторінку.
 - Кліки по об'єктам кімнати — `CLICKABLES` у `features/clicks.js` або `ROOMDEF.clicks`.
-- Крупний план камери в кімнаті: `ROOMDEF.cam()` повертає `[x,y,w,h,overlay]` (кадр у логічних пікселях + наскільки показати `ROOMDEF.closeup(ctx,w,h,t)` на весь екран), інакше `null`. Малює `drawInterior` у `main.js`; поки камера близько, `interaction.js` блокує кліки, а напис кімнати й пошук ховаються. Приклад: автомат у General Support (`rooms/gs-interactive.js`).
+- Крупний план камери в кімнаті: `ROOMDEF.cam()` повертає `[x,y,w,h,overlay]` (кадр у логічних пікселях + наскільки показати `ROOMDEF.closeup(ctx,w,h,t)` на весь екран), інакше `null`. Малює `drawInterior` у `main.js`; поки камера близько, `interaction.js` блокує кліки, а напис кімнати й пошук ховаються. Приклади: автомат у General Support (`rooms/gs-interactive.js`), вистави в Reputation (`rooms/rep-interactive.js`; `ROOMDEF.camClick` — клік під час крупного плану). У кімнатах із `camClick` під час крупного плану `speak()` показує лише бульбашки з ключем `show-…`.
 - Люди обходять меблі: «сліди» меблів на підлозі — `OBST` у `rooms/registry.js` (`ROOMDEF[id].obst`), шлях — `navStep()` у `rooms/gathering.js`. Додаєш меблі на підлогу → додай їхній слід, інакше крізь них ходитимуть.
 
 ## Як ми працюємо

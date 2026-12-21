@@ -1,4 +1,4 @@
-/* Rooms: unique interiors for General Support, AI Automation, Reputation, Managers & TL and Head of Support. */
+/* Rooms: unique interiors for General Support, AI Automation, Managers & TL and Head of Support. */
 'use strict';
 Object.assign(PAL,{
   sky:{id:'sky',ceil:'#17223a',back:'#2a3e5a',side:'#243652',wood:'#3a4a5e',woodS:'#334256',trim:'#6a8ab0',seam:'#2a3848',corner:'#121a2c',base:'#1a2436',floorA:'#6a5040',floorB:'#735746',floorSeam:'#5a4234'},
@@ -54,36 +54,7 @@ const AIFURN=[...stdSofa('#2a5a7a','#1a3a5a','#4a8ab0'),stdTree(),stdPoufs('#7bd
   {y:141,draw:t=>{R(208,124,24,3,'#3a4a66');R(210,127,2,14,'#1a2234');R(228,127,2,14,'#1a2234');R(210,104,20,20,'#1a2234');R(211,105,18,18,'#0e1626');
     const p=(t%8)/8,hh=Math.floor(p*10);for(let r=0;r<hh;r++){const w=Math.max(1,Math.floor((10-r)*.6));R(220-w,121-r,w*2,1,'#6fdc8c')}R(212+((t*20)%16),110,4,2,'#c9d3e0');R(219,112,2,121-hh-112,'#7bdff2')}}];
 
-/* ======================= Reputation: hall of fame ======================= */
-function stars5(x,y,c){for(let i=0;i<5;i++){const sx=x+i*6;R(sx+1,y,1,1,c);R(sx,y+1,3,1,c);R(sx,y+2,1,1,c);R(sx+2,y+2,1,1,c)}}
-function repBG(h,t){shell(PAL.velvet,t);
-  roomWindow(86,40,58,48,'#c9a24e',t);
-  // gold tinsel swags
-  for(let x=72;x<312;x+=24)for(let k=0;k<24;k++){const y=30+Math.round(5*Math.sin(k/24*Math.PI));Rh(x+k,y,1,1,(k+x)%3?'#f0c64a':'#fff1b0')}
-  // framed 5-star reviews
-  for(const [fx,fy] of [[158,64],[204,64],[158,88],[204,88]]){depthBack(fx,fy,42,20,3,'#6a4a1a','#a8862a');R(fx,fy,42,20,'#c9a24e');R(fx+1,fy+1,40,18,'#8a6a2a');R(fx+2,fy+2,38,16,'#f6efd8');stars5(fx+5,fy+4,'#f0c64a');R(fx+5,fy+10,28,1,'#b8a888');R(fx+5,fy+13,20,1,'#b8a888')}
-  // reading nook in the back-right corner: bookcases on the back and the right wall
-  backBookcase(262,46,40,80,4,31,'#5a2a30');
-  sideBookcase(313,336,7,{seed:41,wood:'#5a2a30',v0:.2,v1:1});   // v1:1 = stands on the floor, the top is level with the back bookcase
-  // Matthew's theatre poster on the left wall (an invented play: skull, masks, gold lines)
-  wallPic(50,68,.14,.42,'#c9a24e',(x,y,hh)=>{R(x,y,1,hh,'#5a0e18');const u=(x-50)/18;R(x,y+2,1,2,'#f0c64a');R(x,y+hh-4,1,1,'#f0c64a');R(x,y+hh-6,1,1,'#f0c64a');
-    if(u>.3&&u<.7){const m=Math.round(hh*.42);R(x,y+m-3,1,6,'#f2efe8');if(u>.4&&u<.5||u>.55&&u<.65)R(x,y+m-1,1,2,'#1b1424')}},3);
-  // trophies on the left wall shelf
-  wallBox(38,68,.5,.52,9,{front:'#7a3a40',end:'#3a1218',tb:'#9a5a50'});
-  for(const [x0,v,c] of [[44,.5,'#f0c64a'],[54,.49,'#c9ccd2'],[62,.48,'#c87a3a']]){const y=Math.round(wy(x0,.5)),x=Math.round(x0+sideOff(x0,5));R(x-2,y-6,5,4,c);R(x-3,y-6,1,2,c);R(x+3,y-6,1,2,c);R(x,y-2,1,2,c);R(x-1,y-1,3,1,c);Rh(x-1,y-5,1,1,'#ffffff')}
-  // red carpet towards the sofa
-  for(let y=150;y<214;y++){const u=(y-150)/64,cx=lerp(150,120,u),w=lerp(20,40,u);R(cx-w/2,y,w,1,'#a8202a');R(cx-w/2,y,1,1,'#f0c64a');R(cx+w/2-1,y,1,1,'#f0c64a')}
-  fairy(t,'#ffe2a8')}
-const REPFURN=[...stdSofa('#8a2a3a','#5a1a24','#b84a5a'),stdTree(236),stdPoufs('#f0c64a','#c86b8a'),
-  {y:146,draw:t=>{plant(76,146,true)}},
-  // Lily's reading nook: floor lamp, armchair (back, then arms over her)
-  {y:149,draw:t=>floorLamp(306,160,t)},
-  {y:150,draw:t=>armchairFront(284,-42,'#2f5a4a','#24463a','#3f7a62',false)},
-  {y:163,draw:t=>armchairFront(284,-42,'#2f5a4a','#24463a','#3f7a62',true)},
-  // Matthew's little stage, Sarah's diamond-painting table
-  {y:199,draw:t=>stageBack(t)},
-  {y:206,draw:t=>stageFront(t)},
-  {y:212,draw:t=>mosaicTable(t)}];
+/* Reputation (stage with plays, carpet, every object clickable) lives in rooms/rep-interactive.js and rooms/rep-items.js */
 
 /* ======================= Managers & TL: the planning loft ======================= */
 const KANBAN=[['#f0c64a',0],['#ff8fd1',0],['#7bdff2',1],['#6fdc8c',1],['#f0c64a',2],['#b388ff',2],['#ff8fd1',2]];
@@ -132,12 +103,10 @@ const HEADFURN=[...stdSofa('#6a3a20','#4a2410','#8a5a38'),{y:150,draw:t=>{const 
 /* ---------- light sources (when the lights are off) and clickable things ---------- */
 const HOUSE_LIGHTS={
   ai:t=>[[204,84,30,'#7bdff2',.45],[261,100,14,'#6fdc8c',.35],[292,118,24,'#7bdff2',.45],[336,176,10,'#7bdff2',.5]],
-  rep:t=>[[200,86,24,'#fff1b0',.25],[236,118,24,'#ffcf6a',.5],[307,100,26,'#ffcf6a',.55],[88,170,16,'#fff1b0',.3]],
   mgr:t=>[[204,85,30,'#e9e6f2',.25],[282,62,10,'#f2ead8',.3],[292,118,24,'#ffcf6a',.5],[196,160,16,'#9ab4ff',.3]],
   head:t=>[[250,112,40,'#ffb347',.65+.1*Math.sin(t*9)],[322,118,24,'#ffcf6a',.5],[250,52,12,'#ffd166',.35]]};
 const HOUSE_CLICKS={
   ai:stdClicks([{box:[326,162,348,200],on:()=>{tone(880,.08,'square',.06);tone(1320,.1,'square',.06,.1);say('Біп-буп! Свят без багів 🤖',336,156)}},{box:[158,64,250,104],on:()=>toggleLights()},{box:[252,72,270,128],on:()=>{sfx.click();say('Сервери: все 🟢',261,68)}}]),
-  rep:[{box:[84,38,148,94],on:()=>cycleWeather()},{gifts:[228,150]},{box:[156,62,248,110],on:()=>toggleLights()},{box:[298,88,316,160],on:()=>toggleLights()},{box:[60,156,118,166],on:()=>{sfx.chime();burst(88,162);say('🎭 Браво!',88,150)}}],
   mgr:stdClicks([{box:[156,64,252,106],on:()=>{sfx.click();say('Ще один тікет у «Готово» ✅',204,60)}},{box:[272,52,292,72],on:()=>{tone(1200,.05,'square',.05);tone(900,.05,'square',.05,.5);say('Стендап о 10:00!',282,48)}},{box:[326,60,362,120],on:()=>toggleLights()}]),
   head:[{box:[84,38,148,94],on:()=>cycleWeather()},{box:[296,80,348,139],on:()=>cycleTree()},{gifts:[314,150]},{box:[204,70,296,128],on:()=>toggleLights()},{box:[240,44,260,58],on:()=>{sfx.chime();burst(250,52);say('Найкраща команда підтримки 👑',250,40)}}]};
 
@@ -214,67 +183,11 @@ STATIONS.Daryna={house:'head',x:DAR.x,y:DAR.y,key:DAR.y,box:[DAR.x-8,DAR.y-30,DA
     const talking=T-(e.dbSay||-9)<3.2;
     person(a,x,y,0,false,2,talking?'give':'idle',t)}};
 
-/* ======================= Reputation corners: Lily reads, Sarah does diamond painting, Matthew plays Hamlet ======================= */
+/* a front-facing armchair (the same shape as Ave's), used by Reputation */
 // front-facing armchair (the same shape as Ave's), dy shifts it up; arms=true draws only the arms (they go over the sitter)
 function armchairFront(x,dy,c,cd,cl,arms){const Y=v=>v+dy;
   if(arms){for(const ax of [x-22,x+14]){R(ax,Y(178),8,24,c);R(ax,Y(177),8,2,cl);R(ax,Y(198),8,4,cd)}return}
   S.globalAlpha=.3;R(x-22,Y(202),44,3,'#000');S.globalAlpha=1;
   R(x-16,Y(166),32,24,c);R(x-14,Y(164),28,2,c);R(x-16,Y(166),32,1,cl);for(let i=0;i<4;i++)R(x-13+i*8,Y(169),1,18,cd);
   R(x-14,Y(188),28,8,cl);R(x-14,Y(188),28,1,shade(cl,.2));R(x-14,Y(196),28,6,cd);R(x-13,Y(202),3,3,'#2e1a10');R(x+10,Y(202),3,3,'#2e1a10')}
-function floorLamp(x,base,t){const on=!fxOf(ROOM?ROOM.h.id:'rep').dark;
-  R(x-5,base-2,12,2,'#2a2230');R(x,base-64,2,62,'#2a2230');Rh(x,base-64,.5,62,'#5a4a60');
-  for(let r=0;r<8;r++){const w=4+Math.round(r*.6);R(x+1-w,base-72+r,w*2,1,r<2?'#f6d9a8':'#e9b97a')}R(x-4,base-64,10,1,'#fff1c8');
-  if(on)glowCone(x+1,base-64,x+1,base-30,5,16,.12,'#fff1b0')}
-// a lamp-lit corner: ringing phone on the armrest
-function lilyPhone(x,y,t,ring){const s=ring?Math.round(Math.sin(t*40)):0;R(x+s,y,5,3,'#1d1d24');R(x+1+s,y,3,1,'#9fe7ff');
-  if(ring&&Math.floor(t*6)%2){Rh(x-2,y-2,.5,2,'#ffffff');Rh(x+6,y-2,.5,2,'#ffffff');Rh(x-3,y-3,.5,3,'#ffffff');Rh(x+7,y-3,.5,3,'#ffffff')}}
-const LILY_ANGRY=['Ні, я ж казала!','Ну скільки можна?!','Слухай уважно, пояснюю ще раз!','Не перебивай мене!','Я що, сама маю все робити?!'];
-const LILY_READ=['📖 «Pride and Prejudice»… Oh, Mr. Darcy!','📖 Just one more chapter…','📖 «Jane Eyre» — what a twist!'];
-// Sarah's diamond painting: 18×6 cells, a new sparkly cell every half second
-const MOS_W=18,MOS_H=6;
-function mosaicColor(c,r){const star=Math.abs(c-9)+Math.abs(r-2.5)*2<4;return star?'#f0c64a':['#2a4a9a','#4a3a9a','#8a3a8a','#c84a7a','#e8785a','#f0a050'][r]}
-function mosaicTable(t){const x=298,y=196,e=ROOM&&ROOM.list.find(q=>q.a.name==='Sarah'&&!q.out&&q.seated&&q.st);
-  const n=e?Math.floor((T-(e.mos0??(e.mos0=T)))/0.5)%(MOS_W*MOS_H+16):0;
-  S.globalAlpha=.3;R(x+2,214,50,2,'#000');S.globalAlpha=1;
-  R(x,y,52,8,'#c9a77a');R(x,y,52,1,'#e0c495');R(x,y+8,52,4,'#8a6a46');R(x+2,y+12,2,6,'#6a4a2e');R(x+48,y+12,2,6,'#6a4a2e');
-  // canvas: done cells sparkle, the rest are pale with little number dots
-  R(x+7,y+1,38,7,'#f2efe8');
-  for(let r=0;r<MOS_H;r++)for(let c=0;c<MOS_W;c++){const i=r*MOS_W+c,cx=x+8+c*2,cy=y+1+r;
-    if(i<n){R(cx,cy,2,1,mosaicColor(c,r));if(Math.sin(t*5+i*1.7)>.85)Rh(cx+.5,cy,.5,.5,'#ffffff')}else{R(cx,cy,2,1,'#dcd6cc');if((c+r)%3===0)Rh(cx+.5,cy+.25,.5,.5,'#9a948a')}}
-  // the tray of diamonds and her hand with the pen moving to the next cell
-  R(x+46,y+2,5,4,'#f2f2f2');for(let k=0;k<4;k++)Rh(x+46.5+(k%2)*2,y+2.5+(k>>1)*2,1,1,['#e8414f','#f0c64a','#7bdff2','#c86b8a'][k]);
-  if(e){const i=Math.min(n,MOS_W*MOS_H-1),c=i%MOS_W,r=Math.floor(i/MOS_W),hx=x+8+c*2,hy=y+1+r,b=Math.round(Math.sin(t*10))*.5;
-    Rh(hx+1,hy-6+b,.5,6,'#5a5a66');R(hx,hy-8+b,3,2,e.a.skin);Rh(hx+1,hy-.5+b,.5,.5,'#ffffff')}}
-// Matthew's little stage: platform and the back of the curtains first, then the front frame
-function stageBack(t){const x0=62,x1=116;
-  glowCone(88,26,88,198,4,26,.07,'#fff1b0');
-  R(x0,198,x1-x0,4,'#7a4a2a');R(x0,198,x1-x0,1,'#a8764a');for(let x=x0+6;x<x1;x+=9)R(x,199,1,3,'#5a3420');R(x0,202,x1-x0,6,'#4a2a18');R(x0,202,x1-x0,1,'#5a3420')}
-function stageFront(t){const x0=62,x1=116;
-  for(const cx of [x0,x1-7]){R(cx,160,7,42,'#a8202a');for(let k=1;k<7;k+=2)R(cx+k,160,1,42,'#7a1420');R(cx,200,7,2,'#6a1018')}
-  R(x0,156,x1-x0,8,'#a8202a');R(x0,156,x1-x0,1,'#c83a40');for(let x=x0;x<x1;x+=2)R(x,164,1,2,'#f0c64a');
-  // comedy and tragedy masks on the valance
-  for(const [mx,happy,c] of [[80,1,'#f0c64a'],[92,0,'#c9ccd2']]){R(mx,157,6,6,c);R(mx+1,163,4,1,c);R(mx+1,159,1,1,'#1b1424');R(mx+4,159,1,1,'#1b1424');if(happy){R(mx+1,161,4,1,'#1b1424');R(mx+1,160,1,1,'#1b1424');R(mx+4,160,1,1,'#1b1424')}else{R(mx+1,161,4,1,'#1b1424');R(mx+1,162,1,1,'#1b1424');R(mx+4,162,1,1,'#1b1424')}}}
-function skull(x,y){R(x,y,5,4,'#f2efe8');R(x+1,y+4,3,1,'#f2efe8');R(x+1,y+1,1,1,'#1b1424');R(x+3,y+1,1,1,'#1b1424');Rh(x+2,y+2.5,1,.5,'#1b1424');R(x+1,y+4,1,1,'#c9c4b8');R(x+3,y+4,1,1,'#c9c4b8');Rh(x,y,5,.5,'#ffffff')}
-Object.assign(STATIONS,{
-  Lily:{house:'rep',x:284,y:160,key:157,box:[276,118,292,156],
-    draw(e,t){const a=e.a,x=284,sy=146;if(!e.lst){e.lst='read';e.lt=T;e.lnext=T+6+Math.random()*6}
-      const u=T-e.lt;
-      if(e.lst==='read'&&T>=e.lnext){e.lst=Math.random()<.5?'ring':'dial';e.lt=T;e.lsaid=0}
-      else if(e.lst==='ring'&&u>1.8){e.lst='call';e.lt=T;e.lsaid=0}
-      else if(e.lst==='dial'&&u>1.4){e.lst='call';e.lt=T;e.lsaid=0}
-      else if(e.lst==='call'&&u>6.2){e.lst='read';e.lt=T;e.lnext=T+9+Math.random()*7;e.lread=(e.lread||0)+1;if(e.lread%2)speak('lily',pickOne(LILY_READ),x,sy-30,3.2)}
-      const u2=T-e.lt;
-      if(e.lst==='call'){if(e.lsaid===0&&u2>.4){e.lsaid=1;speak('lily',pickOne(LILY_ANGRY),x,sy-30,2.6)}if(e.lsaid===1&&u2>3.3){e.lsaid=2;speak('lily',pickOne(LILY_ANGRY),x,sy-30,2.6)}}
-      const act=e.lst==='call'||e.lst==='dial'?'phone':'read';
-      personFront(a,x,sy,t,act);
-      if(e.lst==='read'){// English novel: cover with tiny "EN" title lines
-        R(x-4,sy-12,8,5,'#2a4a7a');R(x-3,sy-11,6,1,'#f0c64a');Rh(x-3,sy-9,4,.5,'#f2efe8');if(Math.floor(t*.3)%7===0)Rh(x-1,sy-12,1,5,'#f2efe8')}
-      if(e.lst==='dial')bubble(x-3,sy-34,'dots');
-      if(e.lst!=='call'&&e.lst!=='dial')lilyPhone(x+15,sy-9,t,e.lst==='ring')}},
-  Sarah:{house:'rep',x:324,y:194,key:193,box:[316,164,332,192],
-    draw(e,t){R(316,186,16,10,'#6a3a30');R(316,186,16,1,'#8a5a48');personFront(e.a,324,197,t,null)}},
-  Matthew:{house:'rep',x:88,y:200,key:200.5,box:[81,170,95,200],
-    draw(e,t){const a=e.a,x=88,y=200;if(e.mT==null)e.mT=T;const cyc=(T-e.mT)%9,drama=cyc>5.8;
-      if(drama&&!e.mSaid){e.mSaid=1;speak('matthew','Бути чи не бути? 💀',x,y-44,3)}if(!drama)e.mSaid=0;
-      person(a,x,y,0,false,2,drama?'thumb':'give',t);
-      if(drama)skull(x+4,y-33+Math.round(Math.sin(t*3))*.5);else skull(x+12,y-25)}}});
+

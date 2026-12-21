@@ -15,7 +15,8 @@ const OBST={
        [286,144,298,153],[266,139,282,145],[304,139,320,145],[256,152,272,158],[296,166,312,172],[270,165,286,171],[198,197,218,209],[260,200,292,213]],
   gs:[[100,126,224,150,'bottom'],[136,190,156,203],[230,190,250,203],[168,180,216,197],[239,136,253,147],[252,126,320,140],[276,140,296,152],[52,132,90,154],[327,169,352,190],[340,188,380,210],[280,198,306,213],[252,194,272,208],[46,195,86,212],[104,204,120,213],[224,145,234,152]],   // layout B (gs-interactive.js)
   ai:[...STD_OBST,[270,138,314,151],[206,128,234,142],[324,190,348,201]],
-  rep:[...STD_OBST,[214,138,258,151],[300,152,312,161],[266,148,302,166],[60,180,118,206],[296,190,350,213],[256,126,300,134],[312,128,344,158]],
+  rep:[[88,126,212,150,'bottom'],[156,198,176,209],[204,198,224,209],[70,136,82,147],[214,138,258,151],[300,152,312,161],[266,148,302,166],[256,126,300,134],[306,128,344,158],
+       [54,190,110,213],[296,192,372,214],[93,160,107,168],[122,167,126,190],[161,167,165,190],[270,180,282,186],[262,201,284,210],[235,202,246,210]],   // table, stage, box, ropes, detector, drinks, camera (rep-items.js)
   mgr:[...STD_OBST,[270,138,314,151],[148,170,244,184]],
   head:[...STD_OBST,[300,138,344,151],[200,126,302,140],[150,126,198,132],[50,128,80,148],[282,186,340,206],[340,172,356,186]]};
 // the current room's camera close-up, if any: [x,y,w,h,overlay] — crop in logical pixels + how much of ROOMDEF.closeup to draw on top (0..1), else null
@@ -25,7 +26,7 @@ const ROOMDEF={
   qc:{bg:cxBG,furn:CXFURN,seats:CXSEATS,stand:[130,260,192],lights:LIGHTS.qc,clicks:CXCLICKS,fg:cxFG,treeClick:cxTreeClick,nod:cxNod,turned:cxTurned,personClick:cxPersonClick,obst:OBST.qc},
   gs:{bg:gsBG,furn:GSFURN,seats:GS_SEATS,stand:[126,270,213],lights:GSLIGHTS,clicks:GSCLICKS,personClick:gsPersonClick,cam:gsCam,closeup:gsCloseup,doorMax:.86,pre:GSPRE,fg:gsFG,obst:OBST.gs},
   ai:{bg:aiBG,furn:AIFURN,seats:stdSeats(),stand:[130,260,192],lights:HOUSE_LIGHTS.ai,clicks:HOUSE_CLICKS.ai,obst:OBST.ai},
-  rep:{bg:repBG,furn:REPFURN,seats:stdSeats(),stand:[130,260,192],lights:HOUSE_LIGHTS.rep,clicks:HOUSE_CLICKS.rep,obst:OBST.rep},
+  rep:{bg:repBG,furn:REPFURN,seats:REP_SEATS,stand:[186,250,192],lights:REPLIGHTS,clicks:REPCLICKS,pre:REPPRE,fg:repFG,nod:rpNod,miss:rpMiss,personClick:rpPersonClick,cam:rpCam,closeup:rpCloseup,camClick:rpShowSkip,obst:OBST.rep},
   mgr:{bg:mgrBG,furn:MGRFURN,seats:stdSeats(),stand:[130,260,196],lights:HOUSE_LIGHTS.mgr,clicks:HOUSE_CLICKS.mgr,obst:OBST.mgr},
   head:{bg:headBG,furn:HEADFURN,seats:stdSeats(),stand:[130,260,192],lights:HOUSE_LIGHTS.head,clicks:HOUSE_CLICKS.head,fire:true,obst:OBST.head},
   def:{bg:defBG,furn:DEFFURN,seats:DEFSEATS,stand:[130,260,192],lights:LIGHTS.def}};

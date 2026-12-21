@@ -32,6 +32,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 /* speech bubble of a clicked person, and short messages */
 .say{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#1a1430;border:2px solid #1a1430;border-radius:8px;padding:.35em .6em;font:700 clamp(10px,1.25vw,15px)/1.2 'Pixelify Sans',system-ui,sans-serif;max-width:40%;text-align:center;pointer-events:none;z-index:4}
 .say2{font-size:clamp(9px,1.02vw,13px);max-width:30%;padding:.25em .5em;z-index:3}
+.say3{font-size:clamp(13px,1.9vw,26px);max-width:44%;padding:.35em .7em;z-index:4}
 .say::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-5px;border:5px solid transparent;border-top-color:#1a1430}
 .toast{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:#1a1430e6;color:#fff;border:2px solid #ffd166;border-radius:8px;padding:.45em .9em;font:700 clamp(11px,1.3vw,16px)/1.2 'Pixelify Sans',system-ui,sans-serif;pointer-events:none;z-index:6}
 

@@ -2,12 +2,15 @@
    and the "everyone to the tree" party that a click on any room's Christmas tree starts. */
 'use strict';
 /* ---------- speech bubbles ---------- */
-const SPEECH={};
+const SPEECH={},SPEECH_LAST={text:''};   // SPEECH_LAST: the last thing anybody said (Reputation's parrot repeats it)
+// a full-screen play (Reputation) is running: rooms with ROOMDEF.camClick; other cameras keep all bubbles
+const ownCam=()=>mode==='inside'&&!!cur&&!!(ROOMDEF[cur.id]||{}).camClick&&!!roomCam();
 // key: who speaks (one bubble per key), x/top: logical canvas position of the bubble's tip
-function speak(key,text,x,top,dur=3){const host=document.getElementById('say').parentNode;let s=SPEECH[key];
-  if(!s){const el=document.createElement('div');el.className='say say2 hide';host.appendChild(el);s=SPEECH[key]={el}}
+function speak(key,text,x,top,dur=3){if(ownCam()&&!key.startsWith('show-'))return;   // a full-screen play shows only its own bubbles
+  if(!/^rp-(par|busy)|^show-/.test(key))SPEECH_LAST.text=text;const host=document.getElementById('say').parentNode;let s=SPEECH[key];
+  if(!s){const el=document.createElement('div');el.className='say say2'+(key.startsWith('show-')?' say3':'')+' hide';host.appendChild(el);s=SPEECH[key]={el}}
   s.el.textContent=text;s.until=T+dur;s.room=ROOM;s.el.style.left=(x/W*100)+'%';s.el.style.top=(top/H*100)+'%';s.el.classList.remove('hide')}
-function speechTick(){for(const k in SPEECH){const s=SPEECH[k];if(s.until&&(T>s.until||s.room!==ROOM||mode!=='inside')){s.el.classList.add('hide');s.until=0}}}
+function speechTick(){const cam=ownCam();for(const k in SPEECH){const s=SPEECH[k];if(s.until&&((cam&&!k.startsWith('show-'))||T>s.until||s.room!==ROOM||mode!=='inside')){s.el.classList.add('hide');s.until=0}}}
 
 /* ---------- click on a Christmas tree: everybody runs to it and celebrates ---------- */
 const PARTY_LEN=7;
