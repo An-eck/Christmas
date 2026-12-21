@@ -145,7 +145,7 @@ function hsCam(){const s=HS.sc;if(!s||s.kind!=='pdp')return null;const u=T-s.t0,
 // the close-up: the flip chart seen straight on, steps appearing one by one, a little figure hopping up to the cup
 function hsCloseup(Dc,w,h,t){const s=HS.sc;if(!s)return;const u=T-s.t0-.5,q=Math.floor(h/144),ox=Math.round((w-256*q)/2),oy=Math.round((h-144*q)/2),
     P=(x,y,ww,hh,c)=>{Dc.fillStyle=c;Dc.fillRect(ox+Math.round(x*q),oy+Math.round(y*q),Math.max(1,Math.round(ww*q)),Math.max(1,Math.round(hh*q)))},
-    T2=(txt,x,y,sz,c,al='center')=>{Dc.fillStyle=c;Dc.font=`700 ${Math.round(sz*q)}px 'Pixelify Sans',system-ui,sans-serif`;Dc.textAlign=al;Dc.fillText(txt,ox+x*q,oy+y*q)};
+    T2=(txt,x,y,sz,c,al='center')=>{Dc.fillStyle=c;Dc.font=`700 ${Math.round(sz*q)}px 'Rubik',system-ui,sans-serif`;Dc.textAlign=al;Dc.fillText(txt,ox+x*q,oy+y*q)};
   P(0,0,256,144,'#3a2416');for(let x=0;x<256;x+=16)P(x,0,1,144,'#2e1a10');
   P(34,6,188,6,'#4a4a58');P(36,12,184,128,'#f7f4ec');P(36,12,184,2,'#ffffff');P(36,138,184,2,'#d8d1c2');
   T2('Мій PDP',128,30,11,'#1a1430');

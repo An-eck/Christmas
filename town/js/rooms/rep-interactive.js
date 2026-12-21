@@ -153,7 +153,7 @@ function rpCloseup(Dc,w,h,t){const s=rs().show;if(!s)return;
   const keep=S;S=RPCAN.getContext('2d');S.setTransform(2,0,0,2,0,0);S.globalAlpha=1;S.imageSmoothingEnabled=false;
   try{rpPlayDraw(s,Math.min(T,s.tOut)-s.t0,t)}finally{S=keep}
   Dc.imageSmoothingEnabled=false;const k=Math.max(w/512,h/288);Dc.drawImage(RPCAN,(w-512*k)/2,(h-288*k)/2,512*k,288*k);
-  Dc.font='600 '+Math.round(h/34)+"px 'Pixelify Sans',system-ui,sans-serif";Dc.textAlign='right';Dc.textBaseline='bottom';Dc.fillStyle='rgba(255,241,208,.75)';Dc.fillText('клік — пропустити',w-h*.03,h*.985)}
+  Dc.font='600 '+Math.round(h/34)+"px 'Rubik',system-ui,sans-serif";Dc.textAlign='right';Dc.textBaseline='bottom';Dc.fillStyle='rgba(255,241,208,.75)';Dc.fillText('клік — пропустити',w-h*.03,h*.985)}
 // everything about people is drawn twice as big: coordinates below are in the 256×144 grid
 const rpBigP=fn=>{S.save();S.scale(2,2);fn();S.restore()};
 function rpPlayDraw(s,u,t){const a=s.a,F=114,bow=u>=SHOW.bow;
