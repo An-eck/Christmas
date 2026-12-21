@@ -64,7 +64,7 @@ function repBG(h,t){shell(PAL.velvet,t);
   for(const [fx,fy] of [[158,64],[204,64],[158,88],[204,88]]){depthBack(fx,fy,42,20,3,'#6a4a1a','#a8862a');R(fx,fy,42,20,'#c9a24e');R(fx+1,fy+1,40,18,'#8a6a2a');R(fx+2,fy+2,38,16,'#f6efd8');stars5(fx+5,fy+4,'#f0c64a');R(fx+5,fy+10,28,1,'#b8a888');R(fx+5,fy+13,20,1,'#b8a888')}
   // reading nook in the back-right corner: bookcases on the back and the right wall
   backBookcase(262,46,40,80,4,31,'#5a2a30');
-  sideBookcase(313,336,7,{seed:41,wood:'#5a2a30'});
+  sideBookcase(313,336,7,{seed:41,wood:'#5a2a30',v0:.2,v1:1});   // v1:1 = stands on the floor, the top is level with the back bookcase
   // Matthew's theatre poster on the left wall (an invented play: skull, masks, gold lines)
   wallPic(50,68,.14,.42,'#c9a24e',(x,y,hh)=>{R(x,y,1,hh,'#5a0e18');const u=(x-50)/18;R(x,y+2,1,2,'#f0c64a');R(x,y+hh-4,1,1,'#f0c64a');R(x,y+hh-6,1,1,'#f0c64a');
     if(u>.3&&u<.7){const m=Math.round(hh*.42);R(x,y+m-3,1,6,'#f2efe8');if(u>.4&&u<.5||u>.55&&u<.65)R(x,y+m-1,1,2,'#1b1424')}},3);
