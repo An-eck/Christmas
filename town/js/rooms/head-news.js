@@ -36,8 +36,11 @@ function nwSting(){nwSnd(988,.12,'triangle',.05);nwSnd(1319,.18,'triangle',.05,.
 function nwOutro(){[784,659,523].forEach((f,i)=>nwSnd(f,.3,'triangle',.05,i*.16));nwSnd(392,.8,'sine',.05,.5)}
 
 /* ---------- in the room: the bar stool ---------- */
-function nwStoolAt(x,y,held){const c='#c8202c';R(x-4,y-14,9,2,c);R(x-4,y-14,9,1,'#e8414f');R(x,y-12,1,11,'#b8bcc6');R(x-3,y-6,7,1,'#8a8e98');R(x-3,y-1,7,1,'#6a6e78');if(!held){S.globalAlpha=.25;R(x-4,y,9,1,'#000');S.globalAlpha=1}}
-function nwStoolHome(t){if(NW.stool==='home')nwStoolAt(NWSTOOL.x,NWSTOOL.y)}
+function nwStoolAt(x,y,held,spin){const c='#c8202c';if(spin!=null){const w=Math.max(1,Math.round(Math.abs(Math.cos(spin))*4.5)),hl=Math.sin(spin)>0;R(x-w,y-14,w*2+1,2,c);R(x-w,y-14,w*2+1,1,hl?'#ff6a70':'#e8414f');R(x-4,y-12,1,0,c)}else{R(x-4,y-14,9,2,c);R(x-4,y-14,9,1,'#e8414f')}R(x,y-12,1,11,'#b8bcc6');R(x-3,y-6,7,1,'#8a8e98');R(x-3,y-1,7,1,'#6a6e78');if(!held){S.globalAlpha=.25;R(x-4,y,9,1,'#000');S.globalAlpha=1}}
+function nwStoolHome(t){if(NW.stool!=='home')return;const u=T-(NW.spin||-9);if(u<2.2){const k=u/2.2,a=(1-(1-k)**2)*2.2*14;nwStoolAt(NWSTOOL.x,NWSTOOL.y,false,a)}else nwStoolAt(NWSTOOL.x,NWSTOOL.y)}
+// 1 click on the bar stool (while Vitaliia isn't on air): it spins round and slowly stops
+function nwStoolClick(){if(NW.stool!=='home'){hsSay('stool','Віталія в ефірі 🎙️',NWSTOOL.x,NWSTOOL.y-26,1.4);return}if(T-(NW.spin||-9)<1.6)return;NW.spin=T;
+  for(let i=0;i<6;i++)tone(1300+i*40,.05,'triangle',.025*(1-i/7),i*.28);noise(.4,.03,'bandpass',900,2)}
 function nwStoolMic(t){if(NW.stool==='mic'){const s=nwSc(),v=s&&s.ents[0];if(!v||!v.hs||!v.hs.sit)nwStoolAt(NWSEAT.x,NWSEAT.y)}}
 // Vitaliia's drawing while the scene owns her: carrying the stool / sitting on it at the mic
 function nwVitDraw(e,t){const h=e.hs;if(!h)return;const x=Math.round(e.x),y=Math.round(e.y),walk=e.hmov,flip=walk?(e.dir||1)<0:(h.face||1)<0;
@@ -167,3 +170,4 @@ OBST.head.push([51,206,62,212]);ROOMDEF.head._grid=null;
       const b=en.box;if(nwSc())return;if(hsBusy()){hsSay('vit','Студія зайнята 🎙️',(b[0]+b[2])/2,b[1]-6,1.8);return}
       if(!errandFree(en)){hsSay('vit','Віталія зараз зайнята 🙂',(b[0]+b[2])/2,b[1]-6,1.6);return}nwStart(en)});return true}}
 {const at=audioTick;audioTick=function(){if(nwSc()&&nwCam()&&mode==='inside'){if(SND.on){stopAmbient();stopMusic()}return}return at.apply(this,arguments)}}
+HOUSE_CLICKS.head.unshift({box:[NWSTOOL.x-7,NWSTOOL.y-17,NWSTOOL.x+7,NWSTOOL.y+2],on:(x,y)=>{if(typeof hiPing==='function')hiPing(x,y);nwStoolClick()}});

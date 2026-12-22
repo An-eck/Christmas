@@ -188,8 +188,20 @@ function hiFoldClick(){hsTap('hi-fold',()=>{hiS().sheets.push({x:330,y:180,t0:T}
   hiErr('Daryna',{x:334,y:202,face:-1,dur:2.2,pose:'tap',sp:58,done:()=>hiSay('da','Усе по полицях ✅',334,162,1.6)},'Дарина зараз зайнята 📂')})}
 function hiGlbClick(){hsTap('hi-glb',()=>{if(hiRun('globe2',3))hiTone('gl',1760,.3,'sine',.02)},()=>{if(hiRun('globe3',3)){hiTone('gl3',1047,.5,'sine',.04);hiTone('gl4',1319,.5,'sine',.03,.2)}})}
 // Daryna's flip chart: 1× a page flips over, 2× Daryna comes to draw a plan (her PDP scene)
-function hiFlip(t){const u=hiAgo('flip',.7);if(u<0)return;const k=u/.7;S.globalAlpha=.8*(1-k);poly([[352,72+k*0],[374,76],[374,76-k*30],[352,72-k*28]],'#f7f4ec');S.globalAlpha=1}
-function hiFlipClick(){hsTap('hi-flip',()=>{if(hiRun('flip',.7))hiNoise('flip',.2,.04,'highpass',2500,1)},()=>{if(hsBusy()||!hsE('Daryna')){hiSay('flip','Дарина зараз зайнята 📈',362,66,1.6);return}hsPdp()})}
+// Daryna's flip chart: the page really turns over — its bottom edge curls up (you see the back of the sheet and its shadow),
+// rolls over the clip bar and is gone; the next page is underneath. Also used for the chart's own page change every 5 s.
+const HIFLIP={off:0,last:null,fl:null};
+function hiBoard(t){const tt=t+HIFLIP.off*5,pg=Math.floor(tt/5)%3;if(HIFLIP.last!=null&&pg!==HIFLIP.last)HIFLIP.fl={from:HIFLIP.last,t0:T};HIFLIP.last=pg;darBoard(tt);hiCurl()}
+function hiCurl(){const f=HIFLIP.fl;if(!f)return;const k=(T-f.t0)/1.6;if(k>=1){HIFLIP.fl=null;return}
+  const q0=cl(k/.72,0,1),e=1-q0*q0*(3-2*q0),curl=Math.min(.17,e+.001),roll=cl((k-.66)/.34,0,1);
+  wallBox(DAR_X0,DAR_X1,DAR_V0,DAR_V1,4,{shadow:false,faces:false,paint:(xs,a,b,u)=>{const H=b-a;
+    for(let y=a;y<b;y++){const w=(y-a)/H;
+      if(w<e-curl){const c=darInk(f.from,u,w)||(y===a?'#ffffff':'#f7f4ec');R(xs,y,1,1,c)}
+      else if(w<e){const q=(w-(e-curl))/curl,lift=Math.round(Math.sin(q*Math.PI)*2);R(xs-lift,y,1,1,q<.35?'#fffdf7':q<.7?'#ebe6da':'#d6d0c2')}
+      else if(w<e+.06&&e>0){S.globalAlpha=.22*(1-(w-e)/.06);R(xs,y,1,1,'#1a1430');S.globalAlpha=1}}
+    if(roll>0&&roll<1){const r=Math.round((1-roll)*4),y0=a-1-Math.round(roll*7);S.globalAlpha=1-roll;for(let y=y0-r;y<=y0;y++)R(xs-1,y,1,1,y===y0-r?'#ffffff':'#e4dfd2');S.globalAlpha=1}}})}
+function hiFlip(t){}
+function hiFlipClick(){hsTap('hi-flip',()=>{if(!HIFLIP.fl){HIFLIP.off++;hiNoise('flip',.35,.05,'highpass',2600,1);hiNoise('flip2',.15,.04,'bandpass',1200,1,.25)}},()=>{if(hsBusy()||!hsE('Daryna')){hiSay('flip','Дарина зараз зайнята 📈',362,66,1.6);return}hsPdp()})}
 // the acoustic screen: 1× a dull thud, 2× an echo
 function hiScreenClick(){hsTap('hi-scr',()=>hiTone('scr',90,.15,'sine',.08),()=>{const E=['Еге-ей…','ей…','ей…'];E.forEach((w,i)=>setTimeout(()=>{if(ROOM&&ROOM.h.id==='head'){hiSay('e'+i,w,86+i*10,158-i*6,1.4);tone(520,.25,'sine',.04*(1-i*.3))}},i*450))})}
 // the door: 1× a knock «Тук-тук?», 2× a gust of snow blows in
@@ -276,3 +288,5 @@ function hiPings(){const s=hiS();s.pings=s.pings.filter(p=>{const u=(T-p.t0)/.35
 HEADFURN.push({y:92.5,draw:t=>hiJar(t)},{y:-5,draw:t=>hiSideFall(t)},{y:999,draw:t=>{hiFlakes(t);hiPings()}});
 {const L=HOUSE_CLICKS.head;for(const c of L)if(c.on&&!c.gifts&&!c._hp){const o=c.on;c.on=(x,y)=>{hiPing(x,y);return o(x,y)};c._hp=1}
   L.unshift({hit:(x,y)=>hiFlakeHit(x,y)>=0,on:hiFlakeClick,_hp:1},{box:[HIJAR.x-4,HIJAR.y-11,HIJAR.x+4,HIJAR.y+1],on:(x,y)=>{hiPing(x,y);hiJarClick()},_hp:1})}
+
+for(const it of HEADFURN)if(it.draw===darBoard)it.draw=t=>hiBoard(t);

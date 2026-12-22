@@ -49,16 +49,16 @@ function boStep(e,dt){const s=BO.sc;if(!s||s.ap!==e||!boOwn()){e.ovr=null;e.ovrD
   case'totree':{const p=ROOM.treePos||{x:292,y:150};s.aim=null;if(hsWalk(e,p.x-30,p.y+12,dt,62)||u>7){e.dir=1;boGo(s,'plug')}return}
   case'tostation':{const b=BO.box;if(!b){boEnd();return}if(hsWalk(e,b.x-12,b.y+2,dt,66)||u>7){e.dir=1;boGo(s,'pick')}return}
   case'pick':e.hmov=false;if(u>.4&&!s.carry){s.carry=true;BO.box=null;noise(.1,.06,'lowpass',400,1)}if(u>.8)boGo(s,'tosofa2');return;
-  case'tosofa2':if(hsWalk(e,206,152,dt,62)||u>7){e.dir=-1;boGo(s,'stash')}return;
-  case'stash':e.hmov=false;s.lift=Math.round(Math.min(1,u/.4)*9);if(u>.9&&s.carry){s.carry=false;noise(.12,.07,'lowpass',300,1)}if(u>1.3){s.lift=Math.round(Math.max(0,1-(u-1.3)/.4)*9)}if(u>1.8){s.lift=0;if(!s.ok2){s.ok2=1;boSay('ap','До наступного разу 🔋',e.x,e.y-44,1.8)}boEnd()}return;
+  case'tosofa2':if(hsWalk(e,219,151,dt,62)||u>7){e.dir=-1;boGo(s,'stash')}return;
+  case'stash':e.hmov=false;e.dir=-1;s.lift=0;s.reach=1;if(u>.8&&s.carry){s.carry=false;noise(.12,.07,'lowpass',300,1)}if(u>1.4){s.reach=0;if(!s.ok2){s.ok2=1;boSay('ap','До наступного разу 🔋',e.x,e.y-44,1.8)}boEnd()}return;
   case'plug':{e.hmov=false;const p=ROOM.treePos||{x:292,y:150};if(u>.5&&s.carry){s.carry=false;BO.box={x:p.x-22,y:p.y+10};noise(.1,.08,'lowpass',300,1)}
     if(u>1.3&&BO.st==='off'){BO.st='eco';BO.ecoT=T;tone(1760,.08,'sine',.05);tone(2093,.1,'sine',.05,.12);s.torch=false;boClick()}
     if(u>2.1&&!s.ok){s.ok=1;boSay('ap','Ну, так хоч краще 😌',e.x,e.y-46,2.2)}
     if(u>3){boEnd();BO.back=T+45}return}}}
 function boDraw(e,t){const s=BO.sc;if(!s)return;const x=Math.round(e.x),y=Math.round(e.y)-s.lift,walk=e.hmov,flip=(e.dir||1)<0;
-  person(e.a,x,y,walk?Math.floor(t*10+e.a.ph)%2:0,flip,2,s.carry?'give':walk?'walk':s.ph==='climb'?'lookup':'idle',t);
+  person(e.a,x,y,walk?Math.floor(t*10+e.a.ph)%2:0,flip,2,s.carry||s.reach?'give':walk?'walk':s.ph==='climb'?'lookup':'idle',t);
   if(s.torch&&!s.carry){const hx=x+(flip?-6:6),hy=y-14;R(hx-1,hy,3,2,'#2a2e38');R(flip?hx-2:hx+2,hy,1,2,'#fff3b0')}
-  if(s.carry){const d=flip?-1:1;boStation(x+d*8,y-4,false,true)}}
+  if(s.carry){const d=flip?-1:1,dn=s.ph==='stash'?Math.round(cl((T-s.pt)/.8,0,1)*5):0;boStation(x+d*8,y-4+dn,false,true)}}
 // where the torch points: at the person she asks, behind the sofa, or ahead of her
 function boTorch(){const s=BO.sc;if(!s||!s.torch||s.carry)return null;const e=s.ap,flip=(e.dir||1)<0,hx=e.x+(flip?-6:6),hy=e.y-(s.lift||0)-13;
   const a=s.aim||{x:e.x+(flip?-40:40),y:e.y-4};return{hx,hy,ax:a.x,ay:a.y}}
