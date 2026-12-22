@@ -19,8 +19,15 @@ const ccOX=()=>Math.round((CC.slide*150+CC.sway)*2)/2;
 //  flex = everyone flexes like the bodybuilder · spin = spinning on the spot · phones = phone torches up, swaying in time (lyrical) ·
 //  gangnam = 2012 k-pop/EDM horse dance · lighters = lighters up, swaying (like phones, warmer, slower) · pie = claps overhead + the «пірожине» chant
 const CCSTY={'ne-dav':'jump','shuhar-deddi':'smooth',yabluko:'rave',kiki:'flex',lifchyky:'spin',vovky:'phones',borshchahivska:'gangnam','kryvava-meri':'lighters',pirozhok:'pie'};
-const CCSAY={smooth:['Ммм, кайф 😌','Повільний танець? 💞','Яка пісня…'],rave:['ЖЕНИ!!! 🔥','ЕЕЕЕ! 🤘','Ще гучніше!!','Розриваємо! 💥'],flex:['Оце форма! 💪','Я теж качаюсь!','Біцепс! 💪'],spin:['Кружляємо! 🌀','Голова крутиться 😵‍💫','Уііі!'],
-  phones:['🥲','Мурашки…','Обожнюю цю пісню 💙','Ліхтарики вгору! 📱'],lighters:['🔥','Запальнички вгору!','Мурашки…','Ох, Мері…'],gangnam:['Oppa! 🕺','Хей, сексі леді! 😎','Як у 2012-му!','Флекс! 💃'],pie:['Хочу пірожок 🥟','Ха-ха-ха 😂','Ще раз!']};
+const CCSTARMV={jump:['hop','run','point','bigjump','mic','spin','squat'],smooth:['sway','catwalk','mic','sway','point'],rave:['hop','headbang','bigjump','spin','run','hop'],
+  flex:['point','mic'],spin:['spin','run','hop','spin','clap'],phones:['sway','mic','catwalk','sway'],lighters:['sway','catwalk','mic','sway'],
+  gangnam:['horse','lasso','horse','run','horse','point'],pie:['clap','point','hop','mic','run']};
+const CCSTARSAY={jump:['Руки вгору! 🙌','Стрибаємо!','Я вас не чую!!','Всі разом!'],smooth:['Повільно… 😌','Обійміть когось 💞','Для вас ❤️'],
+  rave:['ГУЧНІШЕ!!! 🔊','Розносимо!! 💥','Руки!! 🤘','ЕЩЕ!!!'],flex:['💪💪💪'],spin:['Крутимось! 🌀','Вліво! Вправо!'],
+  phones:['Ліхтарики вгору! 📱','Ця пісня — для вас 🥲','Співаємо разом…'],lighters:['Запальнички вгору! 🔥','Тихіше… 🕯️','Разом…'],
+  gangnam:['Oppa! 🕺','Всі скачемо! 🐎','Хей, сексі леді!','Ласо! 🤠'],pie:['Чиє це пірожине?! 🥟','Хто голодний?','Оплески! 👏']};
+const CCSAY={jump:['Еееее! 🎉','Давай ще!','Оце зірка ✨','Стрибаємо! 🦘','Руки вгору! 🙌','Хто зі мною? 💃','Обожнюю «Не дав»!','Ха-ха-ха 😂'],smooth:['Ммм, кайф 😌','Повільний танець? 💞','Яка пісня…','Хтось, тримай мене 🫠','Танцюємо повільно…','Ох уже цей Шугар Дєдді 😏'],rave:['ЖЕНИ!!! 🔥','ЕЕЕЕ! 🤘','Ще гучніше!!','Розриваємо! 💥','Де мій пульс?! 💓','Бас у грудях!! 🔊','Яблуко!!! 🍎','Не зупиняйтесь!!'],flex:['Оце форма! 💪','Я теж качаюсь!','Біцепс! 💪','Кікі, ти богиня! 👑','Завтра в зал! 🏋️','Ого, шини!','Скільки жмеш? 😳'],spin:['Кружляємо! 🌀','Голова крутиться 😵‍💫','Уііі!','Ліфчики! 👙','Хто впаде перший? 😂','Ще коло!'],
+  phones:['🥲','Мурашки…','Обожнюю цю пісню 💙','Ліхтарики вгору! 📱','Я зараз заплачу…','Аууу 🐺','Знімаю сторіс 📲','Це про мене…'],lighters:['🔥','Запальнички вгору!','Мурашки…','Ох, Мері…','Хто дасть вогню? 🔥','Як красиво…','Мері, Мері… 🩸'],gangnam:['Oppa! 🕺','Хей, сексі леді! 😎','Як у 2012-му!','Флекс! 💃','Борщагівка в здані! 🏙️','Скачемо! 🐎','Я знаю цей танець!','Дискач!!! 🪩'],pie:['Хочу пірожок 🥟','Ха-ха-ха 😂','Ще раз!','З картоплею чи з капустою?','Мама так пекла 🥹','Дайте й мені! 🥟']};
 const ccSty=()=>!CC.flag&&CCM.song&&CCM.song.sty||'jump';
 const ccBx=()=>{const b=ccBeat();return b.i+b.f};
 // the concert songs: the owner's own tracks (22.12, A. Razumovska), in her order; bpm / first beat measured from the recordings.
@@ -119,7 +126,7 @@ function ccPerson(p,dt){if(p.act.st!=='row'||p.path)p.fr=null;p.phone=null;const
   if(A.mode==='pair'&&A.mate&&A.mate.act&&A.mate.act.k==='cc'){const c=A.c;if(A.side===0)c.a+=dt*(ccSty()==='smooth'?1.5:4.2);const a=c.a+(A.side?Math.PI:0),tx=c.x+Math.cos(a)*6*s/2,ty=c.y+Math.sin(a)*2.2;
     p.x=lerp(p.x,tx,.25);p.y=lerp(p.y,ty,.25);p.dir=A.mate.x>p.x?1:-1;p.pose='hug';p.lift=Math.abs(Math.sin(b.f*Math.PI))*1.2;trackSteps(p,ox,oy);return}
   if(A.mode==='pair'){A.mode='solo';A.mate=null}
-  if(A.mode!=='look'||ccSty()!=='jump'){if(ccDance(p,b,face))return}
+  if(ccDance(p,b,face))return
   if(A.mode==='solo'){const k=(b.i+Math.floor(p.ph))%4;p.pose=k===0||k===2?'thumb':k===1?'throw':'idle';p.lift=Math.abs(Math.sin(b.f*Math.PI))*(1.5+(p.ph%1)*1.5);p.dir=(b.i+Math.floor(p.ph))%8<6?face:-face;p.jx=0}
   else{p.pose='lookup';p.dir=face;p.lift=0;p.jx=Math.sin(T*3+p.ph)*.6}}
 
@@ -173,20 +180,45 @@ function ccBoomFX(sx,fy){const u=(T-CC.boomT);if(u>=0&&u<.5){S.globalAlpha=(1-u/
     const r=q.r0+Math.min(a,1.2)*9+a*2,al=a<1.3?.97:cl(.97-(a-1.3)/1.9,0,1);S.globalAlpha=al;disc(q.x,q.y,r,q.c);S.globalAlpha=1;return true})}
 
 // the per-song moves for one dancer (p.fr = leg frame, p.jx = sideways sway, p.lift = jump height)
-function ccDance(p,b,face){const st=ccSty(),x=b.i+b.f,ph=p.ph||0,k=b.i;p.dir=face;p.fr=null;p.jx=0;p.lift=0;
-  switch(st){
-  case 'jump':p.pose=b.f<.5?'thumb':'idle';p.lift=Math.abs(Math.sin(b.f*Math.PI))*(2+(ph%1)*1.5);if((k+Math.floor(ph))%8>=6)p.dir=-face;return true;
-  case 'smooth':{const w=x/4+ph*.1;p.jx=Math.sin(w*Math.PI*2)*1.6;p.lift=(Math.sin(w*Math.PI*4)+1)*.35;p.pose=['idle','thumb','idle','throw'][Math.floor(x/2+ph)%4];if(Math.floor(x/8+ph)%2)p.dir=-face;return true}
-  case 'rave':p.pose=k&1?'thumb':'throw';p.lift=Math.abs(Math.sin(b.f*Math.PI))*4.5;p.jx=(k&1?1:-1)*.9;p.fr=k&1;p.moving=true;if((k+Math.floor(ph*3))%4===3)p.dir=-face;return true;
-  case 'flex':p.pose=Math.floor(x/2+ph)%2?'thumb':'give';p.lift=b.f<.2?.6:0;return true;
-  case 'spin':p.dir=Math.floor(x*2+ph)%2?1:-1;p.pose='throw';p.lift=Math.abs(Math.sin(b.f*Math.PI))*1.2;p.jx=Math.sin(x*Math.PI)*1;return true;
-  case 'phones':p.pose='thumb';p.jx=Math.sin((x/2+ph*.05)*Math.PI)*2.2;p.phone='phone';return true;
-  case 'lighters':p.pose='thumb';p.jx=Math.sin((x/4+ph*.05)*Math.PI*2)*2.4;p.phone='lighter';return true;
-  case 'gangnam':{const g=Math.floor(x/8)%4===3;   // 3 bars of the horse gallop, then a bar of «lasso» with an arm up
-    if(g){p.pose='thumb';p.lift=Math.abs(Math.sin(b.f*Math.PI))*1.5}else{p.pose='give';p.fr=Math.floor(x*2)&1;p.moving=true;p.lift=(x*2)%1<.5?1.4:0;p.jx=Math.sin(x*Math.PI/2)*3}return true}
-  case 'pie':p.pose=b.f<.35?'thumb':'give';p.lift=b.f<.2?.7:0;p.jx=Math.sin(x*Math.PI)*1.2;return true}
-  return false}
-
+// a library of moves; each song has its own set, every dancer takes a different one and changes it every 8 beats,
+// and every 32 beats the whole crowd hits the same «drop» (a big jump with arms up) — so it never looks the same twice.
+// a move sets: pose, p.lift (jump), p.jx (sideways), p.fr (legs), p.dir; x = beats as a real number, f = position inside the beat
+const CCMV={
+  pump:(p,x,f,F)=>{p.pose=f<.5?'thumb':'idle';p.lift=Math.abs(Math.sin(f*Math.PI))*2.6},
+  clapUp:(p,x,f,F)=>{p.pose=(x*2)%1<.5?'thumb':'give';p.lift=f<.15?.6:0},
+  wave:(p,x,f,F)=>{const k=Math.floor(x);p.pose=k&1?'thumb':'throw';p.dir=k%4<2?F:-F;p.jx=Math.sin(x*Math.PI/2)*1.2},
+  twirl:(p,x,f,F)=>{p.dir=Math.floor(x*2)&1?1:-1;p.pose='throw';p.lift=Math.abs(Math.sin(f*Math.PI))*1.4},
+  duckpop:(p,x,f,F)=>{const k=Math.floor(x)%2;if(k===0){p.pose='duck';p.lift=0}else{p.pose='thumb';p.lift=Math.sin(f*Math.PI)*4}},
+  shimmy:(p,x,f,F)=>{p.pose='idle';p.jx=((Math.floor(x*4)&1)?.7:-.7);p.lift=f<.2?.4:0},
+  sidestep:(p,x,f,F)=>{const u=(x/2)%2;p.jx=(u<1?u:2-u)*5-2.5;p.fr=Math.floor(x)&1;p.moving=true;p.pose=Math.floor(x)%4===3?'thumb':'idle'},
+  point:(p,x,f,F)=>{p.pose=Math.floor(x)%4<3?'give':'thumb';p.lift=f<.25?.5:0;p.jx=Math.floor(x)%4===3?1:0},
+  headbang:(p,x,f,F)=>{p.pose=(x*2)%1<.5?'duck':'idle';p.lift=0;p.jx=(Math.floor(x)&1)?.4:-.4},
+  jumpstyle:(p,x,f,F)=>{const k=Math.floor(x);p.dir=k&1?F:-F;p.pose=k&1?'throw':'idle';p.fr=k&1;p.moving=true;p.lift=Math.abs(Math.sin(f*Math.PI))*3.2},
+  sway:(p,x,f,F)=>{p.jx=Math.sin(x*Math.PI/4*2)*1.8;p.lift=(Math.sin(x*Math.PI)+1)*.3;p.pose=['idle','thumb','idle','throw'][Math.floor(x/2)%4]},
+  slowArms:(p,x,f,F)=>{p.jx=Math.sin(x*Math.PI/4)*2.2;p.pose=Math.floor(x/2)%2?'thumb':'hug';p.dir=Math.floor(x/8)%2?F:-F},
+  lookUp:(p,x,f,F)=>{p.pose='lookup';p.jx=Math.sin(x*Math.PI/4)*1},
+  flexUp:(p,x,f,F)=>{p.pose='thumb';p.lift=f<.2?.6:0;p.dir=Math.floor(x/2)%2?F:-F},
+  flexSide:(p,x,f,F)=>{p.pose=Math.floor(x/2)%2?'thumb':'give';p.dir=Math.floor(x)%2?1:-1},
+  squats:(p,x,f,F)=>{p.pose=Math.floor(x)%2?'duck':'give';p.lift=0},
+  phone:(p,x,f,F)=>{p.pose='thumb';p.jx=Math.sin(x*Math.PI/2)*2.2;p.phone='phone'},
+  phoneWide:(p,x,f,F)=>{p.pose='thumb';p.jx=Math.sin(x*Math.PI/4)*3.4;p.phone='phone';p.dir=Math.floor(x/4)%2?F:-F},
+  phoneHug:(p,x,f,F)=>{p.pose='hug';p.jx=Math.sin(x*Math.PI/2)*1.5;p.dir=Math.floor(x/8)%2?F:-F},
+  lighter:(p,x,f,F)=>{p.pose='thumb';p.jx=Math.sin(x*Math.PI/2)*2.4;p.phone='lighter'},
+  lighterSlow:(p,x,f,F)=>{p.pose='thumb';p.jx=Math.sin(x*Math.PI/4)*3;p.phone='lighter';p.lift=(Math.sin(x*Math.PI/2)+1)*.3},
+  horse:(p,x,f,F)=>{p.pose='give';p.fr=Math.floor(x*2)&1;p.moving=true;p.lift=(x*2)%1<.5?1.4:0;p.jx=Math.sin(x*Math.PI/2)*3},
+  lasso:(p,x,f,F)=>{p.pose='thumb';p.lift=Math.abs(Math.sin(f*Math.PI))*1.6;p.jx=Math.sin(x*Math.PI)*1.5;p.dir=Math.floor(x/2)%2?F:-F},
+  sexyLady:(p,x,f,F)=>{p.pose=Math.floor(x)%2?'give':'idle';p.jx=((Math.floor(x*2)&1)?.9:-.9);p.dir=-F},
+};
+const CCSET={jump:['pump','duckpop','wave','clapUp','twirl','point'],smooth:['sway','slowArms','shimmy','lookUp'],
+  rave:['pump','headbang','jumpstyle','wave','duckpop'],flex:['flexUp','flexSide','squats','pump','point'],spin:['twirl','wave','sidestep','clapUp','shimmy'],
+  phones:['phone','phoneWide','phoneHug','phone'],lighters:['lighter','lighterSlow','phoneHug','lighter'],gangnam:['horse','lasso','sidestep','sexyLady','horse','shimmy'],
+  pie:['clapUp','sidestep','pump','point','shimmy']};
+function ccDance(p,b,face){const st=ccSty(),x=b.i+b.f,ph=p.ph||0,set=CCSET[st];if(!set)return false;
+  p.dir=face;p.fr=null;p.jx=0;p.lift=0;p.moving=false;p.phone=null;
+  const lyr=st==='phones'||st==='lighters';
+  if(!lyr&&st!=='smooth'&&((b.i%32)+32)%32>=30){p.pose='thumb';p.lift=Math.sin(b.f*Math.PI)*5;return true}   // the drop
+  if(st==='gangnam'&&Math.floor(x/8)%4===3){CCMV.lasso(p,x,b.f,face);return true}                              // the whole crowd lassos together
+  const mv=set[(Math.floor(x/8)+Math.floor(ph*13))%set.length];CCMV[mv](p,x+(lyr?ph*.15:0),b.f,face);return true}
 /* ---------- the star on the stage ---------- */
 const CCSTAR={name:'Зірка',team:'ai',skin:'#f2cdb4',hair:'#e6e8f0',hs:'quiff',style:0,coat:'#c3c7d4',inner:'#e8eaf2',pants:'#b4b8c6',pants2:'#c3c7d4',shoe:'#e8eaf2',boots:true,m:true,pat:0,glasses:true,gl:'sun',glC:'#e8eaf2',hat:false,beard:false};
 function ccStarStep(dt){const st=CC.star,b=ccBeat();st.mt+=dt;const lo=CCPOLE+8,hi=CCX1-22;
@@ -195,13 +227,22 @@ function ccStarStep(dt){const st=CC.star,b=ccBeat();st.mt+=dt;const lo=CCPOLE+8,
   if(st.mode==='bye'){st.pose='thumb';st.dir=-1;if(st.mt>1.4&&st.go!==2){st.go=2;st.vy=120}if(st.mt>1.4){st.x+=dt*70;st.dir=1;if(st.x>CCX1+10)st.hide=true}return}
   if(CC.flag){const k=((b.i%32)+32)%32;st.fr=b.i&1;st.moving=true;st.dir=k>=16&&k<20?1:-1;st.pose=(k%4===0&&b.f<.6)||k===8||k===9?'thumb':'walk';if(b.f<.12&&st.lift===0&&k%4===0)st.vy=40;return}
   st.fr=null;
-  {const sty=ccSty(),x=ccBx();if(st.mode!=='in'&&st.mode!=='bye'&&sty!=='jump'&&sty!=='flex'){st.moving=false;st.dir=-1;
-    if(sty==='rave'){st.pose=b.i&1?'thumb':'throw';if(b.f<.1&&st.lift===0)st.vy=70;st.dir=b.i%4<2?-1:1}
-    else if(sty==='gangnam'){const g=Math.floor(x/8)%4===3;st.pose=g?'thumb':'give';st.fr=Math.floor(x*2)&1;st.moving=!g;st.x=cl(st.x+Math.cos(x*Math.PI/2)*.5,CCPOLE+8,CCX1-22)}
-    else if(sty==='smooth'){st.pose=['idle','thumb','idle','throw'][Math.floor(x/2)%4];st.x=cl(st.x+Math.sin(x*Math.PI/4)*.25,CCPOLE+8,CCX1-22)}
-    else if(sty==='phones'||sty==='lighters'){st.pose=Math.floor(x/4)%2?'thumb':'idle';st.x=cl(st.x+Math.sin(x*Math.PI/2)*.2,CCPOLE+8,CCX1-22)}
-    else if(sty==='spin'){st.dir=Math.floor(x*2)%2?1:-1;st.pose='throw'}
-    else if(sty==='pie'){st.pose=b.f<.35?'thumb':'give'}
+  {const sty=ccSty(),x=ccBx(),lo=CCPOLE+8,hi=CCX1-22;if(st.mode!=='in'&&st.mode!=='bye'&&CC.form!=='buff'&&CCSTARMV[sty]){
+    const L=CCSTARMV[sty],g=Math.floor(x/4),mv=L[(g*7+Math.floor(g/3))%L.length],f=x%1;st.moving=false;st.fr=null;st.dir=-1;
+    if(g!==st.g){st.g=g;if(mv==='run'||mv==='catwalk')st.tx=lo+rnd()*(hi-lo);if(mv==='bigjump'&&st.lift===0)st.vy=110;if(rnd()<.18){const S0=CCSTARSAY[sty]||CCSTARSAY.jump;bsSay(CC.sv,S0[Math.floor(rnd()*S0.length)],1.6)}}
+    if(mv==='run'||mv==='catwalk'){const d=st.tx-st.x,sp=mv==='run'?55:22;if(Math.abs(d)>1){st.x+=Math.sign(d)*Math.min(Math.abs(d),sp*dt);st.dir=Math.sign(d);st.moving=true;st.pose=mv==='run'?'walk':(Math.floor(x)&1?'idle':'give')}else st.pose='thumb'}
+    else if(mv==='hop'){st.pose=Math.floor(x)&1?'thumb':'throw';if(f<.1&&st.lift===0)st.vy=70;st.dir=Math.floor(x)%4<2?-1:1}
+    else if(mv==='spin'){st.dir=Math.floor(x*2)&1?1:-1;st.pose='throw'}
+    else if(mv==='point'){st.pose='give';st.dir=Math.floor(x/2)%2?-1:1}
+    else if(mv==='mic'){st.pose=Math.floor(x)%2?'give':'thumb'}
+    else if(mv==='squat'){st.pose=Math.floor(x)%2?'duck':'thumb';if(f<.1&&Math.floor(x)%2===0&&st.lift===0)st.vy=50}
+    else if(mv==='sway'){st.pose=['idle','thumb','idle','throw'][Math.floor(x/2)%4];st.x=cl(st.x+Math.sin(x*Math.PI/4)*.3,lo,hi)}
+    else if(mv==='horse'){st.pose='give';st.fr=Math.floor(x*2)&1;st.moving=true;st.x=cl(st.x+Math.cos(x*Math.PI/2)*.6,lo,hi);if((x*2)%1<.1&&st.lift===0)st.vy=25}
+    else if(mv==='lasso'){st.pose='thumb';if(f<.1&&st.lift===0)st.vy=40}
+    else if(mv==='bigjump'){st.pose='thumb'}
+    else if(mv==='headbang'){st.pose=(x*2)%1<.5?'duck':'idle'}
+    else if(mv==='clap'){st.pose=(x*2)%1<.5?'thumb':'give'}
+    else st.pose=Math.floor(x)&1?'thumb':'throw';
     return}}
   st.moving=false;
   if(st.mt>2.2+((st.x*7)%3)){st.mt=0;const r=rnd();st.mode=r<.35?'run':r<.55?'jump':r<.7?'spin':r<.85?'wave':'dance';if(st.mode==='run')st.tx=lo+rnd()*(hi-lo);if(st.mode==='jump')st.vy=95}
