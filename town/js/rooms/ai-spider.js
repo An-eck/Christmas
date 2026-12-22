@@ -45,7 +45,7 @@ function bmStart(){const e=ROOM&&ROOM.list.find(q=>q.a.name==='Bohdan'&&!q.out);
 function bmEnd(){const s=BM.sc;if(!s)return;const e=s.e;if(e.ovr===bmStep||e.ovr===bm2Step){e.ovr=null;e.ovrDraw=null;e.hmov=false;e.stT=null}if(e.pil==='mop')e.pil=null;BM.sc=null}
 const bmGo=(s,ph)=>{s.ph=ph;s.pt=T};
 function bmStep(e,dt){const s=BM.sc;if(!s||s.e!==e||!bdOwn()){e.ovr=null;e.ovrDraw=null;if(e.pil==='mop')e.pil=null;return}if(ais().lair||ais().rise!=null){bmEnd();return}const u=T-s.pt,k=T-s.t0;
-  if(k>30){bmEnd();return}
+  if(k>(s.ph==='aside'?60:30)){bmEnd();return}
   switch(s.ph){
   case'look':e.hmov=false;s.face=Math.floor(k/1.1)%2?-1:1;e.dir=s.face;if(k>2.6&&!s.q){s.q=1;bmSay('b','Звідки звук? 👀',e.x,e.y-46,1.6)}
     if(k>5.2){bmSay('b','Ага, ось ти де! 🕷️',e.x,e.y-46,1.6);bmGo(s,'tomop')}return;
@@ -55,11 +55,12 @@ function bmStep(e,dt){const s=BM.sc;if(!s||s.e!==e||!bdOwn()){e.ovr=null;e.ovrDr
   case'swipe':e.hmov=false;if(!s.tossAt)s.tossAt=Math.max(T+.8,s.t0+7.9);if(T>=s.tossAt){s.mop='air';s.toss={t0:T,x:e.x-4,y:e.y-26};noise(.2,.05,'highpass',2500,1);bmGo(s,'toss')}return;
   case'toss':e.hmov=false;if(u>.55&&!s.dodge){s.dodge=T;tone(1568,.06,'sine',.04);bmSay('sp','Не влучив! 💃',AI_SPI[0]-22,AI_SPI[1]+4,1.6)}
     if(u>1.25){s.mop='floor';noise(.12,.09,'lowpass',260,1);bmGo(s,'sad');bmSay('b','Ех… 😔',e.x,e.y-46,1.8)}return;
-  case'sad':e.hmov=false;if(u>1.4){s.mop='held';bmGo(s,'back')}return;
+  case'sad':e.hmov=false;if(u>1.4){s.mop='held';if(bbStart(e)){bmGo(s,'aside')}else bmGo(s,'back')}return;
+  case'aside':e.dir=1;if(s.walk2){if(hsWalk(e,BBSIDE.x,BBSIDE.y,dt,60)||T-s.walk2>3)s.walk2=0}else e.hmov=false;return;   // Borys has the mop now: Bohdan stands aside and cheers him on (BB drives the timing)
   case'back':if(hsWalk(e,BDMOP.x+6,BDMOP.y+4,dt,70)||u>4){s.mop='corner';bmGo(s,'home')}return;
   case'home':if(u>.3){bmEnd()}return}}
 function bmDraw(e,t){const s=BM.sc;if(!s)return;const x=Math.round(e.x),y=Math.round(e.y),walk=e.hmov,flip=(e.dir||1)<0;
-  const pose=walk?'walk':s.ph==='look'?(Math.floor((T-s.t0)/.55)%2?'lookup':'idle'):s.ph==='swipe'||s.ph==='toss'?'lookup':s.ph==='sad'?'idle':'give';
+  const pose=walk?'walk':s.ph==='look'?(Math.floor((T-s.t0)/.55)%2?'lookup':'idle'):s.ph==='swipe'||s.ph==='toss'?'lookup':s.ph==='sad'?'idle':s.ph==='aside'?(T-(BB.cheerT||-9)<1.2?'thumb':'idle'):'give';
   person(e.a,x,y,walk?Math.floor(t*10+e.a.ph)%2:0,flip,2,pose,t);
   if(s.mop==='held'){const sw=s.ph==='swipe'?Math.sin(T*14)*.5:0;bmMopAt(x+(flip?-5:5),y-8,(flip?-.35:.35)+sw,26)}
   if(s.mop==='air'&&s.toss){const u=(T-s.toss.t0)/1.25,h=Math.sin(Math.min(1,u)*Math.PI),yy=s.toss.y-h*(s.toss.y-AI_SPI[1]-12),ang=u*7;bmMopAt(s.toss.x,Math.round(yy),ang,24)}
@@ -109,7 +110,7 @@ function bdHide(){return !!bdPhase()}
 function bdPose(p){const R0=bdRest();
   const dance=()=>{const b=bdBeat(),c=Math.floor(b)%4,f=b%1,s=Math.sin(f*Math.PI),tw=Math.floor(b/16)%2===1&&Math.floor(b)%16>=12;
     let x=BDC.x,y=BDC.y,sq=0;if(c===0||c===2){sq=s;y+=1.5*s}else{x+=(c===1?2.5:-2.5)*s;y-=.8*s}
-    const h=BM.sc&&BM.sc.hunt&&(BM.sc.ph==='swing'||BM.sc.ph==='throw')?Math.sin(T*5.2)*5:0;
+    const h=(BM.sc&&BM.sc.hunt&&(BM.sc.ph==='swing'||BM.sc.ph==='throw')?Math.sin(T*5.2)*5:0)+bbDodge();
     return{x:x+h,y:tw?y+1.2:y,sq:tw?.8:sq,tw:tw?Math.sin(T*38)*1.4:0,wig:.6,web:(c===0||c===2)?.9*s:0}};
   switch(p.m){
   case'climb':{if(p.u<.4)return{x:R0.x+Math.sin(T*40)*.8,y:R0.y+Math.sin(T*31)*1,thread:1,wig:1};const u=ez((p.u-.4)/.6);return{x:bdLerp(R0.x,BDC.x,u),y:bdLerp(R0.y,BDC.y,u),thread:1-u,wig:.9}}
@@ -194,3 +195,43 @@ function bm2Draw(e,t){const s=BM.sc;if(!s)return;const x=Math.round(e.x),walk=e.
 {const c0=bdClick;bdClick=function(){const sc=BD.sc;if(sc&&!BD.on&&!sc.ret){if(BD.tap){clearTimeout(BD.tap);BD.tap=0}return}
   if(BD.on&&bdST()>=13&&!BD.tap){BD.tap=setTimeout(()=>{BD.tap=0},280);return}c0()}}
 {const e2=endRoom;endRoom=function(){BD.sc=null;return e2.apply(this,arguments)}}
+
+/* ---------- Borys has a go (22.12, owner's request) ----------
+   After Bohdan's first miss (~9 s) Bohdan doesn't sit down: Borys gets up from the poker table and comes over,
+   «Дай-но я спробую 💪» — «Тримай. Удачі 🙄», Bohdan hands him the mop and steps aside. Borys swings and tosses the mop
+   up at Бодя again and again — Бодя dodges every time, Bohdan cheers («Давай!», «Майже попав!»…).
+   ~37.5 s: «Ні, все, я пас 🙅» — he gives the mop back to Bohdan and goes back to his seat; Bohdan: «А ну йди сюди! 🧹»
+   and goes on with his second go on the old timings (swings 42–49 s, the hit on the last chord). Only if Borys is in the house and free;
+   otherwise Bohdan puts the mop back and sits down as before. Prefix bb/BB. */
+const BB={sc:null,cheerT:-9},BBSIDE={x:298,y:156},BBTALK={x:304,y:158},BBQUIT=37.5;
+const BBCHEER=['Давай! 💪','Майже попав! 😮','Ще трошки!','Лівіше, лівіше!','Ну майже ж!','Він тікає! 🕷️'],BBTRY=['Зараз я його!','Ап! 🧹','Ну тримайся!','Ех, мимо…'];
+const bbDodge=()=>{const s=BB.sc,u=s&&s.dodge?T-s.dodge:9;return u<1.1?-Math.round((u<.25?u/.25:u>.8?(1.1-u)/.3:1)*9):0};
+function bbStart(bo){const e=ROOM&&ROOM.list.find(q=>q.a.name==='Borys'&&!q.out);if(!e||BB.sc||!errandFree(e)||e.pil||ais().lair||ais().rise!=null||!BD.on)return false;
+  BB.sc={e,bo,ph:'come',pt:T,mop:false,n:0};e.ovr=bbStep;e.ovrDraw=bbDraw;e.hmov=false;e.pil='mop';bmSay('bo','Стривай-стривай! 🙋',e.x,e.y-46,1.6);return true}
+function bbEnd(){const s=BB.sc;if(!s)return;const e=s.e;if(e.ovr===bbStep){e.ovr=null;e.ovrDraw=null;e.hmov=false;e.stT=null}if(e.pil==='mop')e.pil=null;BB.sc=null}
+const bbGo=(s,ph)=>{s.ph=ph;s.pt=T};
+function bbStep(e,dt){const s=BB.sc;if(!s||s.e!==e||!bdOwn()){e.ovr=null;e.ovrDraw=null;if(e.pil==='mop')e.pil=null;return}
+  const u=T-s.pt,b=BM.sc,bo=s.bo,st=bdST();
+  if(ais().lair||ais().rise!=null||!b||b.e!==bo||(!BD.on&&s.ph!=='home')){if(s.mop&&b&&b.e===bo){b.mop='held';s.mop=false;if(b.ph==='aside')bmGo(b,'back')}bbGo(s,'home')}
+  switch(s.ph){
+  case'come':if(hsWalk(e,BBTALK.x,BBTALK.y,dt,80)||u>4){e.dir=1;bo.dir=-1;bbGo(s,'ask');bmSay('bo','Дай-но я спробую 💪',e.x,e.y-46,1.8)}return;
+  case'ask':e.hmov=false;e.dir=1;bo.dir=-1;if(u>1&&!s.a1){s.a1=1;bmSay('b','Тримай. Удачі 🙄',bo.x,bo.y-46,1.6)}
+    if(u>1.8){s.mop=true;b.mop='none';noise(.08,.05,'lowpass',500,1);b.walk2=T;bbGo(s,'under')}return;
+  case'under':if(hsWalk(e,BDUNDER.x,BDUNDER.y,dt,75)||u>3){e.dir=-1;bbGo(s,'swing')}return;
+  case'swing':e.hmov=false;e.dir=-1;if(st>=BBQUIT){bbGo(s,'quit');bmSay('bo','Ні, все, я пас 🙅',e.x,e.y-46,1.8);return}
+    if(u>2.2){s.toss={t0:T,x:e.x-4,y:e.y-34};noise(.2,.05,'highpass',2500,1);bmSay('bo',BBTRY[s.n%BBTRY.length],e.x,e.y-46,1.2);bbGo(s,'toss')}return;
+  case'toss':e.hmov=false;if(u>.45&&!s.dg){s.dg=1;s.dodge=T;tone(1568,.06,'sine',.04);if(s.n%2===0)bmSay('sp',['Мимо! 💃','Не-а! 🕺','Ха! 💃'][s.n%3],BDC.x-24,BDC.y+6,1.3)}
+    if(u>1.05){s.toss=null;s.dg=0;s.n++;BB.cheerT=T;bmSay('b',BBCHEER[(s.n-1)%BBCHEER.length],bo.x,bo.y-46,1.4);bbGo(s,'swing')}return;
+  case'quit':e.hmov=false;if(u>.6&&!s.w){s.w=1;e.dir=1}
+    if(u>1.4){s.mop=false;noise(.08,.05,'lowpass',500,1);   // the mop back to Bohdan, and he goes on with his second go
+      if(b&&b.e===bo){BD.sc&&(BD.sc.hunted=1);BM.sc={e:bo,hunt:1,ph:'tospider',pt:T,t0:T,mop:'held',face:-1};bo.ovr=bm2Step;bo.ovrDraw=bm2Draw;bmSay('b','А ну йди сюди! 🧹',bo.x,bo.y-46,1.8)}
+      bbGo(s,'home')}return;
+  case'home':if(u>.2)bbEnd();return}}
+function bbDraw(e,t){const s=BB.sc;if(!s)return;const x=Math.round(e.x),walk=e.hmov,flip=(e.dir||1)<0,hop=s.ph==='swing'?Math.abs(Math.sin(T*5))*2:0,y=Math.round(e.y-hop);
+  const pose=walk?'walk':s.ph==='swing'||s.ph==='toss'?'lookup':s.ph==='quit'?'sad':'give';
+  person(e.a,x,y,walk?Math.floor(t*10+e.a.ph)%2:0,flip,2,pose,t);
+  if(s.mop&&!s.toss){if(s.ph==='swing')bmMopAt(x+(flip?-3:3),y-30,Math.sin(T*5)*.6,26);else bmMopAt(x+(flip?-5:5),y-8,flip?-.35:.35,26)}
+  if(s.toss){const u=Math.min(1,(T-s.toss.t0)/1.05),h=Math.sin(u*Math.PI),yy=s.toss.y-h*(s.toss.y-BDC.y-12),xx=bdLerp(s.toss.x,BDC.x-4,h*.6);bmMopAt(Math.round(xx),Math.round(yy),u*7,24)}}
+AIFURN.push({y:165,draw:()=>{if(BB.sc&&bdOwn()&&!aiLairOn())aiChair(298,166)}});   // his poker chair stays while he is up
+{const e3=endRoom;endRoom=function(){bbEnd();return e3.apply(this,arguments)}}
+{const sp1=bdStop;bdStop=function(ended){const s=BB.sc;if(s&&!ended){const b=BM.sc;if(s.mop&&b){b.mop='held';s.mop=false}bbEnd();if(b&&b.ph==='aside')bmGo(b,'back')}return sp1(ended)}}
