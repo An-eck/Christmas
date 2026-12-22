@@ -39,9 +39,25 @@ function hiLampClick(){hsTap('hi-lamp',()=>{const s=hiS();s.lamp=!s.lamp;s.st.la
 
 /* =================================================================== fireplace */
 // 1× the fire flares with sparks and a crackle, 2× Alina roasts a marshmallow
-function hiFire(t){const u=hiAgo('fire',1.6);if(u>=0){const k=Math.sin(u/1.6*Math.PI);for(let i=0;i<14;i++){const fx=224+((i*13)%52),fh=(10+((Math.sin(t*11+i)*.5+.5)*22))*k;S.globalAlpha=.85;R(fx,128-fh,4,fh,i%3?'#ffb347':'#fff1a0');S.globalAlpha=1}
-    for(let i=0;i<10;i++){const a=(u*1.4+i*.17)%1,x=226+((i*29)%48)+Math.sin(u*6+i)*3,y=120-a*44;S.globalAlpha=1-a;R(Math.round(x),Math.round(y),1,1,i%2?'#ffd166':'#ff8a3c');S.globalAlpha=1}}
-  if(hiS().party>T){S.globalAlpha=.18+.08*Math.sin(t*6);disc(250,112,46,'#ff9a3c');S.globalAlpha=1}}
+// the fire: the room's bar flames are painted over with soft flickering tongues (outer red-orange, orange, a yellow-white core),
+// glowing embers and two logs; a click makes it flare up (taller, brighter, more sparks)
+const HIFL=[{x:227,h:17,p:0},{x:233,h:24,p:1.7},{x:239,h:20,p:3.1},{x:245,h:29,p:.6},{x:251,h:31,p:2.4},{x:257,h:26,p:4},{x:263,h:22,p:1.2},{x:269,h:18,p:5.1},{x:274,h:13,p:2.8}];
+function hiNz(a){return Math.sin(a)*.5+Math.sin(a*2.3+1.3)*.3+Math.sin(a*5.1+.7)*.2}
+function hiFire(t){const u=hiAgo('fire',1.6),flare=u>=0?1+.6*Math.sin(u/1.6*Math.PI):1,party=hiS().party>T?1.25:1,B=124;
+  R(220,88,60,37,'#140a06');{const g=S.createRadialGradient(250,B,2,250,B-6,34);g.addColorStop(0,'rgba(255,140,50,.55)');g.addColorStop(1,'rgba(255,90,20,0)');S.fillStyle=g;S.fillRect(220,88,60,37)}
+  S.save();S.beginPath();S.rect(220,88,60,37);S.clip();
+  for(const f of HIFL){const h=f.h*flare*party*(.78+.22*hiNz(t*3.1+f.p)),w0=3.4+f.h/14;
+    for(let y=0;y<h;y++){const r=y/h,sway=hiNz(t*5+y*.18+f.p)*r*2.4,w=w0*Math.pow(1-r,.75)*(1+.15*hiNz(t*9+y*.4+f.p)),cx=f.x+sway,yy=B-y;
+      if(w<.3)continue;S.globalAlpha=r>.75?(1-r)*3.2:.92;R(Math.round(cx-w),yy,Math.max(1,Math.round(w*2)),1,r>.6?'#c8341a':'#e8541e');
+      if(r<.75){const w2=w*.66;R(Math.round(cx-w2),yy,Math.max(1,Math.round(w2*2)),1,'#ff9a3c')}
+      if(r<.45){const w3=w*.36;R(Math.round(cx-w3),yy,Math.max(1,Math.round(w3*2)),1,r<.18?'#fff6d0':'#ffd166')}}}
+  S.globalAlpha=1;S.restore();
+  // logs and embers at the base
+  R(224,121,24,3,'#4a2a16');R(224,121,24,1,'#6a3c20');R(252,122,26,3,'#3e2412');R(252,122,26,1,'#5e361c');
+  for(let i=0;i<26;i++){const x=223+i*2,a=.5+.5*hiNz(t*2+i*1.7);R(x,124+(i%2),2,1,a>.6?'#ffb347':a>.35?'#e8541e':'#7a2a10')}
+  // sparks
+  const n=u>=0?12:3;for(let i=0;i<n;i++){const a=((u>=0?u*1.3:t*.4)+i*.37)%1,x=232+((i*29)%40)+Math.sin(t*3+i)*3,y=B-6-a*(u>=0?44:26);S.globalAlpha=(1-a)*.9;R(Math.round(x),Math.round(y),1,1,i%2?'#ffd166':'#ff8a3c')}S.globalAlpha=1
+  if(hiS().party>T){S.globalAlpha=.14+.06*Math.sin(t*6);disc(250,112,46,'#ff9a3c');S.globalAlpha=1}}
 // 2× on the fireplace: EVERYONE in the house (guests too) walks up and roasts a marshmallow together, then goes back
 function hiRoastHold(e,t,ph){if(ph==='go')return;const r=e.er;if(ph==='do'&&T>=HI.roastEnd&&r.dur>T-r.t0)r.dur=T-r.t0;
   const x0=Math.round(e.x)+(e.dir<0?-4:4),y0=Math.round(e.y)-16,d=e.dir<0?-1:1;for(let i=0;i<14;i++)R(x0+d*i,y0-Math.round(i*.45),1,1,'#8a5a32');
@@ -74,7 +90,9 @@ function hiCandy(t){const c=hiS().candy;if(!c)return;const u=T-c.t0;if(u>6){hiS(
 // the globe: 1× spins, 2× stops with a pin on Kharkiv
 function hiGlobe(t){const u=hiAgo('globe',2),st=T-hiS().globeStop<4;if(u>=0||st){const sh=u>=0?Math.round(u*20)%6:0;for(let i=0;i<3;i++)R(288+((i*3+sh)%9),57+i*2,2,1,'#5aa86a')}
   if(st){R(293,52,1,5,'#c8202c');disc(293,52,1,'#ff4d4d')}}
-function hiGlobeClick(){hsTap('hi-globe',()=>{if(hiRun('globe',2))hiTone('globe',520,.4,'sine',.03)},()=>{hiS().globeStop=T;sfx.chime();hiSay('globe','Харків 💛💙',293,48,2.4)})}
+const HICITIES=['Київ','Одеса','Дніпро','Львів','Запоріжжя','Кривий Ріг','Миколаїв','Вінниця','Херсон','Полтава','Чернігів','Черкаси','Житомир','Суми','Хмельницький','Чернівці','Рівне','Івано-Франківськ','Кропивницький','Тернопіль','Луцьк','Ужгород','Біла Церква','Кременчук','Мелітополь','Маріуполь','Донецьк','Луганськ','Сімферополь','Севастополь','Ялта','Керч','Бердянськ','Нікополь','Слов\'янськ','Краматорськ','Камʼянське','Олександрія','Умань','Бровари','Ірпінь','Буча','Кам\'янець-Подільський','Мукачево','Ізмаїл','Конотоп','Шостка','Ніжин','Прилуки','Бердичів','Коростень','Новоград-Волинський','Ковель','Нововолинськ','Дрогобич','Стрий','Трускавець','Борислав','Самбір','Червоноград','Коломия','Калуш','Яремче','Хуст','Берегове','Чортків','Кременець','Дубно','Вараш','Шепетівка','Старокостянтинів','Жмеринка','Могилів-Подільський','Гайсин','Сміла','Звенигородка','Канів','Переяслав','Васильків','Фастів','Обухів','Вишгород','Славутич','Охтирка','Ромни','Лебедин','Миргород','Лубни','Горішні Плавні','Павлоград','Новомосковськ','Марганець','Енергодар','Токмак','Вознесенськ','Первомайськ','Южноукраїнськ','Чорноморськ','Білгород-Дністровський','Подільськ','Нова Каховка','Скадовськ','Чугуїв','Ізюм','Куп\'янськ','Лозова','Балаклія','Люботин','Мерефа','Валки','Богодухів','Золочів'];
+function hiCity(){if(Math.random()<.35)return'Харків';let c;do{c=HICITIES[Math.floor(Math.random()*HICITIES.length)]}while(c===hiS().lastCity&&HICITIES.length>1);return c}
+function hiGlobeClick(){hsTap('hi-globe',()=>{if(hiRun('globe',2))hiTone('globe',520,.4,'sine',.03)},()=>{const c=hiCity();hiS().lastCity=c;hiS().globeStop=T;hiS().st.globe=T-1.2;sfx.chime();hiSay('globe','📍 '+c+' 💛💙',293,48,2.6)})}
 // the gold cup: 1× it shines
 function hiCup(t){const u=hiAgo('cup',.8);if(u>=0){S.globalAlpha=1-u/.8;R(209,55,1,3,'#fff6c2');R(208,56,3,1,'#fff6c2');S.globalAlpha=1}}
 // the crown «best team»: 1× as before, 2× everybody raises their hands, 5 clicks in a row = a salute
@@ -145,8 +163,8 @@ function hiRug(t){const u=hiAgo('rug',1);if(u<0)return;const p=lerp(124,268,u);S
 function hiRugClick(){hsTap('hi-rug',()=>{if(hiRun('rug',1))hiNoise('rug',.3,.04,'lowpass',500,1)},()=>{
   hiErr('Nastya',{x:196,y:186,face:1,dur:3,pose:'angel',sp:58,at:()=>hiSay('na','Сніжний ангел! 😇',196,150,1.8)},'Настя зараз зайнята 😇')})}
 // plant: the HEADFURN item is wrapped: 1× it wiggles, 2× Vitaliia waters it and a snowflake flower grows (stays for the visit)
-function hiPlant(t){const u=hiAgo('plant',.8),w=hiWob(u,.8,1.5,22);S.save();S.translate(w,0);plant(76,146,true);if(hiS().flower){const g=hiS().flowerT?cl((T-hiS().flowerT)/1.2,0,1):1;R(76,124-Math.round(6*g),1,Math.round(6*g),'#3c6e48');if(g>.7){const fx=76,fy=122-Math.round(6*g);for(const [dx,dy] of [[0,-2],[0,2],[-2,0],[2,0],[-1,-1],[1,1],[-1,1],[1,-1]])R(fx+dx,fy+dy,1,1,'#eaf6ff');R(fx,fy,1,1,'#7bdff2')}}S.restore()}
-function hiPlantClick(){hsTap('hi-plant',()=>{if(hiRun('plant',.8))hiTone('pl2',660,.08,'triangle',.03)},()=>{
+function hiPlant(t){const u=hiAgo('plant',.8),w=hiWob(u,.8,2.5,22);S.save();S.translate(w,0);plant(76,146,true);if(hiS().flower){const g=hiS().flowerT?cl((T-hiS().flowerT)/1.2,0,1):1;R(76,124-Math.round(6*g),1,Math.round(6*g),'#3c6e48');if(g>.7){const fx=76,fy=122-Math.round(6*g);for(const [dx,dy] of [[0,-2],[0,2],[-2,0],[2,0],[-1,-1],[1,1],[-1,1],[1,-1]])R(fx+dx,fy+dy,1,1,'#eaf6ff');R(fx,fy,1,1,'#7bdff2')}}S.restore()}
+function hiPlantClick(){hsTap('hi-plant',()=>{if(hiRun('plant',.8)){hiTone('pl2',660,.08,'triangle',.04);hiNoise('leaf',.25,.04,'highpass',3500,1);hiSay('plant',['Шурх 🌿','Привіт! 🌱','Полий мене 💧'][Math.floor(Math.random()*3)],76,112,1.2)}},()=>{
   hiErr('Vitaliia',{x:88,y:152,face:-1,dur:2.6,pose:'give',sp:56,done:()=>{const s=hiS();s.flower=true;s.flowerT=T;sfx.chime();hiSay('vit','Росте! ❄️🌱',80,108,1.8)},
     hold:(e,t,ph)=>{if(ph!=='do')return;const x=Math.round(e.x)-9,y=Math.round(e.y)-16;R(x,y,5,4,'#4a8ac8');R(x-3,y,3,1,'#4a8ac8');if(Math.floor(t*8)%2){R(x-5,y+2,1,1,'#7bdff2');R(x-6,y+4,1,1,'#7bdff2')}}},'Віталія зараз зайнята 🌱')})}
 
@@ -191,14 +209,14 @@ OBST.head.push([86,146,98,153]);ROOMDEF.head._grid=null;
 {const L0=ROOMDEF.head.lights;ROOMDEF.head.lights=t=>{const a=L0?L0(t):[];if(hiS().lamp)a.push([HILAMP.x,HILAMP.y-30,30,'#ffe2a8',.55]);if(hiS().party>T)a.push([196,100,90,BUL[Math.floor(t*2)%5],.25]);return a}}
 // clicks: specific small things first; the old fireplace / crown / window entries are replaced
 {const L=HOUSE_CLICKS.head,drop=b=>{const i=L.findIndex(c=>c.box&&c.box.join()===b.join());if(i>=0)L.splice(i,1)};drop([204,70,296,128]);drop([240,44,260,58]);drop([84,38,148,94]);
-  L.unshift({box:[HISW.x-3,HISW.y-4,HISW.x+3,HISW.y+4],on:hiSwitchClick},{box:[HILAMP.x-7,HILAMP.y-50,HILAMP.x+8,HILAMP.y],on:hiLampClick},
+  L.unshift({box:[64,116,88,150],on:hiPlantClick},{box:[HISW.x-3,HISW.y-4,HISW.x+3,HISW.y+4],on:hiSwitchClick},{box:[HILAMP.x-7,HILAMP.y-50,HILAMP.x+8,HILAMP.y],on:hiLampClick},
     {box:[HICLK.x-7,HICLK.y-14,HICLK.x+7,HICLK.y+13],on:hiClockClick},{get box(){return hiCatBox()},on:hiCatClick},
     {box:HIDESK.glb,on:hiGlbClick},{box:HIDESK.mug,on:hiMugClick},{box:HIDESK.cal,on:hiCalClick},{box:HIDESK.fold,on:hiFoldClick},{box:HIDESK.lap,on:hiLapClick},
     {box:[286,52,298,66],on:hiGlobeClick},{box:[203,56,214,66],on:()=>{if(hiRun('cup',.8))hiTone('cup',1568,.15,'sine',.03)}},{box:[240,44,260,58],on:hiCrownClick},{box:[262,38,290,53],on:hiPlaqueClick},
     {box:[204,72,296,84],on:(x)=>hiStkClick(x)},{box:[196,66,304,72],on:hiSwagClick},{box:[204,86,296,128],on:hiFireClick},
     {box:[0,0,384,14],on:hiFairyClick},{box:[150,40,194,126],on:hiBackCaseClick},{box:[49,38,79,132],on:hiSideCaseClick},
     {box:[84,38,148,94],on:hiWinClick},{box:[346,70,380,146],on:hiFlipClick},{box:[74,166,96,200],on:hiScreenClick},{box:[14,66,46,196],on:hiDoorClick},
-    {box:[146,198,234,214],on:hiPoufClick},{box:[66,120,86,148],on:hiPlantClick},{box:[90,112,210,148],on:hiSofaClick},{box:[124,168,268,198],on:hiRugClick})}
+    {box:[146,198,234,214],on:hiPoufClick},{box:[90,112,210,148],on:hiSofaClick},{box:[124,168,268,198],on:hiRugClick})}
 
 /* =================================================================== 22.12, round 2 */
 /* The bookcases move their OWN books now (no picture drawn on top):
