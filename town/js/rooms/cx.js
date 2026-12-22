@@ -30,6 +30,7 @@ function cxBG(h,t){
   // window with a light curtain of fairy strands
   R(84,38,64,56,'#2a1a14');windowView(86,40,60,52,t,{trees:1,petals:cxLana()});cxSplat();R(115,40,2,52,'#2a1a14');R(86,64,60,2,'#2a1a14');depthBack(82,94,68,3,8,'#24363c','#5f8a90');R(82,94,68,3,'#3f5f66');
   for(let x=80;x<=152;x+=4){Rh(x,30,.5,70,'#3a3a2a');for(let y=34;y<100;y+=6){const on=cxCurtainOn(x,y,t);Rh(x-.25,y,1,1,on||'#5a4a30');if(on){S.globalAlpha=.25;Rh(x-1,y-.5,2.5,2,on);S.globalAlpha=1}}}
+  if(typeof cxCurtainWord==='function')cxCurtainWord();
   for(let x=74;x<=158;x++){const y=30+Math.round(4*Math.sin((x-74)/84*Math.PI));R(x,y,1,3,'#1f5a3a');if(x%8===0)R(x,y+2,2,2,['#f0c64a','#6fdc8c','#e8414f'][(x/8|0)%3])}
   // wood slat accent wall
   for(let x=158;x<252;x+=4){R(x,28,3,100,(x/4)%2?'#6b4a32':'#74503a');R(x+3,28,1,100,'#2a1a10');Rh(x,28,.5,100,'#8a6446')}
@@ -141,7 +142,11 @@ function carsWall(t){const X0=322,X1=372,V0=.30,V1=.73,SH=[.41,.52,.63,.73],D=10
   {const xs=Math.round(X0+sideOff(X0,D));R(xs,Math.round(wy(X0,V0)),1,Math.round(wy(X0,V1)-wy(X0,V0)),'#3a2618')}
   S.globalAlpha=.13;for(let x=X0+4;x<X1;x+=11)for(let k=0;k<8;k++){const x0=x+k*.6;Rh(x0+sideOff(x0,D),wy(x0,V0+.02+k*.04),.5,2,'#ffffff')}S.globalAlpha=1;
   // HOT WHEELS sign on top of the cabinet
-  let lx=X0+2;for(const ch of 'HOT WHEELS'){if(ch!==' '){const xs=Math.round(lx+sideOff(lx,D)),y=Math.round(wy(lx+1,.24));wallShadow(()=>signText(ch,xs,y,'#000',3.6,5,700));signText(ch,xs,y,'#ff7a1a',3.6,5,700)}lx+=ch===' '?3:4}
+  // HOT WHEELS sign on top of the cabinet: one word on a dark plate, slanted along the wall (whole word reads, not letter by letter)
+  {const x0=X0+1,x1=X1-1,ya=wy(x0,.205),slope=(wy(x1,.205)-ya)/(x1-x0),w=x1-x0;
+   S.save();S.translate(x0,ya);S.transform(1,slope,0,1,0,0);
+   wallShadow(()=>R(0,-1,w,9,'#000'));R(0,-1,w,9,'#2a1208');R(0,-1,w,1,'#5a2a12');R(0,7,w,1,'#140804');
+   signText('HOT WHEELS',1,.5,'#ff8a2a',w-2,6,700);S.restore()}
   S.globalAlpha=.1;disc(340,Math.round(wy(347,.25))+2,12,'#ff9a3c');S.globalAlpha=1}
 const CXFURN=[
   {y:128,draw:t=>tvSet(t)},

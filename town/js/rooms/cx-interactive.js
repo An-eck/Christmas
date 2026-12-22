@@ -296,14 +296,14 @@ function lisaTick(){const d=cxs(),g=d.lz;if(!g)return;const L=ROOM.list.find(e=>
 /* ---------- 12. fairy-light curtain: patterns / the lights spell "CX♥" or "2027" ---------- */
 const curtHit=(x,y)=>x>=78&&x<=154&&y>=30&&y<=102&&!(x>=84&&x<=148&&y>=38&&y<=94);
 const CURTN=['✨ Мерехтіння','🌊 Хвиля','🌧️ Дощ','💗 Серце'];
-const CXHEART=[".#.#.","#####","#####",".###.","..#.."];
 function curtClick1(){const f=cxf();f.curt=(f.curt+1)%4;sfx.click();cxSp('curt',CURTN[f.curt],116,26,1.4)}
 function curtClick2(){const f=cxf();cxs().ctxt={t0:T,txt:f.curtN++%2?'2027':'CX♥'};sfx.chime()}
-function curtBits(txt){const G=[];for(const ch of txt)G.push(ch==='♥'?CXHEART:PF[ch]);const w=G.reduce((s,g)=>s+g[0].length+1,-1),x0=Math.floor((19-w)/2),bits=new Set();
-  let x=x0;for(const g of G){for(let r=0;r<5;r++)for(let c=0;c<g[0].length;c++)if(g[r][c]==='#')bits.add((x+c)+','+(r+3));x+=g[0].length+1}return bits}
+// the word that the light curtain «shows» (CX♥ / 2027): big readable glowing letters over the window
+function cxCurtainWord(){const cu=cxAgo('ctxt',6);if(cu<0)return;const d=cxs().ctxt,c=d.txt==='2027'?'#ffd166':'#ff8cc4',a=Math.min(1,cu/.3,(6-cu)/.5);
+  S.globalAlpha=.55*a;R(82,49,70,22,'#1a1030');S.globalAlpha=a;signText(d.txt.replace('♥',' ♥'),84,52,c,66,15,700);S.globalAlpha=1}
 // is the bulb in column i, row j lit? (and its colour)
 function cxCurtainOn(x,y,t){const i=Math.round((x-80)/4),j=Math.round((y-34)/6),cu=cxAgo('ctxt',6);
-  if(cu>=0){const d=cxs().ctxt;if(!d.bits)d.bits=curtBits(d.txt);const on=d.bits.has(i+','+j);return on?(d.txt==='2027'?'#ffd166':'#ff8cc4'):null}
+  if(cu>=0){const d=cxs().ctxt;return (i+j)%2?(d.txt==='2027'?'#ffd166':'#ff8cc4'):null}   // the word itself is drawn in readable letters by cxCurtainWord
   switch(cxf().curt){
     case 1:return Math.sin(t*4-i*.6)>.2?'#ffd98a':null;
     case 2:return((j-t*6+i*7.3)%12+12)%12<2.5?'#bfe6ff':null;
@@ -525,8 +525,7 @@ const SOCKS=[{x:108,n:'Bobert',L:'M',c:'#1f5fd0',gift:'can',thx:'Йіппііі!
 const sockAt=(x,y)=>SOCKS.findIndex(s=>x>=s.x-1&&x<=s.x+9&&y>=97&&y<=112);
 function cxSockClick(x,y){const i=sockAt(x,y);if(i<0||cxAgo('sock',2.6)>=0)return;cxs().sock={t0:T,i};sfx.pop()}
 function cxSocks(t){const su=cxAgo('sock',2.6);SOCKS.forEach((s,i)=>{const sw=su>=0&&cxs().sock.i===i&&su<.6?Math.round(Math.sin(su*30)):0,x=s.x+sw;
-  R(s.x+3,97,1,2,'#d8cfbf');R(x,99,7,9,s.c);R(x,99,7,2,'#f5f3ef');R(x+3,106,7,4,s.c);R(x+8,107,2,3,'#f5f3ef');sprite(s.L==='M'?SOCKM:PF[s.L],{'#':'#ffffff'},s.L==='M'?x+1:x+2,101)})}
-const SOCKM=["#...#","##.##","#.#.#","#...#","#...#"];   // a wide М, so it doesn't read as an А
+  R(s.x+3,97,1,2,'#d8cfbf');R(x,99,7,9,s.c);R(x,99,7,2,'#f5f3ef');R(x+3,106,7,4,s.c);R(x+8,107,2,3,'#f5f3ef');signText(s.L,x+.5,101,'#ffffff',6,5,700)})}
 function cxGiftIcon(kind,x,y){x=Math.round(x);y=Math.round(y);
   if(kind==='can'){R(x-1,y-3,3,6,'#151515');R(x-1,y,3,1,'#1f5fd0');Rh(x-1,y-3,3,.5,'#cfd4db')}
   else if(kind==='remote'){R(x-1,y-4,3,8,'#2a2a33');R(x,y-3,1,1,'#e8414f');R(x,y-1,1,1,'#9aa0a8');R(x,y+1,1,1,'#9aa0a8')}
@@ -613,7 +612,7 @@ function cxBraceletFly(t){const u=cxAgo('throw',3);if(u<0)return;const d=cxs().t
 
 /* ---------- 29 c, e / 30. the records: "TAYLOR'S VERSION"; Swiftie pop lights the neon lilac; Lana: a warm vintage filter, rose petals ---------- */
 function recClick(x,y){const i=vnRecHit(x,y);if(i===1&&typeof VN!=='undefined')VN.k=VN.k-VN.k%3+1;vnPlay(i)}
-function cxTVTag(){const xc=32,c=Math.round(wy(xc,.19))+11;R(xc-4,c,9,7,'#f6f2ea');R(xc-4,c,9,1,'#ffffff');sprite(PF.T,{'#':'#8a5ac8'},xc-3,c+1);sprite(PF.V,{'#':'#8a5ac8'},xc+1,c+1)}
+function cxTVTag(){const xc=32,c=Math.round(wy(xc,.19))+11;R(xc-4,c,9,7,'#f6f2ea');R(xc-4,c,9,1,'#ffffff');signText('TV',xc-3.5,c+1,'#8a5ac8',8,5,700)}
 function cxLanaFilter(t){if(!cxLana())return;const k=cl((T-VN.t0)/1.5,0,1)*cl((VN.end-T)/1,0,1);
   S.globalAlpha=.16*k;R(0,0,W,H,'#d89a5a');S.globalAlpha=.05*k;for(let i=0;i<14;i++){R(0,i,W,1,'#2a1408');R(0,H-1-i,W,1,'#2a1408');R(i,0,1,H,'#2a1408');R(W-1-i,0,1,H,'#2a1408')}
   for(let i=0;i<70;i++){S.globalAlpha=.2*k;Rh(Math.random()*W,Math.random()*H,.5,.5,i%2?'#ffffff':'#000000')}S.globalAlpha=1}

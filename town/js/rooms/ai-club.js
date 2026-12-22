@@ -447,9 +447,6 @@ function aiCam(){if(!aiHere())return null;aiTick();const c=ais().cam;if(!c)retur
   if(c.kind==='town'){const o=seg(u,0,.4)*(1-seg(u,d-.4,d));return o>0?[0,0,W,H,o]:null}
   const k=u<d-.5?ez(seg(u,0,.45)):1-ez(seg(u,d-.5,d)),[x,y,w,h]=[205,124,120,67.5];if(k<=.001)return null;
   const o=u<1?seg(u,.3,.55):1-seg(u,d-.7,d-.45);return[lerp(0,x,k),lerp(0,y,k),lerp(W,w,k),lerp(H,h,k),o]}
-const AIG={'0':["###","#.#","#.#","#.#","###"],'1':[".#.","##.",".#.",".#.","###"],'2':["###","..#","###","#..","###"],'3':["###","..#",".##","..#","###"],'4':["#.#","#.#","###","..#","..#"],
-  '5':["###","#..","###","..#","###"],'6':["###","#..","###","#.#","###"],'7':["###","..#",".#.",".#.",".#."],'8':["###","#.#","###","#.#","###"],'9':["###","#.#","###","..#","###"],
-  A:[".#.","#.#","###","#.#","#.#"],J:["..#","..#","..#","#.#","###"],Q:["###","#.#","#.#","###","..#"],K:["#.#","##.","#..","##.","#.#"]};
 const AIS5={h:["##.##","#####","#####",".###.","..#.."],s:["..#..",".###.","#####","#####","..#.."],d:["..#..",".###.","#####",".###.","..#.."],c:[".###.",".###.","#####","#####","..#.."]};
 function aiCloseup(Dc,w,h,t){const c=ais().cam;if(!c)return;if(c.kind==='deal')aiDealClose(Dc,w,h,c);else if(c.kind==='plan')aiPlanClose(Dc,w,h);else aiTownClose(Dc,w,h,t,c)}
 function aiDealClose(Dc,w,h,c){const q=Math.max(1,Math.floor(h/144)),u=T-c.r0,res=c.ph==='res',ru=res?T-c.tr:-1,royal=c.label.startsWith('РОЯЛ');
@@ -474,7 +471,7 @@ function aiDealClose(Dc,w,h,c){const q=Math.max(1,Math.floor(h/144)),u=T-c.r0,re
     if(star){const g=.6+.4*Math.sin(ru*8);P(x-3,y-3,46,64,`rgba(255,209,102,${g})`)}else if(i===hov)P(x-2,y-2,44,62,'rgba(255,246,220,.7)');
     P(x,y,40,58,'#3a2010');P(x+1,y+1,38,56,'#fffaf0');
     if(!shown){P(x+4,y+4,32,50,'#a8202a');for(let a=0;a<4;a++)for(let b=0;b<6;b++)P(x+7+a*8,y+7+b*8,3,3,'#e0b050');return}
-    const lab=AI_RANKS[r],S5=AIS5[AI_SUITS[su]];let lx=x+4;for(const ch of lab){G(AIG[ch],col,lx,y+4,2);lx+=7}G(S5,col,x+10,y+20,4);let rx=x+36-lab.length*7+1;for(const ch of lab){G(AIG[ch],col,rx,y+43,2);rx+=7}
+    const lab=AI_RANKS[r],S5=AIS5[AI_SUITS[su]];TX(lab,x+3,y+9.5,12,col,'left');G(S5,col,x+10,y+20,4);TX(lab,x+37,y+48.5,12,col,'right')   // card ranks in readable Rubik
     if(miss)P(x,y,40,58,'rgba(216,40,58,.38)');else if(res&&!star)P(x,y,40,58,'rgba(10,30,18,.35)')});
   // the timer
   if(!res&&u>=AI_SHOW){const k=Math.max(0,1-(u-AI_SHOW)/AI_PICK);P(10,97,236,4,'rgba(0,0,0,.35)');P(10,97,236*k,4,k>.5?'#6fdc8c':k>.25?'#ffb347':'#ff5a4a')}

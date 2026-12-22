@@ -91,9 +91,12 @@ function rpPhotoWall(){const f=rpf();wallPic(18,40,.1,.3,'#c9a24e',(x,y,hh,u)=>{
 
 /* =================================================================== right wall */
 /* rating board: 1× the digits spin up to 5.0, 2× a rain of gold stars; the mailbox of reviews; Sarah's finished picture */
-function rpBoard(t){const u=rpAgo('rate1',6),txt=u<0||u>=5.6?'4.9':u<1.3?Math.floor(t*14)%6+'.'+Math.floor(t*23)%10:'5.0',C=[];for(const ch of txt){if(ch==='.'){C.push([0,0,0,0,1]);C.push([0,0,0,0,0]);continue}const g=PF[ch];for(let c=0;c<3;c++)C.push([0,1,2,3,4].map(r=>g[r][c]==='#'?1:0));C.push([0,0,0,0,0])}
-  for(let c=0;c<5;c++)C.push([0,1,2,3,4].map(r=>r<4&&RPSTAR[r][c]==='#'?2:0));const N=C.length+2,hot=u>=1.3;
-  wallPic(340,366,.17,.4,'#c9a24e',(x,y,hh,u)=>{const c=C[Math.floor(u*N)-1];R(x,y,1,hh,'#1a0c12');R(x,y,1,1,'#5a2a30');if(c)for(let r=0;r<5;r++)if(c[r]===2)R(x,Math.round(y+hh*(.36+r*.075)),1,Math.ceil(hh*.075),'#ffd34a');else if(c[r])R(x,Math.round(y+hh*(.2+r*.12)),1,Math.ceil(hh*.12),hot?'#ffe27a':'#ff9a3c')},3)}
+function rpBoard(t){const u=rpAgo('rate1',6),txt=u<0||u>=5.6?'4.9':u<1.3?Math.floor(t*14)%6+'.'+Math.floor(t*23)%10:'5.0',hot=u>=1.3;
+  wallPic(340,366,.17,.4,'#c9a24e',(x,y,hh)=>{R(x,y,1,hh,'#1a0c12');R(x,y,1,1,'#5a2a30')},3);
+  // the rating in readable Rubik, slanted along the side wall like the board itself
+  const a0=343,a1=363,x0=a0+sideOff(a0,3),x1=a1+sideOff(a1,3),ya=wy(a0,.215),slope=(wy(a1,.215)-ya)/(x1-x0),hh=(wy(353,.37)-wy(353,.215));   // the board's front face sticks out of the wall by 3
+  S.save();S.translate(x0,ya);S.transform(1,slope,0,1,0,0);
+  signText(txt,0,0,hot?'#ffe27a':'#ff9a3c',x1-x0,Math.min(11,hh*.62),700);rpStar((x1-x0)/2-3.75,hh*.7,'#ffd34a',1.5);S.restore()}
 const rpBoardClick=()=>rpTap('rate',()=>rpRun('rate1',6,()=>{for(let i=0;i<10;i++)gsnd('rt'+i,600+i*45,.04,'square',.025,i*.12);rpLater(1.3,()=>{sfx.chime();rpSay('rate','П\'ять рівно! ⭐',346,40,2)})}),()=>rpRun('rain',4.5,()=>{sfx.chime();rpSay('rate','Зіркопад! 🌟',346,40,1.8)}));
 function rpRain(){const u=rpAgo('rain',4.5);if(u<0)return;for(let i=0;i<46;i++){const p=(u-(i%12)*.17)/2.2;if(p<0||p>1)continue;S.globalAlpha=p>.8?(1-p)*5:1;rpStar(12+(i*71)%358+Math.sin(p*6+i)*3,-6+p*(170+i%5*10),i%4?'#ffd34a':'#fff1b0')}S.globalAlpha=1}
 function rpMailbox(){const u=rpAgo('mail1',1.6),av=rpAgo('mail2',6),sh=av>=0&&av<2.6?Math.round(Math.sin(T*40)):0;S.save();S.translate(sh,0);wallBox(345,355,.5,.63,8,{front:'#c62a3a',end:'#8a1a26',tb:'#e05868',paint:(xs,a,b,q)=>{R(xs,a,1,1,'#e8727a');if(q>.2&&q<.8)R(xs,a+Math.round((b-a)*.3),1,2,'#3a0a10');if(q>.35&&q<.65)R(xs,a+Math.round((b-a)*.6),1,3,'#ffd34a')}});S.restore();
