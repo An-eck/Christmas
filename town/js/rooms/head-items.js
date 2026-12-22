@@ -6,7 +6,7 @@
    Loaded after rooms/head-opera.js. Prefix hi/HI (one global scope). */
 'use strict';
 const HI={room:null};
-const hiS=()=>{if(HI.room!==ROOM){HI.room=ROOM;Object.assign(HI,{st:{},lamp:true,swag:0,fairy:0,party:0,catAt:'sill',cat0:-9,sock:null,flower:false,heart:-9,crownN:0,crownT:0,globeStop:-9,zzz:-9,fall:[],sheets:[],snow:[],mugHeart:false,pswap:false,candy:null,book:null,flowerT:0})}return HI};
+const hiS=()=>{if(HI.room!==ROOM){HI.room=ROOM;Object.assign(HI,{st:{},lamp:true,swag:0,fairy:0,party:0,catAt:'sill',cat0:-9,sock:null,flower:false,heart:-9,crownN:0,crownT:0,globeStop:-9,zzz:-9,fall:[],sheets:[],snow:[],pull:null,dom:null,sidePull:null,sideWave:-9,found:{},huntDone:false,pings:[],mugHeart:false,pswap:false,candy:null,book:null,flowerT:0})}return HI};
 const hiAgo=(k,d)=>{const s=hiS().st[k];if(s==null)return -1;const u=T-s;return u>=0&&u<d?u:-1};
 function hiRun(k,d,fn){if(hiAgo(k,d)>=0)return false;hiS().st[k]=T;if(fn)fn();return true}
 const HISND={};
@@ -94,11 +94,6 @@ function hiClock(t){const {x,y}=HICLK,u=hiAgo('clk',1.2),ck=hiAgo('cuck',2.4);R(
   if(ck>=0){const o=Math.round(Math.sin(Math.min(1,ck/.3)*Math.PI/2)*4*(ck<2?1:1-(ck-2)/.4));R(x-2,y-13-o,4,3,'#c9a24a');R(x+2,y-12-o,1,1,'#e8a92a');R(x-1,y-13-o,1,1,'#2a1a10')}}
 function hiClockClick(){hsTap('hi-clk',()=>{if(hiRun('clk',1.2))for(let i=0;i<4;i++)hiTone('tk'+i,i%2?1800:1500,.03,'square',.03,i*.25)},()=>{if(hiRun('cuck',2.4)){hiTone('ck1',880,.18,'sine',.06);hiTone('ck2',700,.25,'sine',.06,.25);hiSay('clk','Ку-ку! Час на 1:1 🕐',HICLK.x,HICLK.y-22,2.2)}})}
 // bookcases: 1× a book slides out with its title, 2× the books topple like dominoes
-function hiBooks(t){const s=hiS();s.fall=s.fall.filter(b=>{const u=T-b.t0;if(u>2.4)return false;for(let i=0;i<b.n;i++){const k=cl((u-i*.12)/.35,0,1);if(k<=0){continue}const x=b.x+i*3,y=b.y;
-    S.save();S.translate(x+1,y);S.rotate(k*1.2);R(-1,-8,2,8,BUL[(i+b.n)%5]);S.restore()}return true});
-  const o=hiAgo('book',2);if(o>=0&&s.book){const k=o<.3?o/.3:o>1.7?(2-o)/.3:1;R(s.book.x,s.book.y-8,2+Math.round(k*3),8,'#8a3a2a');R(s.book.x,s.book.y-8,2+Math.round(k*3),1,'#c9a24a')}}
-function hiBookClick(x,y,side){hsTap('hi-book'+side,()=>{const s=hiS();if(!hiRun('book',2))return;s.book={x:side?54:158+Math.floor(Math.random()*30),y:side?56:62+Math.floor(Math.random()*3)*16};hiTone('book',300,.08,'triangle',.04);
-    hiSay('book','«'+HIBOOKS[Math.floor(Math.random()*HIBOOKS.length)]+'»',side?64:172,side?30:36,2.2)},()=>{if(!hiRun('dom',2.4))return;hiS().fall.push({x:side?52:156,y:side?60:96,n:side?6:11,t0:T});for(let i=0;i<8;i++)hiNoise('dm'+i,.04,.05,'bandpass',900+i*40,1,i*.1)})}
 // the photo frame keeps its own click (hr-scenes.js); the window: 2× a heart with a paw drawn on the misted glass, slowly melting
 function hiWinHeart(t){const u=T-hiS().heart;if(u<0||u>9)return;const draw=cl(u/2,0,1),fade=u>6?1-(u-6)/3:1,cx=115,cy=62,P=[];
   for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,x=16*Math.pow(Math.sin(a),3),y=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a));P.push([cx+x*.55,cy+y*.55])}
@@ -172,7 +167,7 @@ function hiDoorClick(){hsTap('hi-door',()=>{for(let i=0;i<3;i++)hiNoise('kn'+i,.
 function hiZzz(t){if(T-hiS().zzz>5)return;if(!curFx().dark)hiS().zzz=-9}
 // keep the HEADFURN plant / poufs, but draw them through the wrappers above
 for(const it of HEADFURN){const src=String(it.draw);if(src.includes('plant(76,146'))it.draw=t=>hiPlant(t);else if(it.y===206.5)it.draw=t=>hiPoufs(t)}
-HEADFURN.push({y:-6,draw:t=>{hiS();hiSwitch(t);hiClock(t);hiGlobe(t);hiCup(t);hiPlaque(t);hiSwagBulbs(t);hiFire(t);hiBooks(t);hiWinHeart(t);hiFlip(t);hiCandy(t);hiDoorFX(t);hiZzz(t)}},
+HEADFURN.push({y:-6,draw:t=>{hiS();hiSwitch(t);hiClock(t);hiGlobe(t);hiCup(t);hiPlaque(t);hiSwagBulbs(t);hiFire(t);hiWinHeart(t);hiFlip(t);hiCandy(t);hiDoorFX(t);hiZzz(t)}},
   {y:92,draw:t=>{if(hiS().catAt!=='sofa'&&T-hiS().cat0>=1.1)hiCat(t)}},{y:140.5,draw:t=>{if(hiS().catAt==='sofa'||T-hiS().cat0<1.1)hiCat(t)}},
   {y:HILAMP.y,draw:t=>hiLamp(t)},{y:150.5,draw:t=>hiSofa(t)},{y:166,draw:t=>hiRug(t)},{y:HR.y-.3,draw:t=>hiDesk(t)});
 OBST.head.push([86,146,98,153]);ROOMDEF.head._grid=null;
@@ -185,6 +180,65 @@ OBST.head.push([86,146,98,153]);ROOMDEF.head._grid=null;
     {box:HIDESK.glb,on:hiGlbClick},{box:HIDESK.mug,on:hiMugClick},{box:HIDESK.cal,on:hiCalClick},{box:HIDESK.fold,on:hiFoldClick},{box:HIDESK.lap,on:hiLapClick},
     {box:[286,52,298,66],on:hiGlobeClick},{box:[203,56,214,66],on:()=>{if(hiRun('cup',.8))hiTone('cup',1568,.15,'sine',.03)}},{box:[240,44,260,58],on:hiCrownClick},{box:[262,38,290,53],on:hiPlaqueClick},
     {box:[204,72,296,84],on:(x)=>hiStkClick(x)},{box:[196,66,304,72],on:hiSwagClick},{box:[204,86,296,128],on:hiFireClick},
-    {box:[0,0,384,14],on:hiFairyClick},{box:[150,40,194,112],on:(x,y)=>hiBookClick(x,y,0)},{box:[48,36,76,66],on:(x,y)=>hiBookClick(x,y,1)},
+    {box:[0,0,384,14],on:hiFairyClick},{box:[150,40,194,126],on:hiBackCaseClick},{box:[49,38,79,132],on:hiSideCaseClick},
     {box:[84,38,148,94],on:hiWinClick},{box:[346,70,380,146],on:hiFlipClick},{box:[74,166,96,200],on:hiScreenClick},{box:[14,66,46,196],on:hiDoorClick},
     {box:[146,198,234,214],on:hiPoufClick},{box:[66,120,86,148],on:hiPlantClick},{box:[90,112,210,148],on:hiSofaClick},{box:[124,168,268,198],on:hiRugClick})}
+
+/* =================================================================== 22.12, round 2 */
+/* The bookcases move their OWN books now (no picture drawn on top):
+   back case — 1× one real book slides up out of its row (a gap stays behind it) and its title pops up;
+               2× the books of one shelf topple to the right one after another like dominoes, rest a moment and stand back up.
+   side case — 1× one book is pulled out towards the room; 2× a wave runs through all the books and one falls to the floor. */
+const HIBOOKS2=['Емпатія для чайників','HR без драм','Як сказати «ні»','eNPS для всіх','1:1, що працюють','Мотивація 2027','Сапорт з любов\'ю','Фідбек — це подарунок'];
+function hiBookFace(b,c){R(-b.w,-b.h,b.w,b.h,c);R(-b.w,-b.h,1,b.h,shade(c,.18));R(-1,-b.h,1,b.h,shade(c,-.3));if(b.band){R(-b.w,-b.h+2,b.w,1,'#f0c64a');if(b.h>9)R(-b.w,-3,b.w,1,'#f0c64a')}}
+function hiBackMod(k){return books=>{const s=hiS();
+  const p=s.pull;if(p&&p.k===k){const u=T-p.t0;if(u<2.4){const b=books[p.i%books.length];if(b){const o=u<.3?ez(u/.3):u>2?1-ez((u-2)/.4):1;
+    b.draw=(b,yBot)=>{const lift=Math.round(o*8),grow=o;S.save();S.translate(b.x+b.w+grow*.5,yBot-lift+grow);S.scale(1+grow*.25,1+grow*.12);hiBookFace(b,b.c);S.restore()}}}else s.pull=null}
+  const d=s.dom;if(d&&d.k===k){const u=T-d.t0;if(u<4.2){const n=books.length;books.forEach((b,i)=>{const fall=ez(cl((u-i*.13)/.28,0,1)),up=ez(cl((u-2.6-(n-1-i)*.09)/.25,0,1)),lean=(i===n-1?.62:.42)*fall*(1-up);
+      if(lean>0)b.draw=(b,yBot)=>{S.save();S.translate(b.x+b.w,yBot);S.rotate(lean);hiBookFace(b,b.c);S.restore()}})}else s.dom=null}}}
+{const bb0=backBooks;backBooks=function(x0,x1,yBot,hMax,dMax,seed,o={}){if(!ROOM||ROOM.h.id!=='head'||x0!==151)return bb0(x0,x1,yBot,hMax,dMax,seed,o);return bb0(x0,x1,yBot,hMax,dMax,seed,Object.assign({},o,{mod:hiBackMod(seed-21)}))}}
+function hiBackShelf(y){return cl(Math.floor((y-42)/21),0,3)}
+function hiBackCaseClick(x,y){const k=hiBackShelf(y);hsTap('hi-bc',()=>{const s=hiS();if(s.pull||s.dom)return;s.pull={k,i:Math.floor(Math.random()*12),t0:T};hiNoise('slide',.18,.04,'bandpass',1300,1.2);
+    hiSay('book','«'+HIBOOKS2[Math.floor(Math.random()*HIBOOKS2.length)]+'» 📚',172,36,2.2)},
+  ()=>{const s=hiS();if(s.dom)return;s.pull=null;s.dom={k,t0:T};for(let i=0;i<11;i++)hiNoise('dm'+i,.05,.05,'lowpass',650+i*30,1,i*.13);setTimeout(()=>{if(ROOM&&ROOM.h.id==='head')hiSay('book','Ой! Доміно 😅',172,36,1.6)},900)})}
+// side case: the wallBooks mod hook of sideBookcase
+function hiSideMod(bs,k){const s=hiS(),p=s.sidePull,w=T-s.sideWave;
+  if(p&&p.k===k){const u=T-p.t0;if(u<2.4){const b=bs[p.i%bs.length];if(b)b.d+=(u<.3?ez(u/.3):u>2?1-ez((u-2)/.4):1)*5}else s.sidePull=null}
+  if(w>=0&&w<3){bs.forEach((b,i)=>{const q=w-(k*.18+i*.06);if(q>0&&q<.35)b.d+=Math.sin(q/.35*Math.PI)*3});const fb=bs[Math.min(3,bs.length-1)];if(k===2&&fb&&w>1.1)fb.skip=true}}
+{const sb0=sideBookcase;sideBookcase=function(X0,X1,D,o={}){if(!ROOM||ROOM.h.id!=='head'||X0!==49)return sb0(X0,X1,D,o);return sb0(X0,X1,D,Object.assign({},o,{mod:(bs,k)=>hiSideMod(bs,k)}))}}
+function hiSideFall(t){const w=T-hiS().sideWave;if(w<1.1||w>3)return;const f=cl((w-1.1)/.5,0,1),x=lerp(62,70,f),y=lerp(90,168,f*f),a=f*1.5;S.save();S.translate(x,y);S.rotate(a);R(-2,-7,3,7,'#3a6fd0');R(-2,-5,3,1,'#f0c64a');S.restore()
+  if(f>=1&&w<1.7){S.globalAlpha=.4*(1-(w-1.6)/.1);disc(70,169,3,'#d8cfbf');S.globalAlpha=1}}
+function hiSideCaseClick(x,y){const v=(y-wy(x,0))/(wy(x,1)-wy(x,0)),k=cl(Math.floor((v-.18)/.144),0,4);hsTap('hi-sc',()=>{const s=hiS();s.sidePull={k,i:Math.floor(Math.random()*8),t0:T};hiNoise('slide2',.18,.04,'bandpass',1200,1.2);
+    hiSay('book','«'+HIBOOKS2[Math.floor(Math.random()*HIBOOKS2.length)]+'» 📖',62,30,2.2)},
+  ()=>{const s=hiS();if(T-s.sideWave<3)return;s.sideWave=T;for(let i=0;i<8;i++)hiNoise('sw'+i,.04,.04,'bandpass',900+i*50,1,i*.09);setTimeout(()=>{if(ROOM&&ROOM.h.id==='head'){hiNoise('thud',.15,.09,'lowpass',260,1);hiSay('book','Бум! 📕',70,150,1.4)}},1600)})}
+
+/* A hunt: 6 little snowflakes are hidden around the room (a soft glint every few seconds gives them away).
+   Each click picks one up (pop + counter); all 6 → Alina hands out the «Найуважніша команда» award with confetti. */
+const HIFLAKES=[[205,145],[172,39],[240,132],[60,33],[352,151],[24,187]];
+function hiFlakes(t){const s=hiS();HIFLAKES.forEach(([x,y],i)=>{const f=s.found[i];if(f&&T-f>.5)return;
+  if(f){const u=(T-f)/.5;S.globalAlpha=1-u;for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]])R(x+dx*(1+u*6),y+dy*(1+u*6),1,1,'#ffffff');S.globalAlpha=1;return}
+  const g=Math.max(0,Math.sin(t*1.8+i*1.7)),glint=g>.97?1:0;S.globalAlpha=.55+.45*glint;R(x,y-1,1,3,'#eaf6ff');R(x-1,y,3,1,'#eaf6ff');if(glint){R(x,y-2,1,5,'#ffffff');R(x-2,y,5,1,'#ffffff')}S.globalAlpha=1});
+  if(s.huntDone&&T-s.huntT<4){const u=T-s.huntT;for(let i=0;i<30;i++){const a=i*2.4,r=u*40*(.5+(i%5)/8),x=196+Math.cos(a)*r,y=60+Math.sin(a)*r*.6+u*u*14;S.globalAlpha=Math.max(0,1-u/4);R(Math.round(x),Math.round(y),2,1,BUL[i%5]);S.globalAlpha=1}}}
+function hiFlakeHit(x,y){const s=hiS();for(let i=0;i<HIFLAKES.length;i++){if(s.found[i])continue;const [fx,fy]=HIFLAKES[i];if(Math.abs(x-fx)<=4&&Math.abs(y-fy)<=4)return i}return-1}
+function hiFlakeClick(x,y){const i=hiFlakeHit(x,y);if(i<0)return;const s=hiS();s.found[i]=T;const n=Object.keys(s.found).length;
+  hiTone('fl'+n,880*Math.pow(1.122,n),.18,'sine',.05);hiSay('flake','❄️ '+n+'/'+HIFLAKES.length,HIFLAKES[i][0],HIFLAKES[i][1]-8,1.4);
+  if(n===HIFLAKES.length&&!s.huntDone){s.huntDone=true;s.huntT=T;sfx.chime();const al=hsE('Alina'),b=al&&(al.box||[al.x-7,al.y-30,al.x+7,al.y]);hiSay('al','Найуважніша команда! 🏆',b?(b[0]+b[2])/2:196,b?b[1]-6:60,3)}}
+
+/* A thank-you jar on the window sill: 1× drop a heart in (the jar fills up and remembers it between visits),
+   2× Alina reads one of the notes aloud. */
+const HIJAR={x:94,y:89},HINOTES=['Дякую, що завжди поруч 💛','Ви — найкраща команда!','Дякую за терпіння в пікові дні ☕','Без вас сапорт не той 🐾','Дякую за ваші 1:1 🫶'];
+function hiJarN(){try{return+localStorage.getItem('hiJar')||0}catch(e){return hiS().jarN||0}}
+function hiJarAdd(){const n=hiJarN()+1;hiS().jarN=n;try{localStorage.setItem('hiJar',n)}catch(e){}return n}
+function hiJar(t){const {x,y}=HIJAR,n=hiJarN(),u=hiAgo('jar',.6),lv=Math.min(7,Math.ceil(n/3));R(x-3,y-9,7,1,'#c9a24e');R(x-3,y-8,7,8,'#cfe6ff');S.globalAlpha=.35;R(x-2,y-7,5,7,'#ffffff');S.globalAlpha=1;
+  for(let i=0;i<lv;i++)R(x-2+(i%3)*2,y-1-Math.floor(i/3)*2,1,1,['#e8414f','#ff8fd1','#ffd166'][i%3]);R(x-3,y-8,1,8,'#eaf6ff');
+  if(u>=0){const yy=lerp(y-16,y-3,ez(cl(u/.4,0,1)));R(x,Math.round(yy),1,1,'#e8414f');R(x+1,Math.round(yy),1,1,'#e8414f');R(x,Math.round(yy)+1,2,1,'#e8414f')}}
+function hiJarClick(){hsTap('hi-jar',()=>{if(!hiRun('jar',.6))return;const n=hiJarAdd();hiTone('jar',1568,.12,'triangle',.04);hiSay('jar','Подяка команді 💛 ×'+n,HIJAR.x,HIJAR.y-14,1.6)},
+  ()=>{const al=hsE('Alina'),b=al&&(al.box||[al.x-7,al.y-30,al.x+7,al.y]);sfx.chime();hiSay('al',HINOTES[Math.floor(Math.random()*HINOTES.length)],b?(b[0]+b[2])/2:HIJAR.x+20,b?b[1]-6:HIJAR.y-14,2.6)})}
+
+/* every click on a thing in this room leaves a small soft ring where it landed, so a click always reads at once
+   (the reaction itself waits 0.28 s to tell 1 click from 2) */
+function hiPing(x,y){hiS().pings.push({x,y,t0:T})}
+function hiPings(){const s=hiS();s.pings=s.pings.filter(p=>{const u=(T-p.t0)/.35;if(u>1)return false;S.globalAlpha=.7*(1-u);const r=2+u*5;for(let a=0;a<12;a++){const q=a/12*6.283;R(Math.round(p.x+Math.cos(q)*r),Math.round(p.y+Math.sin(q)*r*.8),1,1,'#fff6c2')}S.globalAlpha=1;return true})}
+HEADFURN.push({y:92.5,draw:t=>hiJar(t)},{y:-5,draw:t=>hiSideFall(t)},{y:999,draw:t=>{hiFlakes(t);hiPings()}});
+{const L=HOUSE_CLICKS.head;for(const c of L)if(c.on&&!c.gifts&&!c._hp){const o=c.on;c.on=(x,y)=>{hiPing(x,y);return o(x,y)};c._hp=1}
+  L.unshift({hit:(x,y)=>hiFlakeHit(x,y)>=0,on:hiFlakeClick,_hp:1},{box:[HIJAR.x-4,HIJAR.y-11,HIJAR.x+4,HIJAR.y+1],on:(x,y)=>{hiPing(x,y);hiJarClick()},_hp:1})}

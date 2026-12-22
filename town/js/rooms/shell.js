@@ -92,9 +92,10 @@ function wallBooks(X0,X1,vTop,vBot,dMax,seed,o={}){const right=X0>=BX1,C=o.color
 function backBooks(x0,x1,yBot,hMax,dMax,seed,o={}){const C=o.colors||BOOKC;let r=(seed*7919+13)%233280;const rn=()=>{r=(r*9301+49297)%233280;return r/233280};
   const books=[];let x=x0;while(x<x1){const w=2+Math.floor(rn()*2.2),bw=Math.min(w,x1-x);if(rn()<.08){x+=bw;continue}
     books.push({x,w:bw,h:Math.round(hMax*(.62+rn()*.38)),c:C[Math.floor(rn()*C.length)],d:dMax*(.7+rn()*.3),band:rn()<.55});x+=bw}
+  if(o.mod)o.mod(books);   // a room can move single books (head-items.js: a book pulled out, books falling like dominoes)
   // draw from the side away from the vanishing point inwards, so each spine covers its neighbour's side
   const ord=(x0+x1)/2<VPX?books:books.slice().reverse();
-  for(const b of ord){const y=yBot-b.h;depthBack(b.x,y,b.w,b.h,b.d,shade(b.c,-.38),'#e6dcc2',false);R(b.x,y,b.w,b.h,b.c);R(b.x,y,1,b.h,shade(b.c,.18));
+  for(const b of ord){if(b.skip)continue;if(b.draw){b.draw(b,yBot);continue}const y=yBot-b.h;depthBack(b.x,y,b.w,b.h,b.d,shade(b.c,-.38),'#e6dcc2',false);R(b.x,y,b.w,b.h,b.c);R(b.x,y,1,b.h,shade(b.c,.18));
     if(b.band){R(b.x,y+2,b.w,1,'#f0c64a');if(b.h>9)R(b.x,yBot-3,b.w,1,'#f0c64a')}}}
 // a bookcase standing against a back wall: back panel, shelves full of books, side and top boards
 function backBookcase(x,y,w,h,shelves,seed,wood='#6a4020'){const D=8,dark=shade(wood,-.35),lite=shade(wood,.25),rowH=h/shelves;

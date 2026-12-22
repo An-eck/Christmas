@@ -44,3 +44,10 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .pz-bar button{pointer-events:auto;font:700 16px 'Rubik',system-ui,sans-serif;background:var(--acc);color:#1a1430;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}
 .pz-bar button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pz-bar span{font:600 clamp(11px,1.2vw,15px)/1.2 'Rubik',system-ui,sans-serif;color:#fff;background:#1a1430b3;border-radius:6px;padding:.35em .6em}
+/* a hidden panel must not catch clicks through its buttons (the plaza «back» button used to block the bottom-left of every room) */
+.hide button,.hide input{pointer-events:none!important}
+/* small screens: keep the «На вулицю» button from covering the middle of the room */
+@media (max-width:900px){.room{gap:4px}.room button{font-size:12px;padding:5px 12px;min-height:32px}.room h2{font-size:clamp(14px,3vw,36px)}}
+/* «На вулицю» lives in the top-left corner, not in the middle of the room where it covered the bookcase and the window */
+.room{inset:0 0 auto 0;padding-top:7.9%}
+#out{position:absolute;left:1.2%;top:2.2%;box-shadow:0 2px 0 rgba(0,0,0,.35)}
