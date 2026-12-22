@@ -67,9 +67,9 @@ const STATIONS={
       const vibe=u>2.6,bob=vibe?Math.round((Math.sin(t*Math.PI*2*1.1)+1)*.5):0,cyc=(u-2.6)%6,drinking=vibe&&cyc>3.8&&cyc<5.2;
       const act=u<1.2?'pocket':drinking?'drink':'phone';
       personFront(a,x,top+bob,t,act);
-      // every 8–15 s: a happy face and "Япі!"
+      // every 8–15 s: a happy face and "Йіппііі!"
       if(e.yapiAt==null)e.yapiAt=T+4+Math.random()*6;
-      if(vibe&&!drinking&&T>=e.yapiAt){e.yapiAt=T+8+Math.random()*7;e.yapiT=T;speak('yapi','Япі! 🥳',x,top+bob-30,1.8)}
+      if(vibe&&!drinking&&T>=e.yapiAt){e.yapiAt=T+8+Math.random()*7;e.yapiT=T;speak('yapi','Йіппііі! 🥳',x,top+bob-30,1.8)}
       if(T-(e.yapiT||-9)<1.8&&!drinking){const fy=top+bob;R(x-2,fy-20,2,2,a.skin);R(x+2,fy-20,2,2,a.skin);
         for(const ex of [x-2,x+2]){Rh(ex-.5,fy-19,1,1,'#2a1d14');Rh(ex+.5,fy-20,1,1,'#2a1d14');Rh(ex+1.5,fy-19,1,1,'#2a1d14')}
         R(x-1,fy-17,4,2,'#7a2a2a');R(x,fy-17,2,1,'#ffffff');Rh(x-3,fy-18,1,1,'#f2a0a8');Rh(x+5,fy-18,1,1,'#f2a0a8')}

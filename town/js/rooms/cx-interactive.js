@@ -62,11 +62,11 @@ function cxShake(t){const bu=cxAgo('bass',5),pu=cxParty();
   if(bu>=0&&(bu%.43)<.12)return[Math.sin(t*90)>0?1:-1,Math.sin(t*70)>0?1:0];
   if(pu>=0&&(pu%.5)<.08)return[0,1];return null}
 
-/* ---------- 1. the giant can: foam + "Япі!" / DJ mode ---------- */
+/* ---------- 1. the giant can: foam + "Йіппііі!" / DJ mode ---------- */
 const DJLEN=10;
 const cxDJ=()=>cxAgo('dj',DJLEN)>=0;
 function canFoam(){const d=cxs();d.foam={t0:T};dsnd.psh();cxsnd.fizz();const b=cxAtHome('Bobert');
-  if(b){d.hop={t0:T};b.yapiT=T;b.yapiAt=T+8+Math.random()*7;speak('yapi','Япі! 🥳',CAN.x,CAN.top-30,1.8)}else cxSp('can','Пшшш! 🥤',CAN.x,CAN.top-34,1.6)}
+  if(b){d.hop={t0:T};b.yapiT=T;b.yapiAt=T+8+Math.random()*7;speak('yapi','Йіппііі! 🥳',CAN.x,CAN.top-30,1.8)}else cxSp('can','Пшшш! 🥤',CAN.x,CAN.top-34,1.6)}
 function djStart(){const d=cxs();if(cxDJ())return;if(!cxAtHome('Bobert')){cxSp('can','Міші зараз немає на банці 🎧',CAN.x,CAN.top-34,2);return}
   d.dj={t0:T};cxsnd.beat(DJLEN);for(const w of [1.5,4,6.5,8.5])setTimeout(()=>{if(cxHere()&&cxDJ())dsnd.scratch()},w*1000);speak('yapi','DJ Міша в ефірі! 🎧',CAN.x,CAN.top-38,2.4)}
 function cxFoam(){const u=cxAgo('foam',1.4);if(u<0)return;
