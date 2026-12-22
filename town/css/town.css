@@ -68,3 +68,4 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .hb-card li b{display:inline-block;min-width:26px;text-align:center;margin-right:6px;padding:1px 4px;border-radius:4px;background:#ffd166;color:#1a1430;font-size:12px}
 .hb-btn.hide,.hb-card.hide{display:none}
 @media (max-width:900px){.hb-btn{top:calc(2% + 38px)}.hb-card{top:calc(2% + 78px)}.hb-card li{font-size:12px}}
+.hb-card li.now i{font-style:normal;font-size:10px;padding:1px 5px;border-radius:8px;background:#6fdc8c;color:#12301e;vertical-align:1px}
