@@ -7,7 +7,7 @@
    In the close-up: 1 click = the next block, 2 clicks = straight to the goodbye. One scene at a time (HS.sc, hr-scenes.js).
    Loaded after rooms/head-items.js. Prefix nw/NW (one global scope). */
 'use strict';
-const NWSTOOL={x:60,y:170},NWSEAT={x:94,y:209},NW={stool:'home',last:null,taps:0,tap:0};
+const NWSTOOL={x:56,y:210},NWSEAT={x:94,y:209},NW={stool:'home',last:null,taps:0,tap:0};
 const NWB={intro:0,weather:3,news:8,anno:14,enter:16,ask:17,pass:19.2,answer:20,thanks:23.4,outro:24.4,end:28.6};
 const NWNEWS=['Сніговик на площі виріс ще на метр ⛄','Dog Experts знову шукають подушку 🐶','Підтримка закрила всі тікети до Нового року 🎉'];
 const NWCITY=[['Київ','❄️','−3°'],['Харків','🌨️','−5°'],['Львів','☁️','0°'],['Одеса','☀️','+2°']];
@@ -98,7 +98,7 @@ function nwDesk(t){// curved glossy anchor desk with a garland on top and the pa
   poly([[24,100],[232,100],[224,130],[32,130]],'#1e3a6e');R(24,99,208,3,'#9ab4ff');R(26,102,204,1,'#c8d8ff');
   for(let x=32;x<226;x+=10){S.globalAlpha=.12;R(x,104,1,24,'#ffffff')}S.globalAlpha=1;
   for(let i=0;i<34;i++){const x=28+i*6,y=99+Math.round(Math.sin(i*1.1)*1);R(x,y-1,3,2,'#1f5a3a');if(i%2)R(x+1,y-2,1,1,BUL[(i+Math.floor(t*2))%5])}
-  nwPaw(128,114,1)}
+}
 function nwCamera(t){// a studio camera in the foreground, its red tally light on
   poly([[226,120],[256,112],[256,144],[230,144]],'#05070c');R(230,104,22,14,'#0b0f18');R(222,108,9,8,'#0b0f18');R(240,118,3,26,'#05070c');
   disc(248,106,2,Math.floor(t*2)%2?'#ff3040':'#a01020')}
@@ -120,7 +120,9 @@ function nwBubble(Dc,q,ox,oy,str,x,y,left){Dc.font='600 '+Math.round(6*q)+"px 'R
   Dc.fillStyle='#ffffff';Dc.strokeStyle='#1a1430';Dc.lineWidth=Math.max(1,q*.6);Dc.beginPath();Dc.roundRect(ox+bx*q,oy+by*q,w*q,hh*q,3*q);Dc.fill();Dc.stroke();
   Dc.beginPath();const tx=left?bx+6:bx+w-6;Dc.moveTo(ox+tx*q,oy+(by+hh)*q);Dc.lineTo(ox+(tx+(left?-4:4))*q,oy+(by+hh+5)*q);Dc.lineTo(ox+(tx+(left?3:-3))*q,oy+(by+hh)*q);Dc.fill();
   Dc.fillStyle='#1a1430';Dc.textAlign='left';Dc.textBaseline='middle';L.forEach((l,i)=>Dc.fillText(l,ox+(bx+4)*q,oy+(by+5.8+i*7.5)*q))}
-function nwText(Dc,q,ox,oy,s,k,t){const g=s.guest;
+function nwDeskPaw(Dc,q,ox,oy){const c=(x,y,rx,ry)=>{Dc.beginPath();Dc.ellipse(ox+x*q,oy+y*q,rx*q,ry*q,0,0,6.283);Dc.fill()};
+  Dc.fillStyle='#ffffff';c(128,117,5.2,4.4);c(121.5,110.5,2,2.6);c(125.6,107.6,2,2.7);c(130.4,107.6,2,2.7);c(134.5,110.5,2,2.6)}
+function nwText(Dc,q,ox,oy,s,k,t){const g=s.guest;nwDeskPaw(Dc,q,ox,oy);
   // the video wall
   if(k<NWB.weather){nwT(Dc,q,ox,oy,'НОВИНИ МІСТЕЧКА',128,49,8,'#ffffff','center',800)}
   else if(k<NWB.news){nwT(Dc,q,ox,oy,'ПРОГНОЗ ПОГОДИ',128,17,6.5,'#ffd166','center',800);NWCITY.forEach(([c,i,d],j)=>{const y=25.5+j*8.2;nwT(Dc,q,ox,oy,c,82,y,6,'#ffffff');nwT(Dc,q,ox,oy,i,140,y,6,'#ffffff','center');nwT(Dc,q,ox,oy,d,176,y,6,'#ffffff','right')})}
@@ -133,7 +135,7 @@ function nwText(Dc,q,ox,oy,s,k,t){const g=s.guest;
   Dc.fillStyle='#d01828';Dc.fillRect(ox+6*q,oy+6*q,26*q,8*q);nwT(Dc,q,ox,oy,'● НАЖИВО',19,10.3,5,'#ffffff','center',800);
   const d=new Date();nwT(Dc,q,ox,oy,String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),250,10.3,6,'#ffffff','right',700);
   // lower third
-  const lt=(a,b,c,col)=>{Dc.fillStyle='rgba(10,20,48,.92)';Dc.fillRect(ox+4*q,oy+112*q,118*q,13*q);Dc.fillStyle=col;Dc.fillRect(ox+4*q,oy+112*q,3*q,13*q);nwT(Dc,q,ox,oy,a,10,116.5,6,'#ffffff','left',800);nwT(Dc,q,ox,oy,b,10,122,4.4,'#cfe6ff','left',500)};
+  const lt=(a,b,c,col)=>{Dc.fillStyle='rgba(10,20,48,.92)';Dc.fillRect(ox+4*q,oy+112*q,111*q,13*q);Dc.fillStyle=col;Dc.fillRect(ox+4*q,oy+112*q,3*q,13*q);nwT(Dc,q,ox,oy,a,10,116.5,6,'#ffffff','left',800);nwT(Dc,q,ox,oy,b,10,122,4.4,'#cfe6ff','left',500)};
   if(k>=NWB.enter+.4&&k<NWB.outro)lt(g.name,g.role||g.team,'',HID[g.a.team].col);else if(k>=.6)lt('Віталія','ведуча · L&D Manager','','#ffd166');
   // ticker
   Dc.fillStyle='#0a1430';Dc.fillRect(ox,oy+132*q,256*q,12*q);Dc.fillStyle='#ffd166';Dc.fillRect(ox,oy+132*q,30*q,12*q);nwT(Dc,q,ox,oy,'НОВИНИ',15,138.3,5,'#0a1430','center',800);
@@ -155,7 +157,7 @@ function nwCloseup(Dc,w,h,t){const s=nwSc();if(!s)return;const k=s.u0?Math.max(0
 
 /* ---------- hooks ---------- */
 HEADFURN.push({y:NWSTOOL.y,draw:t=>nwStoolHome(t)},{y:NWSEAT.y-.1,draw:t=>nwStoolMic(t)},{y:-3,draw:t=>nwStep()});
-OBST.head.push([55,166,66,172]);ROOMDEF.head._grid=null;
+OBST.head.push([51,206,62,212]);ROOMDEF.head._grid=null;
 {const c0=ROOMDEF.head.cam,u0=ROOMDEF.head.closeup,cc=ROOMDEF.head.camClick,p0=ROOMDEF.head.personClick;
   ROOMDEF.head.cam=()=>nwCam()||(c0?c0():null);
   ROOMDEF.head.closeup=(Dc,w,h,t)=>nwSc()?nwCloseup(Dc,w,h,t):(u0&&u0(Dc,w,h,t));

@@ -230,7 +230,7 @@ function hiSideCaseClick(x,y){const v=(y-wy(x,0))/(wy(x,1)-wy(x,0)),k=cl(Math.fl
 
 /* A hunt: 6 little snowflakes are hidden around the room (a soft glint every few seconds gives them away).
    Each click picks one up (pop + counter); all 6 → Vitaliia hands out the «Найуважніша команда» award with confetti. */
-const HIFLAKES=[[205,145],[172,39],[240,132],[60,33],[352,151],[24,187]];
+const HIFLAKES=[[205,145],[288,170],[240,132],[60,33],[372,160],[24,187]];
 function hiFlakes(t){const s=hiS();HIFLAKES.forEach(([x,y],i)=>{const f=s.found[i];if(f&&T-f>.5)return;
   if(f){const u=(T-f)/.5;S.globalAlpha=1-u;for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]])R(x+dx*(1+u*6),y+dy*(1+u*6),1,1,'#ffffff');S.globalAlpha=1;return}
   const g=Math.max(0,Math.sin(t*1.8+i*1.7)),glint=g>.97?1:0;S.globalAlpha=.55+.45*glint;R(x,y-1,1,3,'#eaf6ff');R(x-1,y,3,1,'#eaf6ff');if(glint){R(x,y-2,1,5,'#ffffff');R(x-2,y,5,1,'#ffffff')}S.globalAlpha=1});
