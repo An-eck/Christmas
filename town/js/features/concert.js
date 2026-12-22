@@ -1,0 +1,199 @@
+/* Plaza concert-disco (22.12, plan in Obsidian «Вулиця і площа» → «🪩 План: концерт-дискотека на площі»).
+   2 taps on the finished big snowman -> a hanging stage slides in from the right (right of the tree, a bit below its middle) and swings
+   on its cables; the silver star singer jumps on; the moon turns into a disco ball; lasers, light spots, fireworks; everyone dances.
+   Star: 1 tap = next song, 2 taps = the end. Flag on the stage: 2 taps -> red-black, the concert pauses and the flag's 2 songs play
+   (1 tap on the flag = the other one) in a "Гей-гу, гей-га" mood: red light, sparks, everyone marches in rows; 1 tap on the star = back
+   to the concert from the same spot. Songs are synth placeholders until the owner adds her own tracks.
+   Everything here is prefixed cc/CC (classic scripts share one global scope). Loaded after plaza.js, bigsnowman.js, plaza-dogpoop.js. */
+const CCYV=102;   // where the star's speech bubbles hang (bsAnchor reads x, y, lift)
+const CC={ph:'off',pt:0,slide:1,sway:0,swT:0,ball:0,dark:0,red:0,flag:false,flagT:-9,song:0,fsong:0,resume:null,tap:null,sayT:0,fwT:0,bar:-1,
+  star:{x:296,dir:-1,mode:'in',mt:0,lift:0,vy:0,tx:296,hide:true,go:0},sv:{x:296,y:CCYV,lift:0},sparks:[],hint:''};
+const CCX0=246,CCX1=342,CCY=112,CCPOLE=264,CCSNW=['Еееее! 🎉','Давай ще!','Оце зірка ✨','Хто зі мною танцювати?','Ха-ха-ха 😂','З Новим роком!','Уууу! 🪩','Ще одну!','Танцюють всі! 💃'];
+const ccOn=()=>CC.ph!=='off';
+const ccOX=()=>Math.round((CC.slide*150+CC.sway)*2)/2;
+
+/* ---------- music: synth placeholders (the owner's own tracks will replace them) ---------- */
+// disco: Am F C G-ish progressions, 8th-note steps; march: minor, drum corps feel. All original little tunes.
+const CCSONGS=[{bpm:118,root:57,prog:[0,-4,3,-2],mel:[12,-1,15,-1,19,17,15,-1,12,-1,10,-1,12,15,17,-1]},
+  {bpm:124,root:60,prog:[0,5,-2,-4],mel:[7,-1,10,12,-1,10,7,-1,5,-1,7,-1,3,-1,5,-1]},
+  {bpm:112,root:55,prog:[0,-2,-4,-5],mel:[15,14,12,-1,10,-1,12,-1,15,-1,17,15,14,-1,12,-1]}];
+const CCFLAG=[{bpm:104,root:50,prog:[0,5,7,0],mel:[12,-1,12,14,15,-1,14,12,10,-1,12,-1,7,-1,-1,-1],march:1},
+  {bpm:112,root:53,prog:[0,-2,5,7],mel:[7,-1,10,-1,12,-1,12,10,15,-1,14,12,10,-1,7,-1],march:1}];
+const CCM={iv:0,bus:null,song:null,n:0,next:0};
+const ccHz=m=>440*Math.pow(2,(m-69)/12);
+function ccStopMusic(fade=.35){if(CCM.iv){clearInterval(CCM.iv);CCM.iv=0}const b=CCM.bus;CCM.bus=null;if(b&&SND.ctx){const t=SND.ctx.currentTime;try{b.gain.cancelScheduledValues(t);b.gain.setValueAtTime(b.gain.value,t);b.gain.linearRampToValueAtTime(0,t+fade)}catch(e){}setTimeout(()=>{try{b.disconnect()}catch(e){}},fade*1000+600)}}
+function ccPlay(song,n0=0){ccStopMusic(.25);CCM.song=song;CCM.n=n0;CC.bpm=song.bpm;CC.b0=T-n0*30/song.bpm;
+  if(!SND.on||!SND.ctx)return;const C=SND.ctx,bus=C.createGain(),lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=song.march?2400:3400;bus.gain.value=0;
+  bus.gain.linearRampToValueAtTime(.55,C.currentTime+.4);bus.connect(lp);lp.connect(SND.master);CCM.bus=bus;CCM.next=C.currentTime+.08;
+  const st=30/song.bpm,sched=()=>{if(CCM.bus!==bus)return;while(CCM.next<C.currentTime+.5){const n=CCM.n,s=n%8,bar=Math.floor(n/8)%4,w=CCM.next-C.currentTime,rt=song.root+song.prog[bar],minor=bar===0||song.march;
+      if(song.march){                                   // drum corps: bass drum on 1 & 3, snare on 2 & 4 with ghost notes, tuba, brass tune
+        if(s===0||s===4){tone(62,.22,'sine',.26,w,bus);tone(124,.05,'sine',.08,w,bus)}
+        if(s===2||s===6)noise(.12,.09,'bandpass',2600,.9,w,bus);if(s===7||s===3)noise(.05,.035,'bandpass',3000,.9,w,bus);
+        if(s%2===0)tone(ccHz(rt-12+(s===2||s===6?7:0)),st*1.6,'triangle',.09,w,bus);
+        const m=song.mel[(n%16)];if(m>=0){tone(ccHz(song.root+m+12),st*.9,'square',.026,w,bus);tone(ccHz(song.root+m),st*.9,'sawtooth',.02,w,bus)}}
+      else{                                             // disco: four on the floor, off-beat hats, octave bass, chord stabs, a little hook
+        if(s%2===0){tone(52,.2,'sine',.28,w,bus);tone(104,.04,'sine',.1,w,bus)}else noise(.04,.03,'highpass',7500,.7,w,bus);
+        if(s===2||s===6)noise(.13,.06,'bandpass',1700,.8,w,bus);
+        tone(ccHz(rt-24+(s%2?12:0)),st*.8,'square',.03,w,bus);
+        if(s%2===1)[0,minor?3:4,7].forEach(k=>tone(ccHz(rt+k),st*.55,'triangle',.022,w,bus));
+        const m=song.mel[(n%16)];if(m>=0&&Math.floor(n/32)%2===1)tone(ccHz(song.root+m),st*.9,'square',.022,w,bus)}
+      CCM.n++;CCM.next+=st}};
+  sched();CCM.iv=setInterval(sched,100)}
+// beat clock for the dancing: follows the song even with the sound off
+function ccBeat(){const b=60/(CC.bpm||118),x=(T-(CC.b0||0))/b;return{i:Math.floor(x),f:x-Math.floor(x)}}
+
+/* ---------- start / end ---------- */
+function ccHint(txt){const el=document.querySelector('#pz .pz-bar span');if(!el)return;if(!CC.hint)CC.hint=el.textContent;el.textContent=txt||CC.hint;if(!txt)CC.hint=''}
+function ccHintNow(){ccHint(CC.flag?'Тап по прапору — наступна пісня, тап по зірці — назад до концерту':'Тап по зірці — наступна пісня, 2 тапи — кінець · 2 тапи по прапору 🇺🇦')}
+function ccTake(p){if(p.bsOn||p.dpOn)return;const A=p.act;
+  if(A&&A.k==='pair')endPair(A.M);if(A&&A.k==='pet'&&A.d)A.d.petBy=null;
+  if(A&&A.k==='snowman'&&A.sm&&!A.sm.nose){const i=PZ.snowmen.indexOf(A.sm);if(i>=0)PZ.snowmen.splice(i,1)}
+  if(A&&A.k==='feed')return;
+  p.held=null;p.poseT=0;p.path=null;p.act={k:'cc',st:'go',t:0,mt:0,mode:'look'};ccSpot(p);if(CC.flag)p.act.st='row'}
+function ccSpot(p){let s=null;for(let k=0;k<20&&!s;k++){const c=randSpot(.25,1);if(c.x>PT.x-70&&c.y>150)s=c}if(!s)s=randSpot(.3,1);pzRoute(p,s.x,s.y);p.act.st='go'}
+function ccStart(){if(ccOn())return;if(PZ.round)stopRound();Object.assign(CC,{ph:'in',pt:0,freed:0,slide:1,sway:0,ball:0,dark:0,red:0,flag:false,flagT:-9,song:0,fsong:0,resume:null,tap:null,sayT:T+2,fwT:T+3,bar:-1,sparks:[]});
+  Object.assign(CC.star,{x:CCX1+20,dir:-1,mode:'in',mt:0,lift:0,vy:0,tx:296,hide:true,go:0,pose:'idle'});
+  for(const d of PZ.dogs)d.petBy=null;for(const p of PZ.people)ccTake(p);ccPlay(CCSONGS[0]);ccHintNow();sfxSafe('chime')}
+function ccEnd(){if(CC.ph!=='show')return;CC.ph='out';CC.pt=0;CC.flag=false;CC.star.mode='bye';CC.star.mt=0;bsSay(CC.sv,'Дякую! ❤️ З Новим роком!',2.4);ccStopMusic(1.2);ccHint('')}
+function ccFree(){for(const p of PZ.people){if(p.act&&p.act.k==='cc'){p.act=null;p.idle=rnd()*.8;p.path=null}p.lift=0;p.jx=0}}
+function ccReset(){ccStopMusic(.1);if(ccOn())ccFree();CC.ph='off';CC.slide=1;CC.ball=0;CC.dark=0;CC.red=0;CC.flag=false;CC.sparks=[];if(CC.hint)ccHint('')}
+
+/* ---------- flag ---------- */
+function ccFlagOn(){CC.flag=true;CC.flagT=T;CC.resume={song:CC.song,n:CCM.n};CC.fsong=0;ccPlay(CCFLAG[0]);ccHintNow();ccCheer();
+  for(const p of PZ.people)if(p.act&&p.act.k==='cc'){if(p.act.mate)ccBreak(p);p.act.st='row';p.path=null}ccRows()}
+function ccFlagOff(){CC.flag=false;CC.flagT=T;const r=CC.resume||{song:CC.song,n:0};ccPlay(CCSONGS[r.song],r.n);ccHintNow();
+  for(const p of PZ.people)if(p.act&&p.act.k==='cc'){p.moving=false;ccSpot(p)}}
+function ccCheer(){const P=PZ.people.filter(p=>p.act&&p.act.k==='cc');for(let i=0;i<4&&P.length;i++){const p=P.splice(Math.floor(rnd()*P.length),1)[0];bsSay(p,['Ура! 💪','Слава Україні! 🇺🇦','Героям слава!','Гей! 👏'][i],2)}}
+// rows facing the stage for the march: nearest free slot for everyone
+function ccRows(){const slots=[];for(let r=0;r<4;r++)for(let c=0;c<9;c++){const x=176+c*17+(r%2)*8,y=160+r*12;const [nx,ny]=nrm(x,y);if(Math.hypot(nx,ny)>BLK+.08&&Math.hypot(nx,ny)<1&&!(BS.foot&&bsIn(x,y,BS.foot,6)))slots.push({x,y})}
+  const P=PZ.people.filter(p=>p.act&&p.act.k==='cc');P.sort((a,b)=>a.y-b.y);
+  for(const p of P){let bi=-1,bd=1e9;slots.forEach((s,i)=>{if(s.used)return;const d=Math.hypot(s.x-p.x,s.y-p.y);if(d<bd){bd=d;bi=i}});if(bi<0){p.act.slot=null;continue}slots[bi].used=1;p.act.slot=slots[bi];pzRoute(p,slots[bi].x,slots[bi].y)}}
+
+/* ---------- people ---------- */
+function ccBreak(p){const m=p.act.mate;p.act.mate=null;p.jx=0;if(m&&m.act&&m.act.k==='cc'){m.act.mate=null;m.jx=0;if(!CC.flag)ccSpot(m)}if(!CC.flag)ccSpot(p)}
+function ccNext(p){const A=p.act;A.t=0;A.mt=2.5+rnd()*3.5;const r=rnd();
+  if(r<.38){const o=PZ.people.find(q=>q!==p&&q.act&&q.act.k==='cc'&&q.act.st==='dance'&&!q.act.mate&&Math.hypot(q.x-p.x,q.y-p.y)<70);
+    if(o){const c={x:(p.x+o.x)/2,y:(p.y+o.y)/2,a:rnd()*6.3};A.mode=o.act.mode='pair';A.mate=o;o.act.mate=p;A.c=o.act.c=c;A.side=0;o.act.side=1;o.act.t=0;o.act.mt=A.mt;bsSay(rnd()<.5?p:o,rnd()<.5?'Кружляємо! 💃':'Хо-хо! 🕺',1.6);return}}
+  if(r<.85)A.mode='solo';else if(r<.94)A.mode='look';else{A.mode='look';ccSpot(p)}}
+function ccPerson(p,dt){const A=p.act,b=ccBeat(),s=dsc(p.y),face=(CCX0+CCX1)/2+ccOX()>p.x?1:-1;A.t+=dt;const ox=p.x,oy=p.y;
+  if(A.st==='go'||(A.st==='row'&&p.path)){p.lift=0;p.jx=0;p.pose='walk';if(walkPath(p,dt,A.st==='row'?1.5:1.25)){if(A.st==='go'){A.st='dance';ccNext(p)}p.moving=false}trackSteps(p,ox,oy);return}
+  if(A.st==='row'){                                     // the march: in step on the spot, claps, an arm up on "Гей!"
+    p.dir=1;p.moving=true;p.pose=(b.i%4===3&&b.f<.45)?'thumb':(b.i%2===1&&b.f<.2)?'give':'walk';p.lift=b.f<.25?.6:0;p.jx=0;return}
+  if(A.t>A.mt&&!(A.mode==='pair'&&A.side===1)){if(A.mode==='pair')ccBreak(p);else ccNext(p);return}
+  p.moving=false;
+  if(A.mode==='pair'&&A.mate&&A.mate.act&&A.mate.act.k==='cc'){const c=A.c;if(A.side===0)c.a+=dt*4.2;const a=c.a+(A.side?Math.PI:0),tx=c.x+Math.cos(a)*6*s/2,ty=c.y+Math.sin(a)*2.2;
+    p.x=lerp(p.x,tx,.25);p.y=lerp(p.y,ty,.25);p.dir=A.mate.x>p.x?1:-1;p.pose='hug';p.lift=Math.abs(Math.sin(b.f*Math.PI))*1.2;trackSteps(p,ox,oy);return}
+  if(A.mode==='pair'){A.mode='solo';A.mate=null}
+  if(A.mode==='solo'){const k=(b.i+Math.floor(p.ph))%4;p.pose=k===0||k===2?'thumb':k===1?'throw':'idle';p.lift=Math.abs(Math.sin(b.f*Math.PI))*(1.5+(p.ph%1)*1.5);p.dir=(b.i+Math.floor(p.ph))%8<6?face:-face;p.jx=0}
+  else{p.pose='lookup';p.dir=face;p.lift=0;p.jx=Math.sin(T*3+p.ph)*.6}}
+
+/* ---------- the star on the stage ---------- */
+const CCSTAR={name:'Зірка',team:'ai',skin:'#f2cdb4',hair:'#e6e8f0',hs:'quiff',style:0,coat:'#c3c7d4',inner:'#e8eaf2',pants:'#b4b8c6',pants2:'#c3c7d4',shoe:'#e8eaf2',boots:true,m:true,pat:0,glasses:true,gl:'sun',glC:'#e8eaf2',hat:false,beard:false};
+function ccStarStep(dt){const st=CC.star,b=ccBeat();st.mt+=dt;const lo=272,hi=320;
+  if(st.lift>0||st.vy!==0){st.vy-=260*dt;st.lift=Math.max(0,st.lift+st.vy*dt);if(st.lift<=0){st.lift=0;st.vy=0}}
+  if(st.mode==='in'){if(CC.slide>.05){st.mt=0;return}if(!st.go){st.go=1;st.hide=false;st.x=CCX1-8;st.vy=110;st.dir=-1;st.pose='throw'}st.x=lerp(st.x,300,.08);if(st.mt>1.2){st.mode='wave';st.mt=0;bsSay(CC.sv,'Всім привіт! ✨ Танцюємо!',2.2)}return}
+  if(st.mode==='bye'){st.pose='thumb';st.dir=-1;if(st.mt>1.4&&st.go!==2){st.go=2;st.vy=120}if(st.mt>1.4){st.x+=dt*70;st.dir=1;if(st.x>CCX1+10)st.hide=true}return}
+  if(CC.flag){st.pose=(b.i%2===0&&b.f<.5)?'thumb':'walk';st.moving=true;st.dir=-1;if(b.f<.1&&st.lift===0&&b.i%4===0)st.vy=40;return}
+  st.moving=false;
+  if(st.mt>2.2+((st.x*7)%3)){st.mt=0;const r=rnd();st.mode=r<.35?'run':r<.55?'jump':r<.7?'spin':r<.85?'wave':'dance';if(st.mode==='run')st.tx=lo+rnd()*(hi-lo);if(st.mode==='jump')st.vy=95}
+  if(st.mode==='run'){const d=st.tx-st.x;if(Math.abs(d)>1){st.x+=Math.sign(d)*Math.min(Math.abs(d),55*dt);st.dir=Math.sign(d);st.moving=true;st.pose='walk'}else{st.mode='dance';st.mt=0}}
+  else if(st.mode==='spin'){st.dir=Math.floor(st.mt*8)%2?1:-1;st.pose='thumb'}
+  else if(st.mode==='wave'){st.dir=-1;st.pose=Math.floor(st.mt*3)%2?'thumb':'idle'}
+  else if(st.mode==='jump'){st.pose='throw';st.dir=-1}
+  else{st.pose=b.i%2?'thumb':'throw';st.dir=b.i%4<2?-1:1;if(b.f<.08&&st.lift===0&&rnd()<.3)st.vy=50}
+  st.x=cl(st.x,lo,hi)}
+
+/* ---------- main step (called from plazaFrame) ---------- */
+function ccStep(dt){if(!ccOn()||PZ.mode!=='on')return;CC.pt+=dt;CC.sv.x=CC.star.x+ccOX();CC.sv.lift=CC.star.lift;if(SND.on&&SND.ctx&&!CCM.iv&&CCM.song&&CC.ph!=='out')ccPlay(CCM.song,CCM.n);
+  if(CC.tap&&T-CC.tap.t>=.4){const k=CC.tap.k;CC.tap=null;ccSingle(k)}
+  if(CC.ph==='in'){CC.slide=Math.max(0,1-ez(cl(CC.pt/1.6,0,1)));if(CC.pt>=1.6){CC.slide=0;CC.ph='show';CC.swT=T}}
+  if(CC.ph==='out'){if(CC.pt>2.2)CC.slide=ez(cl((CC.pt-2.2)/1.4,0,1));if(CC.pt>2.2&&!CC.freed){CC.freed=1;ccFree()}if(CC.pt>=3.7){ccReset();return}}
+  const swT=T-(CC.swT||T);CC.sway=CC.ph==='show'?Math.exp(-swT*1.6)*Math.sin(swT*6.5)*4:0;
+  const live=CC.ph==='show'||(CC.ph==='in'&&CC.pt>.8);
+  CC.ball=cl(CC.ball+dt*(CC.ph==='out'?-.8:live?.7:0),0,1);CC.dark=cl(CC.dark+dt*(CC.ph==='out'?-.8:.8),0,1);CC.red=cl(CC.red+dt*(CC.flag?1.4:-1.4),0,1);
+  ccStarStep(dt);
+  for(const p of PZ.people)if(p.act&&p.act.k==='cc')ccPerson(p,dt);else if(!p.act&&!p.bsOn&&!p.dpOn&&CC.ph==='show')ccTake(p);
+  if(CC.ph==='out')return;
+  // dogs: hop by the people; in the march they sit up straight and howl on the strong beat
+  const b=ccBeat();if(b.i!==CC.bar){CC.bar=b.i;
+    if(CC.flag&&b.i%4===0){const d=PZ.dogs[Math.floor(rnd()*PZ.dogs.length)];if(d&&rnd()<.5)bsSay(d,'Ау-у-у! 🐶',1.1);
+      const R0=PZ.people.filter(p=>p.act&&p.act.st==='row'&&!p.path);for(let i=0;i<3&&R0.length;i++)bsSay(R0.splice(Math.floor(rnd()*R0.length),1)[0],'Гей!',.8)}
+    if(!CC.flag&&b.i%16===0&&b.i>0){for(const sx of [254,334])for(let i=0;i<12;i++)PZ.fx.push({x:sx+ccOX(),y:96,vx:(rnd()-.5)*50,vy:-30-rnd()*40,t0:T,c:LIGHTC[i%5]})}}
+  if(CC.flag)for(const d of PZ.dogs)if(!d.dp&&!(d.eat>0)&&!d.petBy)d.rest=Math.max(d.rest||0,.3);
+  // no dog "surprises" during the concert: the countdown starts again when it ends
+  if(typeof DP!=='undefined'&&DP.ph==='idle'&&BS.done&&!DP.held)DP.next=Math.max(DP.next,T+30+((T*7)%20));
+  if(!CC.flag&&T>CC.sayT){CC.sayT=T+1.4+rnd()*1.6;const P=PZ.people.filter(p=>p.act&&p.act.k==='cc'&&p.act.st==='dance');if(P.length)bsSay(P[Math.floor(rnd()*P.length)],CCSNW[Math.floor(rnd()*CCSNW.length)],1.8)}
+  if(T>CC.fwT){CC.fwT=T+(CC.flag?2.6:1.3)+rnd();PZ.rockets.push({x:30+rnd()*324,y:150,ty:24+rnd()*50,vy:-130-rnd()*40,c:CC.flag?(rnd()<.5?'#ff4d3a':'#ffb347'):LIGHTC[Math.floor(rnd()*5)],c2:CC.flag?'#ffd9a0':LIGHTC[Math.floor(rnd()*5)]})}}
+
+/* ---------- taps ---------- */
+const ccStarHit=(x,y)=>{const st=CC.star;if(st.hide)return false;const sx=st.x+ccOX();return Math.abs(x-sx)<=9&&y>=CCY-st.lift-34&&y<=CCY+2};
+const ccFlagHit=(x,y)=>{const px=CCPOLE+ccOX();return x>=px-2&&x<=px+18&&y>=68&&y<=84};
+const ccSnowHit=(x,y)=>BS.built[0]&&Math.abs(x-SNM.x)<=30&&y>=38&&y<=SNM.b+2;
+function ccTap(k){if(CC.tap&&CC.tap.k===k&&T-CC.tap.t<.4){CC.tap=null;ccDouble(k)}else CC.tap={k,t:T}}
+function ccSingle(k){if(CC.ph!=='show')return;
+  if(k==='star'){if(CC.flag){ccFlagOff();bsSay(CC.sv,'Продовжуємо! 🪩',1.6)}else{CC.song=(CC.song+1)%CCSONGS.length;ccPlay(CCSONGS[CC.song]);bsSay(CC.sv,['Наступна! 🎶','А тепер — ця! ✨','Ще одна! 💃'][CC.song],1.6)}}
+  else if(k==='flag'&&CC.flag){CC.fsong=(CC.fsong+1)%CCFLAG.length;ccPlay(CCFLAG[CC.fsong]);bsSay(CC.sv,'Гей! Наступна! 💪',1.4)}}
+function ccDouble(k){if(k==='star'&&CC.ph==='show')ccEnd();else if(k==='flag'&&CC.ph==='show'){if(CC.flag)ccFlagOff();else ccFlagOn()}}
+function ccClick(x,y){
+  if(ccOn()){if(CC.ph!=='show')return true;if(ccFlagHit(x,y)){ccTap('flag');return true}if(ccStarHit(x,y)){ccTap('star');return true}return true}   // the rest of the plaza waits till the concert ends
+  if(ccSnowHit(x,y)){const now=T;if(CC.snowT&&now-CC.snowT<.4){CC.snowT=0;if(BS.done)ccStart();else bsSay('snow','Спершу мене добудуйте ⛄',2)}else CC.snowT=now;return false}
+  return false}
+
+/* ---------- drawing ---------- */
+function ccLine(x0,y0,x1,y1,c,a,w=.6){S.globalAlpha=a;S.strokeStyle=c;S.lineWidth=w;S.beginPath();S.moveTo(x0,y0);S.lineTo(x1,y1);S.stroke();S.globalAlpha=1}
+// behind everything on the ground: darker sky, the disco ball, the stage with the star and the flag
+function ccBack(t,dt){if(CC.dark>0){S.globalAlpha=.42*CC.dark;R(0,0,W,140,'#02030e');S.globalAlpha=1}
+  if(CC.ball>0)ccBall(t);if(CC.slide<1)ccStage(t)}
+function ccBall(t){const a=CC.ball,cx=336,cy=31,rot=t*5*(1-CC.red*.9);S.globalAlpha=a;R(cx,0,1,cy-9,'#9aa0b8');
+  for(let dy=-9;dy<=9;dy++){const hw=Math.floor(Math.sqrt(81-dy*dy));for(let dx=-hw;dx<=hw;dx++){const u=Math.floor((dx+rot*2)/2)&1,v=Math.floor((dy+9)/2)&1,lit=(dx-dy)<-6;
+      R(cx+dx,cy+dy,1,1,(u^v)?(lit?'#f2f4fa':'#aab0c4'):(lit?'#d6dae6':'#7a8098'))}}
+  if(CC.red<.9)for(let i=0;i<5;i++){const g=Math.sin(t*4+i*1.7);if(g>.6){S.globalAlpha=a*(g-.6)*2.2*(1-CC.red);const sx=cx+Math.round(Math.sin(i*2.1)*6),sy=cy+Math.round(Math.cos(i*1.3)*6);R(sx-1,sy,3,1,'#ffffff');R(sx,sy-1,1,3,'#ffffff')}}
+  S.globalAlpha=1;if(CC.red>0){S.globalAlpha=.45*CC.red;disc(cx,cy,10,'#2a0606');S.globalAlpha=1}}
+function ccFlag(px,t){const u=cl((T-CC.flagT)/.5,0,1),flip=u<1,sc=flip?Math.abs(Math.cos(u*Math.PI)):1,red=flip?(u<.5?!CC.flag:CC.flag):CC.flag;
+  const top=red?'#c8202c':'#2a6fd6',bot=red?'#17121a':'#ffd23a',h=Math.max(1,Math.round(5*sc*2)/2);R(px,70,1,42,'#c8ccd8');disc(px+.5,69,1,'#ffd166');
+  for(let c=0;c<16;c++){const off=Math.round(Math.sin(t*5-c*.5)*(c/16)*1.6*2)/2,cy=76+off;Rh(px+1+c,cy-h,1,h,top);Rh(px+1+c,cy,1,h,bot)}}
+function ccStage(t){const ox=ccOX(),x0=CCX0+ox,x1=CCX1+ox,b=ccBeat(),kick=b.f<.15&&!CC.flag;
+  // cables up into the dark and down to the deck
+  R(x0+2,0,1,61,'#8a90a8');R(x1-3,0,1,61,'#8a90a8');R(x0,64,1,48,'#7a8098');R(x1-1,64,1,48,'#7a8098');
+  // truss with spotlights
+  R(x0-2,60,x1-x0+4,4,'#4a5068');R(x0-2,60,x1-x0+4,1,'#8a90a8');R(x0-2,63,x1-x0+4,1,'#2a2e3e');for(let i=0;i<(x1-x0)/4+1;i++)R(x0-2+i*4,61+(i%2),2,1,'#9aa0b8');
+  for(let i=0;i<6;i++){const cx=x0+8+i*16,c=CC.flag?'#ff4d3a':LIGHTC[(i+Math.floor(b.i/2))%5];R(cx-2,64,5,4,'#24262f');R(cx-1,67,3,1,c);S.globalAlpha=.25;R(cx-2,67,5,2,c);S.globalAlpha=1}
+  // speakers (cones pump on the kick)
+  for(const sx of [x0+4,x1-13]){R(sx,93,9,19,'#1c1c26');R(sx,93,9,1,'#3a3a4a');disc(sx+4.5,98,kick?2.5:2,'#3e3e50');disc(sx+4.5,106,kick?3.5:3,'#3e3e50');disc(sx+4.5,106,1,'#14141c')}
+  ccFlag(CCPOLE+ox,t);
+  // the star
+  const st=CC.star;if(!st.hide){const k=FINE,sx=Math.round((st.x+ox)*2)/2,fy=CCY-Math.round(st.lift);FINE=true;
+    pzDrawPerson(CCSTAR,sx,fy,st.moving?Math.floor(t*9)%2:0,st.dir<0,1.6,st.pose||'idle',t);FINE=k;
+    // sequins twinkle on the suit
+    for(let i=0;i<7;i++){const g=Math.sin(t*5+i*2.3);if(g>.5){S.globalAlpha=(g-.5)*1.8;R(sx-3+((i*5)%7),fy-12+((i*3)%9),1,1,'#ffffff');S.globalAlpha=1}}
+    // the big star on the head
+    const hx=sx+(st.dir<0?-.5:.5),hy=fy-28,sp=Math.sin(t*3)*.15;S.globalAlpha=.25;disc(hx,hy,8,'#fff6d0');S.globalAlpha=1;
+    S.fillStyle='#e6e9f2';S.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+sp+i*Math.PI/5,r=i%2?2.6:6.2;S.lineTo(hx+Math.cos(a)*r,hy+Math.sin(a)*r)}S.closePath();S.fill();
+    S.fillStyle='#ffffff';S.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+sp+i*Math.PI/5,r=i%2?1.2:3;S.lineTo(hx-.6+Math.cos(a)*r,hy-.6+Math.sin(a)*r)}S.closePath();S.fill();
+    // singing: little notes float up
+    if(CC.ph==='show')for(let i=0;i<3;i++){const u=((t*.7+i/3)%1),nx=sx+(st.dir<0?-6:6)+Math.sin(u*6+i)*3,ny=fy-24-u*16;S.globalAlpha=1-u;R(Math.round(nx),Math.round(ny),1,3,'#ffffff');R(Math.round(nx)-1,Math.round(ny)+2,2,1,'#ffffff');R(Math.round(nx)+1,Math.round(ny),1,1,'#ffffff');S.globalAlpha=1}}
+  // deck, LED strip and a tinsel skirt
+  R(x0,CCY,x1-x0,4,'#2a2a3a');R(x0,CCY,x1-x0,1,'#55556e');
+  for(let i=0;i<(x1-x0)/2;i++){const c=CC.flag?(i%2?'#ff3a2a':'#5a0c0c'):LIGHTC[(i+Math.floor(t*8))%5];R(x0+i*2,CCY+4,2,1,c)}
+  for(let i=0;i<x1-x0;i++){const L=7+((i*7)%4)+Math.round(Math.sin(t*3+i*.6)*.6);R(x0+i,CCY+5,1,L,i%3===0?'#ffd166':i%3===1?'#d8dce8':'#aab0c4')}}
+// in front of everyone: light beams, lasers, light spots, sparks, the red "Гей-гу" light
+function ccFront(t,dt){const ox=ccOX(),live=CC.slide<.3?1-CC.slide/.3:0,disco=live*(1-CC.red)*(CC.ph==='out'?cl(1-CC.pt/1.5,0,1):1);
+  if(disco>0){
+    for(let i=0;i<6;i++){const cx=CCX0+8+i*16+ox,a=Math.PI/2+.5+Math.sin(t*.6+i*1.3)*.55,c=LIGHTC[(i*2)%5];   // soft cones from the spots
+      S.globalAlpha=.07*disco;S.fillStyle=c;S.beginPath();S.moveTo(cx,68);S.lineTo(cx+Math.cos(a-.08)*170,68+Math.sin(a-.08)*170);S.lineTo(cx+Math.cos(a+.08)*170,68+Math.sin(a+.08)*170);S.closePath();S.fill();S.globalAlpha=1}
+    for(let i=0;i<7;i++){const o=i<4?{x:CCX0+16+i*24+ox,y:64}:{x:336,y:31},a=Math.PI/2+(i<4?.7:.25)+Math.sin(t*(.5+i*.13)+i)*.75;   // slow sweeping lasers, no strobing
+      ccLine(o.x,o.y,o.x+Math.cos(a)*300,o.y+Math.sin(a)*300,LIGHTC[i%5],.32*disco,.5)}
+    for(let i=0;i<34;i++){const x=(i*53+t*(16+(i%5)*6))%W,y=146+((i*37+t*(7+(i%3)*4))%64);S.globalAlpha=.5*disco;R(Math.round(x),Math.round(y),2,1,LIGHTC[i%5]);
+      if(i<12){const y2=8+((i*29+t*(5+i%4*3))%120);R(Math.round((x*1.7)%W),Math.round(y2),1,1,LIGHTC[(i+2)%5])}S.globalAlpha=1}}
+  if(CC.red>0){const r=CC.red*live;
+    for(let i=0;i<6;i++){const cx=CCX0+8+i*16+ox,a=-Math.PI/2+(i-2.5)*.16+Math.sin(t*.8+i)*.08;S.globalAlpha=.12*r;S.fillStyle='#ff3a2a';S.beginPath();S.moveTo(cx,62);S.lineTo(cx+Math.cos(a-.06)*120,62+Math.sin(a-.06)*120);S.lineTo(cx+Math.cos(a+.06)*120,62+Math.sin(a+.06)*120);S.closePath();S.fill();S.globalAlpha=1}
+    if(CC.ph==='show')for(let i=0;i<Math.round(dt*26*r+(rnd()<dt*26*r%1?1:0));i++)CC.sparks.push({x:CCX0+10+rnd()*(CCX1-CCX0-20)+ox,y:CCY,vx:(rnd()-.5)*14,vy:-24-rnd()*30,t0:T});
+    S.globalAlpha=.2*r;R(0,0,W,H,'#9a140c');S.globalAlpha=.18*r;R(0,0,W,30,'#000000');R(0,186,W,30,'#000000');S.globalAlpha=1}
+  CC.sparks=CC.sparks.filter(p=>{const age=T-p.t0;if(age>1.5)return false;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=6*dt;S.globalAlpha=cl(1.5-age,0,1);R(Math.round(p.x),Math.round(p.y),1,1,age<.5?'#ffd9a0':'#ff6a2a');S.globalAlpha=1;return true})}
+
+/* ---------- hooks into the plaza (wrappers keep plaza.js untouched except two calls) ---------- */
+{const _click=plazaClick;plazaClick=function(x,y){if(PZ.mode==='on'&&ccClick(x,y))return;_click(x,y)}}
+{const _point=plazaPoint;plazaPoint=function(x,y){_point(x,y);if(PZ.mode!=='on')return;if((ccOn()&&CC.ph==='show'&&(ccStarHit(x,y)||ccFlagHit(x,y)))||(!ccOn()&&BS.done&&ccSnowHit(x,y)))DC.style.cursor='pointer';else if(ccOn())DC.style.cursor='default'}}
+{const _open=openPlaza;openPlaza=function(){ccReset();_open()}}
+{const _close=closePlaza;closePlaza=function(){ccReset();_close()}}
+{const _dog=pzDog;pzDog=function(d,t){if(ccOn()&&!CC.flag&&CC.ph==='show'&&!d.dp&&!(d.eat>0)){const h=Math.round(Math.abs(Math.sin(t*7+(d.ph||0)))*2*2)/2;S.save();S.translate(0,-h);_dog(d,t);S.restore()}else _dog(d,t)}}

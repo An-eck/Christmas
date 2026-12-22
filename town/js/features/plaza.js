@@ -57,9 +57,9 @@ function pzSetup(){PZ.people=AGENTS.map(a=>{const left=rnd()<.5;return{a,x:left?
   PG.fill(0);PZ.feed=null;PZ.hearts=[];PZ.fx=[];PZ.rockets=[];PZ.balls=[];PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide');bsOnOpen();dpOnOpen()}
 function openPlaza(){if(mode!=='town'||PZ.mode!=='off')return;hideTip();hover=null;PZ.mode='in';PZ.mt=0;labelsEl.classList.add('hide');title.classList.add('hide');pzSetup()}
 function closePlaza(){if(PZ.mode!=='on')return;PZ.mode='out';PZ.mt=0;pzEl.classList.add('hide');pzTitle.classList.add('hide');PZ.round=false;bsHideSay()}
-document.getElementById('pzBack').addEventListener('click',closePlaza);
+document.getElementById('pzBack').addEventListener('click',()=>closePlaza());
 {const b=document.createElement('button');b.type='button';b.id='lbl-xtree';b.innerHTML='<i></i>';b.querySelector('i').style.background='#6fdc8c';b.append('Ялинка');
-  b.style.left=(XT.x/W*100+3)+'%';b.style.top=((XT.b-XT.h-16)/H*100)+'%';b.addEventListener('click',openPlaza);
+  b.style.left=(XT.x/W*100+3)+'%';b.style.top=((XT.b-XT.h-16)/H*100)+'%';b.addEventListener('click',()=>openPlaza());
   b.addEventListener('mouseenter',()=>XT.over=true);b.addEventListener('mouseleave',()=>XT.over=false);labelsEl.append(b)}
 addEventListener('keydown',e=>{if(e.key==='Escape')closePlaza()});
 
@@ -107,7 +107,7 @@ function stepPair(p,dt){const A=p.act,M=A.M,o=A.me==='p'?M.q:M.p,lead=A.me==='p'
       const s=dsc(tg.y),dy=(rnd()<.5?-1:1)*(4+rnd()*5),ny=cl(tg.y+dy,148,210);pzRoute(tg,cl(tg.x+(rnd()-.5)*8*s,14,370),ny);tg.dodge=1;M.go++}
     for(const r of [p,o])if(r.dodge&&r.path){r.pose='walk';walkPath(r,dt*1.5)}else r.dodge=0;
     if(t>5.4){pzSay(p,'smile',1);pzSay(o,'smile',1);stroll(M)}return}}
-function stepPerson(p,dt){const A=p.act;if(A&&(A.k==='bs'||A.k==='dp'))return;
+function stepPerson(p,dt){const A=p.act;if(A&&(A.k==='bs'||A.k==='dp'||A.k==='cc'))return;
   if(p.poseT&&T<p.poseT){p.moving=false;return}p.poseT=0;
   if(!A){p.pose='idle';p.moving=false;p.idle-=dt;if(p.idle<=0){p.idle=.05+rnd()*.2;pickActivity(p)}return}
   const k=A.k;
@@ -255,10 +255,10 @@ function hands(t){if(!PZ.roundGo)return;const P=PZ.people.filter(p=>!pzRingOut(p
   // hands behind the tree are hidden by it: only draw pairs that are in front of the trunk line or away from it
   if((p.y<PT.b||q.y<PT.b)&&Math.abs((ax+bx)/2-PT.x)<60)continue;
   for(let k=0;k<=10;k++){const u=k/10;R(Math.round(lerp(ax,bx,u)),Math.round(lerp(ay,by,u)+Math.sin(u*Math.PI)*1.5),1,1,k<5?p.a.coat:q.a.coat)}}}
-function drawPlaza(t,dt){pzBack(t);S.drawImage(PTRC,0,0,W,H);dpGround();fireworks(t,dt);
+function drawPlaza(t,dt){pzBack(t);if(typeof ccOn==='function'&&ccOn())ccBack(t,dt);S.drawImage(PTRC,0,0,W,H);dpGround();fireworks(t,dt);
   const items=[{y:PT.b,draw:()=>{pzTree(t);pzGifts(t);pzSacks()}}];for(const bd of BEDS)items.push({y:bd.y-2,draw:()=>pzBeds(bd)});for(const sm of PZ.snowmen)items.push({y:sm.y,draw:()=>pzSnowman(sm)});if(PZ.feed)for(const b of PZ.feed.bowls)items.push({y:b.y-.5,draw:()=>drawBowl(b)});
   for(const p of PZ.people)items.push({y:p.y+.1,draw:()=>pzPerson(p,t)});for(const d of PZ.dogs)items.push({y:d.y+.2,draw:()=>pzDog(d,t)});bsItems(items,t);dpItems(items,t);
-  items.sort((a,b)=>a.y-b.y);for(const it of items)it.draw();hands(t);drawHearts();bsOverlay(t);
+  items.sort((a,b)=>a.y-b.y);for(const it of items)it.draw();hands(t);drawHearts();bsOverlay(t);if(typeof ccOn==='function'&&ccOn())ccFront(t,dt);
   for(const b of PZ.balls){const u=(T-b.t0)/b.d,x=lerp(b.x0,b.x1,u),y=lerp(b.y0,b.y1,u)-b.h*Math.sin(u*Math.PI),s=dsc(lerp(b.y0,b.y1,u)+10);R(Math.round(x),Math.round(y),Math.max(1,Math.round(1.5*s)),Math.max(1,Math.round(1.5*s)),'#ffffff')}
   if(PZ.flash&&T-PZ.flash.t0<.5){S.globalAlpha=1-(T-PZ.flash.t0)/.5;disc(Math.round(PZ.flash.x),Math.round(PZ.flash.y),Math.round(5+(T-PZ.flash.t0)*20),'#ffffff');S.globalAlpha=1}
   snow(t);D.clearRect(0,0,DC.width,DC.height);D.drawImage(SC,0,0,DC.width,DC.height)}
@@ -276,7 +276,7 @@ function sfxSafe(k){try{if(typeof sfx!=='undefined'&&sfx[k])sfx[k]()}catch(e){}}
 /* ---------- frame (called from the main loop instead of town/room drawing) ---------- */
 function treeCrop(u){const cw=lerp(W,56,u),ch=cw*9/16,cx=lerp(W/2,XT.x,u),cy=lerp(H/2,XT.b-XT.h*.5,u);return[cl(cx-cw/2,0,W-cw),cl(cy-ch/2,0,H-ch),cw,ch]}
 function plazaFrame(dt,t){PZ.mt+=dt;const m=PZ.mode,mt=PZ.mt;
-  if(m==='on'||(m==='in'&&mt>1.1)||(m==='out'&&mt<.35)){if(m!=='out'){stepPeople(dt);bsStep(dt);dpStep(dt);stepDogsPZ(dt);pzTrail(dt)}drawPlaza(t,dt);
+  if(m==='on'||(m==='in'&&mt>1.1)||(m==='out'&&mt<.35)){if(m!=='out'){stepPeople(dt);if(typeof ccStep==='function')ccStep(dt);bsStep(dt);dpStep(dt);stepDogsPZ(dt);pzTrail(dt)}drawPlaza(t,dt);
     const f=m==='in'?1-seg(mt,1.1,1.5):m==='out'?seg(mt,0,.35):0;fade(f);
     if(m==='in'&&mt>=1.5){PZ.mode='on';pzEl.classList.remove('hide');document.getElementById('pzBack').focus({preventScroll:true})}return}
   drawTown(t);let u=m==='in'?ez(seg(mt,.1,1.0)):1-ez(seg(mt,.35,1.2));const [sx,sy,sw,sh]=treeCrop(u);
