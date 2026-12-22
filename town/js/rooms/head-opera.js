@@ -1,0 +1,150 @@
+/* Head of Support: Alina's studio microphone and the opera «Лакрімоза» (22.12, plan + storyboard approved by the owner).
+   Room: a studio mic on a tripod in the bottom-left corner of the floor with a black acoustic screen behind it.
+   1 tap on the mic: it wobbles; 2 taps: Alina walks to the mic, the house goes dark with a soft light on her, the camera flies in
+   (ROOMDEF.head.cam → main.js) and a full-screen opera stage opens (ROOMDEF.head.closeup): a big theatre with golden curtains tied
+   back, tapestries, a dark hall with guests in the stalls, Alina small and brightly lit at her mic, the village choir in two rows
+   with folders of music. Timed to the owner's own recording (audio/lacrimosa.mp3, A. Razumovska): the light on Alina, the choir,
+   the red PawChamp logo drifting in, glowing over the choir, inflating like a balloon through the build-up and bursting into fine
+   glitter at 0:59.6. A click during the opera (ROOMDEF.head.camClick) ends it; so does the end of the track.
+   Uses the HR-scene helpers (rooms/hr-scenes.js: hsStart/hsEnd/hsE/hsSay/hsTap/hsBusy) so only one scene runs at a time.
+   Pixel layer: 256×144 grid in a 512×288 canvas; light, the logo and the glitter are drawn smooth at screen resolution on top.
+   Prefix op/LAC (one global scope). */
+const LACMIC={x:104,y:186},LACSINGER={x:92,y:188};
+const LACT={spot:.3,choir:15.5,logo0:18,logo1:32,glow:28,infl0:46.5,pop:59.6,glit:20};   // seconds of the track
+const LAC_BACK=['Bobert','Teresa','Ave','Fred','Ashley','Taylor','Julie','Matthew','Borys'],LAC_FRONT=['Ashlyn','Lisa','Daimon','Dana','Sophia','Melissa','Sarah','Rose'],
+  LAC_HALL=['Vitaliia','Nastya','Daryna','Anastasiia','Bohdan','Anna','April','Lily','Dean'];
+const LAC={wob:-9,el:null,hide:false,can:null};
+const lacAg=n=>AGENTS.find(a=>a.name===n);
+const lacSc=()=>{const s=HS.sc;return s&&s.kind==='opera'?s:null};
+
+/* ---------- the room: microphone and acoustic screen ---------- */
+function lacScreen(){const X=74;for(let i=0;i<18;i++){const x=X+i,h=30-Math.abs(i-9)*.8;R(x,176-h,1,h,i%2?'#1a1a20':'#24242c')}for(let y=148;y<176;y+=3)R(X,y,18,1,'#2e2e38');
+  R(X,176,18,2,'#111116');R(X+8,178,2,6,'#2a2a33');R(X+4,184,10,1,'#2a2a33')}
+function lacMic(t){const {x,y}=LACMIC,w=T-LAC.wob<.6?Math.sin((T-LAC.wob)*30)*(1-(T-LAC.wob)/.6)*1.2:0,hx=x-7+w;
+  S.globalAlpha=.25;R(x-8,y,16,1,'#000');S.globalAlpha=1;
+  R(x-6,y-1,13,1,'#2a2a33');R(x-5,y-3,1,2,'#2a2a33');R(x+5,y-3,1,2,'#2a2a33');R(x,y-28,1,27,'#2a2a33');R(x,y-28,1,1,'#55556a');   // tripod and pole
+  R(hx+3,y-29,x-hx-2,1,'#2a2a33');                                                                                               // boom towards the singer
+  R(hx,y-31,4,10,'#c8ccd8');R(hx,y-30,4,7,'#4a4a58');R(hx-1,y-29,1,6,'#8a8a98');R(hx+4,y-29,1,6,'#8a8a98');R(hx,y-31,4,1,'#ffffff');   // the mic in its spider mount
+  S.globalAlpha=.5;disc(Math.round(hx-4),y-27,3,'#3a3a48');S.globalAlpha=1;R(hx-2,y-27,2,1,'#2a2a33')}                             // pop filter
+function lacMicClick(){hsTap('mic',()=>{LAC.wob=T;sfx.click();hsSay('mic','🎤',LACMIC.x-6,LACMIC.y-40,1.2)},()=>{
+  if(lacSc())return;const al=hsE('Alina');
+  if(!al){hsSay('mic','Аліни зараз немає вдома 🎤',LACMIC.x,LACMIC.y-40,2);return}
+  if(hsBusy()){hsSay('mic','Студія зайнята — зачекай хвилинку 🎙️',LACMIC.x,LACMIC.y-40,2);return}
+  lacStart(al)})}
+
+/* ---------- the scene ---------- */
+function lacStart(al){const fx=fxOf('head'),s=hsStart('opera',[al],{wasDark:!!fx.dark,cam0:0,u0:0,done:0});fx.dark=true;
+  al.hs.tx=LACSINGER.x;al.hs.ty=LACSINGER.y;al.hs.arr=false;al.hs.sp=58;al.hs.snap={x:LACSINGER.x,y:LACSINGER.y};
+  al.hs.extra=(e,t)=>{if(e.hs&&e.hs.arr){const a=Math.sin(t*2)*.4;S.globalAlpha=.5;disc(e.x+6,e.y-15+a,1,'#fff1d6');S.globalAlpha=1}};
+  s.cleanup=()=>{fxOf('head').dark=s.wasDark;lacMusic(0);lacHide(false)}}
+function lacEnd(){const s=lacSc();if(!s||s.out)return;s.out=T;lacMusic(0,1.4)}
+// the time inside the song: the track when it plays, otherwise the clock
+function lacU(s){const el=LAC.el;if(el&&!el.paused&&el.currentTime>0)return el.currentTime;return s.u0?T-s.u0:0}
+function lacMusic(on,fade=.3){const el=LAC.el;if(!on){if(el){LAC.el=null;const v0=el.volume,t0=performance.now(),k=setInterval(()=>{const u=(performance.now()-t0)/(fade*1000);if(u>=1){clearInterval(k);el.pause();el.removeAttribute('src');el.load()}else el.volume=v0*(1-u)},40)}return}
+  if(el||!SND.on)return;const a=new Audio('audio/lacrimosa.mp3');a.volume=.7;LAC.el=a;const s=lacSc();const at=s&&s.u0?T-s.u0:0;
+  const go=()=>{try{if(at>.5)a.currentTime=at}catch(e){}a.play().catch(()=>{})};if(at>.5&&a.readyState<1)a.addEventListener('loadedmetadata',go,{once:true});else go()}
+function lacHide(h){if(LAC.hide===h)return;LAC.hide=h;const v=h?'hidden':'';sayEl.style.visibility=v;for(const k in SPEECH)SPEECH[k].el.style.visibility=v}
+function lacStep(){const s=lacSc();if(!s){if(LAC.el)lacMusic(0);if(LAC.hide)lacHide(false);return}
+  const al=s.ents[0];if(!al||al.out){hsEnd();return}
+  if(al.hs&&al.hs.arr&&!s.at){s.at=T;al.hs.face=1;al.hs.pose='idle'}
+  if(s.at&&!s.cam0&&T-s.at>.8)s.cam0=T;
+  if(s.cam0&&!s.u0&&T-s.cam0>1.4){s.u0=T;lacMusic(1)}
+  if(s.u0&&!s.out){if(SND.on&&!LAC.el)lacMusic(1);if(!SND.on&&LAC.el)lacMusic(0,.2);const el=LAC.el;if(el&&el.ended)lacEnd();if(!el&&T-s.u0>250)lacEnd()}
+  if(s.out&&T-s.out>2.2){hsEnd();return}
+  lacHide(!!lacCam())}
+// the camera: zoom to Alina at the mic, then the full-screen stage fades in; on the way out the reverse
+function lacCam(){const s=lacSc();if(!s||!s.cam0)return null;const zin=ez(cl((T-s.cam0)/1.2,0,1)),zout=s.out?ez(cl((T-s.out-.9)/1.1,0,1)):0,k=zin*(1-zout);
+  if(k<=.001)return null;const r=[48,118,112,63],oin=cl(((s.out||T)-s.cam0-.9)/.5,0,1),o=s.out?oin*(1-cl((T-s.out)/.9,0,1)):oin;return[lerp(0,r[0],k),lerp(0,r[1],k),lerp(W,r[2],k),lerp(H,r[3],k),o]}
+function lacCamClick(){if(lacSc())lacEnd()}
+
+/* ---------- the close-up: the opera stage ---------- */
+const lacHalf=fn=>{S.save();S.scale(.5,.5);fn();S.restore()};
+function lacCurtain(L){for(let y=0;y<112;y++){const tie=70,w=y<tie?lerp(46,14,ez(y/tie)):lerp(14,30,(y-tie)/42);
+    for(let x=0;x<w;x++){const k=(x+Math.floor(y/30))%9,c=k<2?'#8a6418':k<5?'#c99a2e':k<7?'#e8b84a':'#b08422';R(L?x:255-x,y,1,1,c)}}
+  R(L?8:240,66,8,4,'#7a1a1a');R(L?9:241,67,6,1,'#c0303a');disc(L?12:244,72,2,'#f0c64a')}
+function lacTapestry(x){R(x,18,18,60,'#5a1420');for(let y=20;y<76;y+=6)R(x+2,y,14,1,'#c9a24a');R(x+6,30,6,10,'#c9a24a');R(x+7,31,4,8,'#5a1420');
+  R(x,40,18,3,'#2a0a10');R(x-1,41,20,1,'#c9a24a');for(let i=0;i<18;i+=3)R(x+i,78,2,3,'#c9a24a')}
+function lacFolder(x,y){R(x-3,y,6,4,'#5a1420');R(x-2,y+1,4,2,'#f2efe8');R(x,y,1,4,'#3a0c14')}
+// everything that never changes is drawn once into caches: the theatre, each singer and guest as a little sprite, the stalls
+function lacCan(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function lacInto(c,fn){const keep=S;S=c.getContext('2d');S.setTransform(2,0,0,2,0,0);S.imageSmoothingEnabled=false;try{fn()}finally{S=keep}return c}
+function lacSpr(a,back){const key=(back?'b:':'f:')+a.name;LAC.spr=LAC.spr||{};if(LAC.spr[key])return LAC.spr[key];
+  return LAC.spr[key]=lacInto(lacCan(80,80),()=>lacHalf(()=>back?personBack(a,40,60,0):personFront(a,40,60,0,back?null:(a.name==='Alina'?null:'read'))))}
+const lacPut=(c,x,sy)=>S.drawImage(c,x-20,sy-30,40,40);   // a sprite whose seat line is at (x, sy) in grid units
+function lacBg(){if(LAC.bg)return LAC.bg;return LAC.bg=lacInto(lacCan(512,288),()=>{
+  R(0,0,256,144,'#120c12');R(0,0,256,10,'#3a2410');for(let x=0;x<256;x+=8)R(x,8,6,2,'#c9a24a');R(0,10,256,1,'#f0c64a');
+  lacTapestry(30);lacTapestry(208);R(52,14,152,82,'#1c1016');for(let x=52;x<204;x+=10)R(x,14,1,82,'#22141a');
+  R(60,84,136,8,'#3a2418');R(60,84,136,1,'#6a4428');R(60,91,136,1,'#2a180e');
+  for(let y=96;y<114;y++)R(20,y,216,1,(y-96)%4===0?'#4a2c18':'#5e3a22');R(20,96,216,1,'#8a5a32');lacCurtain(1);lacCurtain(0)})}
+function lacHallImg(){if(LAC.hall)return LAC.hall;return LAC.hall=lacInto(lacCan(512,288),()=>{
+  R(0,116,256,28,'#0a070c');const SEAT=[[1,3,5,7,9],[1,3,6,8]];
+  for(let row=0;row<2;row++){const top=row?134:124,sx=i=>16+i*24+row*12,who=LAC_HALL.slice(row?5:0,row?9:5);
+    who.forEach((n,j)=>{const a=lacAg(n);if(!a)return;lacPut(lacSpr(a,1),sx(SEAT[row][j]),top+2)});
+    for(let i=0;i<10;i++){const x=sx(i);R(x-8,top,16,10,'#3a0a14');R(x-8,top,16,1,'#5a1420');R(x-8,top,1,10,'#2a0610');R(x+7,top,1,10,'#2a0610')}}
+  S.globalAlpha=.35;R(0,116,256,28,'#05030a');S.globalAlpha=1})}
+function lacStage(u,t){const lit=v=>cl(v,0,1),aOn=lit((u-LACT.spot)/1.2),cOn=lit((u-LACT.choir)/2);
+  S.drawImage(lacBg(),0,0,256,144);
+  // the choir: back row on the riser between the heads of the front row, folders of music, a gentle sway
+  const sw=k=>Math.round(Math.sin(t*1.6+k)*.5*cOn*2)/2;
+  LAC_BACK.forEach((n,i)=>{const a=lacAg(n);if(!a)return;const x=70+i*14.5;lacPut(lacSpr(a),x,78+sw(i));lacFolder(x,77+sw(i))});
+  LAC_FRONT.forEach((n,i)=>{const a=lacAg(n);if(!a)return;const x=77+i*14.5;lacPut(lacSpr(a),x,92+sw(i+3));lacFolder(x,91+sw(i+3))});
+  const al=lacAg('Alina'),drawAl=()=>{lacPut(lacSpr(al),58,104);R(64,100,1,14,'#3a3a44');R(62,113,5,1,'#3a3a44');R(63,97,3,4,'#e8eaf2');R(63,98,3,2,'#4a4a58')};
+  drawAl();S.globalAlpha=.86*(1-cOn*.33);R(0,0,256,144,'#05030a');S.globalAlpha=1;if(aOn>0)drawAl();
+  S.drawImage(lacHallImg(),0,0,256,144)}
+// stage light, smooth and diffused: blurred cones, warm pools on the boards, a dark vignette, a little haze (g = screen canvas, k = px per grid px)
+function lacLightC(u){const lit=v=>cl(v,0,1),aOn=Math.round(lit((u-LACT.spot)/1.2)*20)/20,cOn=Math.round(lit((u-LACT.choir)/2)*20)/20,key=aOn+','+cOn;
+  if(LAC.lk!==key){LAC.lk=key;LAC.lc=LAC.lc||lacCan(1024,576);const g=LAC.lc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,1024,576);lacLight(g,4,aOn,cOn)}return LAC.lc}
+function lacLight(g,k,aOn,cOn){const t=0,W2=256*k,H2=144*k;g.save();
+  const vg=g.createRadialGradient(118*k,82*k,20*k,128*k,80*k,170*k);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.6,'rgba(0,0,0,.35)');vg.addColorStop(1,'rgba(0,0,0,.75)');g.fillStyle=vg;g.fillRect(0,0,W2,H2);
+  g.fillStyle='rgba(4,2,8,.18)';g.fillRect(0,0,W2,H2);g.globalCompositeOperation='screen';
+  const cone=(x0,y0,x1,y1,w0,w1,col,a,blur)=>{g.save();g.filter='blur('+Math.max(1,Math.round(blur*k))+'px)';const gr=g.createLinearGradient(x0*k,y0*k,x1*k,y1*k);gr.addColorStop(0,'rgba('+col+','+(a*.35)+')');gr.addColorStop(1,'rgba('+col+','+a+')');g.fillStyle=gr;
+    const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;g.beginPath();g.moveTo((x0+nx*w0)*k,(y0+ny*w0)*k);g.lineTo((x1+nx*w1)*k,(y1+ny*w1)*k);g.lineTo((x1-nx*w1)*k,(y1-ny*w1)*k);g.lineTo((x0-nx*w0)*k,(y0-ny*w0)*k);g.closePath();g.fill();g.restore()};
+  const pool=(x,y,rx,ry,col,a)=>{g.save();g.translate(x*k,y*k);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx*k);gr.addColorStop(0,'rgba('+col+','+a+')');gr.addColorStop(1,'rgba('+col+',0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,rx*k,0,7);g.fill();g.restore()};
+  if(cOn>0){cone(10,6,112,92,3,46,'255,214,150',.07*cOn,9);cone(246,6,150,92,3,46,'255,214,150',.07*cOn,9);pool(128,90,70,12,'255,206,140',.12*cOn)}
+  if(aOn>0){const fl=1;cone(61,-4,58,112,4,19,'255,240,214',.34*aOn*fl,5);pool(58,110,24,6,'255,236,200',.6*aOn*fl);pool(58,100,9,15,'255,244,228',.32*aOn)}
+  g.globalAlpha=.05*Math.max(aOn,cOn);for(let i=0;i<5;i++){const x=(60+i*45+Math.sin(t*.15+i)*20)*k,y=(40+((i*29)%40))*k,hz=g.createRadialGradient(x,y,0,x,y,40*k);hz.addColorStop(0,'rgba(255,230,200,1)');hz.addColorStop(1,'rgba(255,230,200,0)');g.fillStyle=hz;g.fillRect(x-40*k,y-40*k,80*k,80*k)}
+  g.restore()}
+// the PawChamp logo, smooth: inflates like a balloon — the same rounded square, bigger, rounder, tighter and glossier, trembling before it bursts
+function lacLogo(g,k,cx,cy,sz,inf,glow,t){const e=Math.pow(inf,1.4),s=sz*k*(1+e*1.15+Math.sin(t*11)*.018*inf),sh=inf>.75?(inf-.75)*4*k*.5:0,px=cx*k+Math.sin(t*47)*sh,py=cy*k+Math.cos(t*43)*sh;
+  g.save();g.translate(px,py);
+  if(glow>0){const gr=g.createRadialGradient(0,0,s*.3,0,0,s*1.5);gr.addColorStop(0,'rgba(255,244,214,'+(.45*glow)+')');gr.addColorStop(1,'rgba(255,236,190,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,s*1.5,0,7);g.fill()}
+  const h=s/2,n=lerp(5,3,e),body=()=>{g.beginPath();for(let q=0;q<=96;q++){const a=q/96*Math.PI*2,c=Math.cos(a),si=Math.sin(a),x=Math.sign(c)*Math.pow(Math.abs(c),2/n)*h,y=Math.sign(si)*Math.pow(Math.abs(si),2/n)*h*(1+e*.04);q?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()};
+  const rg=g.createRadialGradient(-h*.2,-h*.25,s*.05,0,0,h*1.15);rg.addColorStop(0,e>.2?'rgba(255,150,130,1)':'#ff6a52');rg.addColorStop(.55,'#f0483f');rg.addColorStop(1,'#b8222c');g.fillStyle=rg;body();g.fill();
+  if(e>0){const ig=g.createRadialGradient(0,0,0,0,0,h);ig.addColorStop(0,'rgba(255,214,190,'+(.35*e)+')');ig.addColorStop(1,'rgba(255,214,190,0)');g.fillStyle=ig;body();g.fill()}
+  const R2=1+e*.06;g.fillStyle='#f6dcd8';for(const sd of [-1,1]){g.save();g.rotate(-sd*.5);g.fillRect(sd*s*.22-s*.05,s*.05,s*.1,s*.34);g.restore()}
+  g.fillStyle='#fbe9e6';g.beginPath();for(let i=0;i<36;i++){const a=i/36*Math.PI*2,rr=s*(i%2?.3:.34)*R2;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr-s*.04)}g.closePath();g.fill();
+  g.strokeStyle='#d8403c';g.lineWidth=Math.max(1,s*.015);g.beginPath();g.arc(0,-s*.04,s*.25*R2,0,7);g.stroke();
+  g.fillStyle='#ef4b46';g.beginPath();g.ellipse(0,s*.03,s*.1*R2,s*.085*R2,0,0,7);g.fill();
+  for(const [dx,dy] of [[-.12,-.06],[-.045,-.13],[.045,-.13],[.12,-.06]]){g.beginPath();g.ellipse(dx*s,dy*s,s*.035*R2,s*.045*R2,0,0,7);g.fill()}
+  g.save();body();g.clip();   // balloon gloss
+  const hl=g.createRadialGradient(-h*.42,-h*.5,0,-h*.42,-h*.5,h*.75);hl.addColorStop(0,'rgba(255,255,255,'+(.35+.4*e)+')');hl.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hl;g.fillRect(-h*1.2,-h*1.2,h*2.4,h*2.4);
+  g.fillStyle='rgba(255,255,255,'+(.55+.4*e)+')';g.beginPath();g.ellipse(-h*.5,-h*.58,s*(.06+.05*e),s*(.03+.025*e),-.6,0,7);g.fill();g.beginPath();g.arc(-h*.3,-h*.7,s*(.015+.012*e),0,7);g.fill();
+  g.strokeStyle='rgba(255,210,200,'+(.25+.45*e)+')';g.lineWidth=Math.max(1,s*.025);g.beginPath();g.arc(0,0,h*.92,.35,1.25);g.stroke();g.restore();
+  g.restore()}
+function lacLogoAt(u){if(u<LACT.logo0||u>=LACT.pop)return null;const k=ez(cl((u-LACT.logo0)/(LACT.logo1-LACT.logo0),0,1));
+  return{x:lerp(205,128,k),y:lerp(28,46,k),sz:lerp(5,16,k),inf:cl((u-LACT.infl0)/(LACT.pop-LACT.infl0),0,1),glow:cl((u-LACT.glow)/6,0,1)}}
+// after the pop: fine glitter dust hanging in the air and slowly settling — tiny, soft, twinkling
+function lacGlitter(g,k,u,t){if(u<LACT.pop)return;const v=u-LACT.pop;if(v>LACT.glit)return;
+  if(v<.35){const a=1-v/.35,fg=g.createRadialGradient(128*k,46*k,0,128*k,46*k,40*k);fg.addColorStop(0,'rgba(255,246,226,'+(.6*a)+')');fg.addColorStop(1,'rgba(255,246,226,0)');g.fillStyle=fg;g.fillRect(0,0,256*k,144*k)}
+  for(let i=0;i<520;i++){const a=i*2.399,sp=(.25+((i*97)%100)/100)*70,spread=1-Math.exp(-v*2.2),x=128+Math.cos(a)*sp*spread*1.4+Math.sin(t*.7+i)*2,y=46+Math.sin(a)*sp*.55*spread+v*(2.5+(i%5)*.6)+Math.cos(t*.9+i*1.7)*1.2;
+    if(y>113||x<20||x>236)continue;const tw=.35+.65*Math.max(0,Math.sin(t*(3+(i%7))+i)),al=Math.min(1,v*3)*Math.max(0,1-(v-12)/8)*tw*.75;if(al<=.02)continue;
+    g.globalAlpha=al;g.fillStyle=['#ff5a4e','#ffffff','#f6c95a','#ffd9d0'][i%4];const r=Math.max(1,k*(.22+(i%3)*.12));g.fillRect(x*k-r/2,y*k-r/2,r,r)}
+  g.globalAlpha=1}
+function lacCloseup(Dc,w,h,t){const s=lacSc();if(!s)return;const u=Math.max(0,lacU(s));
+  if(!LAC.can){LAC.can=document.createElement('canvas');LAC.can.width=512;LAC.can.height=288}
+  const keep=S;S=LAC.can.getContext('2d');S.setTransform(2,0,0,2,0,0);S.globalAlpha=1;S.imageSmoothingEnabled=false;try{lacStage(u,t)}finally{S=keep}
+  const k=Math.max(w/256,h/144),ox=(w-256*k)/2,oy=(h-144*k)/2;Dc.imageSmoothingEnabled=false;Dc.drawImage(LAC.can,ox,oy,256*k,144*k);
+  Dc.save();Dc.translate(ox,oy);Dc.imageSmoothingEnabled=true;Dc.drawImage(lacLightC(u),0,0,256*k,144*k);const L=lacLogoAt(u);if(L)lacLogo(Dc,k,L.x,L.y,L.sz,L.inf,L.glow,t);lacGlitter(Dc,k,u,t);Dc.restore();
+  Dc.font='600 '+Math.round(h/34)+"px 'Rubik',system-ui,sans-serif";Dc.textAlign='right';Dc.textBaseline='bottom';Dc.fillStyle='rgba(255,241,208,.6)';Dc.fillText('клік — завершити',w-h*.03,h*.985)}
+
+/* ---------- hooks ---------- */
+HEADFURN.push({y:176,draw:t=>lacScreen()},{y:LACMIC.y+.2,draw:t=>lacMic(t)},{y:-4,draw:t=>lacStep()},
+  {y:997,draw:t=>{const s=lacSc();if(!s)return;const a=s.out?cl(1-(T-s.out)/1.2,0,1):cl((T-s.t0)/1.5,0,1);if(a<=0)return;   // a soft warm light on Alina at the mic
+    S.save();S.globalCompositeOperation='screen';S.globalAlpha=.16*a;poly([[LACSINGER.x-6,0],[LACSINGER.x+10,0],[LACSINGER.x+22,LACSINGER.y+4],[LACSINGER.x-18,LACSINGER.y+4]],'#fff1d6');
+    S.globalAlpha=.22*a;for(let r=-3;r<=3;r++){const ww=20*Math.sqrt(1-(r/4)**2);R(LACSINGER.x-ww+2,LACSINGER.y+r,ww*2,1,'#fff1d6')}S.restore()}});
+OBST.head.push([72,170,94,181],[97,182,112,188]);ROOMDEF.head._grid=null;
+HOUSE_CLICKS.head.unshift({box:[LACMIC.x-12,LACMIC.y-34,LACMIC.x+8,LACMIC.y+1],on:lacMicClick});
+{const c0=ROOMDEF.head.cam,u0=ROOMDEF.head.closeup;
+  ROOMDEF.head.cam=()=>lacCam()||(c0?c0():null);
+  ROOMDEF.head.closeup=(Dc,w,h,t)=>lacSc()?lacCloseup(Dc,w,h,t):(u0&&u0(Dc,w,h,t));
+  const cc=ROOMDEF.head.camClick;ROOMDEF.head.camClick=(x,y)=>lacSc()?lacCamClick():(cc&&cc(x,y))}
