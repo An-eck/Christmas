@@ -16,7 +16,7 @@
    Prefix ml/ML (classic scripts share one global scope). Loaded after mgr-blackout.js. */
 'use strict';
 const ML={st:{},taps:{},n:{},room:null,fx:[],cards:null,flash:-9,photo:false,santa:null,hats:false,cat:null,snow:[],mand:[],safe:0,vac:{i:0,x:110,y:212,hide:-9,spin:-9},lap:{seq:[],cnt:[0,0,0],last:[-9,-9,-9],dead:[-9,-9,-9],upd:-9,ch:[0,0,0],msg:[null,null,null]},paper:-9,jam:-9,router:-9};
-const mlS=()=>{if(ML.room!==ROOM){ML.room=ROOM;ML.st={};ML.fx=[];ML.cards=null;ML.cat=null;ML.snow=[];ML.mand=[];ML.hats=false;ML.lap.dead=[-9,-9,-9];ML.lap.upd=-9;ML.queue=ML.report=ML.pres=ML.call=ML.sched=ML.coach=null;ML.puff=[]}return ML};
+const mlS=()=>{if(ML.room!==ROOM){ML.room=ROOM;ML.st={};ML.fx=[];ML.cards=null;ML.cat=null;ML.snow=[];ML.mand=[];ML.hats=false;ML.lap.dead=[-9,-9,-9];ML.lap.upd=-9;ML.queue=ML.report=ML.pres=ML.call=ML.sched=ML.coach=ML.alarm=null;ML.puff=[]}return ML};
 const mlOwn=()=>ROOM&&ROOM.h.id==='mgr'&&mode==='inside';
 const mlAgo=(k,d)=>{const s=mlS().st[k];if(s==null)return-1;const u=T-s;return u>=0&&u<d?u:-1};
 const mlRun=(k,d)=>{if(mlAgo(k,d)>=0)return false;mlS().st[k]=T;return true};
@@ -218,3 +218,21 @@ MGRFURN.push({y:-2,draw:t=>{mlS();mlDiplomas(t);mlKpi(t);mlRouter(t);mlCactus(t)
     {box:[MLDIP[0].x,MLDIP[0].y,MLDIP[1].x+14,MLDIP[1].y+11],on:mlDipClick},...MLLAP.map((lx,i)=>({box:[lx-1,157,lx+13,168],on:()=>mlLapClick(i)})))}
 {const p0=ROOMDEF.mgr.personClick;ROOMDEF.mgr.personClick=en=>{const n=en.a.name;if(!['Sophia','Melissa','Anna','Anastasiia'].includes(n))return p0?p0(en):false;
   mlTap('p-'+n,()=>{en.waveT=T;sfx.hello();const b=en.box;say(phraseFor(en.a),(b[0]+b[2])/2,b[1]-3)},()=>mlPersonTwo(en));return true}}
+
+/* ---------- «Повітряна тривога» (22.12, owner's request, with April's consent) ----------
+   April's third 2-tap scene (blackout → market → alarm). A siren wails (synthesised: a slow rising and falling wail, like the real signal),
+   phones buzz «Повітряна тривога!», the room gets a soft slow red pulse; April calmly: «Тривога. Всі в коридор 🙏» — everybody walks to the door
+   (the corridor) and waits there together; ~14 s later «Відбій ✅» (a soft chime), everybody goes back to their places. */
+const MLDOOR=[[16,0],[26,-6],[26,7],[36,0],[38,-12],[18,12],[44,9],[46,-4]];
+function mlSiren(d=9){if(!SND.on||!SND.ctx)return;const C=SND.ctx,t=C.currentTime,g=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.07,t+1);g.gain.setValueAtTime(.07,t+d-1.5);g.gain.linearRampToValueAtTime(.0001,t+d);g.connect(SND.master);
+  for(const [mul,type,v] of [[1,'sawtooth',.5],[1.5,'triangle',.5]]){const o=C.createOscillator(),og=C.createGain(),f=C.createBiquadFilter();o.type=type;f.type='lowpass';f.frequency.value=1800;og.gain.value=v;
+    o.frequency.setValueAtTime(300*mul,t);for(let k=0;k<d;k+=4.5){o.frequency.linearRampToValueAtTime(720*mul,t+k+2.4);o.frequency.linearRampToValueAtTime(330*mul,t+k+4.5)}
+    o.connect(f);f.connect(og);og.connect(g);o.start(t);o.stop(t+d+.1)}}
+function mlAlarm(ap){if(mlBusy()||!mlRun('alarm',22))return;const M=mlS(),endAt=T+15;M.alarm={t0:T,end:endAt+3};mlSiren(10);
+  for(const p of mlAll())mlLater(.4+Math.random()*.6,()=>mlSayE(p,'📱 Повітряна тривога!',1.6));
+  mlLater(1.8,()=>mlSayE(ap,'Тривога. Всі в коридор 🙏',2.2));
+  const P=mlFreeAll();P.forEach((p,i)=>{const [dx,dy]=MLDOOR[i%MLDOOR.length];mlLater(2+i*.35,()=>{if(!mlFree(p))return;mlGo(p,RDOOR.x+dx,RDOOR.y+dy,{face:1,dur:99,sp:58,pose:'idle',hold:(e,t,ph)=>{if(ph==='do'&&T>=endAt&&e.er&&e.er.dur>T-e.er.t0)e.er.dur=T-e.er.t0}})})});
+  mlLater(9,()=>{const q=mlAll().find(p=>p!==ap);if(q)mlSayE(q,'Тримаємось 💛',1.6)});
+  mlLater(15,()=>{mlSay('al','Відбій тривоги ✅',196,120,2.4);[660,880,1100].forEach((f,i)=>mlT(f,.35,'sine',.04,i*.18));mlLater(.8,()=>mlSayE(ap,'Все, повертаємось 🙂',1.8))})}
+function mlAlarmDraw(){const a=mlS().alarm;if(!a||T>a.end)return;const u=T-a.t0,k=u<15?1:Math.max(0,1-(u-15)/3);S.globalAlpha=k*(.08+.06*(.5+.5*Math.sin(u*2.4)));R(0,0,W,H,'#c8202c');S.globalAlpha=1}
+MGRFURN.push({y:991,draw:()=>mlAlarmDraw()});
