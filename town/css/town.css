@@ -38,7 +38,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 
 /* big Christmas tree plaza */
 .pz{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
-.pz-title{position:absolute;left:0;right:0;top:1.5%;margin:0;text-align:center;font:700 clamp(18px,3.6vw,46px)/1.1 'Rubik',system-ui,sans-serif;color:#fff6d6;text-shadow:0 3px 0 #8a1f2a,0 0 18px #ffcf6a;animation:pzglow 1.6s ease-in-out infinite;transition:opacity .4s}
+.pz-title{position:absolute;left:18%;right:18%;top:1.5%;margin:0;text-align:center;font:700 clamp(18px,3.6vw,46px)/1.1 'Rubik',system-ui,sans-serif;color:#fff6d6;text-shadow:0 3px 0 #8a1f2a,0 0 18px #ffcf6a;animation:pzglow 1.6s ease-in-out infinite;transition:opacity .4s}
 @keyframes pzglow{50%{text-shadow:0 3px 0 #8a1f2a,0 0 30px #ffe28f}}
 .pz-bar{position:absolute;left:1.6%;bottom:3%;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pz-bar button{pointer-events:auto;font:700 16px 'Rubik',system-ui,sans-serif;background:var(--acc);color:#1a1430;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}

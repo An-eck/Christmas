@@ -49,8 +49,11 @@ function pzRoute(p,tx,ty){const pts=[];if(segBlocked(p.x,p.y,tx,ty)){const [n0x,
     const n=Math.max(2,Math.ceil(Math.abs(da)/.28));for(let i=0;i<=n;i++)pts.push(fromN(a0+da*i/n,r))}
   pts.push({x:tx,y:ty});p.path=pts;p.pi=0}
 function walkPath(p,dt,mult=1){if(!p.path)return true;bsDetour(p);const q=p.path[p.pi],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),sp=p.spd*mult*(.45+.55*dsc(p.y)/2)*dt;
-  if(d<=sp){p.x=q.x;p.y=q.y;p.pi++;if(p.pi>=p.path.length){p.path=null;p.moving=false;return true}}else{p.x+=dx/d*sp;p.y+=dy/d*sp}
-  if(Math.abs(dx)>.2)p.dir=dx>0?1:-1;p.moving=true;return false}
+  if(d<=sp){p.x=q.x;p.y=q.y;p.pi++;if(p.pi>=p.path.length){p.path=null;p.moving=false;p._wp=null;return true}}else{p.x+=dx/d*sp;p.y+=dy/d*sp}
+  if(Math.abs(dx)>.2)p.dir=dx>0?1:-1;p.moving=true;
+  // blocked for 3 s (a snowball parked on the spot, a crowd): give up and count as arrived instead of walking on the spot forever
+  if(!p._wp||Math.hypot(p.x-p._wp.x,p.y-p._wp.y)>1.5)p._wp={x:p.x,y:p.y,t:T};else if(T-p._wp.t>3){p._wp=null;p.path=null;p.moving=false;return true}
+  return false}
 function pzSetup(){PZ.people=AGENTS.map(a=>{const left=rnd()<.5;return{a,x:left?-16-rnd()*40:W+16+rnd()*40,y:180+rnd()*30,dir:left?1:-1,act:null,idle:rnd()*1.2,pose:'walk',moving:false,held:null,got:null,gotT:-9,bub:null,bubT:0,spd:44+rnd()*16,ph:rnd()*9,hop:0}});
   PZ.people.forEach(p=>{const s=randSpot(.6,1);pzRoute(p,s.x,s.y);p.act={k:'arrive'}});
   PZ.dogs=[0,1,2].map(i=>({x:i===1?W+12:-12,y:192+i*7,pal:DOGPAL[i],dir:i===1?-1:1,rest:0,bed:-1,spd:50+i*8,ph:rnd()*9,path:null,petBy:null}));
@@ -73,7 +76,8 @@ function okSpot(x,y){if(BS.foot&&bsIn(x,y,BS.foot,6)){const o=bsOut(x,y,BS.foot,
 // two people walk TOWARDS each other and meet half-way; nobody waits on the spot
 function pairUp(p,q,kind){const m=okSpot((p.x+q.x)/2,(p.y+q.y)/2),s=dsc(m.y),gap=(kind==='balls'?30+rnd()*14:6.5)*s,left=p.x<=q.x;
   const M={kind,p,q,n:0,t:0,go:0};p.act={k:'pair',M,me:'p',arrived:0};q.act={k:'pair',M,me:'q',arrived:0};
-  pzRoute(p,cl(m.x+(left?-gap:gap),14,370),m.y);pzRoute(q,cl(m.x+(left?gap:-gap),14,370),m.y+(kind==='balls'?(rnd()-.5)*12:0))}
+  const e1=okSpot(cl(m.x+(left?-gap:gap),14,370),m.y),e2=okSpot(cl(m.x+(left?gap:-gap),14,370),m.y+(kind==='balls'?(rnd()-.5)*12:0));   // both ends outside the tree core
+  pzRoute(p,e1.x,e1.y);pzRoute(q,e2.x,e2.y)}
 function stroll(M){const s=randSpot(.55,1);pzRoute(M.p,s.x,s.y);M.kind='stroll';M.t=0;M.talk=0}
 function endPair(M){for(const r of [M.p,M.q]){r.act=null;r.idle=.05+rnd()*.25;r.path=null}}
 function throwAt(a,b){a.dir=b.x>a.x?1:-1;a.poseT=T+.35;const sa=dsc(a.y),sb=dsc(b.y);PZ.balls.push({x0:a.x+a.dir*4*sa,y0:a.y-12*sa,x1:b.x,y1:b.y-9*sb,t0:T,d:.55,h:12,to:b})}
@@ -104,7 +108,7 @@ function stepPair(p,dt){const A=p.act,M=A.M,o=A.me==='p'?M.q:M.p,lead=A.me==='p'
   if(M.kind==='balls'){ // throw, dodge sideways, throw back...
     p.pose='idle';if(!lead)return;
     if(t>.2+M.go*.8&&M.go<6){const th=M.go%2?o:p,tg=M.go%2?p:o;throwAt(th,tg);
-      const s=dsc(tg.y),dy=(rnd()<.5?-1:1)*(4+rnd()*5),ny=cl(tg.y+dy,148,210);pzRoute(tg,cl(tg.x+(rnd()-.5)*8*s,14,370),ny);tg.dodge=1;M.go++}
+      const s=dsc(tg.y),dy=(rnd()<.5?-1:1)*(4+rnd()*5),ny=cl(tg.y+dy,148,210);{const dq=okSpot(cl(tg.x+(rnd()-.5)*8*s,14,370),ny);pzRoute(tg,dq.x,dq.y)}tg.dodge=1;M.go++}
     for(const r of [p,o])if(r.dodge&&r.path){r.pose='walk';walkPath(r,dt*1.5)}else r.dodge=0;
     if(t>5.4){pzSay(p,'smile',1);pzSay(o,'smile',1);stroll(M)}return}}
 function stepPerson(p,dt){const A=p.act;if(A&&(A.k==='bs'||A.k==='dp'||A.k==='cc'))return;
@@ -139,6 +143,11 @@ function stopRound(){PZ.round=false;PZ.roundGo=false;pzTitle.classList.add('hide
 function ringPos(i,n){const a=PZ.roundA+i/n*Math.PI*2,r={x:PC.x+Math.cos(a)*PC.rx*.68,y:PC.y-2+Math.sin(a)*PC.ry*.92,a},F=BS.foot;
   if(F){const minX=F.x+F.rx+7;if(r.x<minX+8)r.x=minX+8*Math.exp((r.x-minX-8)/8)}   // soft wall: smooth, no jumps
   return r}
+// nobody walks through the tree trunk and the gift pile: whoever ends up inside the core is put back on its edge
+// (people heading for a spot inside it on purpose are left alone)
+function pzKeepOut(){for(const p of PZ.people){if(p.hidden||p.bsOn||p.dpOn||p.y<140)continue;const [nx,ny]=nrm(p.x,p.y),r=Math.hypot(nx,ny);if(r>=BLK-.01)continue;
+    const q=p.path&&p.path[p.path.length-1];if(q){const [qx,qy]=nrm(q.x,q.y);if(Math.hypot(qx,qy)<BLK)continue}
+    const e=fromN(Math.atan2(ny,nx),BLK);p.x=e.x;p.y=e.y}}
 function stepPeople(dt){const P=PZ.round?PZ.people.filter(p=>!pzRingOut(p)):PZ.people,n=P.length;
   if(PZ.round){pzBallsStep();for(const p of PZ.people)if(!p.bsOn&&pzRingOut(p)){const ox=p.x,oy=p.y;stepPerson(p,dt);trackSteps(p,ox,oy)}if(!PZ.roundGo&&P.every((p,i)=>{if(p.dpOn)return true;const r=ringPos(i,n);return Math.hypot(p.x-r.x,p.y-r.y)<4}))PZ.roundGo=true;
     if(PZ.roundGo)PZ.roundA+=dt*.32;
@@ -276,7 +285,7 @@ function sfxSafe(k){try{if(typeof sfx!=='undefined'&&sfx[k])sfx[k]()}catch(e){}}
 /* ---------- frame (called from the main loop instead of town/room drawing) ---------- */
 function treeCrop(u){const cw=lerp(W,56,u),ch=cw*9/16,cx=lerp(W/2,XT.x,u),cy=lerp(H/2,XT.b-XT.h*.5,u);return[cl(cx-cw/2,0,W-cw),cl(cy-ch/2,0,H-ch),cw,ch]}
 function plazaFrame(dt,t){PZ.mt+=dt;const m=PZ.mode,mt=PZ.mt;
-  if(m==='on'||(m==='in'&&mt>1.1)||(m==='out'&&mt<.35)){if(m!=='out'){stepPeople(dt);if(typeof ccStep==='function')ccStep(dt);bsStep(dt);dpStep(dt);stepDogsPZ(dt);pzTrail(dt)}drawPlaza(t,dt);
+  if(m==='on'||(m==='in'&&mt>1.1)||(m==='out'&&mt<.35)){if(m!=='out'){stepPeople(dt);pzKeepOut();if(typeof ccStep==='function')ccStep(dt);bsStep(dt);dpStep(dt);stepDogsPZ(dt);pzTrail(dt)}drawPlaza(t,dt);
     const f=m==='in'?1-seg(mt,1.1,1.5):m==='out'?seg(mt,0,.35):0;fade(f);
     if(m==='in'&&mt>=1.5){PZ.mode='on';pzEl.classList.remove('hide');document.getElementById('pzBack').focus({preventScroll:true})}return}
   drawTown(t);let u=m==='in'?ez(seg(mt,.1,1.0)):1-ez(seg(mt,.35,1.2));const [sx,sy,sw,sh]=treeCrop(u);
