@@ -39,12 +39,12 @@ const bmSay=(k,txt,x,y,d=1.8)=>speak('bm-'+k,txt,x,y,d);
 function bmMopAt(x,y,ang,len=24){const dx=Math.sin(ang),dy=-Math.cos(ang);for(let i=0;i<len;i++){const px=Math.round(x+dx*i),py=Math.round(y+dy*i);R(px,py,2,1,i%6===0?'#7a5a2a':'#c89a58')}   // a 2 px wooden pole
   const hx=Math.round(x-dx),hy=Math.round(y-dy);R(hx-3,hy,7,2,'#4a5a6a');for(let k=-3;k<=3;k++)R(hx+k,hy+2,1,3+(k&1),k%2?'#e8ecf0':'#c8cdd4')}   // the mop head: a grey clamp and white strands
 function bmMopFloor(t){if(!bdOwn())return;const s=BM.sc;if(s&&s.mop!=='corner')return;bmMopAt(BDMOP.x,BDMOP.y,.1,24)}
-function bmStart(){const e=ROOM&&ROOM.list.find(q=>q.a.name==='Bohdan'&&!q.out);if(!e||BM.sc||!errandFree(e)||e.pil)return;
+function bmStart(){const e=ROOM&&ROOM.list.find(q=>q.a.name==='Bohdan'&&!q.out);if(!e||BM.sc||!errandFree(e)||e.pil||ais().lair||ais().rise!=null)return;
   BM.sc={e,ph:'look',pt:T,t0:T,mop:'corner',toss:null,face:1};e.ovr=bmStep;e.ovrDraw=bmDraw;e.hmov=false;e.pil='mop';
   bmSay('b','Що це за музика? 🤔',e.x,e.y-46,2)}
 function bmEnd(){const s=BM.sc;if(!s)return;const e=s.e;if(e.ovr===bmStep||e.ovr===bm2Step){e.ovr=null;e.ovrDraw=null;e.hmov=false;e.stT=null}if(e.pil==='mop')e.pil=null;BM.sc=null}
 const bmGo=(s,ph)=>{s.ph=ph;s.pt=T};
-function bmStep(e,dt){const s=BM.sc;if(!s||s.e!==e||!bdOwn()){e.ovr=null;e.ovrDraw=null;if(e.pil==='mop')e.pil=null;return}const u=T-s.pt,k=T-s.t0;
+function bmStep(e,dt){const s=BM.sc;if(!s||s.e!==e||!bdOwn()){e.ovr=null;e.ovrDraw=null;if(e.pil==='mop')e.pil=null;return}if(ais().lair||ais().rise!=null){bmEnd();return}const u=T-s.pt,k=T-s.t0;
   if(k>30){bmEnd();return}
   switch(s.ph){
   case'look':e.hmov=false;s.face=Math.floor(k/1.1)%2?-1:1;e.dir=s.face;if(k>2.6&&!s.q){s.q=1;bmSay('b','Звідки звук? 👀',e.x,e.y-46,1.6)}
@@ -67,6 +67,7 @@ function bmDraw(e,t){const s=BM.sc;if(!s)return;const x=Math.round(e.x),y=Math.r
 // the spider dodges the mop: a quick hop to the side and back
 {const s1=aiSpider;aiSpider=function(t){const s=BM.sc,u=s&&s.dodge?T-s.dodge:9;BD.ddx=u<1.1?-Math.round((u<.25?u/.25:u>.8?(1.1-u)/.3:1)*9):0;s1(t)}}
 AIFURN.push({y:BDMOP.y,draw:t=>bmMopFloor(t)});
+AIFURN.push({y:165,draw:()=>{if(BM.sc&&bdOwn()&&!aiLairOn())aiChair(232,166)}});   // his poker chair stays while he is up with the mop (the station draws it only when he sits)
 {const st0=bdStart;bdStart=function(){st0();bmStart()}}
 {const e1=endRoom;endRoom=function(){bmEnd();return e1.apply(this,arguments)}}
 
@@ -158,7 +159,8 @@ function bm2Start(){const e=ROOM&&ROOM.list.find(q=>q.a.name==='Bohdan'&&!q.out)
   if(!e||BM.sc||!errandFree(e)||e.pil||ais().lair||ais().rise!=null)return false;
   BM.sc={e,hunt:1,ph:'tomop',pt:T,t0:T,mop:'corner',face:-1};e.ovr=bm2Step;e.ovrDraw=bm2Draw;e.hmov=false;e.pil='mop';
   bmSay('b','А ну йди сюди! 🧹',e.x,e.y-46,1.8);return true}
-function bm2Step(e,dt){const s=BM.sc;if(!s||s.e!==e||!bdOwn()){e.ovr=null;e.ovrDraw=null;if(e.pil==='mop')e.pil=null;return}const u=T-s.pt,st=bdST(),H=bdHitAt();
+function bm2Step(e,dt){const s=BM.sc;if(!s||s.e!==e||!bdOwn()){e.ovr=null;e.ovrDraw=null;if(e.pil==='mop')e.pil=null;return}if(ais().lair||ais().rise!=null){bmEnd();return}   // the room turned into the lair: he drops the hunt
+  const u=T-s.pt,st=bdST(),H=bdHitAt();
   if(T-s.t0>40){bmEnd();return}
   switch(s.ph){
   case'tomop':if(hsWalk(e,BDMOP.x+6,BDMOP.y+4,dt,95)||u>3){e.dir=-1;bmGo(s,'take')}return;
