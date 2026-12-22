@@ -262,7 +262,7 @@ function cxCallLisa(a){const here=ROOM.list.find(e=>e.a===a&&!e.out);a.cxCalled=
 function cxLisaLeave(e){const a=e.a;a.cxCalled=false;a.cur=null;a.q=[{k:'exit'},...home(a)];a.busy=true}
 function cxLisaStep(e,dt){const g=cxs().lz,P=POUFS[LZPOUF];if(!e.lz)e.lz='go';
   if(!g&&e.lz!=='bye'){e.lz='bye';cxLisaLeave(e);return}
-  if(e.lz==='go'){if(hkWalk(e,{x:P.x-14,y:P.y+1},dt,70)){e.lz='sit';e.x=P.x;e.y=P.y-1.4;g.ph='tell1';g.t1=T;g.k=-1}return}
+  if(e.lz==='go'){if(hkWalk(e,{x:P.x-14,y:P.y+1},dt,70)&&!cxMcHolds(LZPOUF)){e.lz='sit';e.x=P.x;e.y=P.y-1.4;g.ph='tell1';g.t1=T;g.k=-1}return}
   if(e.lz==='walk'){if(hkWalk(e,g.spotL,dt,55)){e.lz='stand';e.dir=1}return}
   e.hmov=false}
 function cxLisaDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),g=cxs().lz,talk=g&&(g.ph==='tell1'||g.ph==='tell2'),k=Math.floor(t*3)%2;
@@ -402,11 +402,18 @@ function poufHop(i){const P=POUFS[i],who=ROOM.list.find(e=>!e.out&&((e.seated&&e
   if(who){const [x,y]=cxTop(who);cxSp('pouf','Ей, я тут сиджу! 😅',x,y,1.6);return}if(cxAgo('pouf'+i,1.4)>=0)return;cxs()['pouf'+i]={t0:T};cxsnd.boing()}
 function poufOff(i){const u=cxAgo('pouf'+i,1.4);if(u<0)return[0,0];const v=u/1.4;return[Math.round(Math.sin(v*Math.PI)*7),-Math.round(Math.abs(Math.sin(v*Math.PI*3))*3*(1-v))]}
 function cxPouf(i){const P=POUFS[i],[dx,dy]=poufOff(i);S.globalAlpha=.25;R(P.x-9,P.y,18,1,'#000');S.globalAlpha=1;pouf(P.x+dx,P.y+dy,P.c,P.cd)}
+/* musical chairs (22.12 fixes): a pouf someone else already sits on (a guest on a side seat, Lisa) is not in the game,
+   newcomers don't get a game pouf as their seat while the game runs, and the game plays to the music that's already on
+   (no own tune, the record isn't stopped). */
+const cxMcHolds=i=>{const g=cxs().mc;return !!g&&g.L.some(e=>e.mcSeat===i&&e.ovr===cxMcStep)};
+function cxPoufBusy(i,L){const P=POUFS[i];return ROOM.list.some(e=>!e.out&&!L.includes(e)&&((e.seat&&e.seat.side&&Math.abs(e.seat.x-P.x)<2)||(i===LZPOUF&&(e.lz||(e.ovr&&e.ovr===cxLisaStep)))||(Math.abs(e.x-P.x)<6&&Math.abs(e.y-P.y)<6)))}
+// seats handed out to people who walk in (gathering.js): no pouf that's part of a running game
+function cxSeatBlocked(s){const g=cxs().mc;return !!(g&&s.side&&POUFS.some((P,i)=>Math.abs(P.x-s.x)<2&&g.free.includes(i)))}
 function musicalChairs(){const d=cxs();if(d.mc){cxSp('mc','Гра вже йде! 🎶',170,170,1.4);return}
   if(!cxMusic()){cxSp('mc','Спершу ввімкни музику: платівки, програвач або колонка 🎵',170,176,2.6);return}
   const L=ROOM.list.filter(e=>!e.out&&!e.ovr&&!e.party&&!e.pback);if(L.length<2){cxSp('mc','Для «музичних стільців» треба хоча б двоє 🙂',170,176,2.4);return}
-  if(typeof vnStop==='function'&&VN.end>T)vnStop();
-  d.mc={t0:T,ph:'gather',L,ch:Math.min(L.length-1,POUFS.length)};
+  const free=POUFS.map((_,i)=>i).filter(i=>!cxPoufBusy(i,L));if(!free.length){cxSp('mc','Усі пуфики зайняті 🙂',170,176,2);return}
+  d.mc={t0:T,ph:'gather',L,free,ch:Math.min(L.length-1,free.length)};
   L.forEach((e,i)=>{e.mcA=i/L.length*Math.PI*2;e.ovr=cxMcStep;e.ovrDraw=cxMcDraw;e.mc='go';e.pil='mc'});
   cxSp('mc','🎶 Музичні стільці!',170,170,2)}
 function cxMcStep(e,dt){const g=cxs().mc;if(!g){e.ovr=null;e.ovrDraw=null;e.pil=null;return}
@@ -422,8 +429,8 @@ function cxMcDraw(e,t){const x=Math.round(e.x),y=Math.round(e.y),g=cxs().mc;
 function mcTick(){const d=cxs(),g=d.mc;if(!g)return;const L=g.L.filter(e=>!e.out&&e.ovr===cxMcStep);
   const finish=()=>{for(const e of g.L){if(e.ovr===cxMcStep){e.ovr=null;e.ovrDraw=null;e.hmov=false}e.mc=null;e.mcSeat=null;if(e.pil==='mc')e.pil=null;if(e.st)e.stT=null}d.mc=null};
   if(L.length<2&&g.ph!=='done'){finish();return}
-  if(g.ph==='gather'&&(L.every(e=>e.mc==='ring')||T-g.t0>6)){g.ph='circle';g.t1=T;g.len=6+Math.random()*4;cxsnd.tune(g.len);L.forEach(e=>e.mc='ring');return}
-  if(g.ph==='circle'&&T-g.t1>g.len){g.ph='dash';g.t2=T;const sh=L.slice().sort(()=>Math.random()-.5);sh.forEach((e,i)=>{e.mcSeat=i<g.ch?i:null;e.mc='run'});cxSp('mc','Стоп! 🛑',170,170,1.2);return}
+  if(g.ph==='gather'&&(L.every(e=>e.mc==='ring')||T-g.t0>6)){g.ph='circle';g.t1=T;g.len=6+Math.random()*4;L.forEach(e=>e.mc='ring');return}
+  if(g.ph==='circle'&&T-g.t1>g.len){g.ph='dash';g.t2=T;g.free=g.free.filter(i=>!cxPoufBusy(i,L));g.ch=Math.min(g.ch,g.free.length);const sh=L.slice().sort(()=>Math.random()-.5);sh.forEach((e,i)=>{e.mcSeat=i<g.ch?g.free[i]:null;e.mc='run'});cxSp('mc','Стоп! 🛑',170,170,1.2);return}
   if(g.ph==='dash'&&(L.every(e=>e.mc==='sit'||e.mc==='lost')||T-g.t2>6)){g.ph='done';g.said=T;for(const e of L)if(e.mcSeat==null)cxSp('mc-'+e.a.name,'Нечесно! 😤',e.x,e.y-46,3);sfx.chime();return}
   if(g.ph==='done'&&T-g.said>3.5||T-g.t0>45)finish()}
 
