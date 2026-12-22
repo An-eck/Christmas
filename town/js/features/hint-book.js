@@ -169,7 +169,7 @@ let hbBtn,hbCard;
 function hbWhere(){if(typeof PZ!=='undefined'&&PZ.mode==='on')return'plaza';if(mode==='inside'&&cur&&HB_HINTS[cur.id])return cur.id;return null}
 function hbOpen(){const w=hbWhere();if(!w)return;const list=hbCard.querySelector('ol');list.innerHTML='';
   hbCard.querySelector('h3').textContent='Що спробувати: '+(HBT[w]||TEAMN[w]||'');
-  const items=HB_HINTS[w].filter(h=>{try{return !h[2]||h[2]()}catch(e){return false}});hbCard.dataset.sig=items.map(h=>h[1]).join('|');
+  const items=HB_HINTS[w].filter(h=>{try{return !h[2]||h[2]()}catch(e){return false}});items.sort((p,q)=>((q[2]&&q[3]!==0)?1:0)-((p[2]&&p[3]!==0)?1:0));hbCard.dataset.sig=items.map(h=>h[1]).join('|');
   for(const [n,txt,c,badge] of items){const li=document.createElement('li'),b=document.createElement('b');b.textContent=n==='✨'?'✨':n+'×';li.append(b,' '+txt);if(c&&badge!==0){li.className='now';const i=document.createElement('i');i.textContent='зараз';li.append(' ',i)}list.append(li)}
   const was=!hbCard.classList.contains('hide');hbCard.classList.remove('hide');hbCard.dataset.w=w;if(!was&&typeof tone==='function'){tone(880,.06,'triangle',.03);tone(1175,.08,'triangle',.025,.05)}}
 function hbClose(){hbCard.classList.add('hide')}
