@@ -246,22 +246,25 @@ function mlAlarm(ap){if(mlBusy()||!mlRun('alarm',22))return;const M=mlS(),endAt=
 function mlAlarmDraw(){const a=mlS().alarm;if(!a||T>a.end)return;const u=T-a.t0,k=u<15?1:Math.max(0,1-(u-15)/3);S.globalAlpha=k*(.08+.06*(.5+.5*Math.sin(u*2.4)));R(0,0,W,H,'#c8202c');S.globalAlpha=1}
 MGRFURN.push({y:991,draw:()=>mlAlarmDraw()});
 
-// everybody hides under the meeting table: they walk to its front edge (outside the table's footprint), duck in,
-// and only their faces peek out from under the tabletop; at the all-clear they crawl out and walk back to their places
-const MLUNDER=[160,174,188,202,216,230];
-function mlHide(e,i,endAt){if(!mlFree(e))return;const x=MLUNDER[i%MLUNDER.length],ax=x,ay=190;
-  e.hd={x,ax,ay,ph:'go',endAt,i};e.pil='hide';e.ovr=mlHideStep;e.ovrDraw=mlHideDraw;e.hmov=false;if(i%2===0)mlSayE(e,['Під стіл! 🙈','Швидше!','Посунься 😅'][i%3],1.2)}
+// everybody hides under the meeting table (23.12, owner: on the floor / the rug, never inside the floor or the table):
+// they walk to the table's front edge, get down on their bellies and crawl in under the tabletop — two rows lying ON the floor
+// between the legs (the back row is drawn before the table, so the tabletop covers it; the front row lies right under the front edge);
+// at the all-clear they crawl back out, get up and walk back to their places
+const MLUNDER=[{x:176,y:183},{x:202,y:183},{x:228,y:183},{x:189,y:177.4},{x:215,y:177.4},{x:163,y:177.4}];
+function mlHide(e,i,endAt){if(!mlFree(e))return;const sl=MLUNDER[i%MLUNDER.length],ax=sl.x,ay=193;
+  e.hd={sl,ax,ay,ph:'go',endAt,i};e.pil='hide';e.ovr=mlHideStep;e.ovrDraw=mlHideDraw;e.hmov=false;if(i%2===0)mlSayE(e,['Під стіл! 🙈','Швидше!','Посунься 😅'][i%3],1.2)}
 function mlHideStep(e,dt){const h=e.hd;if(!h||!mlOwn()){mlHideFree(e);return}
-  if(h.ph==='go'){if(hsWalk(e,h.ax,h.ay,dt,70)){h.ph='in';h.t0=T}return}
-  e.hmov=false;if(h.ph==='in'){if(T-h.t0>.5)h.ph='hid';return}
+  if(h.ph==='go'){if(hsWalk(e,h.ax,h.ay,dt,70)){h.ph='down';h.t0=T}return}
+  e.hmov=false;
+  if(h.ph==='down'){if(T-h.t0>.35){h.ph='in';h.t0=T}return}
+  if(h.ph==='in'){const u=Math.min(1,(T-h.t0)/1.3);e.x=lerp(h.ax,h.sl.x,u);e.y=lerp(h.ay,h.sl.y,u);if(u>=1)h.ph='hid';return}
   if(h.ph==='hid'&&T>=h.endAt+h.i*.25){h.ph='out';h.t0=T;return}
-  if(h.ph==='out'&&T-h.t0>.5)mlHideFree(e)}
+  if(h.ph==='out'){const u=Math.min(1,(T-h.t0)/1.1);e.x=lerp(h.sl.x,h.ax,u);e.y=lerp(h.sl.y,h.ay,u);if(u>=1){h.ph='up';h.t0=T}return}
+  if(h.ph==='up'&&T-h.t0>.35)mlHideFree(e)}
 function mlHideFree(e){if(e.ovr===mlHideStep){e.ovr=null;e.ovrDraw=null;e.hmov=false;e.stT=null}if(e.pil==='hide')e.pil=null;e.hd=null}
-// walking: drawn normally; ducking in / out: crouched at the edge; hidden: only the face under the tabletop (drawn by the table item)
-function mlHideDraw(e,t){const h=e.hd;if(!h||h.ph==='hid')return;const x=Math.round(e.x),y=Math.round(e.y);
+// walking: drawn normally; getting down / up: crouched; crawling: on the belly, legs kicking; hidden: lying still on the floor
+function mlHideDraw(e,t){const h=e.hd;if(!h)return;const x=Math.round(e.x),y=Math.round(e.y);
   if(h.ph==='go'){person(e.a,x,y,e.hmov?Math.floor(t*10+e.a.ph)%2:0,(e.dir||1)<0,2,e.hmov?'walk':'idle',t);return}
-  const k=h.ph==='in'?Math.min(1,(T-h.t0)/.5):1-Math.min(1,(T-h.t0)/.5);S.save();S.beginPath();S.rect(x-12,0,24,y+2);S.clip();person(e.a,x,y+Math.round(k*10),0,false,2,'duck',t);S.restore()}
-function mlFaces(t){if(!mlOwn())return;for(const e of mlAll()){const h=e.hd;if(!h||h.ph!=='hid')continue;const x=h.x,y=180,bob=Math.floor((T+h.i)*1.3)%2,a=e.a;
-  S.save();S.beginPath();S.rect(x-8,171,16,12);S.clip();person(a,x,y+15+bob,0,h.i%2===1,2,'duck',t);S.restore()}}
-MGRFURN.push({y:178.6,draw:t=>mlFaces(t)});
+  if(h.ph==='down'||h.ph==='up'){person(e.a,x,y,0,false,2,'duck',t);return}
+  const crawl=h.ph==='in'||h.ph==='out';person(e.a,x,y,0,false,2,'lieF',crawl?t:(Math.floor(T*.7+h.i)%5===0?.07:0))}
 {const e5=endRoom;endRoom=function(){if(ROOM)for(const e of ROOM.list)if(e.hd)mlHideFree(e);return e5.apply(this,arguments)}}
