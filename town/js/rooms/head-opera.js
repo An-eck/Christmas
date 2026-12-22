@@ -10,7 +10,7 @@
    Pixel layer: 256×144 grid in a 512×288 canvas; light, the logo and the glitter are drawn smooth at screen resolution on top.
    Prefix op/LAC (one global scope). */
 const LACMIC={x:104,y:186},LACSINGER={x:92,y:188};
-const LACT={spot:.3,choir:15.5,logo0:18,logo1:32,glow:28,infl0:46.5,pop:59.6,glit:20};   // seconds of the track
+const LACT={spot:.3,choir:15.5,logo0:43,logo1:50,glow:43.5,infl0:49,pop:59.6,glit:20};   // the logo only comes in at the start of the build-up   // seconds of the track
 const LAC_BACK=['Bobert','Teresa','Ave','Fred','Ashley','Taylor','Julie','Matthew','Borys'],LAC_FRONT=['Ashlyn','Lisa','Daimon','Dana','Sophia','Melissa','Sarah','Rose'],
   LAC_HALL=['Vitaliia','Nastya','Daryna','Anastasiia','Bohdan','Anna','April','Lily','Dean'];
 const LAC={wob:-9,el:null,hide:false,can:null};
@@ -40,8 +40,9 @@ function lacStart(al){const fx=fxOf('head'),s=hsStart('opera',[al],{wasDark:!!fx
 function lacEnd(){const s=lacSc();if(!s||s.out)return;s.out=T;lacMusic(0,1.4)}
 // the time inside the song: the track when it plays, otherwise the clock
 function lacU(s){const el=LAC.el;if(el&&!el.paused&&el.currentTime>0)return el.currentTime;return s.u0?T-s.u0:0}
-function lacMusic(on,fade=.3){const el=LAC.el;if(!on){if(el){LAC.el=null;const v0=el.volume,t0=performance.now(),k=setInterval(()=>{const u=(performance.now()-t0)/(fade*1000);if(u>=1){clearInterval(k);el.pause();el.removeAttribute('src');el.load()}else el.volume=v0*(1-u)},40)}return}
-  if(el||!SND.on)return;const a=new Audio('audio/lacrimosa.mp3');a.volume=.7;LAC.el=a;const s=lacSc();const at=s&&s.u0?T-s.u0:0;
+function lacMusic(on,fade=.3){const el=LAC.el;if(!on){if(el){LAC.el=null;LAC.an=null;const v0=el.volume,t0=performance.now(),k=setInterval(()=>{const u=(performance.now()-t0)/(fade*1000);if(u>=1){clearInterval(k);el.pause();el.removeAttribute('src');el.load()}else el.volume=v0*(1-u)},40)}return}
+  if(el||!SND.on)return;const a=new Audio('audio/lacrimosa.mp3');a.volume=.7;LAC.el=a;
+  try{if(SND.ctx){const src=SND.ctx.createMediaElementSource(a),an=SND.ctx.createAnalyser();an.fftSize=512;src.connect(an);an.connect(SND.ctx.destination);LAC.an=an;LAC.buf=new Uint8Array(an.fftSize)}}catch(e){LAC.an=null}const s=lacSc();const at=s&&s.u0?T-s.u0:0;
   const go=()=>{try{if(at>.5)a.currentTime=at}catch(e){}a.play().catch(()=>{})};if(at>.5&&a.readyState<1)a.addEventListener('loadedmetadata',go,{once:true});else go()}
 function lacHide(h){if(LAC.hide===h)return;LAC.hide=h;const v=h?'hidden':'';sayEl.style.visibility=v;for(const k in SPEECH)SPEECH[k].el.style.visibility=v}
 function lacStep(){const s=lacSc();if(!s){if(LAC.el)lacMusic(0);if(LAC.hide)lacHide(false);return}
@@ -68,6 +69,12 @@ function lacFolder(x,y){R(x-3,y,6,4,'#5a1420');R(x-2,y+1,4,2,'#f2efe8');R(x,y,1,
 // everything that never changes is drawn once into caches: the theatre, each singer and guest as a little sprite, the stalls
 function lacCan(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
 function lacInto(c,fn){const keep=S;S=c.getContext('2d');S.setTransform(2,0,0,2,0,0);S.imageSmoothingEnabled=false;try{fn()}finally{S=keep}return c}
+// Alina's own sprites: arms down / hand at the heart ('cup' minus the cup) / an arm out to the hall (two frames)
+function lacSprA(a,pose,f){const key='al:'+pose+':'+f;LAC.spr=LAC.spr||{};if(LAC.spr[key])return LAC.spr[key];
+  return LAC.spr[key]=lacInto(lacCan(80,80),()=>lacHalf(()=>personFront(a,40,60,f?.13:0,pose==='cup'?'read':pose)))}
+// how loud the music is right now (0..1): from an analyser on the track, or a gentle breathing guess with the sound off
+function lacLevel(u){const A=LAC.an;if(A&&LAC.el){A.getByteTimeDomainData(LAC.buf);let m=0;for(let i=0;i<LAC.buf.length;i+=4){const v=Math.abs(LAC.buf[i]-128);if(v>m)m=v}LAC.lv=lerp(LAC.lv||0,cl(m/70,0,1),.35);return LAC.lv}
+  return u>1?.35+.25*Math.sin(u*5)*Math.sin(u*1.3):0}
 function lacSpr(a,back){const key=(back?'b:':'f:')+a.name;LAC.spr=LAC.spr||{};if(LAC.spr[key])return LAC.spr[key];
   return LAC.spr[key]=lacInto(lacCan(80,80),()=>lacHalf(()=>back?personBack(a,40,60,0):personFront(a,40,60,0,back?null:(a.name==='Alina'?null:'read'))))}
 const lacPut=(c,x,sy)=>S.drawImage(c,x-20,sy-30,40,40);   // a sprite whose seat line is at (x, sy) in grid units
@@ -88,7 +95,8 @@ function lacStage(u,t){const lit=v=>cl(v,0,1),aOn=lit((u-LACT.spot)/1.2),cOn=lit
   const sw=k=>Math.round(Math.sin(t*1.6+k)*.5*cOn*2)/2;
   LAC_BACK.forEach((n,i)=>{const a=lacAg(n);if(!a)return;const x=70+i*14.5;lacPut(lacSpr(a),x,78+sw(i));lacFolder(x,77+sw(i))});
   LAC_FRONT.forEach((n,i)=>{const a=lacAg(n);if(!a)return;const x=77+i*14.5;lacPut(lacSpr(a),x,92+sw(i+3));lacFolder(x,91+sw(i+3))});
-  const al=lacAg('Alina'),drawAl=()=>{lacPut(lacSpr(al),58,104);R(64,100,1,14,'#3a3a44');R(62,113,5,1,'#3a3a44');R(63,97,3,4,'#e8eaf2');R(63,98,3,2,'#4a4a58')};
+  const al=lacAg('Alina'),lv=lacLevel(u),pose=u>=LACT.infl0&&u<LACT.pop+6?'wave':null,bx=58+Math.round(Math.sin(t*.9)*.5*2)/2,
+    drawAl=()=>{lacPut(lacSprA(al,pose,pose==='wave'?Math.floor(t*2)%2:0),bx,104);const m=u>.8?Math.round(lv*3)/4:0;if(m>0){R(bx-.5,95.5,1.5,.25+m*.75,'#3a1018')}R(64,100,1,14,'#3a3a44');R(62,113,5,1,'#3a3a44');R(63,97,3,4,'#e8eaf2');R(63,98,3,2,'#4a4a58')};
   drawAl();S.globalAlpha=.86*(1-cOn*.33);R(0,0,256,144,'#05030a');S.globalAlpha=1;if(aOn>0)drawAl();
   S.drawImage(lacHallImg(),0,0,256,144)}
 // stage light, smooth and diffused: blurred cones, warm pools on the boards, a dark vignette, a little haze (g = screen canvas, k = px per grid px)
@@ -121,12 +129,23 @@ function lacLogo(g,k,cx,cy,sz,inf,glow,t){const e=Math.pow(inf,1.4),s=sz*k*(1+e*
   g.fillStyle='rgba(255,255,255,'+(.55+.4*e)+')';g.beginPath();g.ellipse(-h*.5,-h*.58,s*(.06+.05*e),s*(.03+.025*e),-.6,0,7);g.fill();g.beginPath();g.arc(-h*.3,-h*.7,s*(.015+.012*e),0,7);g.fill();
   g.strokeStyle='rgba(255,210,200,'+(.25+.45*e)+')';g.lineWidth=Math.max(1,s*.025);g.beginPath();g.arc(0,0,h*.92,.35,1.25);g.stroke();g.restore();
   g.restore()}
-function lacLogoAt(u){if(u<LACT.logo0||u>=LACT.pop)return null;const k=ez(cl((u-LACT.logo0)/(LACT.logo1-LACT.logo0),0,1));
-  return{x:lerp(205,128,k),y:lerp(28,46,k),sz:lerp(5,16,k),inf:cl((u-LACT.infl0)/(LACT.pop-LACT.infl0),0,1),glow:cl((u-LACT.glow)/6,0,1)}}
+function lacPath(u){const v=u-LACT.logo0,k=ez(cl(v/(LACT.logo1-LACT.logo0),0,1)),f8={x:128+34*Math.sin(v*.55),y:44+7*Math.sin(v*1.1)};   // always on the move
+  return{x:lerp(232-v*9,f8.x,k),y:lerp(16+v*3,f8.y,k),k}}
+function lacLogoAt(u){if(u<LACT.logo0||u>=LACT.pop)return null;const P=lacPath(u);
+  return{x:P.x,y:P.y,sz:lerp(5,16,P.k),inf:cl((u-LACT.infl0)/(LACT.pop-LACT.infl0),0,1),glow:cl((u-LACT.glow)/3,0,1)}}
+// sparkle around the logo and a short bright trail behind it (screen coordinates, kept for ~0.5 s)
+function lacTrail(g,k,L,t){const tr=LAC.trail=LAC.trail||[];tr.push({x:L.x,y:L.y,s:L.sz,t:T});while(tr.length&&T-tr[0].t>.5)tr.shift();
+  if(T-(LAC.spT||0)>.05){LAC.spT=T;for(let i=0;i<2;i++)(LAC.sp=LAC.sp||[]).push({x:L.x+(rnd()-.5)*L.sz*.9,y:L.y+(rnd()-.5)*L.sz*.9,vx:(rnd()-.5)*6,vy:(rnd()-.5)*6+2,t:T,l:.5+rnd()*.5})}
+  g.save();g.globalCompositeOperation='screen';
+  for(const q of tr){const a=1-(T-q.t)/.5;const gr=g.createRadialGradient(q.x*k,q.y*k,0,q.x*k,q.y*k,q.s*.6*k);gr.addColorStop(0,'rgba(255,240,210,'+(.22*a)+')');gr.addColorStop(1,'rgba(255,240,210,0)');g.fillStyle=gr;g.fillRect((q.x-q.s)*k,(q.y-q.s)*k,q.s*2*k,q.s*2*k)}
+  const glint=(x,y,r,a)=>{g.globalAlpha=a;g.fillStyle='#fffaf0';g.beginPath();g.moveTo(x-r,y);g.lineTo(x-r*.15,y-r*.15);g.lineTo(x,y-r);g.lineTo(x+r*.15,y-r*.15);g.lineTo(x+r,y);g.lineTo(x+r*.15,y+r*.15);g.lineTo(x,y+r);g.lineTo(x-r*.15,y+r*.15);g.closePath();g.fill()};
+  LAC.sp=(LAC.sp||[]).filter(p=>{const a=(T-p.t)/p.l;if(a>=1)return false;p.x+=p.vx*(1/60);p.y+=p.vy*(1/60);glint(p.x*k,p.y*k,k*(.9-a*.6),(1-a)*.9);return true});
+  for(let i=0;i<7;i++){const a=t*.8+i*.9,r=L.sz*(.75+.15*Math.sin(t*2+i)),tw=Math.max(0,Math.sin(t*(4+i*.7)+i*2));if(tw<.2)continue;glint((L.x+Math.cos(a)*r)*k,(L.y+Math.sin(a)*r*.8)*k,k*(.6+tw*1.1),tw*L.glow)}
+  g.restore()}
 // after the pop: fine glitter dust hanging in the air and slowly settling — tiny, soft, twinkling
-function lacGlitter(g,k,u,t){if(u<LACT.pop)return;const v=u-LACT.pop;if(v>LACT.glit)return;
-  if(v<.35){const a=1-v/.35,fg=g.createRadialGradient(128*k,46*k,0,128*k,46*k,40*k);fg.addColorStop(0,'rgba(255,246,226,'+(.6*a)+')');fg.addColorStop(1,'rgba(255,246,226,0)');g.fillStyle=fg;g.fillRect(0,0,256*k,144*k)}
-  for(let i=0;i<520;i++){const a=i*2.399,sp=(.25+((i*97)%100)/100)*70,spread=1-Math.exp(-v*2.2),x=128+Math.cos(a)*sp*spread*1.4+Math.sin(t*.7+i)*2,y=46+Math.sin(a)*sp*.55*spread+v*(2.5+(i%5)*.6)+Math.cos(t*.9+i*1.7)*1.2;
+function lacGlitter(g,k,u,t){if(u<LACT.pop)return;const v=u-LACT.pop;if(v>LACT.glit)return;const C=lacPath(LACT.pop),cx=C.x,cy=C.y;
+  if(v<.35){const a=1-v/.35,fg=g.createRadialGradient(cx*k,cy*k,0,cx*k,cy*k,40*k);fg.addColorStop(0,'rgba(255,246,226,'+(.6*a)+')');fg.addColorStop(1,'rgba(255,246,226,0)');g.fillStyle=fg;g.fillRect(0,0,256*k,144*k)}
+  for(let i=0;i<520;i++){const a=i*2.399,sp=(.25+((i*97)%100)/100)*70,spread=1-Math.exp(-v*2.2),x=cx+Math.cos(a)*sp*spread*1.4+Math.sin(t*.7+i)*2,y=cy+Math.sin(a)*sp*.55*spread+v*(2.5+(i%5)*.6)+Math.cos(t*.9+i*1.7)*1.2;
     if(y>113||x<20||x>236)continue;const tw=.35+.65*Math.max(0,Math.sin(t*(3+(i%7))+i)),al=Math.min(1,v*3)*Math.max(0,1-(v-12)/8)*tw*.75;if(al<=.02)continue;
     g.globalAlpha=al;g.fillStyle=['#ff5a4e','#ffffff','#f6c95a','#ffd9d0'][i%4];const r=Math.max(1,k*(.22+(i%3)*.12));g.fillRect(x*k-r/2,y*k-r/2,r,r)}
   g.globalAlpha=1}
@@ -134,7 +153,7 @@ function lacCloseup(Dc,w,h,t){const s=lacSc();if(!s)return;const u=Math.max(0,la
   if(!LAC.can){LAC.can=document.createElement('canvas');LAC.can.width=512;LAC.can.height=288}
   const keep=S;S=LAC.can.getContext('2d');S.setTransform(2,0,0,2,0,0);S.globalAlpha=1;S.imageSmoothingEnabled=false;try{lacStage(u,t)}finally{S=keep}
   const k=Math.max(w/256,h/144),ox=(w-256*k)/2,oy=(h-144*k)/2;Dc.imageSmoothingEnabled=false;Dc.drawImage(LAC.can,ox,oy,256*k,144*k);
-  Dc.save();Dc.translate(ox,oy);Dc.imageSmoothingEnabled=true;Dc.drawImage(lacLightC(u),0,0,256*k,144*k);const L=lacLogoAt(u);if(L)lacLogo(Dc,k,L.x,L.y,L.sz,L.inf,L.glow,t);lacGlitter(Dc,k,u,t);Dc.restore();
+  Dc.save();Dc.translate(ox,oy);Dc.imageSmoothingEnabled=true;Dc.drawImage(lacLightC(u),0,0,256*k,144*k);const L=lacLogoAt(u);if(L){lacTrail(Dc,k,L,t);lacLogo(Dc,k,L.x,L.y,L.sz,L.inf,L.glow,t)}else{LAC.trail=[];LAC.sp=[]}lacGlitter(Dc,k,u,t);Dc.restore();
   Dc.font='600 '+Math.round(h/34)+"px 'Rubik',system-ui,sans-serif";Dc.textAlign='right';Dc.textBaseline='bottom';Dc.fillStyle='rgba(255,241,208,.6)';Dc.fillText('клік — завершити',w-h*.03,h*.985)}
 
 /* ---------- hooks ---------- */
@@ -148,3 +167,6 @@ HOUSE_CLICKS.head.unshift({box:[LACMIC.x-12,LACMIC.y-34,LACMIC.x+8,LACMIC.y+1],o
   ROOMDEF.head.cam=()=>lacCam()||(c0?c0():null);
   ROOMDEF.head.closeup=(Dc,w,h,t)=>lacSc()?lacCloseup(Dc,w,h,t):(u0&&u0(Dc,w,h,t));
   const cc=ROOMDEF.head.camClick;ROOMDEF.head.camClick=(x,y)=>lacSc()?lacCamClick():(cc&&cc(x,y))}
+
+// the fire and the wind go quiet while Alina sings (the house's ambience comes back after)
+{const at=audioTick;audioTick=function(){if(lacSc()&&mode==='inside'){if(typeof vnTick==='function')vnTick();if(SND.on){stopAmbient();stopMusic()}return}return at.apply(this,arguments)}}
