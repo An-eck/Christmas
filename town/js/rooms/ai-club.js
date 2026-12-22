@@ -540,7 +540,7 @@ function aiSpider(t){const [cx,cy]=AI_WEB,silk='rgba(242,238,226,.6)',silk2='rgb
       aiThread(x+sd*.6*k+ox,y+(-.3+j*.3)*k+oy,kx+ox,ky-.6*k+oy,c);aiThread(kx+ox,ky-.6*k+oy,fx+ox,fy+oy,c);aiThread(kx+.5+ox,ky-.6*k+oy,fx+.5+ox,fy+oy,c)}
     aiFd(x+ox,y+.9*k+oy,1.7*k,c);aiFd(x+ox,y-1.1*k+oy,1.05*k,c)};
   for(const [ox,oy] of [[-.5,0],[.5,0],[0,-.5],[0,.5]]){aiFd(x+ox,y+.9*k+oy,1.7*k+.5,'rgba(255,236,200,.28)');aiFd(x+ox,y-1.1*k+oy,1.05*k+.5,'rgba(255,236,200,.28)')}   // a faint light rim round the body only
-  body(0,0,'#000');body(.5,0,'#000');                                                           // pure black spider, legs 1.5 px thick                                                                                // pure black spider
+  body(0,0,'#000');body(.5,0,'#000');   // pure black spider, legs 1.5 px thick
   Rh(x+.6*k,y+.2*k,1.5,.5,'rgba(255,255,255,.45)');                                               // a glint on the back
   Rh(x-1.5,y-1.6*k,1,1,'#fff6dc');Rh(x+.5,y-1.6*k,1,1,'#fff6dc');Rh(x-1,y-1.6*k+.5,.5,.5,'#000');Rh(x+1,y-1.6*k+.5,.5,.5,'#000')}   // two eyes with pupils
 function aiSpiderClick(){if(aiAgo('spider',2.6)>=0)return;ais().spider=T;
