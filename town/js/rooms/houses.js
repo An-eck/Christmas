@@ -27,11 +27,14 @@ const KANBAN=[['#f0c64a',0],['#ff8fd1',0],['#7bdff2',1],['#6fdc8c',1],['#f0c64a'
 function mgrBG(h,t){shell(PAL.lilac,t);
   roomWindow(86,40,58,48,'#4a4160',t);swag(80,150,34,5,'#1f5a3a',t);
   // kanban board: one sticky walks to "done" every few seconds
-  depthBack(156,64,96,42,3,'#8a80a8','#c8c0dc');R(156,64,96,42,'#e9e6f2');R(156,64,96,2,'#b8b0d0');for(const cx of [188,220])R(cx,66,1,40,'#b8b0d0');
+  depthBack(154,62,100,46,6,'#5e5878','#b8b4c8');R(154,62,100,46,'#a8a8b8');R(154,62,100,1,'#d8d8e4');R(154,107,100,1,'#7a7890');   // aluminium frame with thickness
+  R(156,64,96,42,'#e9e6f2');R(156,64,96,2,'#b8b0d0');for(const cx of [188,220])R(cx,66,1,40,'#b8b0d0');
   for(let c=0;c<3;c++)R(160+c*32,68,24,2,['#e8414f','#f0c64a','#6fdc8c'][c]);
-  const mv=Math.floor(t/3)%KANBAN.length,ph=(t%3)/3;
+  const kb=fxOf('mgr').kbT,hand=kb!=null&&T-kb<1.2,mv=hand?2+Math.floor(kb/3)%2:Math.floor(t/3)%KANBAN.length,ph=hand?.2+(T-kb)/1.2*.6:(t%3)/3;   // a manager's click moves one sticky right away
   KANBAN.forEach(([col,c],i)=>{const row=KANBAN.slice(0,i).filter(k=>k[1]===c).length;let x=162+c*32+(row%2)*12,y=74+Math.floor(row/2)*10;
     if(i===mv&&c<2){const nx=162+(c+1)*32+(row%2)*12;x=lerp(x,nx,ez(seg(ph,.2,.8)))}R(x,y,9,7,col);R(x,y,9,1,shade(col,.3));Rh(x+1,y+3,6,.5,'rgba(0,0,0,.25)')});
+  // marker tray sticking out under the board, with markers on it
+  depthBack(176,106,56,2,10,'#6a6488','#c8c4d8');R(176,106,56,2,'#b0aec0');R(176,106,56,.5,'#e0e0ea');for(const [mx,mc] of [[186,'#e8414f'],[194,'#2a6ad0'],[202,'#2e9a5e']])R(mx,105,5,1,mc);
   // wall clock
   wallShadow(()=>disc(282,62,9,'#000'));
   {const cx=282,cy=62;disc(cx,cy,9,'#f2ead8');disc(cx,cy,9,'#4a4160');disc(cx,cy,8,'#f2ead8');const a=t*.5,m=t*.05;for(let k=0;k<6;k++)Rh(cx+Math.cos(a)*k,cy+Math.sin(a)*k,.5,.5,'#c62a3a');for(let k=0;k<5;k++)Rh(cx+Math.cos(m)*k,cy+Math.sin(m)*k,1,1,'#2a2440');R(cx,cy,1,1,'#2a2440')}
@@ -71,9 +74,14 @@ const HOUSE_LIGHTS={
   mgr:t=>[[204,85,30,'#e9e6f2',.25],[282,62,10,'#f2ead8',.3],[292,118,24,'#ffcf6a',.5],[196,160,16,'#9ab4ff',.3]],
   head:t=>[[250,112,40,'#ffb347',.65+.1*Math.sin(t*9)],[322,118,24,'#ffcf6a',.5],[250,52,12,'#ffd166',.35]]};
 const HOUSE_CLICKS={
-  mgr:stdClicks([{box:[156,64,252,106],on:()=>{sfx.click();say('Ще один тікет у «Готово» ✅',204,60)}},{box:[272,52,292,72],on:()=>{tone(1200,.05,'square',.05);tone(900,.05,'square',.05,.5);say('Стендап о 10:00!',282,48)}},{box:[326,60,362,120],on:()=>toggleLights()}]),
+  mgr:stdClicks([{box:[156,64,252,106],on:mgrBoardClick},{box:[272,52,292,72],on:()=>{tone(1200,.05,'square',.05);tone(900,.05,'square',.05,.5);say('Стендап о 10:00!',282,48)}},{box:[326,60,362,120],on:()=>toggleLights()}]),
   head:[{box:[84,38,148,94],on:()=>cycleWeather()},{box:[296,80,348,139],on:()=>cycleTree()},{gifts:[314,150]},{box:[204,70,296,128],on:()=>toggleLights()},{box:[240,44,260,58],on:()=>{sfx.chime();burst(250,52);say('Найкраща команда підтримки 👑',250,40)}}]};
 
+/* Managers: a click on the kanban board — the nearest free manager walks up to it and moves a sticky into «Done» by hand */
+function mgrBoardClick(){const f=fxOf('mgr');if(f.kbBusy&&T-f.kbBusy<6)return;const sx=236,sy=134,e=errandPick(null,sx,sy);
+  const move=()=>{f.kbT=T;sfx.click();say('Ще один тікет у «Готово» ✅',204,60)};
+  if(e&&errand(e,{x:sx,y:sy,face:-1,dur:1.4,pose:(e,u)=>u<.25?'idle':'thumb',done:()=>{move();f.kbBusy=0}})){f.kbBusy=T;return}   // one manager at a time
+  move()}
 /* ---------- Head of Support: the "1+1" plaque and Vitaliia, who keeps telling everyone she worked there ---------- */
 function plaque11(){const x=262,y=38,w=28,h=15;
   wallShadow(()=>R(x,y,w,h,'#000'));depthBack(x,y,w,h,2,'#0a1424','#2a3a5a');

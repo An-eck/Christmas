@@ -105,7 +105,7 @@ const gxGinClick=()=>gsTap('gin',()=>giRun('gin1',1,()=>{gsnd('ding',2349,.2,'si
 function gxEscN(){const f=gsf();if(f.esc==null)f.esc=gxToday()-3;return f.esc}
 function gxEscSign(t){const x0=320,y0=30,w=58,h=17,u2=giAgo('esc2',2.2),sh=u2>=0&&u2<.5?Math.round(Math.sin(u2*40)*2):0,X=x0+sh;
   R(x0+6,Math.round(yc(x0+6)),1,y0-Math.round(yc(x0+6)),'#8a8a96');R(x0+w-6,Math.round(yc(x0+w-6)),1,y0-Math.round(yc(x0+w-6)),'#8a8a96');
-  S.globalAlpha=.3;R(X+2,y0+2,w,h,'#000');S.globalAlpha=1;R(X,y0,w,h,'#1d1d24');R(X+1,y0+1,w-2,h-2,'#f2ead8');R(X+1,y0+1,w-2,1,'#ffffff');
+  S.globalAlpha=.3;R(X+3,y0+4,w,h,'#000');S.globalAlpha=1;R(X+1,y0+h,w,2,'#0c0c12');R(X+w,y0+1,2,h+1,'#121218');Rh(X+1,y0+h,w,.5,'#2a2a34');R(X,y0,w,h,'#1d1d24');R(X+1,y0+1,w-2,h-2,'#f2ead8');R(X+1,y0+1,w-2,1,'#ffffff');   // a board with thickness: bottom and side edges
   const n=String(gxEscN()),c=gxEscN()===0?'#e8414f':'#2e7a4e';ptext(n,X+3,y0+3,c);ptext('DAYS',X+5+n.length*4,y0+3,'#3a3a44');ptext('NO ESCALATIONS',X+1,y0+10,'#c62a3a')}
 const gxEscHit=(x,y)=>x>=318&&x<=380&&y>=28&&y<=49;
 const gxEscClick=()=>gsTap('esc',()=>{gsnd('tick',1200,.04,'square',.02);speak('gs-esc',`${gxEscN()} днів без ескалацій 💪`,349,56,1.6)},

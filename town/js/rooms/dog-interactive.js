@@ -163,13 +163,21 @@ function catBedClick(){sp('catbed','Тут лежав кіт. Місце зай�
   if(CAT.st==='pat'||CAT.st==='turn'){catGo('back');CAT.checkUntil=T+3.2}}
 
 /* ---------- pictures on the right wall: a click knocks one crooked, the next one straightens it (the dog photo changes) ---------- */
-const PICS=[{c:[341,65],box:[325,41,353,91]},{c:[364,70],box:[354,47,376,92]}];
+const PICS=[{c:[341,90],box:[325,64,353,117]},{c:[364,100],box:[354,78,376,121]}];   // hung lower (22.12) so Ashlyn can reach them from her desk
 function picAngle(i){const f=dfx(),a=dxs()['pic'+i],target=f.pics[i]?(i?-.12:.13):0;if(!a)return target;const u=T-a.t0;if(u<0||u>.6)return target;
   return lerp(a.from,target,ez(Math.min(1,u/.3)))+Math.sin(u*28)*.05*(1-u/.6)}
-function picClick(i){const f=dfx();dxs()['pic'+i]={t0:T,from:picAngle(i)};f.pics[i]=1-f.pics[i];
-  if(f.pics[i]){sfx.click();sp('pic','Ой, картина перекосилась 😬',PICS[i].c[0],34,1.8);return}
-  if(i===1)f.dogPic=(f.dogPic+1)%4;sfx.click();const e=atHome('Ashlyn');
-  if(e){const [x,y]=boxTop(e);sp('pic','Поправила 👌',x,y,2)}else sp('pic','Хтось поправив картину 👌',PICS[i].c[0],34,2)}
+function picClick(i){const f=dfx(),ae=ent('Ashlyn');if(ae&&ae.er)return;   // she is already on the ladder
+  if(!f.pics[i])dxs()['pic'+i]={t0:T,from:picAngle(i)};f.pics[i]=1-f.pics[i];
+  if(f.pics[i]){sfx.click();sp('pic','Ой, картина перекосилась 😬',PICS[i].c[0],56,1.8);return}
+  // straightening it back: Ashlyn gets up, climbs onto her desk right under the picture and sets it right with her hands
+  const e=atHome('Ashlyn'),fix=()=>{dxs()['pic'+i]={t0:T,from:picAngle(i)};f.pics[i]=0;if(i===1)f.dogPic=(f.dogPic+1)%4;sfx.click()},
+    sx=i?347:343,lift=44;   // between the two pictures, on the desk top   // floor spot in front of the desk; lift: up onto the desk top
+  f.pics[i]=1;   // stays crooked until someone fixes it (fix() sets it straight)
+  if(e&&errand(e,{x:sx,y:190,face:i?1:-1,dur:1.7,lift,sp:60,
+      pose:(e,u)=>u<.35?'idle':'thumb',
+      at:()=>dsnd.swoosh(),
+      done:()=>{fix();sp('pic','Поправила 👌',sx,190-lift-34,1.8)}}))return;
+  fix();sp('pic','Хтось поправив картину 👌',PICS[i].c[0],56,2)}
 function withTilt(i,fn){const a=picAngle(i);if(Math.abs(a)<.002){fn();return}const [cx,cy]=PICS[i].c;S.save();S.translate(cx,cy);S.rotate(a);S.translate(-cx,-cy);fn();S.restore()}
 function dogPhoto(k,x,y,hh,u){const C=[['#b9773d','#2a201c'],['#f2efe8','#1a1414'],['#e8893a','#f7f2e8'],['#2a2630','#4a4450']][k],
   at=(a,b,c)=>R(x,y+Math.round(hh*a),1,Math.max(1,Math.round(hh*(b-a))),c);
@@ -179,9 +187,9 @@ function dogPhoto(k,x,y,hh,u){const C=[['#b9773d','#2a201c'],['#f2efe8','#1a1414
   if(u>.54&&u<.8){at(.32,.56,C[0]);if(u>.72)at(.42,.47,'#1a1414')}
   if((u>.56&&u<.63)||(u>.7&&u<.77))at(.24,.34,k===1?C[1]:shade(C[0],-.3))}
 function dxPictures(t){const f=dfx();
-  withTilt(0,()=>{wallPic(330,352,.2,.46,'#e9dcc3',(x,y,hh,u)=>{const SUN=['#3a2a5a','#8a4a8a','#e87a6a','#f2a65a'];for(let k=0;k<4;k++)R(x,y+Math.round(hh*k/4),1,Math.ceil(hh/4),SUN[k]);if(Math.abs(u-.5)<.2)R(x,y+Math.round(hh*.55),1,2,'#ffd27a');R(x,y+Math.round(hh*.8),1,Math.ceil(hh*.2),'#2a1f3a')});
-    if(hdOn())wallPic(330,352,.2,.46,'rgba(0,0,0,0)',(x,y,hh,u)=>{if(u<.06||u>.94)Rh(x,y,.5,hh,'#c8b898')},2,false)});
-  withTilt(1,()=>wallPic(356,372,.24,.42,'#3a2433',(x,y,hh,u)=>dogPhoto(f.dogPic,x,y,hh,u)))}
+  withTilt(0,()=>{wallPic(330,352,.37,.63,'#e9dcc3',(x,y,hh,u)=>{const SUN=['#3a2a5a','#8a4a8a','#e87a6a','#f2a65a'];for(let k=0;k<4;k++)R(x,y+Math.round(hh*k/4),1,Math.ceil(hh/4),SUN[k]);if(Math.abs(u-.5)<.2)R(x,y+Math.round(hh*.55),1,2,'#ffd27a');R(x,y+Math.round(hh*.8),1,Math.ceil(hh*.2),'#2a1f3a')});
+    if(hdOn())wallPic(330,352,.37,.63,'rgba(0,0,0,0)',(x,y,hh,u)=>{if(u<.06||u>.94)Rh(x,y,.5,hh,'#c8b898')},2,false)});
+  withTilt(1,()=>wallPic(356,372,.41,.59,'#3a2433',(x,y,hh,u)=>dogPhoto(f.dogPic,x,y,hh,u)))}
 
 /* ---------- the bookcase by the door ---------- */
 const BKX0=49,BKX1=71,BKD=7,STV=[.24,.37,.5,.63,.76],SOCKN=['Ешлін','Аве','Лізи','Олі','Даймона'];

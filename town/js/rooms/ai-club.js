@@ -159,7 +159,7 @@ const AI_WHISPER=[['Bohdan','Отже, план такий… 🤫'],['Borys','�
 function aiChatter(e,who){const s=ais();if(aiLairOn()||aiRise()>=0||roomCam())return;if(e.cT==null)e.cT=T+3+Math.random()*6;
   if(T<e.cT)return;e.cT=T+12+Math.random()*9;const x=e.st.x,y=e.st.y-38;
   if(who==='Bohdan'&&(!s.whisp||T-s.whisp>70)&&aiSeated('Borys')&&Math.random()<.35){s.whisp=T;speak('ai-bo',AI_WHISPER[0][1],232,y,2.6);setTimeout(()=>{if(aiHere()&&ais()===s&&s.room===ROOM&&!aiLairOn())speak('ai-by',AI_WHISPER[1][1],298,y,2.4)},2300);return}
-  if(who==='Bohdan'&&Math.random()<.35){aiSip();return}
+  if(who==='Bohdan'&&aiHasCup()&&Math.random()<.35){aiSip();return}   // only sips if he has brought a cup over from the tea table
   speak(who==='Bohdan'?'ai-bo':'ai-by',aiPick(AI_LINES[who]),x,y,2.4)}
 STATIONS.Bohdan={house:'ai',x:232,y:166,
   get key(){return aiLairOn()?199:165},get box(){return aiLairOn()?[196,170,216,199]:[222,138,242,166]},
@@ -224,12 +224,24 @@ function aiTea(t){const {x,y}=AI_TEA,s=ais(),pour=aiAgo('pour',3.2),drink=aiAgo(
   if(pour>=.3&&pour<2)R(tx+5,ty-4+tip*3,.5,Math.max(1,y-20-(ty-4+tip*3)),'#9a4a1a');
   R(x+1,y-20,5,3,'#f4f0e6');R(x+1,y-20,5,1,'#4a6ab0');R(x+.5,y-21,6,1,'#f4f0e6');
   // tiny cups (one is in Bohdan's hand while he sips)
-  for(let i=0;i<3;i++){if(i===0&&drink>=0)continue;const cx=x-8+i*4;R(cx,y-16,2.5,2,'#f4f0e6');Rh(cx+.5,y-16,1.5,.5,'#8a3a14')}
+  for(let i=0;i<3;i++){if(i===0&&(drink>=0||aiHasCup()))continue;const cx=x-8+i*4;R(cx,y-16,2.5,2,'#f4f0e6');Rh(cx+.5,y-16,1.5,.5,'#8a3a14')}
   for(let k=0;k<(pour>=0?5:2);k++){const ph=(t*.6+k/3)%1;S.globalAlpha=(pour>=0?.7:.35)*(1-ph);Rh(tx+Math.sin(ph*6+k)*1.5,ty-8-ph*10,1,1.5,'#ffffff')}S.globalAlpha=1}
 const AI_TEA_LINES=['Шу пуер, 15 років витримки 🍵','Чайна пауза ☯️','Пуер прочищає розум перед блефом 🍵','Ще одну проливку?','Гарний пуер — як гарний бот: з роками кращий'];
-function aiTeaClick(){const s=ais();if(aiAgo('pour',3.2)>=0)return;s.pour=T;noise(1.4,.035,'bandpass',1200,.7);tone(2400,.05,'sine',.03,1.6);
-  if(aiLairOn()){s.lairClick=T;speak('ai-bo','Пуер злодія. Чорний, як наш план 😈',206,152,2.4);return}
-  speak('ai-tea','Заварюю пуер 🍵',185,150,1.8);const room=ROOM;setTimeout(()=>{if(aiHere()&&ROOM===room&&!aiLairOn())aiSip()},1900)}
+// a click on the tea table: Bohdan gets up from the poker table, walks over, pours the puer himself and comes back with his cup
+const aiTeaPour=()=>{ais().pour=T;noise(1.4,.035,'bandpass',1200,.7);tone(2400,.05,'sine',.03,1.6)};
+const aiHasCup=()=>T-(ais().cupT??-999)<90;   // he keeps the cup at the poker table for a while
+function aiTeaClick(){const s=ais();if(aiAgo('pour',3.2)>=0)return;
+  if(aiLairOn()){aiTeaPour();s.lairClick=T;speak('ai-bo','Пуер злодія. Чорний, як наш план 😈',206,152,2.4);return}
+  const e=aiEnt('Bohdan');
+  if(!e||!e.seated||e.er||!errand(e,{x:AI_TEA.x+18,y:AI_TEA.y+1,face:-1,dur:2.6,sp:52,
+      pose:(e,u)=>u<2?'give':'cup',
+      at:()=>{aiTeaPour();speak('ai-bo','Заварюю пуер 🍵',AI_TEA.x+18,AI_TEA.y-40,1.8)},
+      done:()=>{s.sip=T;s.cupT=T},
+      hold:(e,t,ph)=>{if(ph!=='back')return;const x=Math.round(e.x)+((e.dir||1)<0?-9:7),y=Math.round(e.y);R(x,y-15,3,2,'#f4f0e6');Rh(x+.5,y-15,2,.5,'#8a3a14')},
+      away:()=>aiChair(232,166),
+      end:()=>{s.cupT=T;aiSip()}})){
+    if(e&&e.er)return;
+    aiTeaPour();speak('ai-tea',e?'Богдан зараз зайнятий — пуер почекає 🍵':'Богдана немає — пуер заварився сам 🍵',185,150,2)}}
 function aiSip(){const e=aiEnt('Bohdan');if(!e||!e.seated||aiLairOn())return;ais().sip=T;tone(660,.06,'sine',.03,.6);speak('ai-bo',aiPick(AI_TEA_LINES),232,128,2.4)}
 
 /* ---------- the cocoa bar (near right corner) ---------- */
@@ -580,7 +592,7 @@ const AIFURN=[
   {y:140,draw:t=>aiSofaBack()},{y:149,draw:t=>aiSofaArms()},
   {y:148,draw:t=>{const fx=curFx();xmasTree(202,148,86,t,aiLairOn()?3:fx.tree);gifts(192,149,fx.gifts)}},
   {get y(){const r=aiRise();return r>=AI_RISE.alarm&&r<AI_RISE.glitch?190:161},draw:aiDealerItem},
-  {y:184,draw:aiTable},{y:181,draw:aiTea},
+  {y:165,draw:t=>errandAway(t)},{y:184,draw:aiTable},{y:181,draw:aiTea},
   ...[0,1,2,3,4,5,6].map(i=>({get y(){const v=ais().vacs[i];return v?v.y:-1},draw:t=>{const v=ais().vacs[i];if(v)aiVacDraw(v,t)}})),
   {y:214,draw:aiBar},{y:216,draw:aiLine}];
 const AISEATS=[{x:101,sy:134,key:148,cup:1},{x:127,sy:134,key:148},{x:153,sy:134,key:148,cup:1}];

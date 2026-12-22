@@ -413,7 +413,7 @@ const GS_MAPC={g:'#5aa86a',d:'#3e8a58',s:'#9ab4a0',j:'#2e9a50',t:'#c8b06a',w:'#e
 const GS_CITIES=[[30.5,50.4],[-74,40.7],[139.7,35.7],[-0.1,51.5],[-46.6,-23.5],[151.2,-33.9],[-118.2,34],[77.2,28.6],[-79.4,43.7],[13.4,52.5],[18.4,-33.9],[103.8,1.4]];
 const gsLand=(x,y)=>y>=0&&y<32&&x>=0&&x<86&&GS_MAP[y][x]!=='.';
 function gsWorldMap(t){
-  layer('gs-map',()=>{depthBack(160,64,90,36,3,'#0a1a30','#16304e');R(160,64,90,36,'#3a2a1c');R(160,64,90,1,'#5a4230');R(161,65,88,34,'#1c140c');
+  layer('gs-map',()=>{depthBack(160,64,90,36,5,'#0a1a30','#16304e');R(160,64,90,36,'#3a2a1c');R(160,64,90,1,'#5a4230');R(161,65,88,34,'#1c140c');
     for(let y=0;y<32;y++)for(let x=0;x<86;x++){const ch=GS_MAP[y][x],X=GS_MX+x,Y=GS_MY+y,lat=80-(y+.5)*138/32,lon=-180+(x+.5)*360/86;
       if(ch==='.'){const coast=gsLand(x-1,y)||gsLand(x+1,y)||gsLand(x,y-1)||gsLand(x,y+1);
         let c=coast?'#2c6aa0':mixHex('#1a4a80','#123766',Math.abs(lat)/80);

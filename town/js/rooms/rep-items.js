@@ -11,7 +11,7 @@ Object.assign(PF,{J:["..#","..#","..#","#.#","###"]});
 const RPFR=[[158,64],[204,64],[158,88],[204,88]];
 const RP_REVIEWS=['«Гав. 5 зірок. Рекомендую людям» 🐕','«Відповіли швидше, ніж я з\'їв капець» 🐾','«Тренер чудовий. Смаколиків мало» 🦴','«Кіт у шоці. 5 зірок» 🐈','«Хазяїн нарешті навчився сидіти» 🐶','«Гавкаю від щастя» 💛'];
 function rpFrame(i){const [fx,fy]=RPFR[i],s=rs(),z=s.rev&&s.rev.i===i&&T-s.rev.t0<3?T-s.rev.t0:-1,b=s.bad&&s.bad.i===i?s.bad:null,fl=b?T-b.t0:9,sq=fl<.5?Math.abs(Math.cos(fl/.5*Math.PI)):1,g=z<0?0:Math.round((z<.2?ez(z/.2):z>2.8?(3-z)/.2:1)*3);
-  const w=Math.max(2,Math.round((42+g*2)*sq)),h=20+g,x=fx+21-w/2,y=fy-Math.floor(g/2);if(sq===1)depthBack(x,y,w,h,3,'#6a4a1a','#a8862a');
+  const w=Math.max(2,Math.round((42+g*2)*sq)),h=20+g,x=fx+21-w/2,y=fy-Math.floor(g/2);if(sq===1)depthBack(x,y,w,h,5,'#5a3a10','#a8862a');   // a real frame: 5 deep, with its shadow on the wall
   R(x,y,w,h,'#c9a24e');if(w<10)return;R(x+1,y+1,w-2,h-2,'#8a6a2a');const back=b&&fl>.25;R(x+2,y+2,w-4,h-4,back&&b.stars<5?'#f0c8c0':'#f6efd8');if(sq<1)return;
   const n=back?b.stars:z>=0?Math.min(5,Math.floor(z*9)):5;for(let k=0;k<5;k++)rpStar(x+6+g+k*6,y+4,k<n?(back&&b.stars<5?'#e8414f':'#e8a92a'):'#d8ccb0');
   R(x+6+g,y+11,28,1,'#b8a888');R(x+6+g,y+14,20,1,'#b8a888')}
