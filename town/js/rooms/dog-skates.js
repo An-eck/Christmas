@@ -67,3 +67,22 @@ function skClick(){tap2('skates',()=>{SK.wig=T;skSnd(1200,.05,'square',.035);skS
 DOGFURN.push({y:SKSPOT.y,draw:t=>skFloor(t)},{y:197,draw:t=>skBook(t)});
 DOGCLICKS.unshift({box:[SKSPOT.x-8,SKSPOT.y-8,SKSPOT.x+8,SKSPOT.y+3],on:skClick});
 {const e0=endRoom;endRoom=function(){SK.sc=null;return e0.apply(this,arguments)}}
+
+/* the hatch to the basement under Ave's skates (22.12, owner): a metal plate instead of one floor tile in the bottom-right corner,
+   the skates stand on it. Any click (1 or 2 or more): the metal ring handle rattles, the hatch doesn't open — it lifts a hair
+   and two glowing eyes peek out of the crack, blink and hide again. */
+const SKH={a:[343,199],b:[371,199],c:[376,214],d:[340,214]};
+function skHatch(t){const u=SK.hatch!=null?T-SK.hatch:9,lift=u<.5?Math.round(Math.abs(Math.sin(u*40))*1):0;
+  poly([SKH.a,SKH.b,SKH.c,SKH.d],'#1a1c22');
+  const P=[[SKH.a[0],SKH.a[1]-lift],[SKH.b[0],SKH.b[1]-lift],SKH.c,SKH.d];poly(P,'#3a3e48');poly([[344,200-lift],[370,200-lift],[374,213],[342,213]],'#454a56');
+  for(let y=202;y<213;y+=3)R(346,y-(y<206?lift:0),26,1,'#3a3e48');                         // tread lines
+  for(const [x,y] of [[345,201],[369,201],[342,212],[373,212]])R(x,y-(y<206?lift:0),1,1,'#8a8e98');   // rivets
+  R(341,205,2,3,'#2a2c32');R(341,209,2,3,'#2a2c32');                                                // hinges
+  // the ring handle (rattles on a click)
+  const j=u<.6?Math.round(Math.sin(u*45)*1.5):0;R(349+j,206,1,3,'#9aa0aa');R(351+j,206,1,3,'#9aa0aa');R(349+j,205,3,1,'#c8ccd4');R(349+j,209,3,1,'#6a6e78');
+  // eyes in the crack under the lid
+  if(u>.15&&u<2.2){const k=u<.35?(u-.15)/.2:u>1.9?(2.2-u)/.3:1,blink=u>1.1&&u<1.22;R(352,199,14,1,'#000');if(!blink){S.globalAlpha=k;R(355,199,2,1,'#ffe066');R(361,199,2,1,'#ffe066');S.globalAlpha=k*.35;R(354,198,4,1,'#fff3a0');R(360,198,4,1,'#fff3a0');S.globalAlpha=1}}}
+function skHatchClick(){SK.hatch=T;for(let i=0;i<4;i++)noise(.04,.07,'bandpass',2200+i*150,3,i*.07);tone(180,.12,'square',.03,.05);
+  setTimeout(()=>{if(ROOM&&ROOM.h.id==='dog')skSay('hatch','👀',358,186,1.4)},250)}
+DOGFURN.push({y:198.5,draw:t=>skHatch(t)});
+{const i=DOGCLICKS.findIndex(c=>c.on===skClick);DOGCLICKS.splice(i<0?0:i+1,0,{hit:(x,y)=>y>=198&&y<=215&&x>=lerp(343,340,(y-199)/15)&&x<=lerp(371,376,(y-199)/15),on:skHatchClick})}

@@ -86,3 +86,25 @@ function maChartDraw(t){const u=mlAgo('chart',1.4);if(u<0)return;S.globalAlpha=1
 MGRFURN.push({y:-1,draw:t=>{if(maOwn()){maSwitch(t);maChartDraw(t)}}});
 {const L=HOUSE_CLICKS.mgr,c=L.find(c=>c.box&&c.box.join()==='326,60,362,120');if(c)c.on=(x,y)=>mlTap('ma-chart',()=>{mlS().st.chart=T;mlT(990,.06,'triangle',.03);mlT(1320,.08,'triangle',.03,.08);mlSay('chart','Графік оновлено 📈',344,56,1.4)},mlCalib);
   L.unshift({box:[MASW.x-4,MASW.y-5,MASW.x+4,MASW.y+5],on:()=>{mlS().st.sw=T;toggleLights()}})}
+
+/* April's («Даша») cup collection (22.12, owner): two little shelves on the left wall above the door (clear of the door leaf, the button and the
+   garland), 7 cups: red with a heart, polka dots, a cat (ears on the handle), a tall glass latte, a tiny espresso cup, a Christmas one with a deer,
+   one with the PawChamp paw. 1× a cup hops with a quiet porcelain «дзень» and steams for a few seconds (each cup on its own);
+   2× April walks over and admires them: «Моя колекція ☕». */
+const MACUPS=[{x:52,v:.16,k:'heart'},{x:57,v:.16,k:'dots'},{x:62,v:.16,k:'cat'},{x:67,v:.16,k:'latte'},{x:54,v:.27,k:'esp'},{x:60,v:.27,k:'deer'},{x:66,v:.27,k:'paw'}];
+const maCupY=c=>Math.round(wy(c.x,c.v));
+function maShelves(t){for(const v of [.16,.27]){for(let x=49;x<=71;x++){const y=Math.round(wy(x,v));R(x,y,1,2,'#8a5a32');R(x,y,1,1,'#b07a48');S.globalAlpha=.25;R(x,y+2,1,1,'#000');S.globalAlpha=1}}
+  for(const c of MACUPS){const u=c.t!=null?T-c.t:9,hop=u<.4?-Math.round(Math.sin(u/.4*Math.PI)*2):0,x=c.x,y=maCupY(c)+hop;
+    if(c.k==='heart'){R(x-2,y-4,4,4,'#c8202c');R(x+2,y-3,1,2,'#c8202c');R(x-1,y-3,1,1,'#ffb3c0')}
+    else if(c.k==='dots'){R(x-2,y-4,4,4,'#f2efe8');R(x+2,y-3,1,2,'#f2efe8');R(x-1,y-3,1,1,'#3a6fd0');R(x+1,y-2,1,1,'#3a6fd0')}
+    else if(c.k==='cat'){R(x-2,y-4,4,4,'#8a8a96');R(x+2,y-3,1,2,'#8a8a96');R(x+2,y-5,1,1,'#8a8a96');R(x-1,y-3,1,1,'#2a2a14')}
+    else if(c.k==='latte'){S.globalAlpha=.7;R(x-1,y-6,3,6,'#cfe6ff');S.globalAlpha=1;R(x-1,y-3,3,3,'#c8945a');R(x-1,y-4,3,1,'#f2e6d0')}
+    else if(c.k==='esp'){R(x-1,y-2,3,2,'#f7f4ec');R(x+2,y-2,1,1,'#f7f4ec');R(x-2,y,5,1,'#e2ddd0')}
+    else if(c.k==='deer'){R(x-2,y-4,4,4,'#2e6a3a');R(x+2,y-3,1,2,'#2e6a3a');R(x-1,y-3,1,1,'#c8945a');R(x,y-4,1,1,'#c8945a')}
+    else{R(x-2,y-4,4,4,'#ffd166');R(x+2,y-3,1,2,'#ffd166');R(x-1,y-2,2,1,'#7a4a12');R(x-1,y-3,1,1,'#7a4a12')}
+    if(u<4)for(let k=0;k<2;k++){const ph=((T*.8)+k/2)%1;S.globalAlpha=.55*(1-ph)*Math.min(1,(4-u));R(x+Math.round(Math.sin(ph*6+k)),y-6-ph*6,1,1,'#ffffff');S.globalAlpha=1}}}
+function maCupHit(x,y){for(const c of MACUPS){const cy=maCupY(c);if(Math.abs(x-c.x)<=2.5&&y>=cy-6&&y<=cy+1)return c}return null}
+function maCupsClick(x,y){const c=maCupHit(x,y);if(!c)return;mlTap('ma-col',()=>{c.t=T;mlT(2637+Math.random()*400,.12,'sine',.03);mlT(3520,.08,'sine',.015,.03)},()=>{c.t=T;const e=mlE('April');
+  if(e&&mlFree(e))mlGo(e,58,160,{face:-1,dur:2.4,pose:'lookup',at:()=>mlSayE(e,'Моя колекція ☕',2)});else mlSay('col','Колекція чашок Даші ☕',60,28,1.8)})}
+MGRFURN.push({y:-.5,draw:t=>{if(maOwn())maShelves(t)}});
+HOUSE_CLICKS.mgr.unshift({hit:(x,y)=>!!maCupHit(x,y),on:maCupsClick});
