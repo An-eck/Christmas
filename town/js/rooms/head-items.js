@@ -45,7 +45,7 @@ function hiFire(t){const u=hiAgo('fire',1.6);if(u>=0){const k=Math.sin(u/1.6*Mat
 // 2× on the fireplace: EVERYONE in the house (guests too) walks up and roasts a marshmallow together, then goes back
 function hiRoastHold(e,t,ph){if(ph==='go')return;const r=e.er;if(ph==='do'&&T>=HI.roastEnd&&r.dur>T-r.t0)r.dur=T-r.t0;
   const x0=Math.round(e.x)+(e.dir<0?-4:4),y0=Math.round(e.y)-16,d=e.dir<0?-1:1;for(let i=0;i<14;i++)R(x0+d*i,y0-Math.round(i*.45),1,1,'#8a5a32');
-  const mx=x0+d*14,my=y0-7,roast=ph==='do'?cl((T-r.t0)/5,0,1):1;R(mx-1,my-2,3,3,roast>.7?'#c8945a':roast>.35?'#efd8b0':'#fbf6ee');
+  const mx=x0+d*14,my=y0-7,roast=ph==='do'?cl((T-r.t0)/2.5,0,1):1;R(mx-1,my-2,3,3,roast>.7?'#c8945a':roast>.35?'#efd8b0':'#fbf6ee');
   if(ph==='do'&&Math.sin(t*9+e.x)>.3){S.globalAlpha=.6;R(mx,my-4,1,2,'#ffb347');S.globalAlpha=1}}
 const HIROAST_LINES=['Ммм 😋','Ще одну! 🔥','Ідеально підсмажена ✨','Моя згоріла 😅','Найкращий вечір 💛','Обережно, гаряче!'];
 // fixed spots on the floor in front of the hearth (double arc); left half faces right, right half faces left
@@ -54,13 +54,13 @@ function hiRoastSend(e,first){const s=hiS(),k=s.roastN++,[x,y]=HIROAST_SLOTS[k%H
   return errand(e,{x,y,face:x<250?1:-1,dur:99,pose:'give',sp:60+Math.random()*10,hold:hiRoastHold,
     at:first?()=>hiSay('fire','Маршмелоу для всіх! 🔥',250,104,2):null,
     done:ee=>{if(Math.random()<.5||ee.a.name==='Alina'){const b=ee.box||[ee.x-7,ee.y-30,ee.x+7,ee.y];speak('hi-r-'+ee.a.name,HIROAST_LINES[Math.floor(Math.random()*HIROAST_LINES.length)],(b[0]+b[2])/2,b[1]-6,1.8)}}})}
-function hiRoastAll(){const s=hiS();if(T<(HI.roastEnd||0)+3)return;const ppl=ROOM.list.filter(e=>!e.out&&errandFree(e));
+function hiRoastAll(){const s=hiS();if(T<(HI.roastEnd||0)+2)return;const ppl=ROOM.list.filter(e=>!e.out&&errandFree(e));
   if(!ppl.length){hiSay('fire','Усі зараз зайняті 🙂',250,112,1.6);return}
-  HI.roastEnd=T+11;s.roastN=0;hiRun('fire',1.6);sfx.chime();hiNoise('fire',.6,.08,'bandpass',2400,1.5);
+  HI.roastEnd=T+5.5;s.roastN=0;hiRun('fire',1.6);sfx.chime();hiNoise('fire',.6,.08,'bandpass',2400,1.5);
   ppl.sort((a,b)=>Math.abs(a.x-250)-Math.abs(b.x-250)).forEach((e,i)=>hiRoastSend(e,i===0));
-  for(let i=0;i<6;i++)hiNoise('cr'+i,.08,.05,'highpass',4500,1,1.5+i*1.3)}
+  for(let i=0;i<6;i++)hiNoise('cr'+i,.08,.05,'highpass',4500,1,1.2+i*.6)}
 // people (and guests) who come in or get free while the roast is on join it too
-function hiRoastJoin(){if(!ROOM||!HI.roastEnd||T>HI.roastEnd-4)return;for(const e of ROOM.list)if(!e.out&&e._roast!==HI.roastEnd&&errandFree(e))hiRoastSend(e,false)}
+function hiRoastJoin(){if(!ROOM||!HI.roastEnd||T>HI.roastEnd-2.5)return;for(const e of ROOM.list)if(!e.out&&e._roast!==HI.roastEnd&&errandFree(e))hiRoastSend(e,false)}
 function hiFireClick(){hsTap('hi-fire',()=>{if(hiRun('fire',1.6)){hiNoise('fire',.5,.08,'bandpass',2400,1.5);hiNoise('fire2',.25,.06,'highpass',5000,1,.15)}},hiRoastAll)}
 
 /* =================================================================== mantel and walls */
