@@ -1,0 +1,8 @@
+canvas{image-rendering:auto}
+.labels,#title,#hdbtn{display:none!important}
+.load3d{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;background:#140d26;z-index:9;transition:opacity .5s}
+.load3d i{display:block;height:6px;width:0;background:#ffd166;border-radius:3px;justify-self:start;transition:width .2s}
+.load3d span{margin-top:12px;font-weight:600;color:#ffe9c2}
+.room h2{text-shadow:0 2px 12px #0a0518,0 2px 0 #0a0518}.room p{text-shadow:0 1px 8px #0a0518,0 1px 2px #0a0518}
+.say,.tip{border-radius:14px;border:0;box-shadow:0 4px 16px rgba(10,5,30,.45)}
+.say::after{border-top-color:#fff;bottom:-9px}

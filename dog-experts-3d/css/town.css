@@ -1,0 +1,53 @@
+/* Містечко підтримки PawChamp */
+:root{color-scheme:dark;--bg:#070a22;--ink:#eef1ff;--acc:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 'Rubik',system-ui,sans-serif;display:grid;place-items:center;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.stage{position:relative;width:min(100vw,calc(100dvh * 16 / 9));aspect-ratio:16/9}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;background:#070a22;touch-action:manipulation} /* no double-tap zoom: rooms use double taps */
+.title{position:absolute;left:1.6%;top:2.2%;margin:0;font:700 clamp(13px,2.2vw,26px)/1.1 'Rubik',system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #1b1f4a;pointer-events:none}
+.labels button{position:absolute;transform:translate(-50%,0);font:700 clamp(11px,1.4vw,18px)/1 'Rubik',system-ui,sans-serif;color:#1a1430;background:#fff6e0;border:0;border-radius:4px;padding:.35em .6em;min-height:0;cursor:pointer;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .15s}
+.labels button i{display:inline-block;width:.6em;height:.6em;border-radius:2px;margin-right:.4em;vertical-align:.05em}
+.labels button:hover,.labels button:focus-visible,.labels button.hot{transform:translate(-50%,-3px) scale(1.08);outline:none;box-shadow:0 0 0 3px var(--acc),0 2px 0 rgba(0,0,0,.35)}
+.hide{opacity:0;pointer-events:none;transition:opacity .25s}
+.room{position:absolute;inset:14% 0 auto 0;pointer-events:none;display:grid;justify-items:center;gap:10px;text-align:center;transition:opacity .3s}
+.room h2{margin:0;font:700 clamp(18px,3vw,36px)/1 'Rubik',system-ui,sans-serif;color:#fff;text-shadow:0 3px 0 #2a1408}
+.room p{margin:0;font-size:clamp(12px,1.6vw,18px);color:#ffe9c2;text-shadow:0 2px 0 #2a1408}
+.room button{pointer-events:auto;font:700 16px 'Rubik',system-ui,sans-serif;background:var(--acc);color:#1a1430;border:0;border-radius:6px;padding:10px 20px;min-height:44px;cursor:pointer}
+.room button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tip{position:absolute;transform:translate(-50%,-100%);background:#1a1430;color:#fff;border:2px solid #fff6e0;border-radius:4px;padding:.3em .55em;font:700 clamp(12px,1.3vw,16px)/1.2 'Rubik',system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.tip small{display:block;font-weight:500;opacity:.8}
+.turn{display:none;position:fixed;bottom:10px;left:0;right:0;text-align:center;font-size:14px;opacity:.75}
+@media (orientation:portrait) and (max-width:700px){.turn{display:block}}
+
+/* HUD: search + sound */
+.hud{position:absolute;right:1.4%;top:2%;display:flex;gap:6px;align-items:center;z-index:5}
+.find{display:flex;background:#1a1430cc;border:2px solid #fff6e0;border-radius:6px;overflow:hidden}
+.find input{font:600 clamp(12px,1.3vw,16px) 'Rubik',system-ui,sans-serif;background:transparent;color:#fff;border:0;padding:.35em .6em;width:clamp(90px,13vw,170px);outline:none}
+.find input::placeholder{color:#c9c3e6}
+.find button,.snd{font:16px/1 system-ui,sans-serif;background:#ffd166;border:0;cursor:pointer;min-width:32px;min-height:30px}
+.snd{border-radius:6px;border:2px solid #fff6e0}
+.find button:focus-visible,.snd:focus-visible,.find input:focus-visible{outline:3px solid #fff;outline-offset:1px}
+/* speech bubble of a clicked person, and short messages */
+.say{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#1a1430;border:2px solid #1a1430;border-radius:8px;padding:.35em .6em;font:600 clamp(11px,1.3vw,17px)/1.25 'Rubik',system-ui,sans-serif;max-width:40%;text-align:center;pointer-events:none;z-index:4}
+.say2{font-weight:500;font-size:clamp(12px,1.25vw,16px);max-width:30%;padding:.25em .5em;z-index:3}
+.say3{font-size:clamp(13px,1.9vw,26px);max-width:44%;padding:.35em .7em;z-index:4}
+.say::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-5px;border:5px solid transparent;border-top-color:#1a1430}
+.toast{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);background:#1a1430e6;color:#fff;border:2px solid #ffd166;border-radius:8px;padding:.45em .9em;font:700 clamp(11px,1.3vw,16px)/1.2 'Rubik',system-ui,sans-serif;pointer-events:none;z-index:6}
+
+/* big Christmas tree plaza */
+.pz{position:absolute;inset:0;pointer-events:none;transition:opacity .3s}
+.pz-title{position:absolute;left:18%;right:18%;top:1.5%;margin:0;text-align:center;font:700 clamp(18px,3.6vw,46px)/1.1 'Rubik',system-ui,sans-serif;color:#fff6d6;text-shadow:0 3px 0 #8a1f2a,0 0 18px #ffcf6a;animation:pzglow 1.6s ease-in-out infinite;transition:opacity .4s}
+@keyframes pzglow{50%{text-shadow:0 3px 0 #8a1f2a,0 0 30px #ffe28f}}
+.pz-bar{position:absolute;left:1.6%;bottom:3%;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pz-bar button{pointer-events:auto;font:700 16px 'Rubik',system-ui,sans-serif;background:var(--acc);color:#1a1430;border:0;border-radius:6px;padding:10px 18px;min-height:44px;cursor:pointer}
+.pz-bar button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pz-bar span{font:600 clamp(11px,1.2vw,15px)/1.2 'Rubik',system-ui,sans-serif;color:#fff;background:#1a1430b3;border-radius:6px;padding:.35em .6em}
+/* a hidden panel must not catch clicks through its buttons (the plaza «back» button used to block the bottom-left of every room) */
+.hide button,.hide input{pointer-events:none!important}
+/* small screens: keep the «На вулицю» button from covering the middle of the room */
+@media (max-width:900px){.room{gap:4px}.room button{font-size:12px;padding:5px 12px;min-height:32px}.room h2{font-size:clamp(14px,3vw,36px)}}
+/* «На вулицю» lives in the top-left corner, not in the middle of the room where it covered the bookcase and the window */
+.room{inset:0 0 auto 0;padding-top:7.9%}
+#out{position:absolute;left:1.2%;top:2.2%;box-shadow:0 2px 0 rgba(0,0,0,.35)}

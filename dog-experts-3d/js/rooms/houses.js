@@ -1,0 +1,164 @@
+/* Rooms: unique interiors for General Support, Managers & TL and Head of Support. */
+'use strict';
+Object.assign(PAL,{
+  sky:{id:'sky',ceil:'#17223a',back:'#2a3e5a',side:'#243652',wood:'#3a4a5e',woodS:'#334256',trim:'#6a8ab0',seam:'#2a3848',corner:'#121a2c',base:'#1a2436',floorA:'#6a5040',floorB:'#735746',floorSeam:'#5a4234'},
+  velvet:{id:'velvet',ceil:'#260c12',back:'#4a1a24',side:'#3e1620',wood:'#5a2a30',woodS:'#50242a',trim:'#c9a24e',seam:'#3a1218',corner:'#1a0609',base:'#2a0c10',floorA:'#3a241c',floorB:'#422a20',floorSeam:'#2e1c16'},
+  lilac:{id:'lilac',ceil:'#221d34',back:'#3a3350',side:'#332d48',wood:'#4a4160',woodS:'#433a58',trim:'#8a7ab0',seam:'#2e2842',corner:'#161226',base:'#201a30',floorA:'#6a5040',floorB:'#735746',floorSeam:'#5a4234'},
+  oak:{id:'oak',logs:1,ceil:'#24140a',wallA:'#4a2c18',wallB:'#52321c',seam:'#2e1a0c',knot:'#3a2210',corner:'#1e1006',base:'#1e1006',floorA:'#3e2a1c',floorB:'#463020',floorSeam:'#2e1e12'}});
+
+/* ---------- shared pieces ---------- */
+function roomWindow(x,y,w,h,frame,t){R(x-2,y-2,w+4,h+4,frame);windowView(x,y,w,h,t,{trees:1});R(x+Math.floor(w/2)-1,y,2,h,frame);R(x,y+Math.floor(h/2)-1,w,2,frame);depthBack(x-4,y+h+2,w+8,3,8,'#b8c4e0','#ffffff');R(x-4,y+h+2,w+8,3,'#eef3ff')}
+function swag(x0,x1,y,sag,col,t){for(let x=x0;x<=x1;x++){const yy=y+Math.round(sag*Math.sin((x-x0)/(x1-x0)*Math.PI));R(x,yy,1,2,col);if(x%7===0)R(x,yy+2,1,1,BUL[(x/7|0)%5])}}
+const stdSeats=()=>[{x:122,sy:134,key:148,cup:1},{x:156,sy:134,key:148},{x:190,sy:134,key:148,cup:1},{x:166,sy:196,key:207,side:1,face:1},{x:214,sy:196,key:207,side:1,face:-1}];
+const stdTree=(cx=292)=>({y:150,draw:t=>{const fx=curFx();xmasTree(cx,150,66,t,fx.tree);gifts(cx-8,150,fx.gifts)}});
+const stdSofa=(c,cd,cl2)=>[{y:140,draw:t=>sofaBack(98,148,c,cd,cl2)},{y:149,draw:t=>sofaArms(98,148,shade(c,-.1),cd,cl2)}];
+const stdPoufs=(a,b)=>({y:206.5,draw:t=>{pouf(166,208,a,shade(a,-.35));pouf(214,208,b,shade(b,-.35))}});
+const stdClicks=(extra)=>[{box:[84,38,148,94],on:()=>cycleWeather()},{box:[268,84,316,139],on:()=>cycleTree()},{gifts:[284,150]},...extra];
+const stockRow=(x,y,n)=>stockings(x,y,n,9);
+
+/* General Support (layout B, slot machine, Fred's gaming desk) lives in rooms/gs-interactive.js */
+
+/* AI Automation (poker club, the villains' lair and the AI uprising) lives in rooms/ai-club.js */
+
+/* Reputation (stage with plays, carpet, every object clickable) lives in rooms/rep-interactive.js and rooms/rep-items.js */
+
+/* ======================= Managers & TL: the planning loft ======================= */
+const KANBAN=[['#f0c64a',0],['#ff8fd1',0],['#7bdff2',1],['#6fdc8c',1],['#f0c64a',2],['#b388ff',2],['#ff8fd1',2]];
+function mgrBG(h,t){shell(PAL.lilac,t);
+  roomWindow(86,40,58,48,'#4a4160',t);swag(80,150,34,5,'#1f5a3a',t);
+  // kanban board: one sticky walks to "done" every few seconds
+  depthBack(154,62,100,46,6,'#5e5878','#b8b4c8');R(154,62,100,46,'#a8a8b8');R(154,62,100,1,'#d8d8e4');R(154,107,100,1,'#7a7890');   // aluminium frame with thickness
+  R(156,64,96,42,'#e9e6f2');R(156,64,96,2,'#b8b0d0');for(const cx of [188,220])R(cx,66,1,40,'#b8b0d0');
+  for(let c=0;c<3;c++)R(160+c*32,68,24,2,['#e8414f','#f0c64a','#6fdc8c'][c]);
+  const kb=fxOf('mgr').kbT,hand=kb!=null&&T-kb<1.2,mv=hand?2+Math.floor(kb/3)%2:Math.floor(t/3)%KANBAN.length,ph=hand?.2+(T-kb)/1.2*.6:(t%3)/3;   // a manager's click moves one sticky right away
+  KANBAN.forEach(([col,c],i)=>{const row=KANBAN.slice(0,i).filter(k=>k[1]===c).length;let x=162+c*32+(row%2)*12,y=74+Math.floor(row/2)*10;
+    if(i===mv&&c<2){const nx=162+(c+1)*32+(row%2)*12;x=lerp(x,nx,ez(seg(ph,.2,.8)))}R(x,y,9,7,col);R(x,y,9,1,shade(col,.3));Rh(x+1,y+3,6,.5,'rgba(0,0,0,.25)')});
+  // marker tray sticking out under the board, with markers on it
+  depthBack(176,106,56,2,10,'#6a6488','#c8c4d8');R(176,106,56,2,'#b0aec0');R(176,106,56,.5,'#e0e0ea');for(const [mx,mc] of [[186,'#e8414f'],[194,'#2a6ad0'],[202,'#2e9a5e']])R(mx,105,5,1,mc);
+  // wall clock
+  wallShadow(()=>disc(282,62,9,'#000'));
+  {const cx=282,cy=62;disc(cx,cy,9,'#f2ead8');disc(cx,cy,9,'#4a4160');disc(cx,cy,8,'#f2ead8');const a=t*.5,m=t*.05;for(let k=0;k<6;k++)Rh(cx+Math.cos(a)*k,cy+Math.sin(a)*k,.5,.5,'#c62a3a');for(let k=0;k<5;k++)Rh(cx+Math.cos(m)*k,cy+Math.sin(m)*k,1,1,'#2a2440');R(cx,cy,1,1,'#2a2440')}
+  // 2027 calendar on the right wall
+  wallPic(326,360,.24,.56,'#4a4160',(x,y,hh,u)=>{R(x,y,1,hh,'#f6f2ea');R(x,y,1,Math.round(hh*.18),'#b388ff');if(u>.1&&u<.9)for(let k=0;k<4;k++)if((Math.floor(u*7)+k)%2)Rh(x,y+hh*(.3+k*.16),1,.5,'#b8b0d0');if(Math.abs(u-.3)<.06)Rh(x,y+hh*.35,1,1.5,'#e8414f')});
+  stockRow(166,110,5);rug(196,182,72,15,'#5a4a80','#7a6aa0');fairy(t,'#e6d8ff')}
+const MGRFURN=[...stdSofa('#6a5a8a','#4a3a6a','#8a7aaa'),stdTree(),stdPoufs('#b388ff','#f0c64a'),
+  {y:146,draw:t=>plant(76,146,true)},
+  // meeting table with laptops and coffee
+  {y:178,draw:t=>{R(150,166,92,5,'#8a6446');R(150,166,92,1,'#b48660');R(154,171,3,12,'#5e3a20');R(235,171,3,12,'#5e3a20');
+    const away=typeof mkLaptopsAway==='function'&&mkLaptopsAway();   // while everyone eats (mgr-kitchen.js) the laptops are shut and the middle one is put away
+    for(const lx of [160,190,220]){if(away){if(lx!==190){R(lx,164,12,2,'#c9ccd2');R(lx,164,12,1,'#e2e4e8')}continue}R(lx,160,12,6,'#c9ccd2');R(lx+1,161,10,4,(Math.floor(t*2+lx)%3)?'#1d2b4a':'#2a4a7a');R(lx-1,166,14,1,'#8a8e96')}
+    if(!away)for(const cx of [178,208]){R(cx,162,4,4,'#f2efe8');for(let k=0;k<3;k++){const ph=(t*.6+k/3)%1;S.globalAlpha=.5*(1-ph);Rh(cx+2+Math.sin(ph*6),160-ph*8,.5,1,'#fff');S.globalAlpha=1}}}}];
+
+/* ======================= Head of Support: the library office ======================= */
+function headBG(h,t){shell(PAL.oak,t);
+  roomWindow(86,40,58,48,'#2e1a0c',t);
+  // bookcases: one against the left wall between the door and the corner, one on the back wall between the window and the fireplace
+  sideBookcase(49,71,7,{seed:11,wood:'#6a4020'});
+  backBookcase(150,42,42,84,4,21,'#6a4020');
+  // big stone fireplace with garland, stockings and a crown above
+  depthBack(204,70,92,58,10,'#4d4957','#8a8592');R(204,70,92,58,'#6b6676');for(let y=72;y<128;y+=6)for(let x=206+((y/6)%2)*6;x<294;x+=12)R(x,y,10,5,'#7a7585');depthBack(196,66,108,6,14,'#2e1a0c','#3a2210');R(196,66,108,6,'#4a2a18');R(196,66,108,1,'#7a4a28');
+  R(220,88,60,40,'#1a0e08');for(let i=0;i<16;i++){const fx=224+((i*13)%52),fh=8+((Math.sin(t*9+i)*.5+.5)*20);R(fx,128-fh,4,fh,i%3?'#ff9a3c':'#ffd166')}
+  S.globalAlpha=.16;disc(250,116,44,'#ffb347');S.globalAlpha=1;R(222,124,56,4,'#3a2a20');
+  swag(196,304,70,4,'#1f5a3a',t);stockings(206,73,6,15);
+  wallShadow(()=>sprite(["#..#..#","##.#.##","#######","#######",".......","#######"],{'#':'#000'},247,48));
+  {const cx=250,cy=48;S.globalAlpha=.2;disc(cx,cy+4,14,'#ffd166');S.globalAlpha=1;sprite(["#..#..#","##.#.##","#######","#######",".......","#######"],{'#':'#f0c64a'},cx-3,cy);for(const [dx,c] of [[-1,'#e8414f'],[0+3,'#3a6fd0'],[5,'#6fdc8c']])R(cx+dx,cy+3,1,1,c)}
+  plaque11();
+  // globe and the "best team" cup on the mantel
+  R(206,58,6,6,'#f0c64a');R(205,58,8,1,'#f0c64a');R(208,64,2,2,'#c9a24e');R(204,65,10,1,'#c9a24e');disc(292,60,5,'#3a6fd0');R(289,58,4,2,'#5aa86a');R(293,61,3,2,'#5aa86a');R(291,65,2,1,'#8a6446');
+  rug(196,182,74,16,'#6a1a24','#a8862a');for(let a=0;a<6.28;a+=.5)Rh(196+Math.cos(a)*50,182+Math.sin(a)*10,1,1,'#c9a24e');fairy(t,'#ffe2a8')}
+const HEADFURN=[...stdSofa('#6a3a20','#4a2410','#8a5a38'),{y:150,draw:t=>{const fx=curFx();xmasTree(322,150,70,t,fx.tree);gifts(314,150,fx.gifts)}},stdPoufs('#a8202a','#2e6a3a'),
+  {y:146,draw:t=>plant(76,146,true)}];
+
+/* ---------- light sources (when the lights are off) and clickable things ---------- */
+const HOUSE_LIGHTS={
+  mgr:t=>[[204,85,30,'#e9e6f2',.25],[282,62,10,'#f2ead8',.3],[292,118,24,'#ffcf6a',.5],[196,160,16,'#9ab4ff',.3]],
+  head:t=>[[250,112,40,'#ffb347',.65+.1*Math.sin(t*9)],[322,118,24,'#ffcf6a',.5],[250,52,12,'#ffd166',.35]]};
+const HOUSE_CLICKS={
+  mgr:stdClicks([{box:[156,64,252,106],on:mgrBoardClick},{box:[272,52,292,72],on:()=>{tone(1200,.05,'square',.05);tone(900,.05,'square',.05,.5);say('Стендап о 10:00!',282,48)}},{box:[326,60,362,120],on:()=>toggleLights()}]),
+  head:[{box:[84,38,148,94],on:()=>cycleWeather()},{box:[296,80,348,139],on:()=>cycleTree()},{gifts:[314,150]},{box:[204,70,296,128],on:()=>toggleLights()},{box:[240,44,260,58],on:()=>{sfx.chime();burst(250,52);say('Найкраща команда підтримки 👑',250,40)}}]};
+
+/* Managers: a click on the kanban board — the nearest free manager walks up to it and moves a sticky into «Done» by hand */
+function mgrBoardClick(){const f=fxOf('mgr');if(f.kbBusy&&T-f.kbBusy<6)return;const sx=236,sy=134,e=errandPick(null,sx,sy);
+  const move=()=>{f.kbT=T;sfx.click();say('Ще один тікет у «Готово» ✅',204,60)};
+  if(e&&errand(e,{x:sx,y:sy,face:-1,dur:1.4,pose:(e,u)=>u<.25?'idle':'thumb',done:()=>{move();f.kbBusy=0}})){f.kbBusy=T;return}   // one manager at a time
+  move()}
+/* ---------- Head of Support: the "1+1" plaque and Vitaliia, who keeps telling everyone she worked there ---------- */
+function plaque11(){const x=262,y=38,w=28,h=15;
+  wallShadow(()=>R(x,y,w,h,'#000'));depthBack(x,y,w,h,2,'#0a1424','#2a3a5a');
+  R(x,y,w,h,'#9e141b');R(x+1,y+1,w-2,h-2,'#e2242c');R(x+1,y+1,w-2,1,'#f0484f');R(x+1,y+h-2,w-2,1,'#c21a22'); // red like the TV channel logo
+  signText('1+1',x+3,y+3,'#ffffff',22,9,700)
+  Rh(x+2,y+2,w-4,.5,'#ffffff33')}
+const VITA_PHR=['А я, між іншим, працювала на 1+1! 📺','Колись на 1+1 у нас було так само весело!','Я ж казала, що працювала на 1+1?','На 1+1 такого б не допустили 😌'];
+const VITA_WALK=[[120,188],[168,170],[238,192],[150,206],[204,184],[262,174],[112,172],[240,212]];
+STATIONS.Vitaliia={house:'head',x:120,y:188,key:188,box:[112,158,128,188],
+  roam(e,dt){if(e.vw==null){e.vw=0;e.vpause=T+2;e.vtalk=T+3}
+    const p=VITA_WALK[e.vw];
+    if(T<e.vpause){e.vmov=false}
+    else if(hkWalk(e,{x:p[0],y:p[1]},dt,22)){e.vmov=false;e.vw=(e.vw+1+Math.floor(Math.random()*3))%VITA_WALK.length;e.vpause=T+1.5+Math.random()*2.5}
+    else e.vmov=true;
+    e.hmov=false;
+    if(T>=e.vtalk){e.vtalk=T+7+Math.random()*5;e.vsay=T;speak('vita',pickOne(VITA_PHR),e.x,e.y-46,3.2)}},
+  draw(e,t){const x=Math.round(e.x),y=Math.round(e.y),talking=T-(e.vsay||-9)<3.2;
+    person(e.a,x,y,e.vmov?Math.floor(t*8+e.a.ph)%2:0,(e.dir||1)<0,2,e.vmov?'walk':talking?'give':'idle',t)}};
+
+/* ---------- Head of Support: Nastya, the HR People Partner, at her desk (laptop with eNPS, CVs, 1:1 calendar, a mug) ---------- */
+const HR={x:280,y:204};
+const HR_PHR=['Як ти? Може, 1:1 за какао? ☕','Не забудьте пройти опитування eNPS 😉','Хто вже запланував відпустку? 🏖️','Подарунки від компанії вже в дорозі 🎁','Ви всі — неймовірні 💛','Нагадую: корпоратив у п’ятницю! 🎉','Онбордимо новеньких! 👋'];
+function hrDesk(t){const x0=290,top=HR.y-14;
+  S.globalAlpha=.3;R(x0-2,HR.y+1,50,3,'#000');S.globalAlpha=1;
+  R(x0,top,46,4,'#efe9dd');R(x0,top,46,1,'#ffffff');R(x0,top+4,46,2,'#c9c1b2');R(x0+2,top+6,2,14,'#8a8172');R(x0+42,top+6,2,14,'#8a8172');R(x0+30,top+6,12,10,'#d8d1c2');R(x0+31,top+8,10,1,'#b9b09e');R(x0+31,top+12,10,1,'#b9b09e');
+  // laptop: alternates between an eNPS chart going up and a list of CVs
+  const lx=x0+6,ly=top-12,cv=Math.floor(t/4)%2;R(lx,ly,18,12,'#2a2a33');R(lx+1,ly+1,16,10,cv?'#f4f6fb':'#14243a');
+  if(cv){for(let i=0;i<3;i++){R(lx+2,ly+2+i*3,2,2,['#f0b48a','#c98a65','#e8c29a'][i]);R(lx+5,ly+2+i*3,8,1,'#8a93a8');R(lx+5,ly+3+i*3,5,1,'#c2c8d6')}}
+  else{for(let i=0;i<5;i++){const hh=2+i+Math.round(Math.sin(t*2+i)*.6);R(lx+2+i*3,ly+10-hh,2,hh,i===4?'#6fdc8c':'#7bdff2')}R(lx+2,ly+2,6,1,'#ffffff')}
+  R(lx-2,ly+12,22,2,'#8a8f9c');R(lx-2,ly+12,22,1,'#b8bcc8');
+  // mug with a heart + steam, stack of folders, 1:1 calendar
+  R(x0+28,top-6,5,6,'#ffffff');R(x0+33,top-5,1,3,'#ffffff');R(x0+29,top-4,1,1,'#e8414f');R(x0+30,top-4,1,1,'#e8414f');R(x0+29,top-3,2,1,'#e8414f');
+  for(let k=0;k<3;k++){const ph=(t*.6+k/3)%1;S.globalAlpha=.6*(1-ph);Rh(x0+30+Math.sin(ph*6+k),top-8-ph*8,.5,.5,'#ffffff')}S.globalAlpha=1;
+  for(let i=0;i<4;i++)R(x0+36,top-2-i*2,9,2,['#f2c14e','#4ea3f2','#e8414f','#6fdc8c'][i]);
+  R(x0+40,top-22,10,11,'#ffffff');R(x0+40,top-22,10,3,'#e8414f');R(x0+43,top-17,4,1,'#1a1430');R(x0+42,top-15,6,1,'#1a1430');R(x0+44,top-25,1,3,'#8a8172')}
+HEADFURN.push({y:HR.y-.5,draw:hrDesk});
+STATIONS.Nastya={house:'head',x:HR.x,y:HR.y,key:HR.y,box:[HR.x-8,HR.y-30,HR.x+8,HR.y],
+  draw(e,t){const a=e.a,{x,y}=HR;if(e.hrT==null)e.hrT=T+2;
+    if(T>=e.hrT){e.hrT=T+8+Math.random()*5;e.hrSay=T;speak('nastya',pickOne(HR_PHR),x,y-48,3.2)}
+    const talking=T-(e.hrSay||-9)<3.2;
+    R(x-6,y-4,14,3,'#3a4a6a');R(x-6,y-4,14,1,'#5a6a8e');R(x-8,y-18,3,15,'#3a4a6a');R(x,y-1,2,8,'#2a2a33');R(x-4,y+7,10,1,'#2a2a33');
+    person(a,x,y,0,!talking?false:true,2,talking?'give':'type',t);R(x+4,y,2,8,PANTS2(a));R(x+4,y+8,4,2,SHOE(a))}};
+
+/* ---------- Head of Support: Daryna, the HR Business Partner, by a flip-chart board hung on the right wall (growth chart / 9-box / team plan) ---------- */
+const DAR={x:347,y:181},DAR_X0=357,DAR_X1=377,DAR_V0=.4,DAR_V1=.66;   // board: right-wall columns x0..x1, heights v0..v1
+const DAR_PHR=['Обговоримо план розвитку команди? 📈','Performance review вже скоро 😉','Наймаємо! Є рекомендації? 🤝','Як там ваш PDP?','Цілі на 2027 — вже на фліпчарті ✨','Команда росте — і це видно на графіку 💛'];
+// what is drawn on the page at (u across, w down), both 0..1; null = blank paper
+function darInk(pg,u,w){
+  if(pg===0){if(w>.08&&w<.13&&u>.1&&u<.55)return'#1a1430';                                    // title
+    for(let i=0;i<4;i++){const l=.12+i*.2;if(u>=l&&u<l+.13&&w>.88-(.2+i*.16)&&w<.88)return['#7bdff2','#4ea3f2','#b388ff','#6fdc8c'][i]}
+    if(w>=.88&&w<.91&&u>.06&&u<.94)return'#8a8172';return null}
+  if(pg===1){if(u<.08||u>.92||w<.1||w>.9)return null;const i=Math.min(2,Math.floor((u-.08)/.28)),j=Math.min(2,Math.floor((w-.1)/.27)),
+      gx=(u-.08)/.28-i,gy=(w-.1)/.27-j;if(gx>.86||gy>.86)return null;if(i===2&&j===0&&gx>.3&&gx<.6&&gy>.3&&gy<.6)return'#e8414f';
+    return(i-j>=1)?'#6fdc8c':(i-j===0)?'#f2c14e':'#e3dccd'}
+  if(w>.08&&w<.13&&u>.1&&u<.8)return'#1a1430';
+  for(let k=0;k<3;k++){const r=.3+k*.22;if(w>r&&w<r+.08){if(u>.1&&u<.22)return'#6fdc8c';if(u>.3&&u<.88)return'#8a93a8'}}return null}
+function darBoard(t){const pg=Math.floor(t/5)%3,x0=DAR_X0,x1=DAR_X1,v0=DAR_V0,v1=DAR_V1;
+  // easel-style board: aluminium frame sticking out of the wall, paper pad on it
+  wallBox(x0-1,x1+1,v0-.02,v1+.015,3,{front:'#9aa3b4',end:'#5a6272',tb:'#c8ceda'});
+  wallBox(x0,x1,v0,v1,4,{shadow:false,faces:false,paint:(xs,a,b,u)=>{for(let y=a;y<b;y++){const w=(y-a)/(b-a),c=darInk(pg,u,w)||(y===a?'#ffffff':'#f7f4ec');R(xs,y,1,1,c)}}});
+  wallBox(x0-1,x1+1,v0-.035,v0-.01,5,{shadow:false,front:'#3a3a48',end:'#22222c',tb:'#5a5a6a'});           // clip bar holding the pad
+  wallBox(x0,x1,v1+.015,v1+.03,6,{front:'#c8ceda',end:'#7a8292',tb:'#e8ecf2'});                          // marker ledge
+  const mx=Math.round(x0+3+sideOff(x0+3,6)),my=Math.round(wy(x0+3,v1+.012));R(mx-4,my-1,4,1,'#e8414f');R(mx-4,my-1,1,1,'#1a1430');  // a red marker on the ledge
+  const mx2=Math.round(x0+8+sideOff(x0+8,6)),my2=Math.round(wy(x0+8,v1+.012));R(mx2-3,my2-1,4,1,'#4ea3f2')}
+HEADFURN.push({y:0,draw:darBoard});                                                                        // on the wall: behind everyone
+
+STATIONS.Daryna={house:'head',x:DAR.x,y:DAR.y,key:DAR.y,box:[DAR.x-8,DAR.y-30,DAR.x+8,DAR.y],
+  draw(e,t){const a=e.a,{x,y}=DAR;if(e.dbT==null)e.dbT=T+4;
+    if(T>=e.dbT){e.dbT=T+9+Math.random()*5;e.dbSay=T;speak('daryna',pickOne(DAR_PHR),x,y-48,3.2)}
+    const talking=T-(e.dbSay||-9)<3.2;
+    person(a,x,y,0,false,2,talking?'give':'idle',t)}};
+
+/* a front-facing armchair (the same shape as Ave's), used by Reputation */
+// front-facing armchair (the same shape as Ave's), dy shifts it up; arms=true draws only the arms (they go over the sitter)
+function armchairFront(x,dy,c,cd,cl,arms){const Y=v=>v+dy;
+  if(arms){for(const ax of [x-22,x+14]){R(ax,Y(178),8,24,c);R(ax,Y(177),8,2,cl);R(ax,Y(198),8,4,cd)}return}
+  S.globalAlpha=.3;R(x-22,Y(202),44,3,'#000');S.globalAlpha=1;
+  R(x-16,Y(166),32,24,c);R(x-14,Y(164),28,2,c);R(x-16,Y(166),32,1,cl);for(let i=0;i<4;i++)R(x-13+i*8,Y(169),1,18,cd);
+  R(x-14,Y(188),28,8,cl);R(x-14,Y(188),28,1,shade(cl,.2));R(x-14,Y(196),28,6,cd);R(x-13,Y(202),3,3,'#2e1a10');R(x+10,Y(202),3,3,'#2e1a10')}
+
