@@ -62,7 +62,7 @@ function hkDouble(){const hk=ROOM&&ROOM.hk,ash=ROOM&&ROOM.list.find(e=>e.a.name=
 function hkSingle(){if(!ROOM||ROOM.h.id!=='dog')return;const hk=ROOM.hk;
   if(hk&&!hk.ending){hkDisperse();return}
   if(hk&&hk.ending){say('Секунду, всі ще розходяться 🙂',HKX,HKY-48);return}
-  const pair=['Ave','Ashlyn'].map(n=>ROOM.list.find(e=>e.a.name===n&&!e.out&&e.st&&e.roaming));
+  const pair=['Ave','Ashlyn'].map(n=>ROOM.list.find(e=>e.a.name===n&&!e.out&&e.st&&e.roaming&&!e.ovr));
   if(pair.some(e=>!e)){say('Ейв і Ешлін ще не дійшли до своїх місць 🙂',HKX,HKY-48);return}
   ROOM.hk={t0:T};if(typeof sfx!=='undefined'&&sfx.chime)sfx.chime();say('Ходімо на кальян? 💨',HKX,HKY-48)}
 function hkCall(){const hk=ROOM.hk;hk.called=T;hk.inviteAt=T+2.3;if(typeof sfx!=='undefined'&&sfx.chime)sfx.chime();say('📞 Ейпріл, Ешлі, біжіть до нас на кальян!',HKCUSH[1].x,HKCUSH[1].y-44)}
