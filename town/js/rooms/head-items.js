@@ -42,10 +42,26 @@ function hiLampClick(){hsTap('hi-lamp',()=>{const s=hiS();s.lamp=!s.lamp;s.st.la
 function hiFire(t){const u=hiAgo('fire',1.6);if(u>=0){const k=Math.sin(u/1.6*Math.PI);for(let i=0;i<14;i++){const fx=224+((i*13)%52),fh=(10+((Math.sin(t*11+i)*.5+.5)*22))*k;S.globalAlpha=.85;R(fx,128-fh,4,fh,i%3?'#ffb347':'#fff1a0');S.globalAlpha=1}
     for(let i=0;i<10;i++){const a=(u*1.4+i*.17)%1,x=226+((i*29)%48)+Math.sin(u*6+i)*3,y=120-a*44;S.globalAlpha=1-a;R(Math.round(x),Math.round(y),1,1,i%2?'#ffd166':'#ff8a3c');S.globalAlpha=1}}
   if(hiS().party>T){S.globalAlpha=.18+.08*Math.sin(t*6);disc(250,112,46,'#ff9a3c');S.globalAlpha=1}}
-function hiFireClick(){hsTap('hi-fire',()=>{if(hiRun('fire',1.6)){hiNoise('fire',.5,.08,'bandpass',2400,1.5);hiNoise('fire2',.25,.06,'highpass',5000,1,.15)}},()=>{
-  hiErr('Alina',{x:236,y:150,face:1,dur:4,pose:'give',sp:56,at:()=>hiSay('al','Маршмелоу! 🔥',236,112,1.8),done:()=>hiSay('al','Ммм 😋',236,112,1.6),
-    hold:(e,t,ph)=>{if(ph==='go')return;const x0=Math.round(e.x)+(e.dir<0?-4:4),y0=Math.round(e.y)-16,d=e.dir<0?-1:1;for(let i=0;i<14;i++)R(x0+d*i,y0-Math.round(i*.35),1,1,'#8a5a32');
-      const mx=x0+d*14,my=y0-6,roast=ph==='do'?cl((T-e.er.t0)/4,0,1):1;R(mx-1,my-2,3,3,roast>.6?'#c8945a':roast>.3?'#efd8b0':'#fbf6ee');if(ph==='do'&&Math.sin(t*9)>.3){S.globalAlpha=.6;R(mx,my-4,1,2,'#ffb347');S.globalAlpha=1}}},'Аліна зараз зайнята 🔥')})}
+// 2× on the fireplace: EVERYONE in the house (guests too) walks up and roasts a marshmallow together, then goes back
+function hiRoastHold(e,t,ph){if(ph==='go')return;const r=e.er;if(ph==='do'&&T>=HI.roastEnd&&r.dur>T-r.t0)r.dur=T-r.t0;
+  const x0=Math.round(e.x)+(e.dir<0?-4:4),y0=Math.round(e.y)-16,d=e.dir<0?-1:1;for(let i=0;i<14;i++)R(x0+d*i,y0-Math.round(i*.45),1,1,'#8a5a32');
+  const mx=x0+d*14,my=y0-7,roast=ph==='do'?cl((T-r.t0)/5,0,1):1;R(mx-1,my-2,3,3,roast>.7?'#c8945a':roast>.35?'#efd8b0':'#fbf6ee');
+  if(ph==='do'&&Math.sin(t*9+e.x)>.3){S.globalAlpha=.6;R(mx,my-4,1,2,'#ffb347');S.globalAlpha=1}}
+const HIROAST_LINES=['Ммм 😋','Ще одну! 🔥','Ідеально підсмажена ✨','Моя згоріла 😅','Найкращий вечір 💛','Обережно, гаряче!'];
+// fixed spots on the floor in front of the hearth (double arc); left half faces right, right half faces left
+const HIROAST_SLOTS=[[238,143],[262,143],[226,156],[250,156],[274,156],[214,143],[286,143],[214,168],[238,168],[262,168],[286,168],[226,180],[274,180]];
+function hiRoastSend(e,first){const s=hiS(),k=s.roastN++,[x,y]=HIROAST_SLOTS[k%HIROAST_SLOTS.length];e._roast=HI.roastEnd;
+  return errand(e,{x,y,face:x<250?1:-1,dur:99,pose:'give',sp:60+Math.random()*10,hold:hiRoastHold,
+    at:first?()=>hiSay('fire','Маршмелоу для всіх! 🔥',250,104,2):null,
+    done:ee=>{if(Math.random()<.5||ee.a.name==='Alina'){const b=ee.box||[ee.x-7,ee.y-30,ee.x+7,ee.y];speak('hi-r-'+ee.a.name,HIROAST_LINES[Math.floor(Math.random()*HIROAST_LINES.length)],(b[0]+b[2])/2,b[1]-6,1.8)}}})}
+function hiRoastAll(){const s=hiS();if(T<(HI.roastEnd||0)+3)return;const ppl=ROOM.list.filter(e=>!e.out&&errandFree(e));
+  if(!ppl.length){hiSay('fire','Усі зараз зайняті 🙂',250,112,1.6);return}
+  HI.roastEnd=T+11;s.roastN=0;hiRun('fire',1.6);sfx.chime();hiNoise('fire',.6,.08,'bandpass',2400,1.5);
+  ppl.sort((a,b)=>Math.abs(a.x-250)-Math.abs(b.x-250)).forEach((e,i)=>hiRoastSend(e,i===0));
+  for(let i=0;i<6;i++)hiNoise('cr'+i,.08,.05,'highpass',4500,1,1.5+i*1.3)}
+// people (and guests) who come in or get free while the roast is on join it too
+function hiRoastJoin(){if(!ROOM||!HI.roastEnd||T>HI.roastEnd-4)return;for(const e of ROOM.list)if(!e.out&&e._roast!==HI.roastEnd&&errandFree(e))hiRoastSend(e,false)}
+function hiFireClick(){hsTap('hi-fire',()=>{if(hiRun('fire',1.6)){hiNoise('fire',.5,.08,'bandpass',2400,1.5);hiNoise('fire2',.25,.06,'highpass',5000,1,.15)}},hiRoastAll)}
 
 /* =================================================================== mantel and walls */
 // stockings: 1× the clicked one swings, 2× a sweet drops out and bounces on the floor
@@ -167,7 +183,7 @@ function hiDoorClick(){hsTap('hi-door',()=>{for(let i=0;i<3;i++)hiNoise('kn'+i,.
 function hiZzz(t){if(T-hiS().zzz>5)return;if(!curFx().dark)hiS().zzz=-9}
 // keep the HEADFURN plant / poufs, but draw them through the wrappers above
 for(const it of HEADFURN){const src=String(it.draw);if(src.includes('plant(76,146'))it.draw=t=>hiPlant(t);else if(it.y===206.5)it.draw=t=>hiPoufs(t)}
-HEADFURN.push({y:-6,draw:t=>{hiS();hiSwitch(t);hiClock(t);hiGlobe(t);hiCup(t);hiPlaque(t);hiSwagBulbs(t);hiFire(t);hiWinHeart(t);hiFlip(t);hiCandy(t);hiDoorFX(t);hiZzz(t)}},
+HEADFURN.push({y:-6,draw:t=>{hiS();hiRoastJoin();hiSwitch(t);hiClock(t);hiGlobe(t);hiCup(t);hiPlaque(t);hiSwagBulbs(t);hiFire(t);hiWinHeart(t);hiFlip(t);hiCandy(t);hiDoorFX(t);hiZzz(t)}},
   {y:92,draw:t=>{if(hiS().catAt!=='sofa'&&T-hiS().cat0>=1.1)hiCat(t)}},{y:140.5,draw:t=>{if(hiS().catAt==='sofa'||T-hiS().cat0<1.1)hiCat(t)}},
   {y:HILAMP.y,draw:t=>hiLamp(t)},{y:150.5,draw:t=>hiSofa(t)},{y:166,draw:t=>hiRug(t)},{y:HR.y-.3,draw:t=>hiDesk(t)});
 OBST.head.push([86,146,98,153]);ROOMDEF.head._grid=null;
