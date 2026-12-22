@@ -1,8 +1,7 @@
 /* A box of fireworks in the Christmas-tree plaza, between the first two dog beds (counting from the left).
    1 click  -> one rocket flies out of the box.
    2 clicks -> everybody runs to the box, takes a firework, spreads over the plaza and lets off three shots each, then goes back to what
-               they were doing. The snowman builders come too: the building is on hold meanwhile (fwHold), unless they are in the middle
-               of something that can't be left (pulling the person out of the ball, balls on the planks, the ladder): then they join later or stay.
+               they were doing. The snowman crew does NOT come (22.12, owner): the snowman goes on being built at the same time.
    Prefix fw/FW (one global scope). Hooks: plaza.js (step, draw, click, cursor), bigsnowman.js (bsStep, obstacles), concert.js (ccStart, cursor). */
 'use strict';
 const FWB={x:290,y:198},FWOB={x:FWB.x,y:FWB.y-1,rx:13,ry:4};        // the box; its footprint nobody walks through
@@ -32,7 +31,7 @@ function fwBurst(r){const {x1:x,y1:y,kind}=r,[a,b]=r.c,k=r.big?1.3:1;FW.glow.pus
 
 /* ---------- everybody: run, take, spread, fire ---------- */
 const fwBuildFree=()=>BS.ph==='idle'||BS.ph==='base'||BS.ph==='base2'||(BS.ph==='mid'&&!BS.planks&&!BS.ladder);
-const fwHold=()=>FW.on&&fwBuildFree();                             // the snowman waits (bsStep asks)
+const fwHold=()=>false;   // 22.12 (owner): the snowman never waits — its crew keeps building while everybody else lets off fireworks
 function fwCall(){if(FW.on)return;if(PZ.round)stopRound();
   if(PZ.feed){PZ.feed=null;PZ.hearts=[];for(const d of PZ.dogs)if(d.bowl!=null){d.bowl=null;d.eat=0;d.wag=0;d.path=null}}
   Object.assign(FW,{on:true,cancel:false,idleT:0,sayT:0});FW.done.clear();
@@ -61,8 +60,8 @@ function fwStep(dt){
   FW.fx=FW.fx.filter(q=>T-q.t0<q.life);const dr=Math.exp(-dt*1.1);for(const q of FW.fx){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy=q.vy*dr+q.g*dt;q.vx*=dr}
   FW.glow=FW.glow.filter(g=>T-g.t0<.4);
   if(!FW.on||PZ.mode!=='on')return;
-  let busy=0;const hold=fwBuildFree();
-  PZ.people.forEach((p,i)=>{if(p.act&&p.act.k==='fw'){busy++;return}if(FW.cancel||FW.done.has(p)||p.dpOn||p.hidden||(p.bsOn&&!hold))return;fwRecruit(p,i);busy++});
+  let busy=0;
+  PZ.people.forEach((p,i)=>{if(p.act&&p.act.k==='fw'){busy++;return}if(FW.cancel||FW.done.has(p)||p.dpOn||p.hidden||p.bsOn||(typeof BS!=='undefined'&&(BS.team.includes(p)||p===BS.victim)))return;fwRecruit(p,i);busy++});
   FW.idleT=busy?0:FW.idleT+dt;if(FW.idleT>.4)FW.on=false}
 
 /* ---------- input ---------- */
