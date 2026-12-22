@@ -38,8 +38,7 @@ function cxBG(h,t){
   cxNeon(t);
   cxPoster(t);cxSocks(t);
   // hanging paper star lanterns
-  CXLAN.forEach(([lx0,ly],i)=>{const lx=lx0+cxLanSwing(i),fl=cxLanFlash(i);Rh(lx,yc(lx0),.5,ly-yc(lx0),'#5a5a4a');const g=.8+.2*Math.sin(t*1.7+lx0)+fl*1.2;S.globalAlpha=.18*g;disc(lx,ly+4,8,'#ffcf6a');S.globalAlpha=1;
-    R(lx-1,ly,3,9,'#ffe2a0');R(lx-3,ly+3,7,3,'#ffe2a0');R(lx-2,ly+1,5,7,'#ffd27a');R(lx,ly-1,1,11,'#ffe9b8');Rh(lx-.5,ly+3.5,1,1,'#ffffff');if(fl>0){S.globalAlpha=fl*.6;R(lx-3,ly,7,9,'#ffffff');S.globalAlpha=1}});
+  CXLAN.forEach((l,i)=>{if(i>1)cxLantern(l,i,t)});   // the first two hang in front of the window: drawn over the curtains (CXFURN)
   cxBall(t);   // after the wood panel, so the panel never covers it
   // pictures on the side walls
   carsWall(t);
@@ -148,7 +147,11 @@ function carsWall(t){const X0=322,X1=372,V0=.30,V1=.73,SH=[.41,.52,.63,.73],D=10
    wallShadow(()=>R(0,-1,w,9,'#000'));R(0,-1,w,9,'#2a1208');R(0,-1,w,1,'#5a2a12');R(0,7,w,1,'#140804');
    signText('HOT WHEELS',1,.5,'#ff8a2a',w-2,6,700);S.restore()}
   S.globalAlpha=.1;disc(340,Math.round(wy(347,.25))+2,12,'#ff9a3c');S.globalAlpha=1}
+/* paper star lantern (22.12: the two over the window go in front of the curtains and the rod) */
+function cxLantern([lx0,ly],i,t){const lx=lx0+cxLanSwing(i),fl=cxLanFlash(i);Rh(lx,yc(lx0),.5,ly-yc(lx0),'#5a5a4a');const g=.8+.2*Math.sin(t*1.7+lx0)+fl*1.2;S.globalAlpha=.18*g;disc(lx,ly+4,8,'#ffcf6a');S.globalAlpha=1;
+    R(lx-1,ly,3,9,'#ffe2a0');R(lx-3,ly+3,7,3,'#ffe2a0');R(lx-2,ly+1,5,7,'#ffd27a');R(lx,ly-1,1,11,'#ffe9b8');Rh(lx-.5,ly+3.5,1,1,'#ffffff');if(fl>0){S.globalAlpha=fl*.6;R(lx-3,ly,7,9,'#ffffff');S.globalAlpha=1}}
 const CXFURN=[
+  {y:103,draw:t=>{cxLantern(CXLAN[0],0,t);cxLantern(CXLAN[1],1,t)}},
   {y:128,draw:t=>tvSet(t)},
   {y:166,draw:t=>tvSofaBack()},
   {y:190,draw:t=>{paintTable(t);cxJar(t)}},
