@@ -240,7 +240,11 @@ function mlSiren(d=9){if(!SND.on||!SND.ctx)return;const C=SND.ctx,t=C.currentTim
 function mlAlarm(ap){if(mlBusy()||!mlRun('alarm',22))return;const M=mlS(),endAt=T+15;M.alarm={t0:T,end:endAt+3};mlSiren(10);
   for(const p of mlAll())mlLater(.4+Math.random()*.6,()=>mlSayE(p,'📱 Повітряна тривога!',1.6));
   mlLater(1.8,()=>mlSayE(ap,'Тривога! Всі під стіл 🙏',2.2));
-  const P=mlFreeAll();P.forEach((p,i)=>mlLater(2+i*.3,()=>mlHide(p,i,endAt)));
+  // everybody in the house hides — guests too, people busy with something else, and whoever walks in during the alert (23.12, owner)
+  M.alarm.n=0;const grab=()=>{if(!mlOwn()||mlS().alarm!==M.alarm||T>endAt-2)return;for(const p of mlAll()){if(p.hd)continue;
+      if(p.ovr||p.pil||p.er||p.party||p.pback){p.er=null;p.ovr=null;p.ovrDraw=null;p.pil=null;p.party=false;p.pback=null;p.hmov=false}
+      mlHide(p,M.alarm.n++,endAt)}mlLater(.5,grab)};
+  mlLater(2,grab);
   mlLater(9,()=>{const q=mlAll().find(p=>p!==ap);if(q)mlSayE(q,'Тримаємось 💛',1.6)});
   mlLater(15,()=>{mlSay('al','Відбій тривоги ✅',196,120,2.4);[660,880,1100].forEach((f,i)=>mlT(f,.35,'sine',.04,i*.18));mlLater(.8,()=>mlSayE(ap,'Все, повертаємось 🙂',1.8))})}
 function mlAlarmDraw(){const a=mlS().alarm;if(!a||T>a.end)return;const u=T-a.t0,k=u<15?1:Math.max(0,1-(u-15)/3);S.globalAlpha=k*(.08+.06*(.5+.5*Math.sin(u*2.4)));R(0,0,W,H,'#c8202c');S.globalAlpha=1}
@@ -251,7 +255,7 @@ MGRFURN.push({y:991,draw:()=>mlAlarmDraw()});
 // between the legs (the back row is drawn before the table, so the tabletop covers it; the front row lies right under the front edge);
 // at the all-clear they crawl back out, get up and walk back to their places
 const MLUNDER=[{x:176,y:183},{x:202,y:183},{x:228,y:183},{x:189,y:177.4},{x:215,y:177.4},{x:163,y:177.4}];
-function mlHide(e,i,endAt){if(!mlFree(e))return;const sl=MLUNDER[i%MLUNDER.length],ax=sl.x,ay=193;
+function mlHide(e,i,endAt){if(e.ovr||e.pil)return;const b=MLUNDER[i%MLUNDER.length],sl=i<MLUNDER.length?b:{x:b.x+12,y:b.y},ax=sl.x,ay=193;
   e.hd={sl,ax,ay,ph:'go',endAt,i};e.pil='hide';e.ovr=mlHideStep;e.ovrDraw=mlHideDraw;e.hmov=false;if(i%2===0)mlSayE(e,['Під стіл! 🙈','Швидше!','Посунься 😅'][i%3],1.2)}
 function mlHideStep(e,dt){const h=e.hd;if(!h||!mlOwn()){mlHideFree(e);return}
   if(h.ph==='go'){if(hsWalk(e,h.ax,h.ay,dt,70)){h.ph='down';h.t0=T}return}
@@ -266,5 +270,8 @@ function mlHideFree(e){if(e.ovr===mlHideStep){e.ovr=null;e.ovrDraw=null;e.hmov=f
 function mlHideDraw(e,t){const h=e.hd;if(!h)return;const x=Math.round(e.x),y=Math.round(e.y);
   if(h.ph==='go'){person(e.a,x,y,e.hmov?Math.floor(t*10+e.a.ph)%2:0,(e.dir||1)<0,2,e.hmov?'walk':'idle',t);return}
   if(h.ph==='down'||h.ph==='up'){person(e.a,x,y,0,false,2,'duck',t);return}
-  const crawl=h.ph==='in'||h.ph==='out';person(e.a,x,y,0,false,2,'lieF',crawl?t:(Math.floor(T*.7+h.i)%5===0?.07:0))}
+  const crawl=h.ph==='in'||h.ph==='out';person(e.a,x,y,0,false,2,'lieF',crawl?t:(Math.floor(T*.7+h.i)%5===0?.07:0));
+  // under the table they turn their faces to us
+  if(h.ph==='hid'){const a=e.a,blink=Math.floor(T*1.3+h.i*.7)%7===0;R(x+6,y-6,6,6,a.skin);R(x+6,y-7,6,2,a.hair);R(x+6,y-5,1,2,a.hair);R(x+11,y-5,1,2,a.hair);
+    R(x+7,y-4,1,blink?.5:1,'#2a1d14');R(x+10,y-4,1,blink?.5:1,'#2a1d14');R(x+8,y-2,2,1,'#b0504a')}}
 {const e5=endRoom;endRoom=function(){if(ROOM)for(const e of ROOM.list)if(e.hd)mlHideFree(e);return e5.apply(this,arguments)}}
