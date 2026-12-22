@@ -82,7 +82,7 @@ function ccTake(p){if(p.bsOn||p.dpOn)return;const A=p.act;
   if(A&&A.k==='pair')endPair(A.M);if(A&&A.k==='pet'&&A.d)A.d.petBy=null;
   if(A&&A.k==='snowman'&&A.sm&&!A.sm.nose){const i=PZ.snowmen.indexOf(A.sm);if(i>=0)PZ.snowmen.splice(i,1)}
   if(A&&A.k==='feed')return;
-  p.held=null;p.poseT=0;p.path=null;p.act={k:'cc',st:'go',t:0,mt:0,mode:'look'};ccSpot(p);if(CC.flag)p.act.st='row'}
+  p.held=null;p.poseT=0;p.path=null;p.act={k:'cc',st:'go',t:0,mt:0,mode:'look'};ccSpot(p);if(CC.flag){p.act.st='row';if(CCROWS)ccRow(p)}}
 // the audience fills the open snow between the big snowman and the tree (and a little past it), spread out, never under the stage
 const ccOk=(x,y)=>{const [nx,ny]=nrm(x,y),r=Math.hypot(nx,ny);return r>BLK+.07&&r<.97&&x<CCX0-22&&!(BS.foot&&bsIn(x,y,BS.foot,9))};
 function ccGrid(dx,dy,x0,x1,y0,y1,stag){const g=[];for(let y=y0,r=0;y<=y1;y+=dy,r++)for(let x=x0+(stag&&r%2?dx/2:0);x<=x1;x+=dx)if(ccOk(x,y))g.push({x,y,r,who:null});return g}
@@ -94,7 +94,7 @@ function ccSpot(p){ccFreeSlot(p);const G=ccSlots(),free=G.filter(s=>!s.who);let 
   const lonely=free.filter(f=>!G.some(o=>o.who&&o.who!==p&&Math.abs(o.x-f.x)<16&&Math.abs(o.y-f.y)<10));
   const pool=lonely.length?lonely:free;if(pool.length)s=pool[Math.floor(rnd()*pool.length)];
   if(s)s.who=p;else s=randSpot(.3,1);pzRoute(p,s.x+(rnd()-.5)*3,s.y+(rnd()-.5)*2);p.act.st='go'}
-function ccStart(){if(ccOn())return;if(PZ.round)stopRound();Object.assign(CC,{form:'star',boomT:-9,calls:[],ph:'in',pt:0,freed:0,slide:1,sway:0,ball:0,dark:0,red:0,flag:false,flagT:-9,song:0,fsong:0,resume:null,tap:null,sayT:T+2,fwT:T+3,bar:-1,sparks:[]});
+function ccStart(){if(ccOn())return;fwCancel();if(PZ.round)stopRound();Object.assign(CC,{form:'star',boomT:-9,calls:[],ph:'in',pt:0,freed:0,slide:1,sway:0,ball:0,dark:0,red:0,flag:false,flagT:-9,song:0,fsong:0,resume:null,tap:null,sayT:T+2,fwT:T+3,bar:-1,sparks:[]});
   Object.assign(CC.star,{x:CCX1+20,dir:-1,mode:'in',mt:0,lift:0,vy:0,tx:326,hide:true,go:0,pose:'idle'});
   for(const d of PZ.dogs)d.petBy=null;for(const p of PZ.people)ccTake(p);ccPlay(CCSONGS[0]);ccHintNow();sfxSafe('chime')}
 function ccEnd(){if(CC.ph!=='show')return;ccForm('star');CC.ph='out';CC.pt=0;CC.flag=false;CC.star.mode='bye';CC.star.mt=0;ccNowHide();bsSay(CC.sv,'Дякую! ❤️ З Новим роком!',2.4);ccStopMusic(1.2);ccHint('')}
@@ -110,7 +110,9 @@ function ccCheer(){const P=PZ.people.filter(p=>p.act&&p.act.k==='cc');for(let i=
 // rows facing the stage for the march: nearest free slot for everyone
 function ccRows(){if(!CCROWS){const x0=BS.foot?BS.foot.x+BS.foot.rx+12:100;CCROWS=ccGrid(13,9,x0,CCX0-26,152,205,1)}for(const s of CCROWS)s.who=null;
   const P=PZ.people.filter(p=>p.act&&p.act.k==='cc');P.sort((a,b)=>a.x-b.x);
-  for(const p of P){ccFreeSlot(p);let bi=-1,bd=1e9;CCROWS.forEach((s,i)=>{if(s.who)return;const d=Math.hypot(s.x-p.x,(s.y-p.y)*2);if(d<bd){bd=d;bi=i}});if(bi<0){p.act.slot=null;continue}CCROWS[bi].who=p;p.act.slot=CCROWS[bi];pzRoute(p,CCROWS[bi].x,CCROWS[bi].y)}}
+  for(const p of P)ccRow(p)}
+// one person takes the nearest free place in the rows (also when somebody joins the march later)
+function ccRow(p){ccFreeSlot(p);let bi=-1,bd=1e9;CCROWS.forEach((s,i)=>{if(s.who)return;const d=Math.hypot(s.x-p.x,(s.y-p.y)*2);if(d<bd){bd=d;bi=i}});if(bi<0){p.act.slot=null;return}CCROWS[bi].who=p;p.act.slot=CCROWS[bi];pzRoute(p,CCROWS[bi].x,CCROWS[bi].y)}
 /* ---------- people ---------- */
 function ccBreak(p){const m=p.act.mate;p.act.mate=null;p.jx=0;if(m&&m.act&&m.act.k==='cc'){m.act.mate=null;m.jx=0;if(!CC.flag)ccSpot(m)}if(!CC.flag)ccSpot(p)}
 function ccNext(p){const A=p.act;A.t=0;A.mt=2.5+rnd()*3.5;const r=rnd();
@@ -291,7 +293,7 @@ function ccSingle(k){if(CC.ph!=='show')return;
   else if(k==='flag'&&CC.flag){CC.fsong=(CC.fsong+1)%CCFLAG.length;ccPlay(CCFLAG[CC.fsong]);ccCall(...CCCALLS[(CC.fsong*2+1+Math.floor(rnd()*2))%CCCALLS.length])}}
 function ccDouble(k){if(k==='star'&&CC.ph==='show')ccEnd();else if(k==='flag'&&CC.ph==='show'){if(CC.flag)ccFlagOff();else ccFlagOn()}}
 function ccClick(x,y){
-  if(ccOn()){if(CC.ph!=='show')return true;if(ccFlagHit(x,y)){ccTap('flag');return true}if(ccStarHit(x,y)){ccTap('star');return true}return true}   // the rest of the plaza waits till the concert ends
+  if(ccOn()){if(CC.ph!=='show')return true;if(ccFlagHit(x,y)){ccTap('flag');return true}if(ccStarHit(x,y)){ccTap('star');return true}return !fwHit(x,y)}   // the rest of the plaza (except the box of fireworks) waits till the concert ends
   if(ccSnowHit(x,y)){const now=T;if(CC.snowT&&now-CC.snowT<.4){CC.snowT=0;if(BS.done)ccStart();else bsSay('snow','Спершу мене добудуйте ⛄',2)}else CC.snowT=now;return false}
   return false}
 
@@ -375,7 +377,7 @@ function ccFront(t,dt){const ox=ccOX(),live=CC.slide<.3?1-CC.slide/.3:0,sty=CC.p
 
 /* ---------- hooks into the plaza (wrappers keep plaza.js untouched except two calls) ---------- */
 {const _click=plazaClick;plazaClick=function(x,y){if(PZ.mode==='on'&&ccClick(x,y))return;_click(x,y)}}
-{const _point=plazaPoint;plazaPoint=function(x,y){_point(x,y);if(PZ.mode!=='on')return;if((ccOn()&&CC.ph==='show'&&(ccStarHit(x,y)||ccFlagHit(x,y)))||(!ccOn()&&BS.done&&ccSnowHit(x,y)))DC.style.cursor='pointer';else if(ccOn())DC.style.cursor='default'}}
+{const _point=plazaPoint;plazaPoint=function(x,y){_point(x,y);if(PZ.mode!=='on')return;if((ccOn()&&CC.ph==='show'&&(ccStarHit(x,y)||ccFlagHit(x,y)))||(!ccOn()&&BS.done&&ccSnowHit(x,y)))DC.style.cursor='pointer';else if(ccOn()&&!FW.hot)DC.style.cursor='default'}}
 {const _open=openPlaza;openPlaza=function(){ccReset();_open()}}
 {const _close=closePlaza;closePlaza=function(){ccReset();_close()}}
 {const _dog=pzDog;pzDog=function(d,t){if(ccOn()&&!CC.flag&&CC.ph==='show'&&!d.dp&&!(d.eat>0)){const h=Math.round(Math.abs(Math.sin(t*7+(d.ph||0)))*2*2)/2;S.save();S.translate(0,-h);_dog(d,t);S.restore()}else _dog(d,t)}}

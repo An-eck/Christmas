@@ -42,7 +42,8 @@ function bsDetour(p){const F=BS.foot;if(!F||!p.path)return false;const q=p.path[
   if(p.x<F.x&&q.x>F.x)ins=[L,Rr];else if(p.x>F.x&&q.x<F.x)ins=[Rr,L];else ins=[Math.abs(p.x-L.x)<Math.abs(p.x-Rr.x)?L:Rr];
   if(p.y<F.y)ins.unshift({x:ins[0].x,y:p.y,bsc:1});p.path.splice(p.pi,0,...ins);return false}
 function bsAvoidPt(r){const F=BS.foot;if(F&&bsIn(r.x,r.y,F,4)){r.y=F.y+F.ry+5}return r}
-function bsObstacles(){const o=[];if(BS.foot)o.push(BS.foot);for(const b of BS.balls)if(b.mode==='ground'||b.mode==='park')o.push({x:b.x,y:b.y,rx:b.rv*.95+2,ry:4});return o}
+function bsObstacles(){const o=[FWOB];   // FWOB: the box of fireworks
+  if(BS.foot)o.push(BS.foot);for(const b of BS.balls)if(b.mode==='ground'||b.mode==='park')o.push({x:b.x,y:b.y,rx:b.rv*.95+2,ry:4});return o}
 function bsPushOut(){const ob=bsObstacles();if(!ob.length)return;for(const a of [...PZ.people,...PZ.dogs]){if(a.bsOn||a===BS.victim)continue;for(const F of ob)if(bsIn(a.x,a.y,F,3)){const q=bsOut(a.x,a.y,F,3);a.x=q.x;a.y=cl(q.y,146,213)}}}
 
 /* ---------- crew ---------- */
@@ -117,7 +118,7 @@ function bsPhBase(dt){const b=BS.balls[0],v=BS.victim;
 // keeps the space in front of the ball (and the pulled-out person) free of bystanders during the rescue
 function bsClearFront(b){const x0=b.cx-6,x1=b.cx+b.rv+48,y0=b.y-6,inZ=(x,y)=>x>x0&&x<x1&&y>y0,
     crosses=(ax,ay,pts)=>{let px=ax,py=ay;for(const q of pts){for(let k=1;k<=8;k++){const u=k/8;if(inZ(lerp(px,q.x,u),lerp(py,q.y,u)))return true}px=q.x;py=q.y}return false};
-  for(const p of PZ.people){if(p.bsOn||p.dpOn||BS.team.includes(p)||p===BS.victim||(p.act&&(p.act.k==='feed'||p.act.k==='ring')))continue;
+  for(const p of PZ.people){if(p.bsOn||p.dpOn||BS.team.includes(p)||p===BS.victim||(p.act&&(p.act.k==='feed'||p.act.k==='ring'||p.act.k==='fw')))continue;
     const rest=p.path?p.path.slice(p.pi||0):[],here=inZ(p.x,p.y);
     if(here){if(p.bsClr&&p.act&&p.act.k==='wander')continue}   // already leaving
     else{p.bsClr=0;if(p.act&&p.act.k==='snowman')continue;if(!rest.length||!crosses(p.x,p.y,rest))continue}
@@ -262,7 +263,7 @@ function bsPhFinal(dt){bsPlanksOut(dt);const t=BS.pt,c=BS.climber,hd=BS.holder,L
   if(BS.ev.fl&&T>BS.flash+3.6&&!BS.ladder&&!BS.planks){for(const p of BS.crew.slice())bsLeave(p);BS.done=1;BS.ph='idle';BS.flash=0}}
 const BSPH={base:bsPhBase,oops:bsPhOops,base2:dt=>{const cr=BS.crew0||[];for(const p of cr){p.moving=false}if(BS.pt>1.3)bsMid()},mid:bsPhMid,
   ramp1:dt=>{bsPhRamp1(dt);if(BS.built[1])bsPhAfterRamp1()},swap:bsPhSwap,ramp2:bsPhRamp2,kit:bsPhKit,decor:bsPhDecor,final:bsPhFinal};
-function bsStep(dt){if(PZ.mode==='on'){if(BS.ph==='idle'){if(!BS.done&&!PZ.round){BS.wait-=dt;if(BS.wait<=0)bsBegin()}}else{BS.pt+=dt;BSPH[BS.ph](dt)}}
+function bsStep(dt){if(PZ.mode==='on'&&!fwHold()){if(BS.ph==='idle'){if(!BS.done&&!PZ.round){BS.wait-=dt;if(BS.wait<=0)bsBegin()}}else{BS.pt+=dt;BSPH[BS.ph](dt)}}
   bsPushOut();BS.parts=BS.parts.filter(q=>T-q.t0<q.life);for(const q of BS.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt}}
 
 /* ---------- drawing ---------- */
