@@ -92,8 +92,8 @@ MGRFURN.push({y:161,draw:t=>boFurn(t)},{y:-9,draw:t=>boTick()});
   if(BO.taps){clearTimeout(BO.taps);BO.taps=0;const b=en.box;
     if(BO.sc||BO.st!=='on'){boSay('busy',BO.st==='eco'?'Світла ще нема, тримаємось 🔋':'Зачекай, шукаю світло 🔦',(b[0]+b[2])/2,b[1]-6,1.6);return true}
     if((typeof MK!=='undefined'&&MK.sc)||ROOM.party||!errandFree(en)){boSay('busy','Зараз не до того 🙂',(b[0]+b[2])/2,b[1]-6,1.6);return true}
-    boStart(en);return true}
-  BO.taps=setTimeout(()=>{BO.taps=0;if(!boOwn()||mode!=='inside')return;en.waveT=T;sfx.hello();const b=en.box;say(phraseFor(en.a),(b[0]+b[2])/2,b[1]-3)},280);return true}}
+    BO.n=(BO.n||0)+1;if(BO.n%2===0&&typeof mlMarket==='function')mlMarket(en);else boStart(en);return true}   // 2 taps: the blackout and the Odesa market in turn (mgr-life.js)
+  BO.taps=setTimeout(()=>{BO.taps=0;if(!boOwn()||mode!=='inside')return;en.waveT=T;sfx.hello();const b=en.box;say(Math.random()<.6&&typeof MLODESA!=='undefined'?pickOne(MLODESA):phraseFor(en.a),(b[0]+b[2])/2,b[1]-3)},280);return true}}
 {const e0=endRoom;endRoom=function(){boReset();return e0.apply(this,arguments)}}
 // no dinner and no tree party while April is looking for the light (they are fine again once the garlands are on)
 {const m0=mkStart;mkStart=function(){if(BO.sc||BO.st==='off'){boSay('stove','Без світла не готуємо 🔦',MKPOT[0],MKPOT[1]-22,1.8);return}return m0.apply(this,arguments)}}
