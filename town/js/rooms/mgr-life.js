@@ -39,11 +39,11 @@ const mlNext=k=>{const M=mlS();M.n[k]=(M.n[k]||0)+1;return M.n[k]};
 
 /* ---------- positions ---------- */
 const MLLAP=[160,190,220],MLLAPY=160;
-const MLCOF={x:232,y:140},MLSAFE={x:74,y:176},MLPRN={x:96,y:202},MLBASK={x:74,y:198},MLSACK={x:252,y:150},MLBOWL={x:208,y:163};
+const MLCOF={x:232,y:140},MLSAFE={x:22,y:210},MLPRN={x:96,y:202},MLBASK={x:74,y:198},MLSACK={x:252,y:150},MLBOWL={x:208,y:163};
 const MLKPI={x:256,y:74,w:16,h:20},MLROUTER={x:258,y:100},MLCACT={x:91,y:88},MLDIP=[{x:102,y:95},{x:120,y:95}],MLCHEST={x:141,y:147};
 const MLCIRCLE=[[256,186],[268,180],[284,178],[298,182],[302,194],[290,204],[272,206],[258,198]];   // stand-up circle in front of the tree
 const MLDESK=[[158,190],[186,190],[214,190],[240,190]];                                      // in front of the meeting table (between the table and the poufs)
-OBST.mgr.push([222,132,242,142],[66,170,82,178],[86,197,106,205],[66,193,82,200],[246,146,258,152]);ROOMDEF.mgr._grid=null;
+OBST.mgr.push([222,132,242,142],[14,204,30,212],[86,197,106,205],[66,193,82,200],[246,146,258,152]);ROOMDEF.mgr._grid=null;
 
 /* ---------- drawing helpers ---------- */
 function mlBox(x,y,w,h,c,top){R(x,y,w,h,c);if(top)R(x,y,w,1,top)}
