@@ -63,7 +63,8 @@ DC.addEventListener('click',e=>{const [x,y]=toLocal(e);tappedPerson=false;
   const ag=agentAt(x,y);if(ag){clickStreetAgent(ag);return}
   const d=dogAt(x,y);if(d){clickStreetDog(d);return}
   const h=hit(x,y);if(h){enter(h);return}
-  if(xtHit(x,y))openPlaza()});
+  if(xtHit(x,y)){openPlaza();return}
+  if(typeof tpClick==='function')tpClick(x,y)});   // pines glow, snowdrifts swell (features/town-pokes.js)
 document.getElementById('snd').addEventListener('click',()=>setSound(!SND.on));
 // HD experiment toggle (only visible in the Dog Experts room)
 const hdBtn=document.getElementById('hdbtn');
