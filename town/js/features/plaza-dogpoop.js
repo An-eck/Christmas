@@ -32,7 +32,7 @@ function dpDog(dt){const d=DP.dog,sp=DP.spot,s=dsc(sp.y);DP.t+=dt;const ox=d.x,o
     if(DP.t>1.1){d.dpKick=0;d.dp=0;const q=randSpot(.5,1);pzRoute(d,q.x,q.y);d.wag=0;DP.dog=null;DP.ph='wait';DP.t=0;DP.wait=0}}}
 /* ---------- someone steps in it ---------- */
 const DPCURSE=['Серйозно?!','Ну ні-і-і!','Та за що?!','Фу-у-у! 🤢','Це чия собака?!'],DPAFTER=['Фу… 🤢','Бррр…','Ну й вечір…','Нові ж черевики…'];
-function dpTake(p,role){p.lift=0;p.jx=0;p.dpRing=p.act&&p.act.k==='ring'?1:0;if(p.act&&p.act.k==='pair')endPair(p.act.M);p.act={k:'dp',role};p.dpOn=1;p.path=null;p.held=null;p.poseT=0;return p}
+function dpTake(p,role){p.lift=0;p.jx=0;p.fr=null;p.dpRing=p.act&&p.act.k==='ring'?1:0;if(p.act&&p.act.k==='pair')endPair(p.act.M);p.act={k:'dp',role};p.dpOn=1;p.path=null;p.held=null;p.poseT=0;return p}
 function dpStepOn(p){DP.step={p,t:0,said:0};DP.ph='step';DP.t=0;p.act={k:'dp',role:'step'};p.dpOn=1;p.path=null;p.moving=false;p.pose='idle';pzSay(p,'ex',.9);
   DP.poop.squash=1;DP.marks.push({x:p.x-2,y:p.y,w:4,t0:T})}
 function dpWait(dt){const pp=DP.poop;DP.wait+=dt;

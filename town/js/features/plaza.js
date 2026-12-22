@@ -243,7 +243,7 @@ function pzDog(d,t){const s=dsc(d.y),eating=d.eat>0,resting=d.rest>0&&!eating,f=
 function pzSnowman(sm){if(sm.r<=0)return;const s=dsc(sm.y),x=Math.round(sm.x),y=sm.y,r=Math.max(1,Math.round(sm.r*s));pzShadow(x,y,s,5);disc(x,y-r,r,'#f6f8ff');R(x+1,y-r,r,1,'#dfe6f6');
   if(sm.head){const hr=Math.max(1,Math.round(2.6*s));disc(x,y-2*r-hr+1,hr,'#ffffff');R(x-1,y-2*r-hr,1,1,'#1a1414');R(x+1,y-2*r-hr,1,1,'#1a1414');R(x-hr,y-2*r+1,hr*2+1,1,'#d0301f');R(x-1,y-r-1,1,1,'#1a1414')}
   if(sm.nose){const hr=Math.max(1,Math.round(2.6*s));R(x+1,y-2*r-hr+1,Math.round(2*s)+1,1,'#f08a24');R(x-r-3,y-r-2,3,1,'#5e3a20');R(x+r+1,y-r-2,3,1,'#5e3a20')}}
-function pzPerson(p,t){if(p.hidden)return;const s=dsc(p.y),lift=p.lift||0,f=p.moving?Math.floor(t*(p.aspd||9)+p.ph)%2:0,x=Math.round(p.x+(p.jx||0)+(p.pose==='push'&&p.moving&&f?.5:0)),y=Math.round(p.y-lift);let pose=(p.poseT&&T<p.poseT)?'throw':p.pose;if(pose==='walk'&&!p.moving)pose='idle';
+function pzPerson(p,t){if(p.hidden)return;const s=dsc(p.y),lift=p.lift||0,f=p.fr!=null?p.fr:p.moving?Math.floor(t*(p.aspd||9)+p.ph)%2:0,x=Math.round(p.x+(p.jx||0)+(p.pose==='push'&&p.moving&&f?.5:0)),y=Math.round(p.y-lift);let pose=(p.poseT&&T<p.poseT)?'throw':p.pose;if(pose==='walk'&&!p.moving)pose='idle';
   const gc=p.held||(p.got&&T-p.gotT<4?p.got:null);if(gc&&pose==='idle')pose='give';if(gc&&pose==='walk')pose='carry';
   if(lift<1)pzShadow(x,y,s);const k=FINE;FINE=true;pzDrawPerson(p.a,x,y,f,p.dir<0,s,pose==='carry'?'give':pose,t);
   if(p.snowy>T){S.globalAlpha=cl((p.snowy-T)/2.5,0,1)*.9;R(x-3*s,y-15*s,6*s,2*s,'#ffffff');for(let i=0;i<10;i++)R(x+(((i*37)%9)-4)*s*.8,y-(((i*53)%13)+1)*s,s,s,'#ffffff');S.globalAlpha=1}
