@@ -39,7 +39,7 @@ function mgrBG(h,t){shell(PAL.lilac,t);
   wallShadow(()=>disc(282,62,9,'#000'));
   {const cx=282,cy=62;disc(cx,cy,9,'#f2ead8');disc(cx,cy,9,'#4a4160');disc(cx,cy,8,'#f2ead8');const a=t*.5,m=t*.05;for(let k=0;k<6;k++)Rh(cx+Math.cos(a)*k,cy+Math.sin(a)*k,.5,.5,'#c62a3a');for(let k=0;k<5;k++)Rh(cx+Math.cos(m)*k,cy+Math.sin(m)*k,1,1,'#2a2440');R(cx,cy,1,1,'#2a2440')}
   // 2027 calendar on the right wall
-  wallPic(326,360,.24,.56,'#4a4160',(x,y,hh,u)=>{R(x,y,1,hh,'#f6f2ea');R(x,y,1,Math.round(hh*.18),'#b388ff');if(u>.1&&u<.9)for(let k=0;k<4;k++)if((Math.floor(u*7)+k)%2)Rh(x,y+hh*(.3+k*.16),1,.5,'#b8b0d0');if(Math.abs(u-.3)<.06)Rh(x,y+hh*.35,1,1.5,'#e8414f')});
+  wallPic(326,360,.24,.56,'#4a4160',(x,y,hh,u)=>{R(x,y,1,hh,'#f6f2ea');R(x,y,1,Math.round(hh*.18),'#b388ff');if(u>.1&&u<.9)for(let k=0;k<4;k++)if((Math.floor(u*7)+k)%2)Rh(x,y+hh*(.3+k*.16),1,.5,'#b8b0d0');if(Math.abs(u-.3)<.06)Rh(x,y+hh*.35,1,1.5,'#e8414f');if(typeof maChartCol==='function')maChartCol(x,y,hh,u)});
   stockRow(166,110,5);rug(196,182,72,15,'#5a4a80','#7a6aa0');fairy(t,'#e6d8ff')}
 const MGRFURN=[...stdSofa('#6a5a8a','#4a3a6a','#8a7aaa'),stdTree(),stdPoufs('#b388ff','#f0c64a'),
   {y:146,draw:t=>plant(76,146,true)},

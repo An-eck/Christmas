@@ -26,7 +26,7 @@ function maCups(t){const u=mlAgo('cups',1.2);if(u<0)return;for(let k=0;k<5;k++){
 function maKettle(t){const {x,y}=MAKET,u=mlAgo('kettle',2.5);R(x-4,y-7,8,7,'#c8202c');R(x-4,y-7,8,1,'#e8414f');R(x-2,y-9,4,2,'#2a2a30');R(x+4,y-6,2,1,'#c8202c');R(x-6,y-5,2,3,'#2a2a30');
   if(u>=0)for(let k=0;k<4;k++){const ph=(u*1.4+k/4)%1;S.globalAlpha=.7*(1-ph);R(x+6+Math.round(ph*4),y-8-ph*12,1,2,'#ffffff');S.globalAlpha=1}}
 function maSill(t){const i=mlAgo('ice',1);if(i>=0){R(118,92+Math.round(i*i*40),1,3,'#cfe6ff')}const b=mlAgo('tit',5);if(b>=0){const k=b<1?b:b>4?5-b:1,x=Math.round(lerp(150,112,Math.min(1,k))),y=88-(b<1||b>4?Math.round((1-k)*20):0),f=Math.floor(T*6)%2;R(x,y-3,4,3,'#ffd166');R(x,y-4,3,1,'#2a3a6a');R(x-1,y-3,1,1,'#2a2a30');if(b>1.4&&b<4&&f)R(x-2,y-1,1,1,'#2a2a30')}}
-function maWalls(t){if(MA.poster){R(296,40,14,18,'#f7f4ec');R(296,40,14,2,'#e8414f');signText('Ти впораєшся! 💪',297,44,'#1a1430',12,10,700)}
+function maWalls(t){
   const s=mlAgo('sticker',1.5);if(s>=0&&MA.st){S.globalAlpha=s>1?(1.5-s)*2:1;R(MA.st.x-5,MA.st.y-5,10,9,'#ffd166');signText(MA.st.i,MA.st.x-4,MA.st.y-4,'#1a1430',8,7,700);S.globalAlpha=1}
   const p=mlAgo('plaster',1);if(p>=0&&MA.pl)R(MA.pl.x,MA.pl.y+Math.round(p*p*60),1,1,'#e8e4dc');
   const g=mlAgo('tile',1);if(g>=0){S.globalAlpha=.5*(1-g);const x=330+g*34;for(let y=112;y<190;y+=2)R(Math.round(x+(y-112)*.2),y,2,1,'#ffffff');S.globalAlpha=1}
@@ -73,7 +73,8 @@ for(const it of MGRFURN){if(it.y===146&&String(it.draw).includes('plant(76,146')
   L.push({box:[148,164,244,172],on:maTableClick},{box:[90,112,212,130],on:(x,y)=>maCushClick(x,y)},{box:[90,130,212,150],on:(x,y)=>maSofaClick(x,y)},{box:[152,196,228,212],on:maPoufClick},{box:[124,166,270,198],on:maRugClick},
     {box:[14,66,46,196],on:maDoorClick},{hit:(x,y)=>x>328&&y>108&&y<140,on:maTileClick},
     {hit:(x,y)=>Math.abs(y-(yc(x)+3))<=3,on:maFairyClick},{hit:(x,y)=>y<yc(x)-.5,on:(x,y)=>maCeilClick(x),quiet:1},
-    {hit:(x,y)=>x>=BX0&&x<=BX1&&y>=BY0&&y<BY1,on:(x,y)=>maBackWallClick(x,y),quiet:1},{hit:(x,y)=>x<BX0&&y<yf(x),on:(x,y)=>maLeftWallClick(x,y),quiet:1},
+    // back wall: no stickers / poster any more (23.12, owner) — an empty spot just gets the sparkle (features/room-poke.js)
+    {hit:(x,y)=>x<BX0&&y<yf(x),on:(x,y)=>maLeftWallClick(x,y),quiet:1},
     {hit:(x,y)=>y>=yf(x),on:(x,y)=>maFloorClick(x,y),quiet:1})}
 window.addEventListener('load',()=>{for(const list of [HOUSE_CLICKS.mgr,ROOMDEF.mgr.pre].filter(Array.isArray))for(const c of list)if(c.on&&String(c.on).includes('winCurtToggle')&&!c._ma){const o=c.on;c._ma=1;c.on=(x,y)=>mlTap('ma-curt',()=>o(x,y),maPeekWindow)}});
 {const e6=endRoom;endRoom=function(){MA.peek=null;MA.orn=null;MA.prints=[];MA.cush=[];return e6.apply(this,arguments)}}
@@ -82,7 +83,10 @@ window.addEventListener('load',()=>{for(const list of [HOUSE_CLICKS.mgr,ROOMDEF.
    the light now has its own switch on the wall by the door */
 const MASW={x:77,y:106};
 function maSwitch(t){const {x,y}=MASW,on=!curFx().dark,u=mlAgo('sw',.25);R(x-2,y-3,5,7,'#e9e4da');R(x-2,y-3,5,1,'#ffffff');R(x-1,y-2,3,5,'#cfc8ba');R(x,y+(on?-1:1),1,2,u>=0?'#8a8a98':'#5a5a68')}
-function maChartDraw(t){const u=mlAgo('chart',1.4);if(u<0)return;S.globalAlpha=1-u/1.4;for(let i=0;i<8;i++)R(330+i*3,104-Math.round(i*Math.min(1,u*2)*1.6),2,2,'#6fdc8c');S.globalAlpha=1}
+function maChartDraw(t){}
+// the green line is drawn INSIDE the chart on the wall (column by column, in the wall's perspective): it climbs and bounces, then fades
+function maChartCol(x,y,hh,u){const k=mlAgo('chart',1.6);if(k<0||u<.12||u>.88)return;const w=(u-.12)/.76,grow=Math.min(1,k/.6),a=k<1.1?1:1-(k-1.1)/.5;if(w>grow)return;
+  const bounce=k<.9?Math.sin(k/.9*Math.PI)*.08:0,v=.18+.5*w+.05*Math.sin(w*9)+bounce*w;S.globalAlpha=a;Rh(x,y+hh*(.92-v),1,1.2,'#3fbf6a');Rh(x,y+hh*(.92-v)-.5,1,.5,'#9ff0b8');S.globalAlpha=1}
 MGRFURN.push({y:-1,draw:t=>{if(maOwn()){maSwitch(t);maChartDraw(t)}}});
 {const L=HOUSE_CLICKS.mgr,c=L.find(c=>c.box&&c.box.join()==='326,60,362,120');if(c)c.on=(x,y)=>mlTap('ma-chart',()=>{mlS().st.chart=T;mlT(990,.06,'triangle',.03);mlT(1320,.08,'triangle',.03,.08);mlSay('chart','Графік оновлено 📈',344,56,1.4)},mlCalib);
   L.unshift({box:[MASW.x-4,MASW.y-5,MASW.x+4,MASW.y+5],on:()=>{mlS().st.sw=T;toggleLights()}})}
