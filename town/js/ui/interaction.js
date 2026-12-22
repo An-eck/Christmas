@@ -29,7 +29,7 @@ function agentAt(x,y){let best=null;for(const a of AGENTS){if(a.state==='in')con
 function entryAt(x,y){let best=null;if(!ROOM)return null;for(const en of ROOM.list){if(en.out||!en.box)continue;const b=en.box;if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]&&(!best||b[3]>best.box[3]))best=en}return best}
 
 /* ---------- tooltip ---------- */
-function fillTip(a){tip.innerHTML='';tip.append(a.nick?a.name+' ('+a.nick+')':a.name);const sm=document.createElement('small');sm.textContent=a.role+' · '+TEAMN[a.team];tip.append(sm);tip.classList.remove('hide')}
+function fillTip(a){tip.innerHTML='';tip.append(a.nick?a.name+' ('+a.nick+')':a.name);const sm=document.createElement('small');sm.textContent=a.role;tip.append(sm);tip.classList.remove('hide')}
 function placeTip(cx,top){tip.style.left=(cx/W*100)+'%';tip.style.top=(top/H*100)+'%'}
 function placeTipA(a){placeTip(a.x,a.y-17)}
 function placeTipR(en){const b=en.box;placeTip((b[0]+b[2])/2,b[1]-2)}
