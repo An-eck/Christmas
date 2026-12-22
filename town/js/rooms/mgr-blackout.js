@@ -60,8 +60,13 @@ function boDraw(e,t){const s=BO.sc;if(!s)return;const x=Math.round(e.x),y=Math.r
   if(s.torch&&!s.carry){const hx=x+(flip?-6:6),hy=y-14;R(hx-1,hy,3,2,'#2a2e38');R(flip?hx-2:hx+2,hy,1,2,'#fff3b0')}
   if(s.carry){const d=flip?-1:1,dn=s.ph==='stash'?Math.round(cl((T-s.pt)/.8,0,1)*5):0;boStation(x+d*8,y-4+dn,false,true)}}
 // where the torch points: at the person she asks, behind the sofa, or ahead of her
-function boTorch(){const s=BO.sc;if(!s||!s.torch||s.carry)return null;const e=s.ap,flip=(e.dir||1)<0,hx=e.x+(flip?-6:6),hy=e.y-(s.lift||0)-13;
-  const a=s.aim||{x:e.x+(flip?-40:40),y:e.y-4};return{hx,hy,ax:a.x,ay:a.y}}
+// the beam glides (23.12, owner: it used to jump from person to person and flip with her): the hand side and the aim point ease toward their targets
+function boTorch(){const s=BO.sc;if(!s||!s.torch||s.carry){if(s)s.tq=null;return null}const e=s.ap,flip=(e.dir||1)<0;
+  const dt=Math.min(.05,Math.max(0,T-(s.tqT||T)));s.tqT=T;const side=flip?-1:1;
+  const a=s.aim||{x:e.x+side*40,y:e.y-4};
+  if(!s.tq)s.tq={side,ax:a.x,ay:a.y};const q=s.tq,k=1-Math.exp(-dt*5),ks=1-Math.exp(-dt*9);
+  q.side+=(side-q.side)*ks;q.ax+=(a.x-q.ax)*k;q.ay+=(a.y-q.ay)*k;
+  const hx=e.x+q.side*6,hy=e.y-(s.lift||0)-13;return{hx,hy,ax:q.ax,ay:q.ay}}
 /* ---------- the blackout overlay (drawn over the room, ROOMDEF.mgr.fg) ---------- */
 function boDarkTorch(L){const C=S.canvas,cw=C.width,ch=C.height;if(!BO.oc){BO.oc=document.createElement('canvas')}const oc=BO.oc;if(oc.width!==cw||oc.height!==ch){oc.width=cw;oc.height=ch}
   const o=oc.getContext('2d'),m=S.getTransform();o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='source-over';o.globalAlpha=1;o.clearRect(0,0,cw,ch);o.fillStyle='rgba(2,2,8,.95)';o.fillRect(0,0,cw,ch);o.setTransform(m);
