@@ -156,7 +156,7 @@ const rpFameClick=()=>rpTap('fame',()=>{if(rpAgo('fame2',6)<0)rpRun('fame1',2.4,
 /* complaint box by the door: 1× a note comes out, 2× it sneezes notes */
 const RP_NOTES=['«Замало песиків на фото» 🐶','«Кава закінчилась морально» ☕','«Більше вівторків-п\'ятниць» 📅','«Скаржуся, що все добре» 😌','«Верніть обідній сон» 😴'];
 function rpBox(){const x=100,y=167,u=rpAgo('box1',2.6),v=rpAgo('box2',2),j=v>=0&&v<.6?Math.round(Math.sin(v*60)):hopY(rpAgo('box1',.3),.3,2);S.globalAlpha=.3;R(x-6,y-1,15,2,'#000');S.globalAlpha=1;const q=x+(v>=0?j:0),h=v>=0?0:j;
-  R(q-6,y-18+h,13,18,'#6a3a24');R(q-6,y-18+h,13,2,'#a8683a');R(q+5,y-16+h,2,16,'#4a2616');R(q-3,y-14+h,7,2,'#1a0c08');R(q-4,y-9+h,9,5,'#f6efd8');ptext('!?',q-2,y-9+h,'#c62a3a');for(let k=0;k<2;k++)R(q-1+k*3,y-8+h,1,2,'#c62a3a');
+  R(q-6,y-18+h,13,18,'#6a3a24');R(q-6,y-18+h,13,2,'#a8683a');R(q+5,y-16+h,2,16,'#4a2616');R(q-3,y-14+h,7,2,'#1a0c08');R(q-4,y-9+h,9,5,'#f6efd8');ptext('!?',q-2,y-9+h,'#c62a3a');
   if(u>=0){const k=Math.min(1,u*4,(2.6-u)*4);R(q-2,y-14-k*7,6,k*7,'#ffffff');if(k>.6){R(q-1,y-19,4,1,'#9aa8c0');R(q-1,y-17,3,1,'#9aa8c0')}}
   if(v>=.55)for(let i=0;i<14;i++){const p=(v-.55)/1.45,a=-.4-i*.17;R(q+Math.cos(a)*p*(26+i%4*8),y-16+Math.sin(a)*p*34+p*p*46,4,3,i%2?'#ffffff':'#f6efd8')}}
 const rpBoxClick=()=>rpTap('box',()=>rpRun('box1',2.6,()=>{gnz('paper',.15,.04,'highpass',3000);const s=rs();s.nt=((s.nt==null?Math.floor(Math.random()*5):s.nt)+1)%5;rpSay('box',RP_NOTES[s.nt],102,142,2.4)}),()=>rpRun('box2',2,()=>{gnz('snz',.25,.1,'bandpass',1300,.8,.5);rpSay('box','А-а-апчхи! 🤧',102,146,1.6)}));

@@ -17,6 +17,13 @@ const fine=fn=>{const k=FINE;FINE=true;fn();FINE=k};
 const shade=(c,k)=>{if(!c||c[0]!=='#')return c||'#888888';const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(k>0?v+(255-v)*k:v*(1+k))));return '#'+((1<<24)|(f(r)<<16)|(f(g)<<8)|f(b)).toString(16).slice(1)};
 function disc(x,y,r,c){for(let dy=-r;dy<=r;dy++){const w=Math.floor(Math.sqrt(r*r-dy*dy));R(x-w,y+dy,2*w+1,1,c)}}
 function sprite(rows,pal,x,y,flip){const w=rows[0].length;rows.forEach((row,r)=>{for(let c=0;c<w;c++){const ch=row[c];if(ch!=='.')R(flip?x+(w-1-c):x+c,y+r,1,1,pal[ch])}})}
+// readable sign text (21.12): Rubik drawn at the supersampled resolution instead of 3×5 pixel letters.
+// Fits the box w×h (logical px) that the old pixel lettering took: top-left x,y; centred if it comes out narrower,
+// squeezed sideways only if wider. Respects OVR (silhouette/shadow passes).
+function signText(str,x,y,c,w,h=5,wt=600){str=String(str);if(!str.trim())return;const fs=h/.7;S.save();
+  S.font=`${wt} ${fs}px Rubik, system-ui, sans-serif`;S.textBaseline='alphabetic';S.textAlign='left';S.fillStyle=OVR||c;
+  const tw=S.measureText(str).width,k=w&&tw>w?w/tw:1,ox=w&&tw<w?(w-tw)/2:0;
+  S.translate(x+ox,y+h);S.scale(k,1);S.fillText(str,0,0);S.restore()}
 function spr(rows,pal,x,y,s,flip){const w=Math.max(...rows.map(r=>r.length));rows.forEach((row,r)=>{for(let c=0;c<row.length;c++){const ch=row[c];if(ch!=='.')R(flip?x+(w-1-c)*s:x+c*s,y+r*s,s,s,pal[ch])}})}
 // Static artwork is drawn once into an offscreen canvas and then blitted every frame.
 const LAYERS={};

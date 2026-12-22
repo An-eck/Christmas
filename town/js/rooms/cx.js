@@ -3,7 +3,6 @@
 
 /* ---------- the giant "Cola Zero" can Bobert sits on (generic design, no real logo) ---------- */
 const CAN={x:293,base:200,top:158,r:15};
-const ZERO={C:["###","#..","#..","#..","###"],L:["#..","#..","#..","#..","###"],A:[".#.","#.#","###","#.#","#.#"],Z:["###","..#",".#.","#..","###"],E:["###","#..","##.","#..","###"],R:["##.","#.#","##.","#.#","#.#"],O:["###","#.#","#.#","#.#","###"],P:["##.","#.#","##.","#..","#.."],S:[".##","#..",".#.","..#","##."],I:["###",".#.",".#.",".#.","###"]};
 function giantCan(t){const {x,base,top,r}=CAN;
   // floor shadow
   S.globalAlpha=.35;for(let k=0;k<4;k++){const w=Math.round((r+4)*Math.sqrt(1-(k/4)**2));R(x-w,base-1+k*.5,w*2,1,'#000000')}S.globalAlpha=1;
@@ -11,9 +10,8 @@ function giantCan(t){const {x,base,top,r}=CAN;
   for(let dx=-r;dx<=r;dx++){const u=(dx+r)/(2*r),c=u<.12||u>.9?'#0b0b0b':u>.22&&u<.32?'#3c3c3c':u>.18&&u<.36?'#262626':'#161616';R(x+dx,top+2,1,base-top-4,c)}
   // blue wave band
   for(let dx=-r;dx<=r;dx++){const y=top+28+Math.round(2*Math.sin(dx*.32));R(x+dx,y,1,3,'#1f5fd0');R(x+dx,y,1,1,'#5aa0ff')}
-  // ZERO lettering
-  let lx=x-10;for(const ch of 'PEPSI'){sprite(ZERO[ch],{'#':'#f2f2f2'},lx,top+15);lx+=4}
-  lx=x-8;for(const ch of 'ZERO'){sprite(ZERO[ch],{'#':'#f2f2f2'},lx,top+21);lx+=4}
+  // PEPSI ZERO lettering
+  signText('PEPSI',x-10,top+15,'#f2f2f2',19,5,700);signText('ZERO',x-8,top+21,'#f2f2f2',15,5,700)
   // silver lid with a tab, silver bottom rim
   for(let k=-3;k<=3;k++){const w=Math.round(r*Math.sqrt(1-(k/3.5)**2));R(x-w,top+1+k*.5,w*2,1,k<0?'#dfe3ea':'#b9bec6')}
   R(x-r,top+2,2*r,1,'#8a9098');R(x-3,top,5,2,'#9aa0a8');R(x-2,top,3,1,'#cfd4db');
@@ -57,7 +55,7 @@ function cxSpeaker(t){const x=252,top=104,base=146,on=fxOf('qc').music||(typeof 
   if(on)for(let k=0;k<5;k++){const ph=(t*.6+k/5)%1;S.globalAlpha=1-ph;const nx=x+8+Math.sin(ph*6+k)*6,ny=top-4-ph*30;R(nx,ny,2,2,'#6fdc8c');R(nx+2,ny-5,1,6,'#6fdc8c');R(nx+2,ny-5,3,1,'#6fdc8c')}S.globalAlpha=1}
 /* ---------- TV with a sitcom marathon ---------- */
 const PF={F:["###","#..","##.","#..","#.."],R:["##.","#.#","##.","#.#","#.#"],I:["###",".#.",".#.",".#.","###"],E:["###","#..","##.","#..","###"],N:["#.#","###","###","#.#","#.#"],D:["##.","#.#","#.#","#.#","##."],S:["###","#..","###","..#","###"],H:["#.#","#.#","###","#.#","#.#"],A:[".#.","#.#","###","#.#","#.#"]};
-function ptext(str,x,y,c){for(const ch of str){if(PF[ch])sprite(PF[ch],{'#':c},x,y);x+=4}}
+function ptext(str,x,y,c){str=String(str);signText(str,x,y,c,str.length*4-1)}   // readable Rubik in the old 3×5 box (PF stays for the bulb/sock lettering)
 const TVX=170,TVY=78,TVW=64,TVH=36;
 function tvScene(){return(Math.floor(T/4)+(fxOf('qc').ch||0))%4}
 function tvScreen(t){if(cxTvOverride())return;const x=TVX,y=TVY,w=TVW,h=TVH,sc=tvScene(),fl=(T%4)<.12;
@@ -143,7 +141,7 @@ function carsWall(t){const X0=322,X1=372,V0=.30,V1=.73,SH=[.41,.52,.63,.73],D=10
   {const xs=Math.round(X0+sideOff(X0,D));R(xs,Math.round(wy(X0,V0)),1,Math.round(wy(X0,V1)-wy(X0,V0)),'#3a2618')}
   S.globalAlpha=.13;for(let x=X0+4;x<X1;x+=11)for(let k=0;k<8;k++){const x0=x+k*.6;Rh(x0+sideOff(x0,D),wy(x0,V0+.02+k*.04),.5,2,'#ffffff')}S.globalAlpha=1;
   // HOT WHEELS sign on top of the cabinet
-  let lx=X0+2;for(const ch of 'HOT WHEELS'){if(ch!==' '){const xs=Math.round(lx+sideOff(lx,D)),y=Math.round(wy(lx+1,.24));wallShadow(()=>sprite(PF[ch],{'#':'#000'},xs,y));sprite(PF[ch],{'#':'#ff7a1a'},xs,y);Rh(xs,y,1,.5,'#ffd08a')}lx+=ch===' '?3:4}
+  let lx=X0+2;for(const ch of 'HOT WHEELS'){if(ch!==' '){const xs=Math.round(lx+sideOff(lx,D)),y=Math.round(wy(lx+1,.24));wallShadow(()=>signText(ch,xs,y,'#000',3.6,5,700));signText(ch,xs,y,'#ff7a1a',3.6,5,700)}lx+=ch===' '?3:4}
   S.globalAlpha=.1;disc(340,Math.round(wy(347,.25))+2,12,'#ff9a3c');S.globalAlpha=1}
 const CXFURN=[
   {y:128,draw:t=>tvSet(t)},
