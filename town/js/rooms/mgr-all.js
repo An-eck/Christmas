@@ -77,3 +77,12 @@ for(const it of MGRFURN){if(it.y===146&&String(it.draw).includes('plant(76,146')
     {hit:(x,y)=>y>=yf(x),on:(x,y)=>maFloorClick(x,y),quiet:1})}
 window.addEventListener('load',()=>{for(const list of [HOUSE_CLICKS.mgr,ROOMDEF.mgr.pre].filter(Array.isArray))for(const c of list)if(c.on&&String(c.on).includes('winCurtToggle')&&!c._ma){const o=c.on;c._ma=1;c.on=(x,y)=>mlTap('ma-curt',()=>o(x,y),maPeekWindow)}});
 {const e6=endRoom;endRoom=function(){MA.peek=null;MA.orn=null;MA.prints=[];MA.cush=[];return e6.apply(this,arguments)}}
+
+/* the right-wall chart no longer switches the light (22.12, owner): 1× its line jumps up («Графік оновлено 📈»), 2× calibration as before;
+   the light now has its own switch on the wall by the door */
+const MASW={x:77,y:106};
+function maSwitch(t){const {x,y}=MASW,on=!curFx().dark,u=mlAgo('sw',.25);R(x-2,y-3,5,7,'#e9e4da');R(x-2,y-3,5,1,'#ffffff');R(x-1,y-2,3,5,'#cfc8ba');R(x,y+(on?-1:1),1,2,u>=0?'#8a8a98':'#5a5a68')}
+function maChartDraw(t){const u=mlAgo('chart',1.4);if(u<0)return;S.globalAlpha=1-u/1.4;for(let i=0;i<8;i++)R(330+i*3,104-Math.round(i*Math.min(1,u*2)*1.6),2,2,'#6fdc8c');S.globalAlpha=1}
+MGRFURN.push({y:-1,draw:t=>{if(maOwn()){maSwitch(t);maChartDraw(t)}}});
+{const L=HOUSE_CLICKS.mgr,c=L.find(c=>c.box&&c.box.join()==='326,60,362,120');if(c)c.on=(x,y)=>mlTap('ma-chart',()=>{mlS().st.chart=T;mlT(990,.06,'triangle',.03);mlT(1320,.08,'triangle',.03,.08);mlSay('chart','Графік оновлено 📈',344,56,1.4)},mlCalib);
+  L.unshift({box:[MASW.x-4,MASW.y-5,MASW.x+4,MASW.y+5],on:()=>{mlS().st.sw=T;toggleLights()}})}
