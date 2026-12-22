@@ -40,10 +40,10 @@ function lacStart(al){const fx=fxOf('head'),s=hsStart('opera',[al],{wasDark:!!fx
 function lacEnd(){const s=lacSc();if(!s||s.out)return;s.out=T;lacMusic(0,1.4)}
 // the time inside the song: the track when it plays, otherwise the clock
 function lacU(s){const el=LAC.el;if(el&&!el.paused&&el.currentTime>0)return el.currentTime;return s.u0?T-s.u0:0}
-const LACSRC={1:'audio/lacrimosa.mp3',2:null};   // song 2 waits for the owner's own track; until then a synth jingle (lacJingle)
+const LACSRC={1:'audio/lacrimosa.mp3',2:'audio/alina-christmas.mp3'};   // song 2: the owner's own track
 function lacMusic(on,fade=.3){const el=LAC.el;if(!on){lacJingle(0);if(el){LAC.el=null;LAC.an=null;const v0=el.volume,t0=performance.now(),k=setInterval(()=>{const u=(performance.now()-t0)/(fade*1000);if(u>=1){clearInterval(k);el.pause();el.removeAttribute('src');el.load()}else el.volume=v0*(1-u)},40)}return}
   if(el||LAC.jg||!SND.on)return;const sc=lacSc(),src=LACSRC[sc?sc.song:1];if(!src){lacJingle(1);return}const a=new Audio(src);a.volume=.7;LAC.el=a;
-  try{if(SND.ctx){const src=SND.ctx.createMediaElementSource(a),an=SND.ctx.createAnalyser();an.fftSize=512;src.connect(an);an.connect(SND.ctx.destination);LAC.an=an;LAC.buf=new Uint8Array(an.fftSize)}}catch(e){LAC.an=null}const s=lacSc();const at=s&&s.u0?T-s.u0:0;
+  try{if(SND.ctx&&location.protocol!=='file:'){const src=SND.ctx.createMediaElementSource(a),an=SND.ctx.createAnalyser();an.fftSize=512;src.connect(an);an.connect(SND.ctx.destination);LAC.an=an;LAC.buf=new Uint8Array(an.fftSize)}}catch(e){LAC.an=null}const s=lacSc();const at=s&&s.u0?T-s.u0:0;
   const go=()=>{try{if(at>.5)a.currentTime=at}catch(e){}a.play().catch(()=>{})};if(at>.5&&a.readyState<1)a.addEventListener('loadedmetadata',go,{once:true});else go()}
 // a festive synth jingle (original, 150 bpm: sleigh bells, a bouncy bass, a bright little tune) — a placeholder for song 2
 function lacJingle(on){if(!on){if(LAC.jg){clearInterval(LAC.jg.iv);const b=LAC.jg.bus;LAC.jg=null;try{b.gain.linearRampToValueAtTime(0,SND.ctx.currentTime+.4);setTimeout(()=>{try{b.disconnect()}catch(e){}},900)}catch(e){}}return}
