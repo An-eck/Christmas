@@ -5,7 +5,7 @@
    back, tapestries, a dark hall with guests in the stalls, Alina small and brightly lit at her mic, the village choir in two rows
    with folders of music. Timed to the owner's own recording (audio/lacrimosa.mp3, A. Razumovska): the light on Alina, the choir,
    the red PawChamp logo drifting in, glowing over the choir, inflating like a balloon through the build-up and bursting into fine
-   glitter at 0:59.6. A click during the opera (ROOMDEF.head.camClick) ends it; so does the end of the track.
+   glitter at 0:59.6. One click (ROOMDEF.head.camClick) = the other song, through the curtain (lacSwitch); two clicks or the end of the track end it.
    Uses the HR-scene helpers (rooms/hr-scenes.js: hsStart/hsEnd/hsE/hsSay/hsTap/hsBusy) so only one scene runs at a time.
    Pixel layer: 256×144 grid in a 512×288 canvas; light, the logo and the glitter are drawn smooth at screen resolution on top.
    Prefix op/LAC (one global scope). */
@@ -33,7 +33,7 @@ function lacMicClick(){hsTap('mic',()=>{LAC.wob=T;sfx.click();hsSay('mic','🎤'
   lacStart(al)})}
 
 /* ---------- the scene ---------- */
-function lacStart(al){const fx=fxOf('head'),s=hsStart('opera',[al],{wasDark:!!fx.dark,cam0:0,u0:0,done:0,song:1,blk:-9});fx.dark=true;
+function lacStart(al){const fx=fxOf('head'),s=hsStart('opera',[al],{wasDark:!!fx.dark,cam0:0,u0:0,done:0,song:1,sw:null});fx.dark=true;
   al.hs.tx=LACSINGER.x;al.hs.ty=LACSINGER.y;al.hs.arr=false;al.hs.sp=58;al.hs.snap={x:LACSINGER.x,y:LACSINGER.y};
   al.hs.extra=(e,t)=>{if(e.hs&&e.hs.arr){const a=Math.sin(t*2)*.4;S.globalAlpha=.5;disc(e.x+6,e.y-15+a,1,'#fff1d6');S.globalAlpha=1}};
   s.cleanup=()=>{fxOf('head').dark=s.wasDark;lacMusic(0);lacHide(false)}}
@@ -60,7 +60,8 @@ function lacStep(){const s=lacSc();if(!s){if(LAC.el)lacMusic(0);if(LAC.hide)lacH
   if(al.hs&&al.hs.arr&&!s.at){s.at=T;al.hs.face=1;al.hs.pose='idle'}
   if(s.at&&!s.cam0&&T-s.at>.8)s.cam0=T;
   if(s.cam0&&!s.u0&&T-s.cam0>1.4){s.u0=T;lacMusic(1)}
-  if(s.u0&&T>=s.u0&&!s.out){if(SND.on&&!LAC.el&&!LAC.jg)lacMusic(1);if(!SND.on&&(LAC.el||LAC.jg))lacMusic(0,.2);const el=LAC.el;if(el&&el.ended)lacEnd();if(!el&&!LAC.jg&&T-s.u0>250)lacEnd()}
+  lacSwStep(s);
+  if(s.u0&&T>=s.u0&&!s.out&&!(s.sw&&!s.sw.done)){if(SND.on&&!LAC.el&&!LAC.jg)lacMusic(1);if(!SND.on&&(LAC.el||LAC.jg))lacMusic(0,.2);const el=LAC.el;if(el&&el.ended)lacEnd();if(!el&&!LAC.jg&&T-s.u0>250)lacEnd()}
   if(s.out&&T-s.out>2.2){hsEnd();return}
   lacHide(!!lacCam())}
 // the camera: zoom to Alina at the mic, then the full-screen stage fades in; on the way out the reverse
@@ -68,8 +69,17 @@ function lacCam(){const s=lacSc();if(!s||!s.cam0)return null;const zin=ez(cl((T-
   if(k<=.001)return null;const r=[50,138,112,63],oin=cl(((s.out||T)-s.cam0-.9)/.5,0,1),o=s.out?oin*(1-cl((T-s.out)/.9,0,1)):oin;return[lerp(0,r[0],k),lerp(0,r[1],k),lerp(W,r[2],k),lerp(H,r[3],k),o]}
 function lacCamClick(){const s=lacSc();if(!s||s.out)return;
   if(LAC.tap){clearTimeout(LAC.tap);LAC.tap=0;lacEnd();return}                                     // double click: back to the house
-  LAC.tap=setTimeout(()=>{LAC.tap=0;const s=lacSc();if(!s||s.out||!s.u0)return;lacSwitch(s)},280)}  // one click: lights out, the other song
-function lacSwitch(s){lacMusic(0,.5);s.blk=T;s.song=s.song===1?2:1;s.u0=T+.8;LAC.trail=[];LAC.sp=[];LAC.conf=null}
+  LAC.tap=setTimeout(()=>{LAC.tap=0;const s=lacSc();if(!s||s.out||!s.u0)return;lacSwitch(s)},280)}  // one click: the curtain, the other song
+/* the other song comes through the curtain: the golden drapes quickly close over the stage, the scene behind them is changed, they open again
+   and the music starts. Only the stage changes: the hall is a layer of its own with a light of its own (lacHouse), the same in both songs. */
+const LACSW={close:.45,hold:.2,open:.55};
+function lacSwitch(s){if(s.sw)return;s.sw={t:T,done:false};lacMusic(0,.4);noise(.45,.09,'bandpass',900,.7)}
+function lacSwStep(s){const w=s.sw;if(!w)return;const p=T-w.t;
+  if(!w.done&&p>=LACSW.close){w.done=true;s.song=s.song===1?2:1;s.u0=w.t+LACSW.close+LACSW.hold;LAC.trail=[];LAC.sp=[];LAC.conf=null}
+  if(w.done&&!w.sfx&&T>=s.u0){w.sfx=1;if(!s.out)noise(.5,.07,'bandpass',750,.7)}
+  if(p>=LACSW.close+LACSW.hold+LACSW.open)s.sw=null}
+// how far the curtain is closed (0..1) and how far the light on it has gone from the old scene's to the new one's (0..1)
+function lacSwK(s){const w=s.sw;if(!w)return null;const p=T-w.t,o=p-LACSW.close-LACSW.hold;return{c:o>0?1-ez(cl(o/LACSW.open,0,1)):ez(cl(p/LACSW.close,0,1)),m:cl((p-LACSW.close)/LACSW.hold,0,1)}}
 
 /* ---------- the close-up: the opera stage ---------- */
 const lacHalf=fn=>{S.save();S.scale(.5,.5);fn();S.restore()};
@@ -109,7 +119,7 @@ function lacHat(x,sy){R(x-1.5,sy-16,4,2.5,'#c8202c');R(x-.5,sy-17,3,1,'#c8202c')
 // song 2: the same theatre dressed for New Year — twinkling garlands across the back, a little dark-green tree full of yellow lights on the right,
 // Alina in the middle in a Santa hat, two backing singers (Ashlyn and Olya) on the riser behind her on the left, also in hats
 const LAC_BACKERS=['Ashlyn','Teresa'];
-function lacStage2(u,t){const lit=v=>cl(v,0,1),aOn=lit((u-.2)/1),bOn=lit((u-.8)/1.2);
+function lacStage2(u,t){const aOn=1,bOn=1;   // the curtain opens on a scene that is already lit
   S.drawImage(lacBg(),0,0,256,144);
   for(let j=0;j<4;j++){const y0=22+j*15;for(let i=0;i<=26;i++){const x=54+i*5.8,y=y0+Math.sin(i/26*Math.PI)*7;R(Math.round(x),Math.round(y)-1,1,1,'#2a2a22');
       const tw=.35+.65*Math.max(0,Math.sin(t*(2.2+(i%4)*.6)+i*1.7+j)),c=['#ffd166','#fff1b0','#ff9a5c','#ffe08a'][(i+j)%4];S.globalAlpha=tw;R(Math.round(x),Math.round(y),1,1,c);S.globalAlpha=.25*tw;disc(Math.round(x),Math.round(y),1,c);S.globalAlpha=1}}
@@ -134,10 +144,25 @@ function lacStage(u,t){const lit=v=>cl(v,0,1),aOn=lit((u-LACT.spot)/1.2),cOn=lit
   drawAl();S.globalAlpha=.86*(1-cOn*.33);R(0,0,256,144,'#05030a');S.globalAlpha=1;if(aOn>0)drawAl();
   S.drawImage(lacHallImg(),0,0,256,144)}
 // stage light, smooth and diffused: blurred cones, warm pools on the boards, a dark vignette, a little haze (g = screen canvas, k = px per grid px)
-function lacLightC(u,song){const lit=v=>cl(v,0,1),aOn=Math.round(lit(song===2?(u-.2):(u-LACT.spot)/1.2)*20)/20,cOn=Math.round(lit(song===2?(u-.8)/1.2:(u-LACT.choir)/2)*20)/20,key=song+':'+aOn+','+cOn;
+function lacLightC(u,song){const lit=v=>cl(v,0,1),aOn=song===2?1:Math.round(lit((u-LACT.spot)/1.2)*20)/20,cOn=song===2?1:Math.round(lit((u-LACT.choir)/2)*20)/20,key=song+':'+aOn+','+cOn;
   if(LAC.lk!==key){LAC.lk=key;LAC.lc=LAC.lc||lacCan(1024,576);const g=LAC.lc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,1024,576);(song===2?lacLight2:lacLight)(g,4,aOn,cOn)}return LAC.lc}
+// the dark vignette: n = 0 for «Лакрімоза», 1 for the New Year song, in between while the curtain is closed
+function lacVig(g,k,n){const W2=256*k,H2=144*k,vg=g.createRadialGradient(lerp(118,128,n)*k,lerp(82,80,n)*k,20*k,128*k,80*k,lerp(170,175,n)*k);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.6,'rgba(0,0,0,'+lerp(.35,.28,n)+')');vg.addColorStop(1,'rgba(0,0,0,'+lerp(.75,.62,n)+')');g.fillStyle=vg;g.fillRect(0,0,W2,H2);
+  if(n<1){g.fillStyle='rgba(4,2,8,'+.18*(1-n)+')';g.fillRect(0,0,W2,H2)}}
+// the hall with its own light, drawn over the stage and the curtain, so it never changes
+function lacHouse(){if(LAC.house)return LAC.house;const c=lacCan(1024,576),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(lacHallImg(),0,0,1024,576);g.globalCompositeOperation='source-atop';lacVig(g,4,0);return LAC.house=c}
+// the closing curtain: the same golden cloth as the tied drapes, sliding out of the wings; the bottom trails a little behind the top.
+// c = closed 0..1, n = whose light (lacVig), dim = how dark the stage paint is right now; the valance stays in front of it
+function lacCloth(){if(LAC.cloth)return LAC.cloth;return LAC.cloth=lacInto(lacCan(520,232),()=>{for(let y=0;y<116;y++)for(let x=0;x<250;x++){const k=(x+Math.floor(y/30))%9;R(x,y,1,1,k<2?'#8a6418':k<5?'#c99a2e':k<7?'#e8b84a':'#b08422')}})}
+function lacDrapes(c,n,dim){const cv=LAC.cur=LAC.cur||lacCan(512,288),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.imageSmoothingEnabled=false;g.clearRect(0,0,512,288);
+  for(let y=0;y<116;y++){const cy=cl(c*1.18-y/116*.18*(1-c)-.18*c,0,1),w0=y<70?lerp(46,14,ez(y/70)):lerp(14,30,Math.min(1,(y-70)/42)),w=Math.round(lerp(w0,128.5,cy)*2),sh=Math.round(115*cy)*2;
+    for(const L of [1,0]){g.save();if(!L){g.translate(512,0);g.scale(-1,1)}g.drawImage(lacCloth(),234-sh,y*2,w,2,0,y*2,w,2);
+      if(c>.02){g.fillStyle='#6a4a10';g.fillRect(w-2,y*2,2,2);if(y>111){g.fillStyle=y===112?'#f0c64a':'#8a1c26';g.fillRect(0,y*2,w,2)}}g.restore()}}
+  g.drawImage(lacBg(),92,0,328,22,92,0,328,22);                                                    // the valance
+  g.globalCompositeOperation='source-atop';g.fillStyle='rgba(5,3,10,'+lerp(dim,.3,Math.min(1,c*1.5))+')';g.fillRect(0,0,512,288);lacVig(g,2,n);return cv}
 function lacLight2(g,k,aOn,bOn){const W2=256*k,H2=144*k;g.save();
-  const vg=g.createRadialGradient(128*k,80*k,20*k,128*k,80*k,175*k);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.6,'rgba(0,0,0,.28)');vg.addColorStop(1,'rgba(0,0,0,.62)');g.fillStyle=vg;g.fillRect(0,0,W2,H2);g.globalCompositeOperation='screen';
+  lacVig(g,k,1);g.globalCompositeOperation='screen';
   const cone=(x0,y0,x1,y1,w0,w1,col,a,blur)=>{g.save();g.filter='blur('+Math.max(1,Math.round(blur*k))+'px)';const gr=g.createLinearGradient(x0*k,y0*k,x1*k,y1*k);gr.addColorStop(0,'rgba('+col+','+(a*.35)+')');gr.addColorStop(1,'rgba('+col+','+a+')');g.fillStyle=gr;
     const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;g.beginPath();g.moveTo((x0+nx*w0)*k,(y0+ny*w0)*k);g.lineTo((x1+nx*w1)*k,(y1+ny*w1)*k);g.lineTo((x1-nx*w1)*k,(y1-ny*w1)*k);g.lineTo((x0-nx*w0)*k,(y0-ny*w0)*k);g.closePath();g.fill();g.restore()};
   const pool=(x,y,rx,ry,col,a)=>{g.save();g.translate(x*k,y*k);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx*k);gr.addColorStop(0,'rgba('+col+','+a+')');gr.addColorStop(1,'rgba('+col+',0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,rx*k,0,7);g.fill();g.restore()};
@@ -145,8 +170,7 @@ function lacLight2(g,k,aOn,bOn){const W2=256*k,H2=144*k;g.save();
   if(aOn>0){cone(120,-4,118,112,4,20,'255,240,214',.36*aOn,5);pool(118,110,24,6,'255,236,200',.6*aOn);pool(118,100,9,15,'255,244,228',.32*aOn)}
   g.restore()}
 function lacLight(g,k,aOn,cOn){const t=0,W2=256*k,H2=144*k;g.save();
-  const vg=g.createRadialGradient(118*k,82*k,20*k,128*k,80*k,170*k);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.6,'rgba(0,0,0,.35)');vg.addColorStop(1,'rgba(0,0,0,.75)');g.fillStyle=vg;g.fillRect(0,0,W2,H2);
-  g.fillStyle='rgba(4,2,8,.18)';g.fillRect(0,0,W2,H2);g.globalCompositeOperation='screen';
+  lacVig(g,k,0);g.globalCompositeOperation='screen';
   const cone=(x0,y0,x1,y1,w0,w1,col,a,blur)=>{g.save();g.filter='blur('+Math.max(1,Math.round(blur*k))+'px)';const gr=g.createLinearGradient(x0*k,y0*k,x1*k,y1*k);gr.addColorStop(0,'rgba('+col+','+(a*.35)+')');gr.addColorStop(1,'rgba('+col+','+a+')');g.fillStyle=gr;
     const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;g.beginPath();g.moveTo((x0+nx*w0)*k,(y0+ny*w0)*k);g.lineTo((x1+nx*w1)*k,(y1+ny*w1)*k);g.lineTo((x1-nx*w1)*k,(y1-ny*w1)*k);g.lineTo((x0-nx*w0)*k,(y0-ny*w0)*k);g.closePath();g.fill();g.restore()};
   const pool=(x,y,rx,ry,col,a)=>{g.save();g.translate(x*k,y*k);g.scale(1,ry/rx);const gr=g.createRadialGradient(0,0,0,0,0,rx*k);gr.addColorStop(0,'rgba('+col+','+a+')');gr.addColorStop(1,'rgba('+col+',0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,rx*k,0,7);g.fill();g.restore()};
@@ -192,15 +216,19 @@ function lacGlitter(g,k,u,t){if(u<LACT.pop)return;const v=u-LACT.pop;if(v>LACT.g
     g.globalAlpha=al;g.fillStyle=['#ff5a4e','#ffffff','#f6c95a','#ffd9d0'][i%4];const r=Math.max(1,k*(.22+(i%3)*.12));g.fillRect(x*k-r/2,y*k-r/2,r,r)}
   g.globalAlpha=1}
 // New Year confetti over the hall and the stage: small paper bits tumbling down, catching the light
-function lacConfetti(g,k,t){const C=LAC.conf=LAC.conf||Array.from({length:170},(_,i)=>({x:rnd()*256,y:rnd()*144,v:6+rnd()*10,w:rnd()*6.3,c:['#ff5a5a','#ffd166','#6fdc8c','#7bdff2','#ff8fd1','#ffffff'][i%6]}));
-  for(const p of C){p.y+=p.v/60;p.x+=Math.sin(t*1.5+p.w)*.15;if(p.y>146){p.y=-2;p.x=rnd()*256}const f=Math.abs(Math.sin(t*4+p.w));g.globalAlpha=.75;g.fillStyle=p.c;g.fillRect(p.x*k,p.y*k,Math.max(1,k*.8),Math.max(1,k*.8*f+.5))}
+// two passes: over the stage (behind the curtain), then over the hall (hall=1); it starts above the stage and drifts down to the guests
+function lacConfetti(g,k,t,hall,al=1){const C=LAC.conf=LAC.conf||Array.from({length:170},(_,i)=>({x:rnd()*256,y:rnd()*110,v:6+rnd()*10,w:rnd()*6.3,c:['#ff5a5a','#ffd166','#6fdc8c','#7bdff2','#ff8fd1','#ffffff'][i%6]}));
+  for(const p of C){if(!hall){p.y+=p.v/60;p.x+=Math.sin(t*1.5+p.w)*.15;if(p.y>146){p.y=-2;p.x=rnd()*256}}if((p.y>112)!==!!hall)continue;const f=Math.abs(Math.sin(t*4+p.w));g.globalAlpha=.75*al;g.fillStyle=p.c;g.fillRect(p.x*k,p.y*k,Math.max(1,k*.8),Math.max(1,k*.8*f+.5))}
   g.globalAlpha=1}
 function lacCloseup(Dc,w,h,t){const s=lacSc();if(!s)return;const u=Math.max(0,lacU(s)),song=s.song||1;
   if(!LAC.can){LAC.can=document.createElement('canvas');LAC.can.width=512;LAC.can.height=288}
   const keep=S;S=LAC.can.getContext('2d');S.setTransform(2,0,0,2,0,0);S.globalAlpha=1;S.imageSmoothingEnabled=false;try{(song===2?lacStage2:lacStage)(u,t)}finally{S=keep}
   const k=Math.max(w/256,h/144),ox=(w-256*k)/2,oy=(h-144*k)/2;Dc.imageSmoothingEnabled=false;Dc.drawImage(LAC.can,ox,oy,256*k,144*k);
   Dc.save();Dc.translate(ox,oy);Dc.imageSmoothingEnabled=true;Dc.drawImage(lacLightC(u,song),0,0,256*k,144*k);const L=song===1?lacLogoAt(u):null;if(L){lacTrail(Dc,k,L,t);lacLogo(Dc,k,L.x,L.y,L.sz,L.inf,L.glow,t)}else{LAC.trail=[];LAC.sp=[]}if(song===1)lacGlitter(Dc,k,u,t);else lacConfetti(Dc,k,t);
-  const bk=T<s.u0?1:cl(1-(T-s.u0)/.5,0,1)*(T-s.blk<3?1:0);if(bk>0){Dc.globalAlpha=bk;Dc.fillStyle='#000';Dc.fillRect(0,0,256*k,144*k);Dc.globalAlpha=1}Dc.restore();
+  const q=lacSwK(s);if(q){const n2=s.song===2?1:0,n=s.sw.done?lerp(1-n2,n2,q.m):n2,dim=song===2?.455:.86*(1-cl((u-LACT.choir)/2,0,1)*.33);
+    Dc.imageSmoothingEnabled=false;Dc.drawImage(lacDrapes(q.c,n,dim),0,0,256*k,144*k)}
+  Dc.imageSmoothingEnabled=false;Dc.drawImage(lacHouse(),0,0,256*k,144*k);if(song===2)lacConfetti(Dc,k,t,1,q&&!s.sw.done?1-q.c:1);
+  Dc.restore();
   Dc.font='600 '+Math.round(h/34)+"px 'Rubik',system-ui,sans-serif";Dc.textAlign='right';Dc.textBaseline='bottom';Dc.fillStyle='rgba(255,241,208,.6)';Dc.fillText('клік — інша пісня · 2 кліки — вийти',w-h*.03,h*.985)}
 
 /* ---------- hooks ---------- */
