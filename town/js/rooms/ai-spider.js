@@ -29,20 +29,20 @@ if(typeof audioTick==='function')bdWrapAudio();else window.addEventListener('loa
 
 /* ---------- Bohdan hears the song and goes after his spider with a mop (22.12, owner's request) ----------
    0 s  (the click): he stands up and looks round the corners and up — where is that music coming from?
-   ~5.5 s: he spots the spider, walks (round the furniture) to the mop leaning in the corner right of the tree, takes it,
+   ~5.5 s: he spots the spider, walks (round the furniture) to the mop leaning in the corner left of the fireplace, takes it,
    goes to the corner under the web and swipes at Бодя; ~8 s: tosses the mop up almost to the spider — Бодя dodges aside;
    the mop falls back, Bohdan is let down («Ех… 😔»), leans the mop back in its corner and goes back to his seat.
    The spider dances on. Only if Bohdan is in the house and free. */
-const BDMOP={x:228,y:134},BDUNDER={x:316,y:150};
+const BDMOP={x:236,y:131},BDUNDER={x:316,y:150};   // the mop leans in the corner left of the fireplace (22.12)
 const BM={sc:null};
 const bmSay=(k,txt,x,y,d=1.8)=>speak('bm-'+k,txt,x,y,d);
-function bmMopAt(x,y,ang,len=24){const dx=Math.sin(ang),dy=-Math.cos(ang);for(let i=0;i<len;i++)R(Math.round(x+dx*i),Math.round(y+dy*i),1,1,i%6===0?'#8a6a3a':'#b08850');
-  const hx=Math.round(x-dx),hy=Math.round(y-dy);R(hx-2,hy,5,2,'#5a6a7a');for(let k=-2;k<=2;k++)R(hx+k,hy+2,1,2+(k&1),'#d8dde4')}
-function bmMopFloor(t){if(!bdOwn())return;const s=BM.sc;if(s&&s.mop!=='corner')return;bmMopAt(BDMOP.x,BDMOP.y,.12,24)}
+function bmMopAt(x,y,ang,len=24){const dx=Math.sin(ang),dy=-Math.cos(ang);for(let i=0;i<len;i++){const px=Math.round(x+dx*i),py=Math.round(y+dy*i);R(px,py,2,1,i%6===0?'#7a5a2a':'#c89a58')}   // a 2 px wooden pole
+  const hx=Math.round(x-dx),hy=Math.round(y-dy);R(hx-3,hy,7,2,'#4a5a6a');for(let k=-3;k<=3;k++)R(hx+k,hy+2,1,3+(k&1),k%2?'#e8ecf0':'#c8cdd4')}   // the mop head: a grey clamp and white strands
+function bmMopFloor(t){if(!bdOwn())return;const s=BM.sc;if(s&&s.mop!=='corner')return;bmMopAt(BDMOP.x,BDMOP.y,.1,24)}
 function bmStart(){const e=ROOM&&ROOM.list.find(q=>q.a.name==='Bohdan'&&!q.out);if(!e||BM.sc||!errandFree(e)||e.pil)return;
   BM.sc={e,ph:'look',pt:T,t0:T,mop:'corner',toss:null,face:1};e.ovr=bmStep;e.ovrDraw=bmDraw;e.hmov=false;e.pil='mop';
   bmSay('b','Що це за музика? 🤔',e.x,e.y-46,2)}
-function bmEnd(){const s=BM.sc;if(!s)return;const e=s.e;if(e.ovr===bmStep){e.ovr=null;e.ovrDraw=null;e.hmov=false;e.stT=null}if(e.pil==='mop')e.pil=null;BM.sc=null}
+function bmEnd(){const s=BM.sc;if(!s)return;const e=s.e;if(e.ovr===bmStep||e.ovr===bm2Step){e.ovr=null;e.ovrDraw=null;e.hmov=false;e.stT=null}if(e.pil==='mop')e.pil=null;BM.sc=null}
 const bmGo=(s,ph)=>{s.ph=ph;s.pt=T};
 function bmStep(e,dt){const s=BM.sc;if(!s||s.e!==e||!bdOwn()){e.ovr=null;e.ovrDraw=null;if(e.pil==='mop')e.pil=null;return}const u=T-s.pt,k=T-s.t0;
   if(k>30){bmEnd();return}
@@ -69,3 +69,126 @@ function bmDraw(e,t){const s=BM.sc;if(!s)return;const x=Math.round(e.x),y=Math.r
 AIFURN.push({y:BDMOP.y,draw:t=>bmMopFloor(t)});
 {const st0=bdStart;bdStart=function(){st0();bmStart()}}
 {const e1=endRoom;endRoom=function(){bmEnd();return e1.apply(this,arguments)}}
+
+/* ---------- the finale of «Бодя» (22.12, owner's plan in Happy NY/Будиночки/AI Automation.md) ----------
+   Song time (st, from the audio; it runs on by the clock after the track ends):
+   0–13 s   as before: the drop, the song, Bohdan's first try with the mop at ~8 s (a miss).
+   13–15 s  Бодя twitches on his thread, climbs up and crosses into the corner of the web.
+   15–50 s  he dances in the corner to the beat: squat → up swaying right → squat → up swaying left, now and then a twerk;
+            the web springs with him.
+   40 s     Bohdan: «А ну йди сюди! 🧹», takes the mop from its corner left of the fireplace, walks (round the furniture)
+            under the web and swings it (42–49 s) while Бодя dodges and dances on.
+   49.05 s  Bohdan's mop hits him, «шмяк» — Бодя falls and lies on the floor at exactly 49.5 s (the song's last moment); «Отак тобі! 😤»; Bohdan puts the
+            mop back in its corner and goes back to his seat.
+   50–52 s  Бодя lies legs up, little stars spin over him; 52–53 s he flips over and shakes himself: «Ой… 😵‍💫»;
+   53–57 s  crawls to the wall and straight up it to the web; 57–59 s climbs in, shakes his paws, drops on his thread
+            to his usual place.
+   If Bohdan is not in the house or busy, Бодя dances to the end alone, doesn't fall, and goes back to his place.
+   Double click mid-song: the music fades, Бодя goes back to his place, Bohdan leans the mop back and sits down.
+   registry.js loads after this file, so ROOMDEF.ai.fg picks up the wrapped aiFG. */
+const BDC={x:313,y:31},BDFLOOR={x:331,y:158},BDSEAM={x:331,y:151},BDHUNT=40;   // he lands right of Bohdan, by the server cabinet (nobody stands in front there)
+const bdRest=()=>({x:BDX0,y:AI_SPI[1]});
+// song time: the audio clock while it plays, then carried on by the frame clock
+function bdST(){const el=BD.el;if(el&&!el.paused&&el.currentTime>0){BD.lst=el.currentTime;BD.lT=T;if(el.duration>0)BD.dur=el.duration;return BD.lst}
+  if(BD.lT!=null)return BD.lst+(T-BD.lT);return T-BD.t0}
+const BDLAND=49.5,BDFALL=.45,bdHitAt=()=>BDLAND-BDFALL;   // owner (22.12): Бодя lies on the floor at exactly 49.5 s (the song's hard cut) → the mop hits him at 49.05
+const bdLerp=(a,b,u)=>a+(b-a)*u;
+// what Бодя is doing now: null → the old in-web code draws him
+function bdPhase(){const sc=BD.sc;if(!sc||!bdOwn())return null;
+  if(sc.ret){const u=(T-sc.ret.t0)/.8;return u<1?{m:'ret',u}:(BD.sc=null,null)}
+  if(sc.hitT!=null){const v=T-sc.hitT;
+    if(v<BDFALL)return{m:'fall',u:v/BDFALL};if(v<2.5)return{m:'floor',u:(v-BDFALL)/(2.5-BDFALL)};if(v<3.5)return{m:'flip',u:v-2.5};
+    if(v<7.5)return{m:'crawl',u:(v-3.5)/4};if(v<8.6)return{m:'inweb',u:(v-7.5)/1.1};if(v<9.5)return{m:'down',u:(v-8.6)/.9};BD.sc=null;return null}
+  const st=bdST();if(st<13)return null;
+  if(st<15)return{m:'climb',u:(st-13)/2};
+  if(st<bdHitAt()+.05||BM.sc&&BM.sc.hunt&&BM.sc.mop==='air2')return{m:'corner'};
+  const u=(st-bdHitAt()-.05)/1.2;if(u<1)return{m:'home',u};BD.sc=null;return null}
+function bdHide(){return !!bdPhase()}
+// where he is and how he moves this frame
+function bdPose(p){const R0=bdRest();
+  const dance=()=>{const b=bdBeat(),c=Math.floor(b)%4,f=b%1,s=Math.sin(f*Math.PI),tw=Math.floor(b/16)%2===1&&Math.floor(b)%16>=12;
+    let x=BDC.x,y=BDC.y,sq=0;if(c===0||c===2){sq=s;y+=1.5*s}else{x+=(c===1?2.5:-2.5)*s;y-=.8*s}
+    const h=BM.sc&&BM.sc.hunt&&(BM.sc.ph==='swing'||BM.sc.ph==='throw')?Math.sin(T*5.2)*5:0;
+    return{x:x+h,y:tw?y+1.2:y,sq:tw?.8:sq,tw:tw?Math.sin(T*38)*1.4:0,wig:.6,web:(c===0||c===2)?.9*s:0}};
+  switch(p.m){
+  case'climb':{if(p.u<.4)return{x:R0.x+Math.sin(T*40)*.8,y:R0.y+Math.sin(T*31)*1,thread:1,wig:1};const u=ez((p.u-.4)/.6);return{x:bdLerp(R0.x,BDC.x,u),y:bdLerp(R0.y,BDC.y,u),thread:1-u,wig:.9}}
+  case'corner':return dance();
+  case'home':case'ret':{const from=p.m==='ret'?BD.sc.ret.from:{x:BDC.x,y:BDC.y},u=ez(p.u);return{x:bdLerp(from.x,R0.x,u),y:bdLerp(from.y,R0.y,u),thread:u,wig:.8}}
+  case'fall':{const u=p.u*p.u;return{x:bdLerp(BDC.x,BDFLOOR.x,p.u),y:bdLerp(BDC.y,BDFLOOR.y,u),spin:p.u*7,wig:1.2}}
+  case'floor':return{x:BDFLOOR.x,y:BDFLOOR.y,up:1,wig:.9}
+  case'flip':{const u=p.u;return{x:BDFLOOR.x+(u>.35?Math.sin(T*45)*1.2:0),y:BDFLOOR.y-(u<.35?Math.sin(u/.35*Math.PI)*4:0),up:u<.2?1:0,wig:u>.35?1.2:.3}}
+  case'crawl':{const u=p.u,a=.18;if(u<a){const v=u/a;return{x:bdLerp(BDFLOOR.x,BDSEAM.x,v),y:bdLerp(BDFLOOR.y,BDSEAM.y,v),wig:1.1,walk:1}}
+    const v=(u-a)/(1-a);return{x:BDSEAM.x,y:bdLerp(BDSEAM.y,BDC.y+3,v),wig:1.1,walk:1}}
+  case'inweb':{const u=p.u;if(u<.5){const v=ez(u/.5);return{x:bdLerp(BDSEAM.x,BDC.x,v),y:bdLerp(BDC.y+3,BDC.y,v),wig:1,walk:1}}return{x:BDC.x+Math.sin(T*30)*.6,y:BDC.y,wig:1.4}}   // in the web: shakes his paws
+  case'down':{const u=ez(p.u);return{x:bdLerp(BDC.x,R0.x,u),y:bdLerp(BDC.y,R0.y,u),thread:u,wig:.6}}}
+  return{x:R0.x,y:R0.y}}
+// the spider drawn on his own (same look as aiSpider: pure black, light rim on the body, two eyes); up: lying on his back
+function bdBody(o,t){const k=AI_SPS,x=o.x,y=o.y,sq=o.sq||0,up=o.up?-1:1,lw=(o.wig||0)*Math.sin(T*(o.walk?22:14)),ink='#000';
+  if(o.thread>0){const c=AI_WEB[1]+1,y2=y-2*k;if(y2>c+1)aiThread(x,c,x,y2,`rgba(242,238,226,${.8*Math.min(1,o.thread)})`)}
+  const sp=o.spin||0,cs=Math.cos(sp),sn=Math.sin(sp),P=(dx,dy)=>[x+dx*cs-dy*sn,y+dx*sn+dy*cs];
+  const leg=(a,b,c)=>{const [x0,y0]=P(...a),[x1,y1]=P(...b),[x2,y2]=P(...c);aiThread(x0,y0,x1,y1,ink);aiThread(x1,y1,x2,y2,ink);aiThread(x1+.5,y1,x2+.5,y2,ink)};
+  for(const sd of [-1,1])for(let j=0;j<4;j++){const mid=j===1||j===2,ky=(-1.2+j*.8)*k,kx=sd*(1.7+(mid?.5:0)+sq*.4)*k,fx=sd*(2.9+(mid?.6:0)+sq*.7)*k,
+      w=lw*((j+(sd>0?1:0))%2?1:-1),fy=up>0?ky+(j<2?-1.1:1.3)*k-sq*.6*k+w:-(2.2+j*.3)*k+w*1.5;
+    leg([sd*.6*k,(-.3+j*.3)*k],[kx,up>0?ky-.6*k:-(1+j*.2)*k],[fx,fy])}
+  const ab=P((o.tw||0),.9*k),hd=P(0,-1.1*k);
+  for(const [ox,oy] of [[-.5,0],[.5,0],[0,-.5],[0,.5]]){aiFd(ab[0]+ox,ab[1]+oy,1.7*k+.5,'rgba(255,236,200,.28)');aiFd(hd[0]+ox,hd[1]+oy,1.05*k+.5,'rgba(255,236,200,.28)')}
+  aiFd(ab[0],ab[1],1.7*k,ink);aiFd(hd[0],hd[1],1.05*k,ink);
+  if(o.up)Rh(ab[0]-1,ab[1]-.5,2,1.5,'#3a3236');else Rh(ab[0]+.6*k,ab[1]-.7*k,1.5,.5,'rgba(255,255,255,.45)');   // belly / a glint on the back
+  const [ex,ey]=P(0,-1.6*k);Rh(ex-1.5,ey,1,1,'#fff6dc');Rh(ex+.5,ey,1,1,'#fff6dc');
+  if(o.dizzy){Rh(ex-1.5,ey,1,.5,'#000');Rh(ex+.5,ey+.5,1,.5,'#000')}else{Rh(ex-1,ey+.5,.5,.5,'#000');Rh(ex+1,ey+.5,.5,.5,'#000')}}
+function bdStars(x,y){for(let i=0;i<3;i++){const a=T*5+i*2.09,sx=x+Math.cos(a)*7,sy=y-9+Math.sin(a)*2.2;R(Math.round(sx),Math.round(sy)-1,1,3,'#ffd166');R(Math.round(sx)-1,Math.round(sy),3,1,'#ffd166')}}
+// on the web (climb, corner dance, going home, back in the web): drawn with the room, the web springs to the beat
+{const s2=aiSpider;aiSpider=function(t){const p=bdPhase();if(!p||!['climb','corner','home','ret','inweb','down'].includes(p.m))return s2(t);
+  const o=bdPose(p),wy=AI_WEB[1];AI_WEB[1]=wy+(o.web||0);try{s2(t)}finally{AI_WEB[1]=wy}bdBody(o,t)}}
+// off the web (falling, on the floor, crawling): drawn among the furniture so Bohdan can stand in front of him
+AIFURN.push({get y(){const p=bdPhase();return p&&(p.m==='floor'||p.m==='flip'||p.m==='crawl'&&p.u<.18)?BDFLOOR.y:100},
+  draw:t=>{const p=bdPhase();if(!p||!['fall','floor','flip','crawl'].includes(p.m))return;const o=bdPose(p);
+    if(p.m==='floor'){o.dizzy=1;bdBody(o,t);bdStars(o.x,o.y);return}if(p.m==='flip'&&p.u<.2)o.dizzy=1;bdBody(o,t)}});
+// moments of the finale: sounds and lines
+function bdTick(){const p=bdPhase(),sc=BD.sc;if(!sc)return;const say=(k,txt,x,y,d)=>speak('bd-'+k,txt,x,y,d);
+  if(p&&p.m==='flip'&&!sc.oy){sc.oy=1;say('sp','Ой… 😵‍💫',BDFLOOR.x-12,BDFLOOR.y-30,1.8);noise(.18,.04,'highpass',3000,1)}
+  if(p&&p.m==='crawl'&&!sc.cr){sc.cr=1;for(let i=0;i<8;i++)tone(2400+(i%2)*300,.02,'square',.012,i*.45)}
+  if(p&&p.m==='inweb'&&p.u>.5&&!sc.sh){sc.sh=1;noise(.15,.03,'highpass',3500,1)}
+  if(p&&p.m==='down'&&!sc.dn){sc.dn=1;[1000,1200].forEach((f,i)=>tone(f,.05,'sine',.025,i*.06))}
+}
+{const f0=aiFG;aiFG=function(){bdTick();return f0.apply(this,arguments)}}
+
+/* Bohdan's second go (40 s → the hit on the last chord) */
+function bm2Start(){const e=ROOM&&ROOM.list.find(q=>q.a.name==='Bohdan'&&!q.out);
+  if(!e||BM.sc||!errandFree(e)||e.pil||ais().lair||ais().rise!=null)return false;
+  BM.sc={e,hunt:1,ph:'tomop',pt:T,t0:T,mop:'corner',face:-1};e.ovr=bm2Step;e.ovrDraw=bm2Draw;e.hmov=false;e.pil='mop';
+  bmSay('b','А ну йди сюди! 🧹',e.x,e.y-46,1.8);return true}
+function bm2Step(e,dt){const s=BM.sc;if(!s||s.e!==e||!bdOwn()){e.ovr=null;e.ovrDraw=null;if(e.pil==='mop')e.pil=null;return}const u=T-s.pt,st=bdST(),H=bdHitAt();
+  if(T-s.t0>40){bmEnd();return}
+  switch(s.ph){
+  case'tomop':if(hsWalk(e,BDMOP.x+6,BDMOP.y+4,dt,95)||u>3){e.dir=-1;bmGo(s,'take')}return;
+  case'take':e.hmov=false;if(u>.25){s.mop='held';noise(.08,.05,'lowpass',500,1);bmGo(s,'tospider')}return;
+  case'tospider':if(st>H-.7&&!s.can){bmGo(s,'back');return}                          // too late to reach him: no hit, Бодя dances on
+    if(hsWalk(e,BDUNDER.x,BDUNDER.y,dt,95)||u>5){e.dir=-1;bmGo(s,'swing')}return;
+  case'swing':e.hmov=false;s.can=1;if(st>=H-.55){s.mop='air2';s.toss={t0:T,x:e.x-4,y:e.y-34};noise(.2,.05,'highpass',2500,1);bmGo(s,'throw')}return;
+  case'throw':e.hmov=false;if(u>=.55&&!s.hit){s.hit=1;BD.sc&&(BD.sc.hitT=T);s.mop='drop';s.drop=T;
+      e.dir=1;noise(.16,.14,'lowpass',320,1);tone(92,.14,'sine',.09);[880,660,440,330].forEach((f,i)=>tone(f,.07,'triangle',.03,.05+i*.08));   // «шмяк» and a falling whistle
+      setTimeout(()=>{if(bdOwn())noise(.07,.06,'lowpass',200,1)},450);bmSay('b','Отак тобі! 😤',e.x,e.y-46,1.8)}
+    if(s.hit&&u>1.6)bmGo(s,'pick');return;
+  case'pick':e.hmov=false;if(u>.4){s.mop='held';bmGo(s,'back')}return;
+  case'back':if(hsWalk(e,BDMOP.x+6,BDMOP.y+4,dt,75)||u>5){s.mop='corner';bmGo(s,'home')}return;
+  case'home':if(u>.3)bmEnd();return}}
+function bm2Draw(e,t){const s=BM.sc;if(!s)return;const x=Math.round(e.x),walk=e.hmov,flip=(e.dir||1)<0,hop=s.ph==='swing'?Math.abs(Math.sin(T*5.2))*3:0,y=Math.round(e.y-hop);
+  const pose=walk?'walk':s.ph==='swing'||s.ph==='throw'?'lookup':'give';
+  person(e.a,x,y,walk?Math.floor(t*10+e.a.ph)%2:0,flip,2,pose,t);
+  if(s.mop==='held'){if(s.ph==='swing')bmMopAt(x+(flip?-3:3),y-30,Math.sin(T*5.2)*.6,26);else bmMopAt(x+(flip?-5:5),y-8,flip?-.35:.35,26)}
+  if(s.mop==='air2'&&s.toss){const u=Math.min(1,(T-s.toss.t0)/.55),tx=BDC.x,ty=BDC.y+10;bmMopAt(Math.round(bdLerp(s.toss.x,tx,u)),Math.round(bdLerp(s.toss.y,ty,u)-Math.sin(u*Math.PI)*6),u*5,24)}
+  if(s.mop==='drop'){const u=Math.min(1,(T-s.drop)/.6),mx=bdLerp(BDC.x,x-10,u),my=bdLerp(BDC.y+10,y-1,u*u);if(u<1)bmMopAt(Math.round(mx),Math.round(my),5+u*4,24);else s.mop='floor'}
+  if(s.mop==='floor')bmMopAt(x-10,y-1,1.5,24)}
+
+// starting, the 40 s check, the double-click stop, leaving the house
+{const st1=bdStart;bdStart=function(){BD.lst=0;BD.lT=null;BD.dur=0;BD.sc={t0:T};st1()}}
+{const h0=aiFG;aiFG=function(){const sc=BD.sc;if(sc&&!sc.hunted&&!sc.ret&&BD.on&&bdOwn()&&mode==='inside'&&bdST()>=BDHUNT&&bdST()<bdHitAt()-3){sc.hunted=1;bm2Start()}return h0.apply(this,arguments)}}
+{const sp0=bdStop;bdStop=function(ended){const wasOn=BD.on;sp0(ended);if(ended||!wasOn)return;const sc=BD.sc;
+  if(sc&&!sc.hitT){const p=bdPhase();if(p&&p.m!=='ret'){const o=bdPose(p);sc.ret={t0:T,from:{x:o.x,y:o.y}}}else BD.sc=null}
+  const b=BM.sc;if(b&&b.mop==='corner'&&b.ph!=='home'){bmEnd();return}                              // still looking for the sound: just sits down
+  if(b&&b.e&&b.mop!=='corner'){if(b.mop==='air'||b.mop==='air2'||b.mop==='drop'||b.mop==='floor')b.mop='held';if(b.ph!=='back'&&b.ph!=='home'){b.ph='back';b.pt=T}}}}
+// single clicks: the old drop only in the first 13 s; no new song while he is falling or climbing back
+{const c0=bdClick;bdClick=function(){const sc=BD.sc;if(sc&&!BD.on&&!sc.ret){if(BD.tap){clearTimeout(BD.tap);BD.tap=0}return}
+  if(BD.on&&bdST()>=13&&!BD.tap){BD.tap=setTimeout(()=>{BD.tap=0},280);return}c0()}}
+{const e2=endRoom;endRoom=function(){BD.sc=null;return e2.apply(this,arguments)}}

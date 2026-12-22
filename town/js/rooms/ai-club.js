@@ -541,6 +541,7 @@ function aiSpider(t){const [cx,cy]=AI_WEB,silk='rgba(242,238,226,.6)',silk2='rgb
   ang.forEach((a,i)=>aiThread(cx,cy,cx+Math.cos(a)*L[i],cy+Math.sin(a)*L[i],silk));           // spokes
   for(const r of [4,7.5,11,14.5])for(let i=0;i+1<ang.length;i++){const a0=ang[i],a1=ang[i+1],am=(a0+a1)/2,rm=r-.9,c=i%2?silk:silk2;   // sagging rings
     aiThread(cx+Math.cos(a0)*r,cy+Math.sin(a0)*r,cx+Math.cos(am)*rm,cy+Math.sin(am)*rm,c);aiThread(cx+Math.cos(am)*rm,cy+Math.sin(am)*rm,cx+Math.cos(a1)*r,cy+Math.sin(a1)*r,c)}
+  if(typeof bdHide==='function'&&bdHide())return;                                                // ai-spider.js draws Бодя himself (corner dance, fall, crawl)
   const k=AI_SPS,d=aiSpiderDrop(),x=AI_SPI[0],y=AI_SPI[1]+d,tw=Math.sin(t*1.3)>.97?Math.sin(t*40)*.8:0,wig=d>0?Math.sin(T*18)*.7:0;
   aiThread(x,cy+1,x,y-2*k,'rgba(242,238,226,.8)');                                                // the silk thread it hangs on
   const body=(ox,oy,c)=>{                                                                         // legs + body in one colour, shifted by (ox,oy)
