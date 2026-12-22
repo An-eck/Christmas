@@ -192,7 +192,7 @@ function dxPictures(t){const f=dfx();
   withTilt(1,()=>wallPic(356,372,.41,.59,'#3a2433',(x,y,hh,u)=>dogPhoto(f.dogPic,x,y,hh,u)))}
 
 /* ---------- the bookcase by the door ---------- */
-const BKX0=49,BKX1=71,BKD=7,STV=[.24,.37,.5,.63,.76],SOCKN=['Ешлін','AVE','Лізи','Олі','Даймона'];
+const BKX0=49,BKX1=71,BKD=7,STV=[.24,.37,.5,.63,.76],SOCKN=['Ешлін','Ave','Лізи','Олі','Даймона'];
 const PHRASES_DAY=['Пиши клієнту так, ніби поруч сидить песик: лагідно й по суті 🐶','Перерва на какао — теж продуктивність ☕','Ти чудово справляєшся! 💛',
   'Найкраща відповідь — та, після якої клієнт усміхається 🙂','Не забудь сьогодні погладити собаку 🐾','Новий рік — нові трюки, навіть для старих псів 😉','Один тікет за раз — і гора стає пагорбом ⛰️'];
 const SOCKIT=[{n:'🍬 цукерка',c:['#e8414f','#f5f3ef']},{n:'🦴 кісточка',c:['#f2efe8','#c9c1b0']},{n:'💌 записка «Ти супер!»',c:['#f6f2ea','#e8414f']}];
@@ -255,7 +255,7 @@ function rugK(){const r=dxs().rug;if(!r)return 0;const u=cl((T-r.t0)/.6,0,1);ret
 const rugHit=(x,y)=>((x-196)/71)**2+((y-178)/16)**2<=1;
 function rugClick(){const d=dxs(),open=!(d.rug&&d.rug.open);d.rug={t0:T,open,from:rugK()};dsnd.swoosh();if(open)sp('rug','Ого, фото команди! 📸',236,158,2)}
 const PHOTOS=[[208,167,-.15,'Ashlyn'],[219,169,.12,'Teresa'],[230,167,-.1,'Ave'],[241,170,.15,'Lisa'],[212,180,.1,'Daimon'],[223,181,-.12,'gsd'],[234,180,.14,'cat'],[247,174,-.1,'pup']];
-const PHOTON={Ashlyn:['Ешлін','Dog Expert'],Teresa:['Оля','Dog Expert'],Ave:['AVE','Dog Expert'],Lisa:['Ліза','Dog Expert'],Daimon:['Даймон','Dog Expert'],gsd:['Вівчарка Ешлін','найкраща пані'],cat:['Рудий кіт','мешканець підвіконня'],pup:['Песик Олі','чемпіон із бігу']};
+const PHOTON={Ashlyn:['Ешлін','Dog Expert'],Teresa:['Оля','Dog Expert'],Ave:['Ave','Dog Expert'],Lisa:['Ліза','Dog Expert'],Daimon:['Даймон','Dog Expert'],gsd:['Вівчарка Ешлін','найкраща пані'],cat:['Рудий кіт','мешканець підвіконня'],pup:['Песик Олі','чемпіон із бігу']};
 function polaroid(x,y,tilt,who){const P=(px,py,c)=>R(x+px+Math.round((py-4)*tilt),y+py,1,1,c);
   S.globalAlpha=.3;for(let py=1;py<9;py++)P(7,py,'#000');S.globalAlpha=1;
   for(let py=0;py<8;py++)for(let px=0;px<7;px++)P(px,py,'#f6f2ea');
@@ -466,10 +466,10 @@ function deskPanel(t){const me=ago('meme',3.4),ms=ago('mouse',2.6);if(me<0&&ms<0
 
 /* ---------- Ave's armchair & plaid ---------- */
 const BOOKT=['«Пес, який знав забагато»','«Гордість і пудель»','«Сто років собачої самотності»','«Майстер і Мопсарита»','«Лабрадор у житі»','«Старий і хаскі»'];
-function armchairClick(){const e=atHome('Ave');if(!e){sp('chair2','Крісло AVE — тут читають 📚',100,152,2);return}if(ago('mark',3.6)>=0)return;
+function armchairClick(){const e=atHome('Ave');if(!e){sp('chair2','Крісло Ave — тут читають 📚',100,152,2);return}if(ago('mark',3.6)>=0)return;
   dxs().mark={t0:T};sfx.click();sp('ave','📖 '+pickR(BOOKT),100,150,3.4)}
 const plaidOff=()=>ago('wrap',6.5)>=0&&!!atHome('Ave');
-function plaidClick(){const e=atHome('Ave');if(!e){sp('plaid','Плед чекає на AVE 🧣',88,154,2);return}if(ago('wrap',6.5)>=0)return;dxs().wrap={t0:T};dsnd.swoosh();sp('ave','Ще 5 хвилин… ☕',100,150,3)}
+function plaidClick(){const e=atHome('Ave');if(!e){sp('plaid','Плед чекає на Ave 🧣',88,154,2);return}if(ago('wrap',6.5)>=0)return;dxs().wrap={t0:T};dsnd.swoosh();sp('ave','Ще 5 хвилин… ☕',100,150,3)}
 function dxArmchair(t){const x=100,w=plaidOff();R(x-16,166,32,24,'#7a3b4a');R(x-14,164,28,2,'#7a3b4a');R(x-16,166,32,1,'#8e4a5a');for(let i=0;i<3;i++)if(!(w&&i===0))R(x-16+i*12,168,2,20,'#e9dcc3');R(x-6,166,4,24,'#c86b8a');
   R(x-14,188,28,8,'#8e4a5a');R(x-14,188,28,1,'#a65e70');R(x-14,196,28,6,'#6a3240');R(x-13,202,3,3,'#4e2f19');R(x+10,202,3,3,'#4e2f19')}
 function aveWrap(e,t,w){const x=100,sy=188;personFront(e.a,x,sy,t,'cup');

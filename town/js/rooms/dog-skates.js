@@ -21,8 +21,8 @@ function skVictimPick(ave){if(!ROOM)return null;const c=ROOM.list.filter(e=>e!==
   // prefer someone standing/on the floor in the middle of the room, nearest to the rug
   const open=c.filter(e=>e.y>165);if(open.length)c.splice(0,c.length,...open);
   c.sort((a,b)=>Math.hypot(a.x-200,a.y-185)-Math.hypot(b.x-200,b.y-185));return c[Math.floor(Math.random()*Math.min(2,c.length))]}
-function skStart(){const a=ent('Ave');if(!a){skSay('who','Ролики чекають на AVE 🛼',SKSPOT.x-10,SKSPOT.y-24,2);return}
-  if(SK.sc||!errandFree(a)||!a.st||!a.seated||a.hph||a.pil){skSay('busy','AVE зараз зайнята 🙂',SKSPOT.x-10,SKSPOT.y-24,1.6);return}
+function skStart(){const a=ent('Ave');if(!a){skSay('who','Ролики чекають на Ave 🛼',SKSPOT.x-10,SKSPOT.y-24,2);return}
+  if(SK.sc||!errandFree(a)||!a.st||!a.seated||a.hph||a.pil){skSay('busy','Ave зараз зайнята 🙂',SKSPOT.x-10,SKSPOT.y-24,1.6);return}
   const v=skVictimPick(a);if(!v){skSay('busy','Нема з ким кататись 🙂',SKSPOT.x-10,SKSPOT.y-24,1.6);return}
   SK.sc={ph:'up',t0:T,start:T,ave:a,v,on:false,book:false,dz:0};a.ovr=skAveStep;a.ovrDraw=skAveDraw;a.hmov=false;a.x=SKCHAIR.x;a.y=SKCHAIR.y;
   skSay('ave','Покатаюсь трішки! 🛼',a.x,a.y-46,1.8)}
