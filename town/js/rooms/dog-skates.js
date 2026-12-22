@@ -39,7 +39,7 @@ function skAveStep(e,dt){const s=SK.sc;if(!s||s.ave!==e||ROOM.h.id!=='dog'){e.ov
   case'puton':e.hmov=false;if(u>.35&&!s.on){s.on=true;skSnd(900,.06,'square',.04);skSnd(1100,.06,'square',.04,.15)}if(u>1.1){skSay('ave','Вжух! 💨',e.x,e.y-40,1.2);skGo(s,'loop')}return;
   case'loop':{// a quick lap round the rug before the crash
     const p=SKLAP[s.wp||0];if(skRoll(e,p,dt,125)){s.wp=(s.wp||0)+1;if(s.wp>=SKLAP.length)skGo(s,'aim')}if(u>6)skGo(s,'aim');return}
-  case'aim':{if(v.ovr||v.pil||v.hph){skGo(s,'back');return}const tx=v.x-(v.x>e.x?9:-9),ty=Math.max(v.y,172);if(u>.4&&!s.oops){s.oops=1;skSay('v','Ой-ой! 😳',v.x,v.y-44,1)}
+  case'aim':{if(v.ovr||v.pil||v.hph){skGo(s,'back');return}const tx=v.x-(v.x>e.x?9:-9),ty=cl(v.y,172,196);if(u>.4&&!s.oops){s.oops=1;skSay('v','Ой-ой! 😳',v.x,v.y-44,1)}
     if(skRoll(e,{x:tx,y:ty},dt,130)||u>3){skCrash(s);}return}
   case'fall':e.hmov=false;if(u>2.6){skGo(s,'getup');s.dz=0;skSay('ave','Вибач! 🙈',e.x,e.y-40,1.4)}return;
   case'getup':e.hmov=false;e.dir=v.x>e.x?1:-1;if(u>.9)skGo(s,'hand');return;
@@ -48,7 +48,7 @@ function skAveStep(e,dt){const s=SK.sc;if(!s||s.ave!==e||ROOM.h.id!=='dog'){e.ov
   case'off':e.hmov=false;if(u>.6&&s.on){s.on=false;skSnd(700,.06,'square',.04)}if(u>1.2)skGo(s,'home');return;
   case'home':if(hkWalk(e,SKCHAIR,dt,72)||u>8){s.book=false;skEnd()}return}}
 function skCrash(s){const e=s.ave,v=s.v;skGo(s,'fall');s.dz=T;e.hmov=false;s.vx=v.x;s.vy=v.y;
-  {const side=e.x<v.x?-1:1,mx=(e.x+v.x)/2,cy=Math.max(v.y,172);e.x=mx+side*11;e.y=cy-3;v.x=mx-side*11;v.y=cy+3;e.dir=side;}
+  {const side=e.x<v.x?-1:1,mx=(e.x+v.x)/2,cy=cl(v.y,172,196);e.x=mx+side*11;e.y=cy-3;v.x=mx-side*11;v.y=cy+3;e.dir=side;}
   noise(.12,.25,'lowpass',260,1);tone(140,.15,'sine',.12);skSnd(1500,.2,'triangle',.04,.25);skSnd(1800,.2,'triangle',.04,.4);
   burst((e.x+v.x)/2,v.y-14);v.ovr=skVicStep;v.ovrDraw=skVicDraw;v.hmov=false;v.skFall=T;v.dir=-e.dir;
   skSay('pop','💫 @_@ 💫',(e.x+v.x)/2,v.y-34,2.4)}

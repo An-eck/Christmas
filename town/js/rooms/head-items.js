@@ -165,7 +165,7 @@ function hiRugClick(){hsTap('hi-rug',()=>{if(hiRun('rug',1))hiNoise('rug',.3,.04
 // plant: the HEADFURN item is wrapped: 1× it wiggles, 2× Vitaliia waters it and a snowflake flower grows (stays for the visit)
 function hiPlant(t){const u=hiAgo('plant',.8),w=hiWob(u,.8,2.5,22);S.save();S.translate(w,0);plant(76,146,true);if(hiS().flower){const g=hiS().flowerT?cl((T-hiS().flowerT)/1.2,0,1):1;R(76,124-Math.round(6*g),1,Math.round(6*g),'#3c6e48');if(g>.7){const fx=76,fy=122-Math.round(6*g);for(const [dx,dy] of [[0,-2],[0,2],[-2,0],[2,0],[-1,-1],[1,1],[-1,1],[1,-1]])R(fx+dx,fy+dy,1,1,'#eaf6ff');R(fx,fy,1,1,'#7bdff2')}}S.restore()}
 function hiPlantClick(){hsTap('hi-plant',()=>{if(hiRun('plant',.8)){hiTone('pl2',660,.08,'triangle',.04);hiNoise('leaf',.25,.04,'highpass',3500,1);hiSay('plant',['Шурх 🌿','Привіт! 🌱','Полий мене 💧'][Math.floor(Math.random()*3)],76,112,1.2)}},()=>{
-  hiErr('Vitaliia',{x:88,y:152,face:-1,dur:2.6,pose:'give',sp:56,done:()=>{const s=hiS();s.flower=true;s.flowerT=T;sfx.chime();hiSay('vit','Росте! ❄️🌱',80,108,1.8)},
+  hiErr('Vitaliia',{x:84,y:159,face:-1,dur:2.6,pose:'give',sp:56,done:()=>{const s=hiS();s.flower=true;s.flowerT=T;sfx.chime();hiSay('vit','Росте! ❄️🌱',80,108,1.8)},
     hold:(e,t,ph)=>{if(ph!=='do')return;const x=Math.round(e.x)-9,y=Math.round(e.y)-16;R(x,y,5,4,'#4a8ac8');R(x-3,y,3,1,'#4a8ac8');if(Math.floor(t*8)%2){R(x-5,y+2,1,1,'#7bdff2');R(x-6,y+4,1,1,'#7bdff2')}}},'Віталія зараз зайнята 🌱')})}
 
 /* =================================================================== the HR desk */
@@ -182,10 +182,10 @@ function hiDesk(t){const s=hiS(),lv=hiAgo('call',4),cf=hiAgo('cal',.8),st=hiAgo(
   if(sg>=0){R(x+1,y-4,1,2,'#c8202c');R(x+1,y-5,1,1,'#f2c6a0');if(Math.floor(sg*4)%2)R(x+3,y-11,1,2,'#ffd166')}}
 function hiLapClick(){hsTap('hi-lap',()=>{sfx.click();hiSay('lap',Math.random()<.5?'eNPS +12 📈':'Нове CV! 📄',304,170,1.6)},()=>{if(hiRun('call',4)){hiTone('ring',880,.12,'sine',.05);hiTone('ring2',988,.12,'sine',.05,.18);hiSay('lap','Гав! Привіт з дзвінка 🐶',304,170,2.2)}})}
 function hiMugClick(){hsTap('hi-mug',()=>{if(hiRun('steam',1.2))hiNoise('mug',.3,.02,'highpass',4000,1)},()=>{
-  hiErr('Nastya',{x:316,y:200,face:-1,dur:2.2,pose:'cup',sp:58,done:()=>{hiS().mugHeart=true;hiSay('na','Ммм, какао ☕',316,162,1.6)}},'Настя зараз зайнята ☕')})}
+  hiErr('Nastya',{x:316,y:211,face:-1,dur:2.2,pose:'cup',sp:58,done:()=>{hiS().mugHeart=true;hiSay('na','Ммм, какао ☕',316,162,1.6)}},'Настя зараз зайнята ☕')})}
 function hiCalClick(){hsTap('hi-cal',()=>{if(hiRun('cal',.8))hiNoise('cal',.12,.04,'highpass',3000,1)},()=>{sfx.chime();hiSay('cal','1:1 о 15:00 📅',335,156,2)})}
 function hiFoldClick(){hsTap('hi-fold',()=>{hiS().sheets.push({x:330,y:180,t0:T});hiNoise('sh',.15,.03,'highpass',2500,1)},()=>{
-  hiErr('Daryna',{x:334,y:202,face:-1,dur:2.2,pose:'tap',sp:58,done:()=>hiSay('da','Усе по полицях ✅',334,162,1.6)},'Дарина зараз зайнята 📂')})}
+  hiErr('Daryna',{x:334,y:211,face:-1,dur:2.2,pose:'tap',sp:58,done:()=>hiSay('da','Усе по полицях ✅',334,162,1.6)},'Дарина зараз зайнята 📂')})}
 function hiGlbClick(){hsTap('hi-glb',()=>{if(hiRun('globe2',3))hiTone('gl',1760,.3,'sine',.02)},()=>{if(hiRun('globe3',3)){hiTone('gl3',1047,.5,'sine',.04);hiTone('gl4',1319,.5,'sine',.03,.2)}})}
 // Daryna's flip chart: 1× a page flips over, 2× Daryna comes to draw a plan (her PDP scene)
 // Daryna's flip chart: the page really turns over — its bottom edge curls up (you see the back of the sheet and its shadow),
