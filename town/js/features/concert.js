@@ -14,11 +14,20 @@ const ccOX=()=>Math.round((CC.slide*150+CC.sway)*2)/2;
 
 /* ---------- music: synth placeholders (the owner's own tracks will replace them) ---------- */
 // disco: Am F C G-ish progressions, 8th-note steps; march: minor, drum corps feel. All original little tunes.
+// every song has its own way of dancing (and its own light):
+//  jump = fist pumps and jumps · smooth = slow sway, slow pair spins · rave = hard rave, everyone jumps every beat, lots of light ·
+//  flex = everyone flexes like the bodybuilder · spin = spinning on the spot · phones = phone torches up, swaying in time (lyrical) ·
+//  gangnam = 2012 k-pop/EDM horse dance · lighters = lighters up, swaying (like phones, warmer, slower) · pie = claps overhead + the «пірожине» chant
+const CCSTY={'ne-dav':'jump','shuhar-deddi':'smooth',yabluko:'rave',kiki:'flex',lifchyky:'spin',vovky:'phones',borshchahivska:'gangnam','kryvava-meri':'lighters',pirozhok:'pie'};
+const CCSAY={smooth:['Ммм, кайф 😌','Повільний танець? 💞','Яка пісня…'],rave:['ЖЕНИ!!! 🔥','ЕЕЕЕ! 🤘','Ще гучніше!!','Розриваємо! 💥'],flex:['Оце форма! 💪','Я теж качаюсь!','Біцепс! 💪'],spin:['Кружляємо! 🌀','Голова крутиться 😵‍💫','Уііі!'],
+  phones:['🥲','Мурашки…','Обожнюю цю пісню 💙','Ліхтарики вгору! 📱'],lighters:['🔥','Запальнички вгору!','Мурашки…','Ох, Мері…'],gangnam:['Oppa! 🕺','Хей, сексі леді! 😎','Як у 2012-му!','Флекс! 💃'],pie:['Хочу пірожок 🥟','Ха-ха-ха 😂','Ще раз!']};
+const ccSty=()=>!CC.flag&&CCM.song&&CCM.song.sty||'jump';
+const ccBx=()=>{const b=ccBeat();return b.i+b.f};
 // the concert songs: the owner's own tracks (22.12, A. Razumovska), in her order; bpm / first beat measured from the recordings.
 // «Кікі» (kiki:1) turns the star into the big pink bodybuilder (an explosion on the stage), the next song turns her back.
 const CCSONGS=[['Не дав','ne-dav',132,.114],['Шугар Дєдді','shuhar-deddi',116,.097],['Яблуко','yabluko',128.01,.395],['Кікі','kiki',156,.124],['Ліфчики','lifchyky',90.02,.048],
   ['Вовки','vovky',113.01,.108],['Борщагівська','borshchahivska',132.07,.223],['Кровава Мері','kryvava-meri',95,.243],['Пірожок','pirozhok',144,.072]]
-  .map(([title,f,bpm,off])=>({title,src:'audio/concert/'+f+'.mp3',bpm,off,vol:.5,kiki:f==='kiki'?1:0}));
+  .map(([title,f,bpm,off])=>({title,src:'audio/concert/'+f+'.mp3',bpm,off,vol:.5,kiki:f==='kiki'?1:0,sty:CCSTY[f]}));
 // bpm and the first beat (s) measured from the recordings, so the march steps land on the music's beats
 const CCFLAG=[{title:'Батько наш Хмельницький',src:'audio/batko-nash-khmelnytskyi.mp3',bpm:126.36,off:.051,march:1,vol:.5},
   {title:'Гей-гей',src:'audio/hei-hei.mp3',bpm:127.18,off:.43,march:1,vol:.55}];
@@ -82,7 +91,7 @@ function ccStart(){if(ccOn())return;if(PZ.round)stopRound();Object.assign(CC,{fo
   Object.assign(CC.star,{x:CCX1+20,dir:-1,mode:'in',mt:0,lift:0,vy:0,tx:326,hide:true,go:0,pose:'idle'});
   for(const d of PZ.dogs)d.petBy=null;for(const p of PZ.people)ccTake(p);ccPlay(CCSONGS[0]);ccHintNow();sfxSafe('chime')}
 function ccEnd(){if(CC.ph!=='show')return;ccForm('star');CC.ph='out';CC.pt=0;CC.flag=false;CC.star.mode='bye';CC.star.mt=0;ccNowHide();bsSay(CC.sv,'Дякую! ❤️ З Новим роком!',2.4);ccStopMusic(1.2);ccHint('')}
-function ccFree(){for(const g of [CCSLOTS,CCROWS])if(g)for(const s of g)s.who=null;for(const p of PZ.people){if(p.act&&p.act.k==='cc'){p.act=null;p.idle=rnd()*.8;p.path=null}p.lift=0;p.jx=0;p.fr=null}}
+function ccFree(){for(const g of [CCSLOTS,CCROWS])if(g)for(const s of g)s.who=null;for(const p of PZ.people){if(p.act&&p.act.k==='cc'){p.act=null;p.idle=rnd()*.8;p.path=null}p.lift=0;p.jx=0;p.fr=null;p.phone=null}}
 function ccReset(){ccStopMusic(.1);ccNowHide();if(ccOn())ccFree();CC.ph='off';CC.slide=1;CC.ball=0;CC.dark=0;CC.red=0;CC.flag=false;CC.sparks=[];if(CC.hint)ccHint('')}
 
 /* ---------- flag ---------- */
@@ -98,17 +107,19 @@ function ccRows(){if(!CCROWS){const x0=BS.foot?BS.foot.x+BS.foot.rx+12:100;CCROW
 /* ---------- people ---------- */
 function ccBreak(p){const m=p.act.mate;p.act.mate=null;p.jx=0;if(m&&m.act&&m.act.k==='cc'){m.act.mate=null;m.jx=0;if(!CC.flag)ccSpot(m)}if(!CC.flag)ccSpot(p)}
 function ccNext(p){const A=p.act;A.t=0;A.mt=2.5+rnd()*3.5;const r=rnd();
-  if(r<.38){const o=PZ.people.find(q=>q!==p&&q.act&&q.act.k==='cc'&&q.act.st==='dance'&&!q.act.mate&&Math.hypot(q.x-p.x,q.y-p.y)<40);
+  if(r<.38&&(ccSty()==='jump'||ccSty()==='smooth')){const o=PZ.people.find(q=>q!==p&&q.act&&q.act.k==='cc'&&q.act.st==='dance'&&!q.act.mate&&Math.hypot(q.x-p.x,q.y-p.y)<40);
     if(o&&ccOk((p.x+o.x)/2,(p.y+o.y)/2)){const c={x:(p.x+o.x)/2,y:(p.y+o.y)/2,a:rnd()*6.3};A.mode=o.act.mode='pair';A.mate=o;o.act.mate=p;A.c=o.act.c=c;A.side=0;o.act.side=1;o.act.t=0;o.act.mt=A.mt;bsSay(rnd()<.5?p:o,rnd()<.5?'Кружляємо! 💃':'Хо-хо! 🕺',1.6);return}}
   if(r<.85)A.mode='solo';else if(r<.94)A.mode='look';else{A.mode='look';ccSpot(p)}}
-function ccPerson(p,dt){if(p.act.st!=='row'||p.path)p.fr=null;const A=p.act,b=ccBeat(),s=dsc(p.y),face=(CCX0+CCX1)/2+ccOX()>p.x?1:-1;A.t+=dt;const ox=p.x,oy=p.y;
+function ccPerson(p,dt){if(p.act.st!=='row'||p.path)p.fr=null;p.phone=null;const A=p.act,b=ccBeat(),s=dsc(p.y),face=(CCX0+CCX1)/2+ccOX()>p.x?1:-1;A.t+=dt;const ox=p.x,oy=p.y;
   if(A.st==='go'||(A.st==='row'&&p.path)){p.lift=0;p.jx=0;p.pose='walk';if(walkPath(p,dt,A.st==='row'?1.5:1.25)){if(A.st==='go'){A.st='dance';ccNext(p)}p.moving=false}trackSteps(p,ox,oy);return}
   if(A.st==='row'){ccMarch(p,b);return}
   if(A.t>A.mt&&!(A.mode==='pair'&&A.side===1)){if(A.mode==='pair')ccBreak(p);else ccNext(p);return}
   p.moving=false;
-  if(A.mode==='pair'&&A.mate&&A.mate.act&&A.mate.act.k==='cc'){const c=A.c;if(A.side===0)c.a+=dt*4.2;const a=c.a+(A.side?Math.PI:0),tx=c.x+Math.cos(a)*6*s/2,ty=c.y+Math.sin(a)*2.2;
+  if(A.mode==='pair'&&!(ccSty()==='jump'||ccSty()==='smooth')){ccBreak(p);return}
+  if(A.mode==='pair'&&A.mate&&A.mate.act&&A.mate.act.k==='cc'){const c=A.c;if(A.side===0)c.a+=dt*(ccSty()==='smooth'?1.5:4.2);const a=c.a+(A.side?Math.PI:0),tx=c.x+Math.cos(a)*6*s/2,ty=c.y+Math.sin(a)*2.2;
     p.x=lerp(p.x,tx,.25);p.y=lerp(p.y,ty,.25);p.dir=A.mate.x>p.x?1:-1;p.pose='hug';p.lift=Math.abs(Math.sin(b.f*Math.PI))*1.2;trackSteps(p,ox,oy);return}
   if(A.mode==='pair'){A.mode='solo';A.mate=null}
+  if(A.mode!=='look'||ccSty()!=='jump'){if(ccDance(p,b,face))return}
   if(A.mode==='solo'){const k=(b.i+Math.floor(p.ph))%4;p.pose=k===0||k===2?'thumb':k===1?'throw':'idle';p.lift=Math.abs(Math.sin(b.f*Math.PI))*(1.5+(p.ph%1)*1.5);p.dir=(b.i+Math.floor(p.ph))%8<6?face:-face;p.jx=0}
   else{p.pose='lookup';p.dir=face;p.lift=0;p.jx=Math.sin(T*3+p.ph)*.6}}
 
@@ -127,9 +138,9 @@ function ccCall(call,resp){bsSay(CC.sv,call,1.6);CC.calls.push({t:T+.75,fn:()=>{
 const CCCALLS=[['Слава Україні! 🇺🇦','Героям слава!'],['Слава нації!','Україні слава!'],['Гей-гей! 💪','Гей-гей!'],['Україна!','Понад усе! 💙💛']];
 
 /* ---------- «Кікі»: a bang on the stage, the star becomes the big pink bodybuilder (and back) ---------- */
-function ccForm(f){if(CC.ph==='off'||CC.form===f)return;CC.form=f;CC.boomT=T;CC.swapT=T+.22;CC.swT=T-.6;
+function ccForm(f){if(CC.ph==='off'||CC.form===f)return;CC.form=f;CC.boomT=T;CC.swapT=T+.9;CC.swT=T-.6;ccPuff();ccSmoke();
   const ox=ccOX(),x=CC.star.x+ox,y=CCY-16;for(let i=0;i<34;i++){const a=rnd()*6.283,v=30+rnd()*70;PZ.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,t0:T,c:['#ff6fae','#c9ccd8','#ffd166','#8cf03a','#ffffff'][i%5]})}
-  if(SND.on){noise(.7,.22,'lowpass',500,.7);tone(52,.5,'sine',.32);tone(90,.25,'square',.06)}
+
   const P=PZ.people.filter(p=>p.act&&p.act.k==='cc');for(let i=0;i<3&&P.length;i++)bsSay(P.splice(Math.floor(rnd()*P.length),1)[0],f==='buff'?['Ого! 😱','Оце м\'язи! 💪','ВАУ!'][i]:['Повернулась! ✨','Знову зірка! ⭐','Ха-ха! 😂'][i],1.8)}
 const CCBF={sk:'#f2709e',sh:'#c2477a',dk:'#9a2f5c',hl:'#ffb3cf',bk:'#8cf03a',bd:'#5cb820',hr:'#8a6a48',lp:'#d0203e'};
 // a big pink bodybuilder in a lime bikini, front view, ~48 px tall; pose 0 = double biceps, 1 = most muscular, 2 = one arm up
@@ -149,9 +160,32 @@ function ccBuff(sx,fy,t,pose){const C=CCBF,Q=(dx,dy,w,h,c)=>R(sx+dx,fy+dy,w,h,c)
   Q(-3,-46,6,6,C.sk);Q(-4,-48,8,2,C.hr);Q(-4,-46,1,4,C.hr);Q(3,-46,1,4,C.hr);Q(-3,-46,2,1,C.hr);   // head, hair pulled back
   Q(-2,-44,1,1,'#2a1a20');Q(1,-44,1,1,'#2a1a20');Q(0,-43,1,1,C.sh);Q(-1,-41,2,1,C.lp);
   for(let i=0;i<6;i++){const g=Math.sin(t*4+i*1.9);if(g>.6){S.globalAlpha=(g-.6)*2.4;Q([-15,13,-5,4,-7,6][i],[-40,-41,-31,-25,-16,-14][i],1,1,'#ffffff');S.globalAlpha=1}}}   // oiled shine
-function ccBoomFX(sx,fy){const u=(T-CC.boomT)/1.1;if(u<0||u>=1)return;
-  if(u<.35){S.globalAlpha=(1-u/.35)*.9;disc(sx,fy-20,8+u*70,'#fff4f8');S.globalAlpha=1}
-  for(let i=0;i<10;i++){const a=i/10*6.283,r=6+u*22,px=sx+Math.cos(a)*r,py=fy-18+Math.sin(a)*r*.6-u*10;S.globalAlpha=.55*(1-u);disc(px,py,3+u*5,i%2?'#d8d0e0':'#b8b0c8');S.globalAlpha=1}}
+// a long, deep «ПУУУФФ»: a noise burst whose filter falls from bright to dull, a low thump under it
+function ccPuff(){if(!SND.on||!SND.ctx)return;const C=SND.ctx,t=C.currentTime,src=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();
+  src.buffer=SND.noise;src.loop=true;f.type='lowpass';f.Q.value=.8;f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(110,t+1.5);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);src.connect(f);f.connect(g);g.connect(SND.master);src.start(t);src.stop(t+1.9);
+  tone(46,.9,'sine',.4);tone(70,.4,'sine',.2)}
+// a thick cloud that hides the stage for the swap, then slowly drifts away
+function ccSmoke(){const ox=ccOX(),cx=CC.star.x+ox;CC.smoke=[];for(let i=0;i<34;i++){const a=rnd()*6.283,r=rnd()*14;
+  CC.smoke.push({x:cx+Math.cos(a)*r,y:CCY-20+Math.sin(a)*r*.8,vx:(rnd()-.5)*10,vy:-2-rnd()*5,r0:6+rnd()*5,t0:T+rnd()*.12,c:['#e8e0ee','#d4cadc','#f4eef6','#c8bfd2'][i%4]})}}
+function ccBoomFX(sx,fy){const u=(T-CC.boomT);if(u>=0&&u<.5){S.globalAlpha=(1-u/.5)*.95;disc(sx,fy-20,10+u*90,'#fff4f8');S.globalAlpha=1}
+  if(!CC.smoke)return;CC.smoke=CC.smoke.filter(q=>{const a=T-q.t0;if(a<0)return true;if(a>3.2)return false;q.x+=q.vx*(1/60);q.y+=q.vy*(1/60);
+    const r=q.r0+Math.min(a,1.2)*9+a*2,al=a<1.3?.97:cl(.97-(a-1.3)/1.9,0,1);S.globalAlpha=al;disc(q.x,q.y,r,q.c);S.globalAlpha=1;return true})}
+
+// the per-song moves for one dancer (p.fr = leg frame, p.jx = sideways sway, p.lift = jump height)
+function ccDance(p,b,face){const st=ccSty(),x=b.i+b.f,ph=p.ph||0,k=b.i;p.dir=face;p.fr=null;p.jx=0;p.lift=0;
+  switch(st){
+  case 'jump':p.pose=b.f<.5?'thumb':'idle';p.lift=Math.abs(Math.sin(b.f*Math.PI))*(2+(ph%1)*1.5);if((k+Math.floor(ph))%8>=6)p.dir=-face;return true;
+  case 'smooth':{const w=x/4+ph*.1;p.jx=Math.sin(w*Math.PI*2)*1.6;p.lift=(Math.sin(w*Math.PI*4)+1)*.35;p.pose=['idle','thumb','idle','throw'][Math.floor(x/2+ph)%4];if(Math.floor(x/8+ph)%2)p.dir=-face;return true}
+  case 'rave':p.pose=k&1?'thumb':'throw';p.lift=Math.abs(Math.sin(b.f*Math.PI))*4.5;p.jx=(k&1?1:-1)*.9;p.fr=k&1;p.moving=true;if((k+Math.floor(ph*3))%4===3)p.dir=-face;return true;
+  case 'flex':p.pose=Math.floor(x/2+ph)%2?'thumb':'give';p.lift=b.f<.2?.6:0;return true;
+  case 'spin':p.dir=Math.floor(x*2+ph)%2?1:-1;p.pose='throw';p.lift=Math.abs(Math.sin(b.f*Math.PI))*1.2;p.jx=Math.sin(x*Math.PI)*1;return true;
+  case 'phones':p.pose='thumb';p.jx=Math.sin((x/2+ph*.05)*Math.PI)*2.2;p.phone='phone';return true;
+  case 'lighters':p.pose='thumb';p.jx=Math.sin((x/4+ph*.05)*Math.PI*2)*2.4;p.phone='lighter';return true;
+  case 'gangnam':{const g=Math.floor(x/8)%4===3;   // 3 bars of the horse gallop, then a bar of «lasso» with an arm up
+    if(g){p.pose='thumb';p.lift=Math.abs(Math.sin(b.f*Math.PI))*1.5}else{p.pose='give';p.fr=Math.floor(x*2)&1;p.moving=true;p.lift=(x*2)%1<.5?1.4:0;p.jx=Math.sin(x*Math.PI/2)*3}return true}
+  case 'pie':p.pose=b.f<.35?'thumb':'give';p.lift=b.f<.2?.7:0;p.jx=Math.sin(x*Math.PI)*1.2;return true}
+  return false}
 
 /* ---------- the star on the stage ---------- */
 const CCSTAR={name:'Зірка',team:'ai',skin:'#f2cdb4',hair:'#e6e8f0',hs:'quiff',style:0,coat:'#c3c7d4',inner:'#e8eaf2',pants:'#b4b8c6',pants2:'#c3c7d4',shoe:'#e8eaf2',boots:true,m:true,pat:0,glasses:true,gl:'sun',glC:'#e8eaf2',hat:false,beard:false};
@@ -161,6 +195,14 @@ function ccStarStep(dt){const st=CC.star,b=ccBeat();st.mt+=dt;const lo=CCPOLE+8,
   if(st.mode==='bye'){st.pose='thumb';st.dir=-1;if(st.mt>1.4&&st.go!==2){st.go=2;st.vy=120}if(st.mt>1.4){st.x+=dt*70;st.dir=1;if(st.x>CCX1+10)st.hide=true}return}
   if(CC.flag){const k=((b.i%32)+32)%32;st.fr=b.i&1;st.moving=true;st.dir=k>=16&&k<20?1:-1;st.pose=(k%4===0&&b.f<.6)||k===8||k===9?'thumb':'walk';if(b.f<.12&&st.lift===0&&k%4===0)st.vy=40;return}
   st.fr=null;
+  {const sty=ccSty(),x=ccBx();if(st.mode!=='in'&&st.mode!=='bye'&&sty!=='jump'&&sty!=='flex'){st.moving=false;st.dir=-1;
+    if(sty==='rave'){st.pose=b.i&1?'thumb':'throw';if(b.f<.1&&st.lift===0)st.vy=70;st.dir=b.i%4<2?-1:1}
+    else if(sty==='gangnam'){const g=Math.floor(x/8)%4===3;st.pose=g?'thumb':'give';st.fr=Math.floor(x*2)&1;st.moving=!g;st.x=cl(st.x+Math.cos(x*Math.PI/2)*.5,CCPOLE+8,CCX1-22)}
+    else if(sty==='smooth'){st.pose=['idle','thumb','idle','throw'][Math.floor(x/2)%4];st.x=cl(st.x+Math.sin(x*Math.PI/4)*.25,CCPOLE+8,CCX1-22)}
+    else if(sty==='phones'||sty==='lighters'){st.pose=Math.floor(x/4)%2?'thumb':'idle';st.x=cl(st.x+Math.sin(x*Math.PI/2)*.2,CCPOLE+8,CCX1-22)}
+    else if(sty==='spin'){st.dir=Math.floor(x*2)%2?1:-1;st.pose='throw'}
+    else if(sty==='pie'){st.pose=b.f<.35?'thumb':'give'}
+    return}}
   st.moving=false;
   if(st.mt>2.2+((st.x*7)%3)){st.mt=0;const r=rnd();st.mode=r<.35?'run':r<.55?'jump':r<.7?'spin':r<.85?'wave':'dance';if(st.mode==='run')st.tx=lo+rnd()*(hi-lo);if(st.mode==='jump')st.vy=95}
   if(st.mode==='run'){const d=st.tx-st.x;if(Math.abs(d)>1){st.x+=Math.sign(d)*Math.min(Math.abs(d),55*dt);st.dir=Math.sign(d);st.moving=true;st.pose='walk'}else{st.mode='dance';st.mt=0}}
@@ -171,7 +213,7 @@ function ccStarStep(dt){const st=CC.star,b=ccBeat();st.mt+=dt;const lo=CCPOLE+8,
   st.x=cl(st.x,lo,hi)}
 
 /* ---------- main step (called from plazaFrame) ---------- */
-function ccStep(dt){if(!ccOn()||PZ.mode!=='on')return;CC.pt+=dt;{const el=CCM.el;if(el&&!CC.flag&&CC.ph==='show'&&!CC.auto&&el.duration&&(el.ended||el.currentTime>el.duration-1)){CC.auto=1;ccNextSong(0)}}CC.calls=CC.calls.filter(c=>{if(T>=c.t){if(CC.flag&&CC.ph==='show')c.fn();return false}return true});CC.sv.x=CC.star.x+ccOX();CC.sv.lift=CC.star.lift;if(SND.on&&SND.ctx&&!CCM.iv&&!CCM.el&&CCM.song&&CC.ph!=='out')ccPlay(CCM.song,CCM.n);if(!SND.on&&(CCM.el||CCM.iv))ccStopMusic(.2);ccNowPos();
+function ccStep(dt){if(!ccOn()||PZ.mode!=='on')return;CC.pt+=dt;{const el=CCM.el;if(el&&!CC.flag&&CC.ph==='show'&&!CC.auto&&el.duration&&(el.ended||el.currentTime>el.duration-1)){CC.auto=1;ccNextSong(0)}}CC.calls=CC.calls.filter(c=>{if(T>=c.t){if(CC.ph==='show'&&(c.any?!CC.flag:CC.flag))c.fn();return false}return true});CC.sv.x=CC.star.x+ccOX();CC.sv.lift=CC.star.lift;if(SND.on&&SND.ctx&&!CCM.iv&&!CCM.el&&CCM.song&&CC.ph!=='out')ccPlay(CCM.song,CCM.n);if(!SND.on&&(CCM.el||CCM.iv))ccStopMusic(.2);ccNowPos();
   if(CC.tap&&T-CC.tap.t>=.4){const k=CC.tap.k;CC.tap=null;ccSingle(k)}
   if(CC.ph==='in'){CC.slide=Math.max(0,1-ez(cl(CC.pt/1.6,0,1)));if(CC.pt>=1.6){CC.slide=0;CC.ph='show';CC.swT=T}}
   if(CC.ph==='out'){if(CC.pt>2.2)CC.slide=ez(cl((CC.pt-2.2)/1.4,0,1));if(CC.pt>2.2&&!CC.freed){CC.freed=1;ccFree()}if(CC.pt>=3.7){ccReset();return}}
@@ -183,6 +225,10 @@ function ccStep(dt){if(!ccOn()||PZ.mode!=='on')return;CC.pt+=dt;{const el=CCM.el
   if(CC.ph==='out')return;
   // dogs: hop by the people; in the march they sit up straight and howl on the strong beat
   const b=ccBeat();if(b.i!==CC.bar){CC.bar=b.i;
+    if(ccSty()==='pie'&&b.i%16===8){const P=PZ.people.filter(p=>p.act&&p.act.k==='cc'&&p.act.st==='dance');
+      for(let i=0;i<5&&P.length;i++)bsSay(P.splice(Math.floor(rnd()*P.length),1)[0],'Чиє це пірожине?',1.6);
+      CC.calls.push({any:1,t:T+1.5,fn:()=>{const Q=PZ.people.filter(p=>p.act&&p.act.k==='cc');if(Q.length)bsSay(Q[Math.floor(rnd()*Q.length)],'Сірожине!! 🥟',1.8)}})}
+    if(ccSty()==='phones'&&b.i%32===16){const P=PZ.people.filter(p=>p.act&&p.act.k==='cc');for(let i=0;i<2&&P.length;i++)bsSay(P.splice(Math.floor(rnd()*P.length),1)[0],['Аууу 🐺','Це про нас 🥲','Мурашки…'][i],1.8)}
     if(CC.flag&&((b.i%32)+32)%32===0&&b.i>0)ccCall(...CCCALLS[Math.floor(b.i/32)%CCCALLS.length]);
     if(CC.flag&&b.i%4===0){const d=PZ.dogs[Math.floor(rnd()*PZ.dogs.length)];if(d&&rnd()<.5)bsSay(d,'Ау-у-у! 🐶',1.1);
       const R0=PZ.people.filter(p=>p.act&&p.act.st==='row'&&!p.path);for(let i=0;i<3&&R0.length;i++)bsSay(R0.splice(Math.floor(rnd()*R0.length),1)[0],'Гей!',.8)}
@@ -190,7 +236,7 @@ function ccStep(dt){if(!ccOn()||PZ.mode!=='on')return;CC.pt+=dt;{const el=CCM.el
   if(CC.flag)for(const d of PZ.dogs)if(!d.dp&&!(d.eat>0)&&!d.petBy)d.rest=Math.max(d.rest||0,.3);
   // no dog "surprises" during the concert: the countdown starts again when it ends
   if(typeof DP!=='undefined'&&DP.ph==='idle'&&BS.done&&!DP.held)DP.next=Math.max(DP.next,T+30+((T*7)%20));
-  if(!CC.flag&&T>CC.sayT){CC.sayT=T+1.4+rnd()*1.6;const P=PZ.people.filter(p=>p.act&&p.act.k==='cc'&&p.act.st==='dance');if(P.length)bsSay(P[Math.floor(rnd()*P.length)],CCSNW[Math.floor(rnd()*CCSNW.length)],1.8)}
+  if(!CC.flag&&T>CC.sayT){CC.sayT=T+1.4+rnd()*1.6;const P=PZ.people.filter(p=>p.act&&p.act.k==='cc'&&p.act.st==='dance');if(P.length){const L=CCSAY[ccSty()]||CCSNW;bsSay(P[Math.floor(rnd()*P.length)],L[Math.floor(rnd()*L.length)],1.8)}}
   if(T>CC.fwT){CC.fwT=T+(CC.flag?2.6:1.3)+rnd();PZ.rockets.push({x:30+rnd()*324,y:150,ty:24+rnd()*50,vy:-130-rnd()*40,c:CC.flag?(rnd()<.5?'#ff4d3a':'#ffb347'):LIGHTC[Math.floor(rnd()*5)],c2:CC.flag?'#ffd9a0':LIGHTC[Math.floor(rnd()*5)]})}}
 
 /* ---------- taps ---------- */
@@ -213,7 +259,7 @@ function ccLine(x0,y0,x1,y1,c,a,w=.6){S.globalAlpha=a;S.strokeStyle=c;S.lineWidt
 // behind everything on the ground: darker sky, the disco ball, the stage with the star and the flag
 function ccBack(t,dt){if(CC.dark>0){S.globalAlpha=.42*CC.dark;R(0,0,W,140,'#02030e');S.globalAlpha=1}
   if(CC.ball>0)ccBall(t);if(CC.slide<1)ccStage(t)}
-function ccBall(t){const a=CC.ball,cx=336,cy=31,rot=t*5*(1-CC.red*.9);S.globalAlpha=a;R(cx,0,1,cy-9,'#9aa0b8');
+function ccBall(t){const a=CC.ball,cx=336,cy=31;CC.brot=(CC.brot||0)+(1/60)*5*(1-CC.red*.9)*(1+(CC.rave||0)*2-(CC.lyr||0)*.7);const rot=CC.brot;S.globalAlpha=a;R(cx,0,1,cy-9,'#9aa0b8');
   for(let dy=-9;dy<=9;dy++){const hw=Math.floor(Math.sqrt(81-dy*dy));for(let dx=-hw;dx<=hw;dx++){const u=Math.floor((dx+rot*2)/2)&1,v=Math.floor((dy+9)/2)&1,lit=(dx-dy)<-6;
       R(cx+dx,cy+dy,1,1,(u^v)?(lit?'#f2f4fa':'#aab0c4'):(lit?'#d6dae6':'#7a8098'))}}
   if(CC.red<.9)for(let i=0;i<5;i++){const g=Math.sin(t*4+i*1.7);if(g>.6){S.globalAlpha=a*(g-.6)*2.2*(1-CC.red);const sx=cx+Math.round(Math.sin(i*2.1)*6),sy=cy+Math.round(Math.cos(i*1.3)*6);R(sx-1,sy,3,1,'#ffffff');R(sx,sy-1,1,3,'#ffffff')}}
@@ -232,7 +278,7 @@ function ccStage(t){const ox=ccOX(),x0=CCX0+ox,x1=CCX1+ox,b=ccBeat(),kick=b.f<.1
   ccFlag(CCPOLE+ox,t);
   // the star
   const st=CC.star;if(!st.hide){const k=FINE,sx=Math.round((st.x+ox)*2)/2,fy=CCY-Math.round(st.lift);FINE=true;
-    const form=T<(CC.swapT||0)?(CC.form==='buff'?'star':'buff'):CC.form;
+    const form=T<(CC.swapT||0)?(CC.form==='buff'?'star':'buff'):CC.form,hid=T>CC.boomT+.12&&T<CC.boomT+1.5;if(hid){FINE=k}else{
     if(form==='buff'){const b=ccBeat();ccBuff(sx,fy,t,CC.flag?0:((b.i>>1)%3+3)%3);FINE=k}else{
     pzDrawPerson(CCSTAR,sx,fy,st.fr!=null?st.fr:st.moving?Math.floor(t*9)%2:0,st.dir<0,1.6,st.pose||'idle',t);FINE=k;
     // sequins twinkle on the suit
@@ -243,13 +289,32 @@ function ccStage(t){const ox=ccOX(),x0=CCX0+ox,x1=CCX1+ox,b=ccBeat(),kick=b.f<.1
     S.fillStyle='#ffffff';S.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+sp+i*Math.PI/5,r=i%2?1.2:3;S.lineTo(hx-.6+Math.cos(a)*r,hy-.6+Math.sin(a)*r)}S.closePath();S.fill();
     // singing: little notes float up
     if(CC.ph==='show')for(let i=0;i<3;i++){const u=((t*.7+i/3)%1),nx=sx+(st.dir<0?-6:6)+Math.sin(u*6+i)*3,ny=fy-24-u*16;S.globalAlpha=1-u;R(Math.round(nx),Math.round(ny),1,3,'#ffffff');R(Math.round(nx)-1,Math.round(ny)+2,2,1,'#ffffff');R(Math.round(nx)+1,Math.round(ny),1,1,'#ffffff');S.globalAlpha=1}}
-    ccBoomFX(sx,fy)}
+    }ccBoomFX(sx,fy)}
   // deck, LED strip and a tinsel skirt
   R(x0,CCY,x1-x0,4,'#2a2a3a');R(x0,CCY,x1-x0,1,'#55556e');
   for(let i=0;i<(x1-x0)/2;i++){const c=CC.flag?(i%2?'#ff3a2a':'#5a0c0c'):LIGHTC[(i+Math.floor(t*8))%5];R(x0+i*2,CCY+4,2,1,c)}
   for(let i=0;i<x1-x0;i++){const L=7+((i*7)%4)+Math.round(Math.sin(t*3+i*.6)*.6);R(x0+i,CCY+5,1,L,i%3===0?'#ffd166':i%3===1?'#d8dce8':'#aab0c4')}}
+// per-song light on top of the usual disco: the hard rave, the 2012 k-pop neon, the dark lyrical songs with phones / lighters up
+function ccStyleFX(t,b,lv,ox){if(lv<=0)return;const rv=CC.rave*lv,gn=CC.gng*lv,ly=CC.lyr*lv;
+  if(rv>0){   // rave: a fast laser forest, wide beams and a colour wash on every beat (~2 per second, never strobing)
+    for(let i=0;i<16;i++){const o=i%2?{x:CCX0+6+((i*13)%(CCX1-CCX0-12))+ox,y:64}:{x:CCX0+(i%4<2?8:CCX1-CCX0-8)+ox,y:96},a=Math.PI/2+1-((i*.37)%1)*2.4+Math.sin(t*(1.6+i*.21)+i)*1.1;
+      ccLine(o.x,o.y,o.x+Math.cos(a)*320,o.y+Math.sin(a)*320,LIGHTC[(i+b.i)%5],.5*rv,.7)}
+    for(let i=0;i<6;i++){const cx=CCX0+8+i*16+ox,a=Math.PI/2+Math.sin(t*2.2+i*1.7)*.9,c=LIGHTC[(i+b.i)%5];S.globalAlpha=.16*rv;S.fillStyle=c;S.beginPath();S.moveTo(cx,68);S.lineTo(cx+Math.cos(a-.14)*200,68+Math.sin(a-.14)*200);S.lineTo(cx+Math.cos(a+.14)*200,68+Math.sin(a+.14)*200);S.closePath();S.fill()}
+    S.globalAlpha=.16*rv*(1-b.f);R(0,0,W,H,LIGHTC[b.i%5]);S.globalAlpha=1;if(b.f<.08)CC.swT=Math.min(CC.swT,T-.1)}
+  if(gn>0){   // 2012 neon: pink and cyan scanners crossing the plaza, a magenta glow on the bar
+    for(let i=0;i<10;i++){const o={x:CCX0+(i<5?8:CCX1-CCX0-8)+ox,y:96},a=Math.PI*(i<5?.62:.38)+Math.sin(t*1.4+i*.6)*.5;ccLine(o.x,o.y,o.x+Math.cos(a)*340,o.y+Math.sin(a)*340,i%2?'#ff4fd8':'#3ff2ff',.45*gn,.7)}
+    S.globalAlpha=.1*gn*(b.i%4===0?1-b.f:0);R(0,0,W,H,'#ff3fc8');S.globalAlpha=.07*gn;R(0,140,W,76,'#5a2aff');S.globalAlpha=1}
+  if(ly>0){   // lyrical: the plaza goes dark, a soft warm spot on the star, phone torches / lighter flames over the crowd
+    S.globalAlpha=.38*ly;R(0,0,W,H,'#05040f');S.globalAlpha=.18*ly;disc(CC.star.x+ox,CCY-16,22,'#fff1d6');S.globalAlpha=1;
+    for(const p of PZ.people){if(!p.phone||p.hidden)continue;const s=dsc(p.y),hx=Math.round(p.x+(p.jx||0)+(p.dir<0?-3.5:3.5)*s),hy=Math.round(p.y-(p.lift||0)-14*s);
+      if(p.phone==='phone'){S.globalAlpha=.22*ly;disc(hx,hy-1,5+Math.sin(t*2+p.ph)*.5,'#eaf4ff');S.globalAlpha=ly;R(hx-1,hy-1,2,3,'#1a1a24');R(hx-1,hy-1,2,1,'#ffffff')}
+      else{const fl=Math.sin(t*14+p.ph*7)*.5;S.globalAlpha=.25*ly;disc(hx,hy-2,4,'#ffb347');S.globalAlpha=ly;R(hx-.5,hy,1,2,'#c83a2a');R(hx-.5,hy-2+fl*.5,1,2,'#ffd166');R(hx-.5,hy-1,1,1,'#ff7a2a')}
+      S.globalAlpha=1}}}
 // in front of everyone: light beams, lasers, light spots, sparks, the red "Гей-гу" light
-function ccFront(t,dt){const ox=ccOX(),live=CC.slide<.3?1-CC.slide/.3:0,disco=live*(1-CC.red)*(CC.ph==='out'?cl(1-CC.pt/1.5,0,1):1);
+function ccFront(t,dt){const ox=ccOX(),live=CC.slide<.3?1-CC.slide/.3:0,sty=CC.ph==='show'?ccSty():'jump',lyr=sty==='phones'||sty==='lighters';
+  CC.lyr=cl((CC.lyr||0)+dt*(lyr?.8:-1.2),0,1);CC.rave=cl((CC.rave||0)+dt*(sty==='rave'?2:-2),0,1);CC.gng=cl((CC.gng||0)+dt*(sty==='gangnam'?2:-2),0,1);
+  const disco=live*(1-CC.red)*(1-CC.lyr*.85)*(CC.ph==='out'?cl(1-CC.pt/1.5,0,1):1),b=ccBeat();
+  ccStyleFX(t,b,live*(1-CC.red),ox);
   if(disco>0){
     for(let i=0;i<6;i++){const cx=CCX0+8+i*16+ox,a=Math.PI/2+.5+Math.sin(t*.6+i*1.3)*.55,c=LIGHTC[(i*2)%5];   // soft cones from the spots
       S.globalAlpha=.07*disco;S.fillStyle=c;S.beginPath();S.moveTo(cx,68);S.lineTo(cx+Math.cos(a-.08)*170,68+Math.sin(a-.08)*170);S.lineTo(cx+Math.cos(a+.08)*170,68+Math.sin(a+.08)*170);S.closePath();S.fill();S.globalAlpha=1}
