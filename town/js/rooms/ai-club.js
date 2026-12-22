@@ -521,7 +521,7 @@ function aiTownClose(Dc,w,h,t,c){if(!AI_TOWN){AI_TOWN=document.createElement('ca
 /* ---------- a spider on its web in the top-right corner (a niche nod to Bohdan; its song comes later) ----------
    The corner where the back wall meets the right side wall, above the plan board: free of the curtains and the garland.
    Idle: sits in the web, twitches a leg now and then. Click: drops on a silk thread, bounces, climbs back (2.6 s). */
-const AI_WEB=[312,25],AI_SPI=[310,36],AI_SPS=1.9;   // web corner, spider rest point, spider scale
+const AI_WEB=[312,25],AI_SPI=[309,38],AI_SPS=2.4;   // web corner, spider rest point, spider scale
 function aiThread(x0,y0,x1,y1,c){const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)*2));for(let i=0;i<=n;i++)Rh(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,.5,.5,c)}
 function aiSpiderDrop(){const u=aiAgo('spider',2.6);if(u<0)return 0;
   if(u<.45)return 18*aiBack(u/.45);                                        // falls and overshoots a little
@@ -532,15 +532,17 @@ function aiSpider(t){const [cx,cy]=AI_WEB,silk='rgba(242,238,226,.6)',silk2='rgb
   ang.forEach((a,i)=>aiThread(cx,cy,cx+Math.cos(a)*L[i],cy+Math.sin(a)*L[i],silk));           // spokes
   for(const r of [4,7.5,11,14.5])for(let i=0;i+1<ang.length;i++){const a0=ang[i],a1=ang[i+1],am=(a0+a1)/2,rm=r-.9,c=i%2?silk:silk2;   // sagging rings
     aiThread(cx+Math.cos(a0)*r,cy+Math.sin(a0)*r,cx+Math.cos(am)*rm,cy+Math.sin(am)*rm,c);aiThread(cx+Math.cos(am)*rm,cy+Math.sin(am)*rm,cx+Math.cos(a1)*r,cy+Math.sin(a1)*r,c)}
-  const k=AI_SPS,d=aiSpiderDrop(),x=AI_SPI[0],y=AI_SPI[1]+d,ink='#120b09',tw=Math.sin(t*1.3)>.97?Math.sin(t*40)*.8:0,wig=d>0?Math.sin(T*18)*.7:0;
-  aiThread(x,cy+1,x,y-2*k,'rgba(242,238,226,.75)');                                               // the silk thread it hangs on
-  for(const sd of [-1,1])for(let j=0;j<4;j++){const mid=j===1||j===2,ky=y+(-1.2+j*.8)*k,kx=x+sd*(1.7+(mid?.5:0))*k,fx=x+sd*(2.9+(mid?.6:0))*k,
-      fy=ky+(j<2?-1.1:1.3)*k+(j===0&&sd<0?tw:0)+wig*(j%2?1:-1)*sd;
-    aiThread(x+sd*.6*k,y+(-.3+j*.3)*k,kx,ky-.6*k,ink);aiThread(kx,ky-.6*k,fx,fy,ink);aiThread(kx+.5,ky-.6*k,fx+.5,fy,ink)}   // eight bent legs (2 px thick)
-  aiFd(x,y+.9*k,1.7*k,ink);aiFd(x,y-1.1*k,1.05*k,ink);                                             // abdomen, head
-  Rh(x+.6*k,y+.1*k,1,.5,'rgba(255,255,255,.35)');                                                  // a glint on the back
-  Rh(x-.5,y+.7*k,1,1.5,'#c62a3a');Rh(x-1,y+1.1*k,2,.5,'#c62a3a');                                  // a red hourglass
-  Rh(x-1.5,y-1.6*k,1,1,'#fff6dc');Rh(x+.5,y-1.6*k,1,1,'#fff6dc');Rh(x-1,y-1.6*k+.5,.5,.5,'#120b09');Rh(x+1,y-1.6*k+.5,.5,.5,'#120b09')}   // two eyes with pupils
+  const k=AI_SPS,d=aiSpiderDrop(),x=AI_SPI[0],y=AI_SPI[1]+d,tw=Math.sin(t*1.3)>.97?Math.sin(t*40)*.8:0,wig=d>0?Math.sin(T*18)*.7:0;
+  aiThread(x,cy+1,x,y-2*k,'rgba(242,238,226,.8)');                                                // the silk thread it hangs on
+  const body=(ox,oy,c)=>{                                                                         // legs + body in one colour, shifted by (ox,oy)
+    for(const sd of [-1,1])for(let j=0;j<4;j++){const mid=j===1||j===2,ky=y+(-1.2+j*.8)*k,kx=x+sd*(1.7+(mid?.5:0))*k,fx=x+sd*(2.9+(mid?.6:0))*k,
+        fy=ky+(j<2?-1.1:1.3)*k+(j===0&&sd<0?tw:0)+wig*(j%2?1:-1)*sd;
+      aiThread(x+sd*.6*k+ox,y+(-.3+j*.3)*k+oy,kx+ox,ky-.6*k+oy,c);aiThread(kx+ox,ky-.6*k+oy,fx+ox,fy+oy,c);aiThread(kx+.5+ox,ky-.6*k+oy,fx+.5+ox,fy+oy,c)}
+    aiFd(x+ox,y+.9*k+oy,1.7*k,c);aiFd(x+ox,y-1.1*k+oy,1.05*k,c)};
+  for(const [ox,oy] of [[-.5,0],[.5,0],[0,-.5],[0,.5]]){aiFd(x+ox,y+.9*k+oy,1.7*k+.5,'rgba(255,236,200,.28)');aiFd(x+ox,y-1.1*k+oy,1.05*k+.5,'rgba(255,236,200,.28)')}   // a faint light rim round the body only
+  body(0,0,'#000');body(.5,0,'#000');                                                           // pure black spider, legs 1.5 px thick                                                                                // pure black spider
+  Rh(x+.6*k,y+.2*k,1.5,.5,'rgba(255,255,255,.45)');                                               // a glint on the back
+  Rh(x-1.5,y-1.6*k,1,1,'#fff6dc');Rh(x+.5,y-1.6*k,1,1,'#fff6dc');Rh(x-1,y-1.6*k+.5,.5,.5,'#000');Rh(x+1,y-1.6*k+.5,.5,.5,'#000')}   // two eyes with pupils
 function aiSpiderClick(){if(aiAgo('spider',2.6)>=0)return;ais().spider=T;
   [1500,1250,1000,800].forEach((f,i)=>tone(f,.05,'sine',.025,i*.05));tone(392,.12,'triangle',.04,.42);tone(330,.1,'triangle',.03,.55)}   // a silk «zip», then a soft boing
 
@@ -550,7 +552,7 @@ function aiFireClick(){const s=ais();s.lairClick=T;s.srv=T;if(aiLairOn()){tone(1
   s.fire=(s.fire+1)%3;noise(.3,.05,'bandpass',900,.8);speak('ai-fire',['Сервери: +22°, усе стабільно 🔥','Зелений вогонь: тести пройдено ✅','Золотий режим: прод стабільний ✨'][s.fire],272,74,2.2)}
 const AI_GARL=['Тепле світло','Хвиля','Мерехтіння'];
 const AICLICKS=[
-  {box:[296,22,328,43],on:aiSpiderClick},
+  {box:[294,22,328,46],on:aiSpiderClick},
   {box:[288,56,308,78],when:()=>(ais().lair&&aiLairOn())||aiRiseIn(0,AI_RISE.glitch),on:()=>{if(aiRise()>=0)aiButtonAgain();else aiPressButton()}},
   {box:[256,132,274,160],when:()=>aiRise()<0,on:()=>{if(aiLairOn()){ais().lairClick=T;tone(200,.3,'square',.04);speak('ai-dl','Я вже не дилер. Я — генерал 🤖',265,118,2.4);return}
     if(aiAgo('fan',2.4)>=0)return;ais().fan=T;noise(.6,.05,'highpass',3000);speak('ai-dl','Біп-буп! Тасую чесно 🃏',265,118,2.2)}},
