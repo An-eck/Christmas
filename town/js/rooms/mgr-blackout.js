@@ -34,7 +34,7 @@ function boEnd(){const s=BO.sc;if(!s)return;const e=s.ap;if(e&&e.ovr===boStep){e
 const boGo=(s,ph)=>{s.ph=ph;s.pt=T};
 function boNext(s){const e=s.todo.shift();while(e&&e.out){return boNext(s)}if(!e){s.cur=null;boGo(s,'tosofa');return}s.cur=e;boGo(s,'walk')}
 function boStep(e,dt){const s=BO.sc;if(!s||s.ap!==e||!boOwn()){e.ovr=null;e.ovrDraw=null;if(e.pil==='blackout')e.pil=null;return}const u=T-s.pt;
-  if(T-s.t0>60){boEnd();BO.st='eco';BO.back=T+20;return}
+  if(T-s.t0>60){boEnd();if(s.tidy){BO.box=null}else{BO.st='eco';BO.back=T+45}return}
   switch(s.ph){
   case'die':e.hmov=false;if(u>1.7){BO.st='off';boGo(s,'torch')}return;
   case'torch':e.hmov=false;if(u>.4&&!s.torch){s.torch=true;boClick();boSay('ap','Ох, блін, знову нема світла 🔦',e.x,e.y-46,2.2)}if(u>2)boNext(s);return;
@@ -47,10 +47,14 @@ function boStep(e,dt){const s=BO.sc;if(!s||s.ap!==e||!boOwn()){e.ovr=null;e.ovrD
   case'climb':e.hmov=false;s.lift=Math.round(Math.min(1,u/.4)*9);s.aim={x:196,y:120};if(u>.6&&!s.oh){s.oh=1;boSay('ap','Де ж вона… 🔦',e.x,e.y-56,1.4)}if(u>2){s.oh=0;s.carry=true;boSay('ap','О, ось вона!',e.x,e.y-56,1.4);noise(.15,.06,'lowpass',400,1);boGo(s,'down')}return;
   case'down':e.hmov=false;s.lift=Math.round(Math.max(0,1-u/.4)*9);if(u>.5){s.lift=0;boGo(s,'totree')}return;
   case'totree':{const p=ROOM.treePos||{x:292,y:150};s.aim=null;if(hsWalk(e,p.x-30,p.y+12,dt,62)||u>7){e.dir=1;boGo(s,'plug')}return}
+  case'tostation':{const b=BO.box;if(!b){boEnd();return}if(hsWalk(e,b.x-12,b.y+2,dt,66)||u>7){e.dir=1;boGo(s,'pick')}return}
+  case'pick':e.hmov=false;if(u>.4&&!s.carry){s.carry=true;BO.box=null;noise(.1,.06,'lowpass',400,1)}if(u>.8)boGo(s,'tosofa2');return;
+  case'tosofa2':if(hsWalk(e,206,152,dt,62)||u>7){e.dir=-1;boGo(s,'stash')}return;
+  case'stash':e.hmov=false;s.lift=Math.round(Math.min(1,u/.4)*9);if(u>.9&&s.carry){s.carry=false;noise(.12,.07,'lowpass',300,1)}if(u>1.3){s.lift=Math.round(Math.max(0,1-(u-1.3)/.4)*9)}if(u>1.8){s.lift=0;if(!s.ok2){s.ok2=1;boSay('ap','До наступного разу 🔋',e.x,e.y-44,1.8)}boEnd()}return;
   case'plug':{e.hmov=false;const p=ROOM.treePos||{x:292,y:150};if(u>.5&&s.carry){s.carry=false;BO.box={x:p.x-22,y:p.y+10};noise(.1,.08,'lowpass',300,1)}
     if(u>1.3&&BO.st==='off'){BO.st='eco';BO.ecoT=T;tone(1760,.08,'sine',.05);tone(2093,.1,'sine',.05,.12);s.torch=false;boClick()}
     if(u>2.1&&!s.ok){s.ok=1;boSay('ap','Ну, так хоч краще 😌',e.x,e.y-46,2.2)}
-    if(u>3){boEnd();BO.back=T+20}return}}}
+    if(u>3){boEnd();BO.back=T+45}return}}}
 function boDraw(e,t){const s=BO.sc;if(!s)return;const x=Math.round(e.x),y=Math.round(e.y)-s.lift,walk=e.hmov,flip=(e.dir||1)<0;
   person(e.a,x,y,walk?Math.floor(t*10+e.a.ph)%2:0,flip,2,s.carry?'give':walk?'walk':s.ph==='climb'?'lookup':'idle',t);
   if(s.torch&&!s.carry){const hx=x+(flip?-6:6),hy=y-14;R(hx-1,hy,3,2,'#2a2e38');R(flip?hx-2:hx+2,hy,1,2,'#fff3b0')}
@@ -59,20 +63,28 @@ function boDraw(e,t){const s=BO.sc;if(!s)return;const x=Math.round(e.x),y=Math.r
 function boTorch(){const s=BO.sc;if(!s||!s.torch||s.carry)return null;const e=s.ap,flip=(e.dir||1)<0,hx=e.x+(flip?-6:6),hy=e.y-(s.lift||0)-13;
   const a=s.aim||{x:e.x+(flip?-40:40),y:e.y-4};return{hx,hy,ax:a.x,ay:a.y}}
 /* ---------- the blackout overlay (drawn over the room, ROOMDEF.mgr.fg) ---------- */
+function boDarkTorch(L){const C=S.canvas,cw=C.width,ch=C.height;if(!BO.oc){BO.oc=document.createElement('canvas')}const oc=BO.oc;if(oc.width!==cw||oc.height!==ch){oc.width=cw;oc.height=ch}
+  const o=oc.getContext('2d'),m=S.getTransform();o.setTransform(1,0,0,1,0,0);o.globalCompositeOperation='source-over';o.globalAlpha=1;o.clearRect(0,0,cw,ch);o.fillStyle='rgba(2,2,8,.95)';o.fillRect(0,0,cw,ch);o.setTransform(m);
+  const soft=(x,y,r,a)=>{const g=o.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(0,0,0,'+a+')');g.addColorStop(.55,'rgba(0,0,0,'+(a*.6)+')');g.addColorStop(1,'rgba(0,0,0,0)');o.fillStyle=g;o.beginPath();o.arc(x,y,r,0,6.283);o.fill()};
+  let glow=null;if(L){o.globalCompositeOperation='destination-out';const dx=L.ax-L.hx,dy=L.ay-L.hy,d=Math.hypot(dx,dy)||1,far=Math.max(d,30),ex=L.hx+dx/d*far,ey=L.hy+dy/d*far;
+    for(let i=1;i<=7;i++){const u=i/7;soft(lerp(L.hx,ex,u),lerp(L.hy,ey,u),4+u*12,.12+u*.1)}soft(ex,ey,26,.9);soft(ex,ey,14,.6);glow={x:ex,y:ey}}
+  S.save();S.setTransform(1,0,0,1,0,0);S.globalAlpha=1;S.drawImage(oc,0,0);S.restore();
+  if(glow){S.save();S.globalCompositeOperation='lighter';const g=S.createRadialGradient(glow.x,glow.y,0,glow.x,glow.y,24);g.addColorStop(0,'rgba(255,241,200,.16)');g.addColorStop(1,'rgba(255,241,200,0)');S.fillStyle=g;S.beginPath();S.arc(glow.x,glow.y,24,0,6.283);S.fill();S.restore()}}
 function boOverlay(t){if(!boOwn())return;
   if(BO.sc&&BO.sc.ph==='die'){const u=T-BO.sc.pt,blink=u>.5&&u<1.6&&Math.floor(u*5)%2===0;if(blink){S.globalAlpha=.85;R(0,0,W,H,'#020208');S.globalAlpha=1}return}
-  if(BO.st==='off'){const L=boTorch();S.save();S.fillStyle='#020208';S.globalAlpha=.95;S.beginPath();S.rect(0,0,W,H);
-    if(L){const dx=L.ax-L.hx,dy=L.ay-L.hy,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,far=Math.max(d+18,40),fx=L.hx+dx/d*far,fy=L.hy+dy/d*far,w=Math.max(10,far*.3);
-      S.moveTo(L.hx,L.hy);S.lineTo(fx+nx*w,fy+ny*w);S.lineTo(fx-nx*w,fy-ny*w);S.closePath();S.fill('evenodd');
-      S.globalAlpha=.35;S.beginPath();S.moveTo(L.hx,L.hy);S.lineTo(fx+nx*w,fy+ny*w);S.lineTo(fx-nx*w,fy-ny*w);S.closePath();S.fill();
-      S.globalCompositeOperation='lighter';S.globalAlpha=.1;S.fillStyle='#fff1c8';S.beginPath();S.moveTo(L.hx,L.hy);S.lineTo(fx+nx*w,fy+ny*w);S.lineTo(fx-nx*w,fy-ny*w);S.closePath();S.fill()}
-    else S.fill();S.restore();return}
+  if(BO.st==='off'){boDarkTorch(boTorch());return}
   if(BO.st==='eco'){const p=ROOM.treePos||{x:292,y:150},k=cl((T-(BO.ecoT||0))/.8,0,1),L=[[p.x,p.y-p.h/2,40,'#ffcf6a',.55*k]];for(let x=20;x<W;x+=40)L.push([x,yc(x)+6,14,'#ffe2a8',.35*k]);
     if(BO.box)L.push([BO.box.x,BO.box.y-6,8,'#7bdff2',.5]);S.globalAlpha=lerp(.92,.6,k);R(0,0,W,H,'#060514');S.globalCompositeOperation='lighter';for(const [x,y,r,c,al] of L)for(let j=8;j>=1;j--){S.globalAlpha=al*.09;disc(x,y,Math.max(1,Math.round(r*j/8)),c)}S.globalAlpha=1;S.globalCompositeOperation='source-over'}}
 // mains are back ~20 s after the station went on (or at once when you leave the house)
-function boTick(){if(!boOwn()||BO.st!=='eco'||!BO.back||BO.sc||T<BO.back)return;BO.back=0;boMotor(false);setTimeout(()=>{if(!boOwn())return;BO.st='on';BO.box=null;const a=boE('Anastasiia')||boE('Sophia')||boE('April');
-  if(a){const b=a.box||[a.x-7,a.y-30,a.x+7,a.y];boSay('back','Дали! 🎉',(b[0]+b[2])/2,b[1]-6,2)}sfxSafe('chime')},1200)}
-function boReset(){boEnd();BO.st='on';BO.box=null;BO.back=0}
+function boTick(){if(!boOwn()||BO.st!=='eco'||!BO.back||BO.sc||T<BO.back)return;boLightBack(false)}
+// the mains are back (by themselves after a while, or 2 clicks on the station): full light, April is happy and puts the station away
+function boLightBack(byClick){if(BO.st!=='eco'||BO.backing)return;BO.backing=1;BO.back=0;boMotor(false);setTimeout(()=>{BO.backing=0;if(!boOwn()||BO.st!=='eco')return;BO.st='on';sfxSafe('chime');
+  const ap=boE('April');if(ap&&errandFree(ap)&&!(typeof MK!=='undefined'&&MK.sc)&&!ROOM.party&&BO.box){const b=ap.box||[ap.x-7,ap.y-30,ap.x+7,ap.y];boSay('ap','Ура, світло! 🎉',(b[0]+b[2])/2,b[1]-6,2);boTidy(ap)}
+  else{BO.box=null;const a=boE('Anastasiia')||boE('Sophia')||boE('April');if(a){const b=a.box||[a.x-7,a.y-30,a.x+7,a.y];boSay('back','Дали! 🎉',(b[0]+b[2])/2,b[1]-6,2)}}},byClick?500:1200)}
+function boTidy(ap){BO.sc={ph:'tostation',pt:T,t0:T,ap,todo:[],cur:null,lift:0,carry:false,torch:false,aim:null,tidy:1};ap.ovr=boStep;ap.ovrDraw=boDraw;ap.hmov=false;ap.pil='blackout'}
+function boStationClick(){if(BO.taps2){clearTimeout(BO.taps2);BO.taps2=0;if(BO.st==='eco'&&!BO.sc){tone(1760,.06,'sine',.05);boLightBack(true)}return}
+  BO.taps2=setTimeout(()=>{BO.taps2=0;if(!boOwn()||!BO.box)return;tone(1568,.06,'sine',.05);tone(1760,.06,'sine',.05,.1);boSay('st','🔋 87%',BO.box.x,BO.box.y-18,1.2)},280)}
+function boReset(){boEnd();BO.st='on';BO.box=null;BO.back=0;BO.backing=0}
 /* ---------- hooks ---------- */
 MGRFURN.push({y:161,draw:t=>boFurn(t)},{y:-9,draw:t=>boTick()});
 {const f0=ROOMDEF.mgr.fg;ROOMDEF.mgr.fg=(h,t)=>{if(f0)f0(h,t);boOverlay(t)}}
@@ -86,3 +98,4 @@ MGRFURN.push({y:161,draw:t=>boFurn(t)},{y:-9,draw:t=>boTick()});
 // no dinner and no tree party while April is looking for the light (they are fine again once the garlands are on)
 {const m0=mkStart;mkStart=function(){if(BO.sc||BO.st==='off'){boSay('stove','Без світла не готуємо 🔦',MKPOT[0],MKPOT[1]-22,1.8);return}return m0.apply(this,arguments)}}
 {const t0=ROOMDEF.mgr.treeClick;ROOMDEF.mgr.treeClick=()=>{if((BO.sc||BO.st==='off')&&ROOM&&ROOM.treePos){const p=ROOM.treePos;boSay('tree','Спершу світло! 🔦',p.x,p.y-p.h-6);return}t0()}}
+HOUSE_CLICKS.mgr.unshift({hit:(x,y)=>!!BO.box&&Math.abs(x-BO.box.x)<=9&&y>=BO.box.y-14&&y<=BO.box.y+2,on:boStationClick});
