@@ -335,6 +335,9 @@ function ccStage(t){const ox=ccOX(),x0=CCX0+ox,x1=CCX1+ox,b=ccBeat(),kick=b.f<.1
   R(x0,CCY,x1-x0,4,'#2a2a3a');R(x0,CCY,x1-x0,1,'#55556e');
   for(let i=0;i<(x1-x0)/2;i++){const c=CC.flag?(i%2?'#ff3a2a':'#5a0c0c'):LIGHTC[(i+Math.floor(t*8))%5];R(x0+i*2,CCY+4,2,1,c)}
   for(let i=0;i<x1-x0;i++){const L=7+((i*7)%4)+Math.round(Math.sin(t*3+i*.6)*.6);R(x0+i,CCY+5,1,L,i%3===0?'#ffd166':i%3===1?'#d8dce8':'#aab0c4')}}
+// is a point (on someone standing behind the tree) covered by the tree? same shape as pzTree(): trunk + 7 tiers, plus the glow margin
+function ccBehindTree(x,y){const {x:tx,b,h,tk}=PT,ch=h-tk,top=b-tk-ch;if(y<top-4||y>b)return false;if(y>=b-tk)return Math.abs(x-tx)<=8;
+  const r=y-top,u=r/ch,tier=Math.floor(u*7),wi=u*7-tier,hw=1.5+wi*8+tier*4.3+u*4;return Math.abs(x-tx)<=hw+5}
 // per-song light on top of the usual disco: the hard rave, the 2012 k-pop neon, the dark lyrical songs with phones / lighters up
 function ccStyleFX(t,b,lv,ox){if(lv<=0)return;const rv=CC.rave*lv,gn=CC.gng*lv,ly=CC.lyr*lv;
   if(rv>0){   // rave: a fast laser forest, wide beams and a colour wash on every beat (~2 per second, never strobing)
@@ -348,6 +351,7 @@ function ccStyleFX(t,b,lv,ox){if(lv<=0)return;const rv=CC.rave*lv,gn=CC.gng*lv,l
   if(ly>0){   // lyrical: the plaza goes dark, a soft warm spot on the star, phone torches / lighter flames over the crowd
     S.globalAlpha=.38*ly;R(0,0,W,H,'#05040f');S.globalAlpha=.18*ly;disc(CC.star.x+ox,CCY-16,22,'#fff1d6');S.globalAlpha=1;
     for(const p of PZ.people){if(!p.phone||p.hidden)continue;const s=dsc(p.y),hx=Math.round(p.x+(p.jx||0)+(p.dir<0?-3.5:3.5)*s),hy=Math.round(p.y-(p.lift||0)-14*s);
+      if(p.y<PT.b&&ccBehindTree(hx,hy))continue;   // the tree hides the torch / flame of whoever stands behind it
       if(p.phone==='phone'){S.globalAlpha=.22*ly;disc(hx,hy-1,5+Math.sin(t*2+p.ph)*.5,'#eaf4ff');S.globalAlpha=ly;R(hx-1,hy-1,2,3,'#1a1a24');R(hx-1,hy-1,2,1,'#ffffff')}
       else{const fl=Math.sin(t*14+p.ph*7)*.5;S.globalAlpha=.25*ly;disc(hx,hy-2,4,'#ffb347');S.globalAlpha=ly;R(hx-.5,hy,1,2,'#c83a2a');R(hx-.5,hy-2+fl*.5,1,2,'#ffd166');R(hx-.5,hy-1,1,1,'#ff7a2a')}
       S.globalAlpha=1}}}
