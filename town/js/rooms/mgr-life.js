@@ -93,7 +93,7 @@ function mlFx(t){const M=mlS();M.fx=M.fx.filter(f=>{const u=(T-f.t0)/f.d;if(u>=1
   const cl=M.call;if(cl&&T<cl.end){const x=196,y=120;R(x,y,48,32,'#1a1430');const fc=['#f2c6a0','#e0b080','#c89060','#f2d6b0'];for(let i=0;i<4;i++){const tx=x+2+(i%2)*23,ty=y+2+Math.floor(i/2)*15;R(tx,ty,21,13,'#2a3a5a');R(tx+8,ty+3,5,5,fc[i]);R(tx+8,ty+2,5,2,['#5a3a2a','#2a1a10','#c8a040','#8a3a2a'][i]);R(tx+7,ty+9,7,4,BUL[i]);
       if(i===0){R(tx+16,ty+1,4,3,'#c8202c')}if(i===1&&Math.floor(T*2)%2){R(tx+3,ty+6,4,4,'#8a8e98')}if(i===2&&Math.floor(T*1.5)%2)R(tx+10,ty+7,1,1,'#1a1430')}}
   // snowballs
-  M.snow=M.snow.filter(b=>{const u=(T-b.t0)/.7;if(u>=1){if(!b.hit){b.hit=1;for(let i=0;i<5;i++)fwPuff(b.x1,b.y1)}return false}const x=lerp(b.x0,b.x1,u),y=lerp(b.y0,b.y1,u)-Math.sin(u*Math.PI)*12;R(Math.round(x)-1,Math.round(y)-1,3,3,'#ffffff');return true});
+  M.snow=M.snow.filter(b=>{const u=(T-b.t0)/.7;if(u>=1){if(!b.hit){b.hit=1;snowSnd.hit('body');for(let i=0;i<5;i++)fwPuff(b.x1,b.y1)}return false}const x=lerp(b.x0,b.x1,u),y=lerp(b.y0,b.y1,u)-Math.sin(u*Math.PI)*12;R(Math.round(x)-1,Math.round(y)-1,3,3,'#ffffff');return true});
   M.puff=(M.puff||[]).filter(p=>{const u=(T-p.t0)/.5;if(u>=1)return false;S.globalAlpha=1-u;R(Math.round(p.x+p.vx*u),Math.round(p.y+p.vy*u),1,1,'#eaf6ff');S.globalAlpha=1;return true});
   // clock racing (the endless meeting)
   if(mlAgo('clock',6)>=0){const u=mlAgo('clock',6),a=u*u*6,cx=282,cy=62;for(let i=0;i<5;i++)R(cx+Math.round(Math.sin(a)*i),cy-Math.round(Math.cos(a)*i),1,1,'#1a1430');S.globalAlpha=.25*Math.abs(Math.sin(u*2));R(84,38,64,56,'#0a0a30');S.globalAlpha=1}}
@@ -172,7 +172,7 @@ function mlPhoto(){if(mlBusy()||!mlRun('photo',12))return;const M=mlS(),P=mlFree
   M.hats={deer:P[Math.floor(Math.random()*P.length)]};mlSay('ph','Командне фото! 📸',284,120,1.8);P.forEach((p,i)=>{const [x,y]=spots[i%spots.length];mlGo(p,x,y,{face:1,dur:3.2,pose:'thumb',sp:64})});
   mlLater(4.2,()=>{M.flash=T;mlT(1760,.08,'square',.04);mlSay('ph','Клац! ✨',284,120,1.4)});mlLater(5.2,()=>{M.photo=true});mlLater(9,()=>{M.hats=false})}
 function mlSnowFight(){if(mlBusy()||!mlRun('snowfight',8))return;const P=mlAll();if(P.length<2)return;mlSay('snow','Хто відчинив вікно?! ❄️',116,60,1.6);
-  const throw1=(a,b,d)=>mlLater2(()=>{const ha=a?mlHead(a):{x:116,y:80},hb=mlHead(b);mlS().snow.push({x0:ha.x,y0:ha.y+8,x1:hb.x,y1:hb.y+8,t0:T});mlLater((700)/1000,()=>{{mlSayE(b,pickOne(['Ай! ❄️','Ах ти ж! 😂','Тримай здачі!']),1);b.waveT=T}})},d*1000);
+  const throw1=(a,b,d)=>mlLater2(()=>{const ha=a?mlHead(a):{x:116,y:80},hb=mlHead(b);mlS().snow.push({x0:ha.x,y0:ha.y+8,x1:hb.x,y1:hb.y+8,t0:T});snowSnd.throw();mlLater((700)/1000,()=>{{mlSayE(b,pickOne(['Ай! ❄️','Ах ти ж! 😂','Тримай здачі!']),1);b.waveT=T}})},d*1000);
   throw1(null,P[0],.2);for(let i=0;i<7;i++){const a=P[i%P.length],b=P[(i*3+1)%P.length];if(a!==b)throw1(a,b,1+i*.7)}}
 function mlYogurt(){if(mlBusy()||!mlRun('yog',7))return;const M=mlS();M.st.fridge=T;M.yog=true;mlSay('yog','Хто з\'їв мій йогурт?! 🥛',MLCOF.x,MLCOF.y-30,2);for(const p of mlAll())mlLater((600)/1000,()=>{mlSayE(p,'❓',1.6)});
   mlLater(2.6,()=>{M.cat={t0:T};mlSay('cat','Мяу 🐈',MLCOF.x-30,MLCOF.y-10,1.4)});mlLater(5,()=>{M.yog=false})}

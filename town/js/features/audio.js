@@ -59,3 +59,16 @@ function audioTick(){if(typeof vnTick==='function')vnTick();if(!SND.on)return;
   if(mode==='town'||mode==='in')setAmbient('wind');else if(cur&&(!ROOMDEF[cur.id]||ROOMDEF[cur.id].fire))setAmbient('fire');else stopAmbient();
   const fx=cur?fxOf(cur.id):null;if(mode==='inside'&&fx&&fx.music&&!SND.snip)startMusic();else stopMusic();
   if(mode==='town'&&Math.random()<.06){const w=AGENTS.filter(a=>a.state==='out'&&a.cur&&a.cur.k==='walk');if(w.length)sfx.crunch()}}
+/* snowballs (22.12, owner: more natural): a soft airy swish when thrown; on impact a dull low "pff" thump, a scatter of tiny
+   granular crunches (packed snow breaking apart) and a short powdery hiss — every throw a little different. kind: 'body' | 'ground' | 'glass' */
+const snowSnd={last:0,
+  throw(vol=1){if(!SND.on)return;const C=SND.ctx,t=now(),s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain(),d=.16+Math.random()*.08;s.buffer=SND.noise;f.type='bandpass';f.Q.value=1.2;
+    f.frequency.setValueAtTime(500+Math.random()*200,t);f.frequency.exponentialRampToValueAtTime(1400+Math.random()*500,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035*vol,t+d*.4);g.gain.linearRampToValueAtTime(0,t+d);
+    s.connect(f);f.connect(g);g.connect(SND.master);s.start(t,Math.random()*1.5);s.stop(t+d+.02)},
+  hit(kind='body',vol=1){if(!SND.on)return;const n=performance.now();if(n-snowSnd.last<40)return;snowSnd.last=n;const C=SND.ctx,t=now();
+    const burst=(at,type,freq,q,len,v)=>{const s=C.createBufferSource(),f=C.createBiquadFilter(),g=C.createGain();s.buffer=SND.noise;f.type=type;f.frequency.value=freq;f.Q.value=q;
+      g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(v,at+.003);g.gain.exponentialRampToValueAtTime(.0001,at+len);s.connect(f);f.connect(g);g.connect(SND.master);s.start(at,Math.random()*1.5);s.stop(at+len+.02)};
+    const k=vol*(kind==='ground'?.7:1);
+    burst(t,'lowpass',kind==='glass'?420:240+Math.random()*80,.7,kind==='glass'?.07:.11,.22*k);                 // the dull thump
+    const N=kind==='glass'?4:6+Math.floor(Math.random()*4);for(let i=0;i<N;i++)burst(t+.004+Math.random()*.06,'bandpass',1400+Math.random()*2600,1.5+Math.random()*2,.008+Math.random()*.018,(.05+Math.random()*.05)*k*(1-i/(N+2)));   // crunchy grains
+    burst(t+.01,'highpass',4500+Math.random()*1500,.6,.18+Math.random()*.1,.018*k)}};                    // powdery hiss

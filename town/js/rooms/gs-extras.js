@@ -83,7 +83,7 @@ function gxSnowman(t){const x=131,y=86,u1=giAgo('snow1',1.4);
 function gxSplat(){const u=giAgo('snow2',3.2);if(u<.35)return;S.globalAlpha=Math.min(1,(3.2-u)/.6);const x=102,y=56;disc(x,y,4,'#f6f8ff');for(const [dx,dy] of [[-5,-2],[5,1],[-2,5],[3,-5],[6,-3]])R(x+dx,y+dy,2,1,'#f6f8ff');S.globalAlpha=1}
 const gxSnowHit=(x,y)=>gsWindowOpen()&&x>=124&&x<=140&&y>=59&&y<=87;
 const gxSnowClick=()=>gsTap('snow',()=>giRun('snow1',1.4,()=>{gsnd('hi',880,.08,'sine',.02);speak('gs-snow','👋',131,52,1)}),
-  ()=>giRun('snow2',3.2,()=>{gnz('whoosh',.25,.03,'bandpass',1400,2);later(.35,()=>{gnz('splat',.1,.07,'lowpass',700);fredSay('Хто там?! ❄️',1.6)})}));
+  ()=>giRun('snow2',3.2,()=>{snowSnd.throw();later(.35,()=>{snowSnd.hit('glass');fredSay('Хто там?! ❄️',1.6)})}));
 
 /* ---------- 5. a gingerbread house on the coffee table ---------- */
 // 1× icing sparkles «Дзінь 🍪»; 2× someone free comes over and takes a bite (3 bites, then only crumbs)

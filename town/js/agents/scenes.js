@@ -78,5 +78,5 @@ function stepAgents(dt,t){
   for(const h of HOUSES)if(h.doorT>0)h.doorT-=dt;
   for(const a of AGENTS){if(a.state==='in'&&!a.q.length&&!a.cur){a.stay-=dt;if(a.inScene){a.inScene=null}continue}act(a,dt)}
   SCENES=SCENES.filter(s=>s.ag.some(a=>a.inScene===s)||(s.helper&&s.helper.busy));
-  BALLS=BALLS.filter(b=>{if(T-b.t0>=b.d){FX.push({k:'splat',x:b.x1,y:b.y1,t0:T});return false}return true});
+  BALLS=BALLS.filter(b=>{if(!b.snd){b.snd=1;if(mode==='town'&&PZ.mode==='off')snowSnd.throw(.6)}if(T-b.t0>=b.d){FX.push({k:'splat',x:b.x1,y:b.y1,t0:T});if(mode==='town'&&PZ.mode==='off')snowSnd.hit(b.hit?'body':'ground',.6);return false}return true});
   FX=FX.filter(f=>T-f.t0<.8)}

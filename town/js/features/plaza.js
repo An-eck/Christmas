@@ -80,7 +80,7 @@ function pairUp(p,q,kind){const m=okSpot((p.x+q.x)/2,(p.y+q.y)/2),s=dsc(m.y),gap
   pzRoute(p,e1.x,e1.y);pzRoute(q,e2.x,e2.y)}
 function stroll(M){const s=randSpot(.55,1);pzRoute(M.p,s.x,s.y);M.kind='stroll';M.t=0;M.talk=0}
 function endPair(M){for(const r of [M.p,M.q]){r.act=null;r.idle=.05+rnd()*.25;r.path=null}}
-function throwAt(a,b){a.dir=b.x>a.x?1:-1;a.poseT=T+.35;const sa=dsc(a.y),sb=dsc(b.y);PZ.balls.push({x0:a.x+a.dir*4*sa,y0:a.y-12*sa,x1:b.x,y1:b.y-9*sb,t0:T,d:.55,h:12,to:b})}
+function throwAt(a,b){snowSnd.throw();a.dir=b.x>a.x?1:-1;a.poseT=T+.35;const sa=dsc(a.y),sb=dsc(b.y);PZ.balls.push({x0:a.x+a.dir*4*sa,y0:a.y-12*sa,x1:b.x,y1:b.y-9*sb,t0:T,d:.55,h:12,to:b})}
 function pickActivity(p){const r=rnd();
   if(r<.15){const q=partner(p);if(q){pairUp(p,q,'hug');return}}
   if(r<.32){const q=partner(p);if(q){pairUp(p,q,'chat');return}}
@@ -155,7 +155,7 @@ function stepPeople(dt){const P=PZ.round?PZ.people.filter(p=>!pzRingOut(p)):PZ.p
       else{const F=BS.foot,wx=F?F.x+F.rx+15:0;if(F&&p.x<wx&&r.x>=wx-1&&bsCross(p.x,p.y,r.x,r.y,F))r={x:wx,y:cl(p.y,F.y+F.ry+4,212),a:r.a};const dx=r.x-p.x,dy=r.y-p.y,d=Math.hypot(dx,dy),sp=p.spd*1.3*dt;if(d>sp){const ox=p.x,oy=p.y;p.x+=dx/d*sp;p.y+=dy/d*sp;trackSteps(p,ox,oy);p.dir=dx>0?1:-1;p.moving=true;p.pose='walk'}else{p.x=r.x;p.y=r.y;p.moving=false;p.pose='idle'}}});return}
   for(const p of P){const ox=p.x,oy=p.y;stepPerson(p,dt);trackSteps(p,ox,oy)}
   pzBallsStep()}
-function pzBallsStep(){PZ.balls=PZ.balls.filter(b=>{if(T-b.t0>=b.d){PZ.fx.push({x:b.x1,y:b.y1,vx:0,vy:0,t0:T,c:'#ffffff'});for(let i=0;i<6;i++)PZ.fx.push({x:b.x1,y:b.y1,vx:(rnd()-.5)*40,vy:-rnd()*30,t0:T,c:'#ffffff'});pzSay(b.to,'ex',.6);return false}return true})}
+function pzBallsStep(){PZ.balls=PZ.balls.filter(b=>{if(T-b.t0>=b.d){snowSnd.hit('body');PZ.fx.push({x:b.x1,y:b.y1,vx:0,vy:0,t0:T,c:'#ffffff'});for(let i=0;i<6;i++)PZ.fx.push({x:b.x1,y:b.y1,vx:(rnd()-.5)*40,vy:-rnd()*30,t0:T,c:'#ffffff'});pzSay(b.to,'ex',.6);return false}return true})}
 /* ---------- dogs: zoomies all over the plaza, laps round the tree, chasing each other, the odd nap ---------- */
 function stepDogsPZ(dt){stepFeedState(dt);for(const d of PZ.dogs){const ox=d.x,oy=d.y;if(d.dp)continue;if(feedDog(d,dt))continue;
   if(d.petBy){if(d.rest>0)d.rest-=dt;else if(d.path)walkPath(d,dt*.6);trackSteps(d,ox,oy,1);continue}

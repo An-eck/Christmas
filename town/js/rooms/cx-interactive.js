@@ -112,7 +112,7 @@ function cxNeon(t){const gu=cxAgo('glitch',1.3),two=gu>=.25&&gu<1.05,word=two?'2
   S.globalAlpha=g;each((x,y)=>Rh(x+1,y+1,1,1,cxf().neon<3&&!cxSwift()?NEONK[cxf().neon]:'#ffffff'));S.globalAlpha=1}
 
 /* ---------- 6. window: weather / a snowball splats on the glass ---------- */
-function splat(){const d=cxs();if(cxAgo('splat',7)>=0)return;d.splat={t0:T,x:94+Math.random()*44,y:46+Math.random()*22};dsnd.slap();
+function splat(){const d=cxs();if(cxAgo('splat',7)>=0)return;d.splat={t0:T,x:94+Math.random()*44,y:46+Math.random()*22};snowSnd.hit('glass');
   setTimeout(()=>{if(!cxHere())return;const L=roomPresent();if(L.length){const [x,y]=cxTop(cxPick(L));cxSp('splat','Хто це був?! 😠',x,y,2.4)}},500)}
 function cxSplat(){const u=cxAgo('splat',7);if(u<0)return;const s=cxs().splat,a=u<5?1:1-(u-5)/2,slide=Math.min(u*2.6,20),x=Math.round(s.x),y=Math.round(Math.min(88,s.y+slide));
   S.globalAlpha=a*.55;R(x-1,Math.round(s.y),3,y-Math.round(s.y),'#e6eefc');S.globalAlpha=a;
