@@ -6,7 +6,7 @@
    to the concert from the same spot. Songs are synth placeholders until the owner adds her own tracks.
    Everything here is prefixed cc/CC (classic scripts share one global scope). Loaded after plaza.js, bigsnowman.js, plaza-dogpoop.js. */
 const CCYV=102;   // where the star's speech bubbles hang (bsAnchor reads x, y, lift)
-const CC={calls:[],ph:'off',pt:0,slide:1,sway:0,swT:0,ball:0,dark:0,red:0,flag:false,flagT:-9,song:0,fsong:0,resume:null,tap:null,sayT:0,fwT:0,bar:-1,
+const CC={form:'star',boomT:-9,calls:[],ph:'off',pt:0,slide:1,sway:0,swT:0,ball:0,dark:0,red:0,flag:false,flagT:-9,song:0,fsong:0,resume:null,tap:null,sayT:0,fwT:0,bar:-1,
   star:{x:326,dir:-1,mode:'in',mt:0,lift:0,vy:0,tx:326,hide:true,go:0},sv:{x:326,y:CCYV,lift:0},sparks:[],hint:''};
 const CCX0=276,CCX1=372,CCY=112,CCPOLE=294,CCSNW=['Еееее! 🎉','Давай ще!','Оце зірка ✨','Хто зі мною танцювати?','Ха-ха-ха 😂','З Новим роком!','Уууу! 🪩','Ще одну!','Танцюють всі! 💃'];
 const ccOn=()=>CC.ph!=='off';
@@ -14,10 +14,11 @@ const ccOX=()=>Math.round((CC.slide*150+CC.sway)*2)/2;
 
 /* ---------- music: synth placeholders (the owner's own tracks will replace them) ---------- */
 // disco: Am F C G-ish progressions, 8th-note steps; march: minor, drum corps feel. All original little tunes.
-const CCSONGS=[{title:'Диско №1 (заглушка)',bpm:118,root:57,prog:[0,-4,3,-2],mel:[12,-1,15,-1,19,17,15,-1,12,-1,10,-1,12,15,17,-1]},
-  {title:'Диско №2 (заглушка)',bpm:124,root:60,prog:[0,5,-2,-4],mel:[7,-1,10,12,-1,10,7,-1,5,-1,7,-1,3,-1,5,-1]},
-  {title:'Диско №3 (заглушка)',bpm:112,root:55,prog:[0,-2,-4,-5],mel:[15,14,12,-1,10,-1,12,-1,15,-1,17,15,14,-1,12,-1]}];
-// the flag's songs: the owner's own tracks (22.12), A. Razumovska
+// the concert songs: the owner's own tracks (22.12, A. Razumovska), in her order; bpm / first beat measured from the recordings.
+// «Кікі» (kiki:1) turns the star into the big pink bodybuilder (an explosion on the stage), the next song turns her back.
+const CCSONGS=[['Не дав','ne-dav',132,.114],['Шугар Дєдді','shuhar-deddi',116,.097],['Яблуко','yabluko',128.01,.395],['Кікі','kiki',156,.124],['Ліфчики','lifchyky',90.02,.048],
+  ['Вовки','vovky',113.01,.108],['Борщагівська','borshchahivska',132.07,.223],['Кровава Мері','kryvava-meri',95,.243],['Пірожок','pirozhok',144,.072]]
+  .map(([title,f,bpm,off])=>({title,src:'audio/concert/'+f+'.mp3',bpm,off,vol:.5,kiki:f==='kiki'?1:0}));
 // bpm and the first beat (s) measured from the recordings, so the march steps land on the music's beats
 const CCFLAG=[{title:'Батько наш Хмельницький',src:'audio/batko-nash-khmelnytskyi.mp3',bpm:126.36,off:.051,march:1,vol:.5},
   {title:'Гей-гей',src:'audio/hei-hei.mp3',bpm:127.18,off:.43,march:1,vol:.55}];
@@ -25,9 +26,11 @@ const CCM={iv:0,bus:null,song:null,n:0,next:0,el:null,t0:0};
 const ccHz=m=>440*Math.pow(2,(m-69)/12);
 function ccStopMusic(fade=.35){if(CCM.el){const el=CCM.el;CCM.el=null;const v0=el.volume,t0=performance.now(),k=setInterval(()=>{const u=(performance.now()-t0)/(fade*1000);if(u>=1){clearInterval(k);el.pause();el.removeAttribute('src');el.load()}else el.volume=v0*(1-u)},40)}
   if(CCM.iv){clearInterval(CCM.iv);CCM.iv=0}const b=CCM.bus;CCM.bus=null;if(b&&SND.ctx){const t=SND.ctx.currentTime;try{b.gain.cancelScheduledValues(t);b.gain.setValueAtTime(b.gain.value,t);b.gain.linearRampToValueAtTime(0,t+fade)}catch(e){}setTimeout(()=>{try{b.disconnect()}catch(e){}},fade*1000+600)}}
-function ccPlay(song,n0=0){ccStopMusic(.25);CCM.song=song;CCM.n=n0;CC.bpm=song.bpm;CC.b0=T-n0*30/song.bpm;ccNowPlaying();
+function ccPlay(song,n0=0,at=0){ccStopMusic(.9);ccForm(song.kiki?'buff':'star');CCM.song=song;CCM.n=n0;CC.bpm=song.bpm;CC.b0=T-n0*30/song.bpm;ccNowPlaying();
   if(!SND.on||!SND.ctx)return;
-  if(song.src){const el=new Audio(song.src);el.loop=true;el.volume=song.vol||.5;el.currentTime=0;el.play().catch(()=>{});CCM.el=el;CC.b0=T;return}const C=SND.ctx,bus=C.createGain(),lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=song.march?2400:3400;bus.gain.value=0;
+  if(song.src){const el=new Audio(song.src),v=song.vol||.5;el.loop=!!song.march;el.volume=0;el.preload='auto';CCM.el=el;CC.b0=T;CC.auto=0;
+    const go=()=>{try{if(at)el.currentTime=at}catch(e){}el.play().catch(()=>{});const t0=performance.now(),k=setInterval(()=>{if(CCM.el!==el){clearInterval(k);return}const u=(performance.now()-t0)/700;el.volume=v*Math.min(1,u);if(u>=1)clearInterval(k)},40)};
+    if(at&&el.readyState<1)el.addEventListener('loadedmetadata',go,{once:true});else go();return}const C=SND.ctx,bus=C.createGain(),lp=C.createBiquadFilter();lp.type='lowpass';lp.frequency.value=song.march?2400:3400;bus.gain.value=0;
   bus.gain.linearRampToValueAtTime(.55,C.currentTime+.4);bus.connect(lp);lp.connect(SND.master);CCM.bus=bus;CCM.next=C.currentTime+.08;
   const st=30/song.bpm,sched=()=>{if(CCM.bus!==bus)return;while(CCM.next<C.currentTime+.5){const n=CCM.n,s=n%8,bar=Math.floor(n/8)%4,w=CCM.next-C.currentTime,rt=song.root+song.prog[bar],minor=bar===0||song.march;
       if(song.march){                                   // drum corps: bass drum on 1 & 3, snare on 2 & 4 with ghost notes, tuba, brass tune
@@ -75,17 +78,17 @@ function ccSpot(p){ccFreeSlot(p);const G=ccSlots(),free=G.filter(s=>!s.who);let 
   const lonely=free.filter(f=>!G.some(o=>o.who&&o.who!==p&&Math.abs(o.x-f.x)<16&&Math.abs(o.y-f.y)<10));
   const pool=lonely.length?lonely:free;if(pool.length)s=pool[Math.floor(rnd()*pool.length)];
   if(s)s.who=p;else s=randSpot(.3,1);pzRoute(p,s.x+(rnd()-.5)*3,s.y+(rnd()-.5)*2);p.act.st='go'}
-function ccStart(){if(ccOn())return;if(PZ.round)stopRound();Object.assign(CC,{calls:[],ph:'in',pt:0,freed:0,slide:1,sway:0,ball:0,dark:0,red:0,flag:false,flagT:-9,song:0,fsong:0,resume:null,tap:null,sayT:T+2,fwT:T+3,bar:-1,sparks:[]});
+function ccStart(){if(ccOn())return;if(PZ.round)stopRound();Object.assign(CC,{form:'star',boomT:-9,calls:[],ph:'in',pt:0,freed:0,slide:1,sway:0,ball:0,dark:0,red:0,flag:false,flagT:-9,song:0,fsong:0,resume:null,tap:null,sayT:T+2,fwT:T+3,bar:-1,sparks:[]});
   Object.assign(CC.star,{x:CCX1+20,dir:-1,mode:'in',mt:0,lift:0,vy:0,tx:326,hide:true,go:0,pose:'idle'});
   for(const d of PZ.dogs)d.petBy=null;for(const p of PZ.people)ccTake(p);ccPlay(CCSONGS[0]);ccHintNow();sfxSafe('chime')}
-function ccEnd(){if(CC.ph!=='show')return;CC.ph='out';CC.pt=0;CC.flag=false;CC.star.mode='bye';CC.star.mt=0;ccNowHide();bsSay(CC.sv,'Дякую! ❤️ З Новим роком!',2.4);ccStopMusic(1.2);ccHint('')}
+function ccEnd(){if(CC.ph!=='show')return;ccForm('star');CC.ph='out';CC.pt=0;CC.flag=false;CC.star.mode='bye';CC.star.mt=0;ccNowHide();bsSay(CC.sv,'Дякую! ❤️ З Новим роком!',2.4);ccStopMusic(1.2);ccHint('')}
 function ccFree(){for(const g of [CCSLOTS,CCROWS])if(g)for(const s of g)s.who=null;for(const p of PZ.people){if(p.act&&p.act.k==='cc'){p.act=null;p.idle=rnd()*.8;p.path=null}p.lift=0;p.jx=0;p.fr=null}}
 function ccReset(){ccStopMusic(.1);ccNowHide();if(ccOn())ccFree();CC.ph='off';CC.slide=1;CC.ball=0;CC.dark=0;CC.red=0;CC.flag=false;CC.sparks=[];if(CC.hint)ccHint('')}
 
 /* ---------- flag ---------- */
-function ccFlagOn(){CC.flag=true;CC.flagT=T;CC.resume={song:CC.song,n:CCM.n};CC.fsong=0;ccPlay(CCFLAG[0]);ccHintNow();ccCall(...CCCALLS[0]);
+function ccFlagOn(){CC.flag=true;CC.flagT=T;CC.resume={song:CC.song,n:CCM.n,at:CCM.el?CCM.el.currentTime:0};CC.fsong=0;ccPlay(CCFLAG[0]);ccHintNow();ccCall(...CCCALLS[0]);
   for(const p of PZ.people)if(p.act&&p.act.k==='cc'){if(p.act.mate)ccBreak(p);p.act.st='row';p.path=null}ccRows()}
-function ccFlagOff(){CC.flag=false;CC.flagT=T;const r=CC.resume||{song:CC.song,n:0};ccPlay(CCSONGS[r.song],r.n);ccHintNow();
+function ccFlagOff(){CC.flag=false;CC.flagT=T;const r=CC.resume||{song:CC.song,n:0,at:0};ccPlay(CCSONGS[r.song],r.n,r.at);ccHintNow();
   for(const p of PZ.people)if(p.act&&p.act.k==='cc'){p.moving=false;ccSpot(p)}}
 function ccCheer(){const P=PZ.people.filter(p=>p.act&&p.act.k==='cc');for(let i=0;i<4&&P.length;i++){const p=P.splice(Math.floor(rnd()*P.length),1)[0];bsSay(p,['Ура! 💪','Слава Україні! 🇺🇦','Героям слава!','Гей! 👏'][i],2)}}
 // rows facing the stage for the march: nearest free slot for everyone
@@ -123,6 +126,33 @@ function ccMarch(p,b){const r=p.act.slot?p.act.slot.r:0,k=((b.i%32)+32)%32,step=
 function ccCall(call,resp){bsSay(CC.sv,call,1.6);CC.calls.push({t:T+.75,fn:()=>{const P=PZ.people.filter(p=>p.act&&p.act.k==='cc');for(let i=0;i<6&&P.length;i++)bsSay(P.splice(Math.floor(rnd()*P.length),1)[0],resp,1.5)}})}
 const CCCALLS=[['Слава Україні! 🇺🇦','Героям слава!'],['Слава нації!','Україні слава!'],['Гей-гей! 💪','Гей-гей!'],['Україна!','Понад усе! 💙💛']];
 
+/* ---------- «Кікі»: a bang on the stage, the star becomes the big pink bodybuilder (and back) ---------- */
+function ccForm(f){if(CC.ph==='off'||CC.form===f)return;CC.form=f;CC.boomT=T;CC.swapT=T+.22;CC.swT=T-.6;
+  const ox=ccOX(),x=CC.star.x+ox,y=CCY-16;for(let i=0;i<34;i++){const a=rnd()*6.283,v=30+rnd()*70;PZ.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,t0:T,c:['#ff6fae','#c9ccd8','#ffd166','#8cf03a','#ffffff'][i%5]})}
+  if(SND.on){noise(.7,.22,'lowpass',500,.7);tone(52,.5,'sine',.32);tone(90,.25,'square',.06)}
+  const P=PZ.people.filter(p=>p.act&&p.act.k==='cc');for(let i=0;i<3&&P.length;i++)bsSay(P.splice(Math.floor(rnd()*P.length),1)[0],f==='buff'?['Ого! 😱','Оце м\'язи! 💪','ВАУ!'][i]:['Повернулась! ✨','Знову зірка! ⭐','Ха-ха! 😂'][i],1.8)}
+const CCBF={sk:'#f2709e',sh:'#c2477a',dk:'#9a2f5c',hl:'#ffb3cf',bk:'#8cf03a',bd:'#5cb820',hr:'#8a6a48',lp:'#d0203e'};
+// a big pink bodybuilder in a lime bikini, front view, ~48 px tall; pose 0 = double biceps, 1 = most muscular, 2 = one arm up
+function ccBuff(sx,fy,t,pose){const C=CCBF,Q=(dx,dy,w,h,c)=>R(sx+dx,fy+dy,w,h,c);
+  Q(-8,-2,5,2,C.sh);Q(3,-2,5,2,C.sh);                                                       // feet
+  Q(-8,-9,5,7,C.sk);Q(3,-9,5,7,C.sk);Q(-8,-9,1,7,C.sh);Q(7,-9,1,7,C.sh);Q(-6,-8,1,3,C.hl);Q(5,-8,1,3,C.hl);   // calves
+  Q(-9,-19,8,10,C.sk);Q(1,-19,8,10,C.sk);Q(-2,-19,1,10,C.sh);Q(1,-19,1,10,C.sh);Q(-6,-17,1,5,C.sh);Q(5,-17,1,5,C.sh);Q(-8,-18,1,4,C.hl);Q(7,-18,1,4,C.hl);Q(-7,-10,4,1,C.sh);Q(3,-10,4,1,C.sh);
+  Q(-7,-21,14,2,C.bk);Q(-4,-19,8,1,C.bk);Q(-2,-18,4,1,C.bk);Q(-9,-21,2,1,C.bd);Q(7,-21,2,1,C.bd);   // bikini bottom
+  Q(-6,-28,12,7,C.sk);Q(0,-28,1,7,C.sh);for(let r=0;r<3;r++){Q(-3,-27+r*2,2,1,C.sh);Q(1,-27+r*2,2,1,C.sh)}Q(-6,-28,1,7,C.sh);Q(5,-28,1,7,C.sh);   // abs
+  for(let i=0;i<8;i++){const w=22-i;Q(-Math.floor(w/2),-36+i,w,1,C.sk)}Q(-8,-31,16,1,C.sh);Q(-10,-36,1,4,C.sh);Q(9,-36,1,4,C.sh);   // chest and lats
+  Q(-7,-35,5,2,C.bk);Q(-6,-33,3,1,C.bk);Q(2,-35,5,2,C.bk);Q(3,-33,3,1,C.bk);Q(-1,-34,2,1,C.bd);Q(-5,-38,1,3,C.bd);Q(4,-38,1,3,C.bd);   // bikini top
+  Q(-7,-38,14,2,C.sk);Q(-3,-40,6,2,C.sk);Q(-7,-38,2,1,C.sh);Q(5,-38,2,1,C.sh);           // traps, neck
+  disc(sx-11,fy-35,4,C.sk);disc(sx+11,fy-35,4,C.sk);Q(-13,-38,2,1,C.hl);Q(11,-38,2,1,C.hl);   // shoulders
+  const arm=(sd,up)=>{const k=sd;if(up){Q(k<0?-20:11,-38,9,5,C.sk);disc(sx+16*k,fy-39,3.5,C.sk);Q(k<0?-18:15,-42,3,1,C.hl);Q(k<0?-21:16,-48,5,10,C.sk);Q(k<0?-21:16,-50,5,3,C.sh);Q(k<0?-21:20,-47,1,9,C.sh)}
+    else{Q(k<0?-16:11,-34,5,8,C.sk);Q(k<0?-16:15,-34,1,8,C.sh);Q(k<0?-13:7,-27,6,4,C.sk);Q(k<0?-9:5,-26,4,4,C.sh)}};
+  if(pose===0){arm(-1,1);arm(1,1)}else if(pose===1){Q(-8,-41,16,3,C.sk);arm(-1,0);arm(1,0)}else{arm(-1,1);arm(1,0)}
+  Q(-3,-46,6,6,C.sk);Q(-4,-48,8,2,C.hr);Q(-4,-46,1,4,C.hr);Q(3,-46,1,4,C.hr);Q(-3,-46,2,1,C.hr);   // head, hair pulled back
+  Q(-2,-44,1,1,'#2a1a20');Q(1,-44,1,1,'#2a1a20');Q(0,-43,1,1,C.sh);Q(-1,-41,2,1,C.lp);
+  for(let i=0;i<6;i++){const g=Math.sin(t*4+i*1.9);if(g>.6){S.globalAlpha=(g-.6)*2.4;Q([-15,13,-5,4,-7,6][i],[-40,-41,-31,-25,-16,-14][i],1,1,'#ffffff');S.globalAlpha=1}}}   // oiled shine
+function ccBoomFX(sx,fy){const u=(T-CC.boomT)/1.1;if(u<0||u>=1)return;
+  if(u<.35){S.globalAlpha=(1-u/.35)*.9;disc(sx,fy-20,8+u*70,'#fff4f8');S.globalAlpha=1}
+  for(let i=0;i<10;i++){const a=i/10*6.283,r=6+u*22,px=sx+Math.cos(a)*r,py=fy-18+Math.sin(a)*r*.6-u*10;S.globalAlpha=.55*(1-u);disc(px,py,3+u*5,i%2?'#d8d0e0':'#b8b0c8');S.globalAlpha=1}}
+
 /* ---------- the star on the stage ---------- */
 const CCSTAR={name:'Зірка',team:'ai',skin:'#f2cdb4',hair:'#e6e8f0',hs:'quiff',style:0,coat:'#c3c7d4',inner:'#e8eaf2',pants:'#b4b8c6',pants2:'#c3c7d4',shoe:'#e8eaf2',boots:true,m:true,pat:0,glasses:true,gl:'sun',glC:'#e8eaf2',hat:false,beard:false};
 function ccStarStep(dt){const st=CC.star,b=ccBeat();st.mt+=dt;const lo=CCPOLE+8,hi=CCX1-22;
@@ -141,14 +171,14 @@ function ccStarStep(dt){const st=CC.star,b=ccBeat();st.mt+=dt;const lo=CCPOLE+8,
   st.x=cl(st.x,lo,hi)}
 
 /* ---------- main step (called from plazaFrame) ---------- */
-function ccStep(dt){if(!ccOn()||PZ.mode!=='on')return;CC.pt+=dt;CC.calls=CC.calls.filter(c=>{if(T>=c.t){if(CC.flag&&CC.ph==='show')c.fn();return false}return true});CC.sv.x=CC.star.x+ccOX();CC.sv.lift=CC.star.lift;if(SND.on&&SND.ctx&&!CCM.iv&&!CCM.el&&CCM.song&&CC.ph!=='out')ccPlay(CCM.song,CCM.n);if(!SND.on&&(CCM.el||CCM.iv))ccStopMusic(.2);ccNowPos();
+function ccStep(dt){if(!ccOn()||PZ.mode!=='on')return;CC.pt+=dt;{const el=CCM.el;if(el&&!CC.flag&&CC.ph==='show'&&!CC.auto&&el.duration&&(el.ended||el.currentTime>el.duration-1)){CC.auto=1;ccNextSong(0)}}CC.calls=CC.calls.filter(c=>{if(T>=c.t){if(CC.flag&&CC.ph==='show')c.fn();return false}return true});CC.sv.x=CC.star.x+ccOX();CC.sv.lift=CC.star.lift;if(SND.on&&SND.ctx&&!CCM.iv&&!CCM.el&&CCM.song&&CC.ph!=='out')ccPlay(CCM.song,CCM.n);if(!SND.on&&(CCM.el||CCM.iv))ccStopMusic(.2);ccNowPos();
   if(CC.tap&&T-CC.tap.t>=.4){const k=CC.tap.k;CC.tap=null;ccSingle(k)}
   if(CC.ph==='in'){CC.slide=Math.max(0,1-ez(cl(CC.pt/1.6,0,1)));if(CC.pt>=1.6){CC.slide=0;CC.ph='show';CC.swT=T}}
   if(CC.ph==='out'){if(CC.pt>2.2)CC.slide=ez(cl((CC.pt-2.2)/1.4,0,1));if(CC.pt>2.2&&!CC.freed){CC.freed=1;ccFree()}if(CC.pt>=3.7){ccReset();return}}
   const swT=T-(CC.swT||T);CC.sway=CC.ph==='show'?Math.exp(-swT*1.6)*Math.sin(swT*6.5)*4:0;
   const live=CC.ph==='show'||(CC.ph==='in'&&CC.pt>.8);
   CC.ball=cl(CC.ball+dt*(CC.ph==='out'?-.8:live?.7:0),0,1);CC.dark=cl(CC.dark+dt*(CC.ph==='out'?-.8:.8),0,1);CC.red=cl(CC.red+dt*(CC.flag?1.4:-1.4),0,1);
-  ccStarStep(dt);
+  ccStarStep(dt);if(CC.form==='buff')CC.star.lift=Math.min(CC.star.lift,2.5);   // she is too big to jump into the truss
   for(const p of PZ.people)if(p.act&&p.act.k==='cc')ccPerson(p,dt);else if(!p.act&&!p.bsOn&&!p.dpOn&&CC.ph==='show')ccTake(p);
   if(CC.ph==='out')return;
   // dogs: hop by the people; in the march they sit up straight and howl on the strong beat
@@ -164,12 +194,13 @@ function ccStep(dt){if(!ccOn()||PZ.mode!=='on')return;CC.pt+=dt;CC.calls=CC.call
   if(T>CC.fwT){CC.fwT=T+(CC.flag?2.6:1.3)+rnd();PZ.rockets.push({x:30+rnd()*324,y:150,ty:24+rnd()*50,vy:-130-rnd()*40,c:CC.flag?(rnd()<.5?'#ff4d3a':'#ffb347'):LIGHTC[Math.floor(rnd()*5)],c2:CC.flag?'#ffd9a0':LIGHTC[Math.floor(rnd()*5)]})}}
 
 /* ---------- taps ---------- */
-const ccStarHit=(x,y)=>{const st=CC.star;if(st.hide)return false;const sx=st.x+ccOX();return Math.abs(x-sx)<=9&&y>=CCY-st.lift-34&&y<=CCY+2};
+const ccStarHit=(x,y)=>{const st=CC.star;if(st.hide)return false;const sx=st.x+ccOX();const big=CC.form==='buff';return Math.abs(x-sx)<=(big?20:9)&&y>=CCY-st.lift-(big?48:34)&&y<=CCY+2};
 const ccFlagHit=(x,y)=>{const px=CCPOLE+ccOX();return x>=px-2&&x<=px+18&&y>=68&&y<=84};
 const ccSnowHit=(x,y)=>BS.built[0]&&Math.abs(x-SNM.x)<=30&&y>=38&&y<=SNM.b+2;
 function ccTap(k){if(CC.tap&&CC.tap.k===k&&T-CC.tap.t<.4){CC.tap=null;ccDouble(k)}else CC.tap={k,t:T}}
+function ccNextSong(say){CC.song=(CC.song+1)%CCSONGS.length;ccPlay(CCSONGS[CC.song]);if(say)bsSay(CC.sv,['Наступна! 🎶','А тепер — ця! ✨','Ще одна! 💃','Танцюємо далі! 🪩'][CC.song%4],1.6)}
 function ccSingle(k){if(CC.ph!=='show')return;
-  if(k==='star'){if(CC.flag){ccFlagOff();bsSay(CC.sv,'Продовжуємо! 🪩',1.6)}else{CC.song=(CC.song+1)%CCSONGS.length;ccPlay(CCSONGS[CC.song]);bsSay(CC.sv,['Наступна! 🎶','А тепер — ця! ✨','Ще одна! 💃'][CC.song],1.6)}}
+  if(k==='star'){if(CC.flag){ccFlagOff();bsSay(CC.sv,'Продовжуємо! 🪩',1.6)}else ccNextSong(1)}
   else if(k==='flag'&&CC.flag){CC.fsong=(CC.fsong+1)%CCFLAG.length;ccPlay(CCFLAG[CC.fsong]);ccCall(...CCCALLS[(CC.fsong*2+1+Math.floor(rnd()*2))%CCCALLS.length])}}
 function ccDouble(k){if(k==='star'&&CC.ph==='show')ccEnd();else if(k==='flag'&&CC.ph==='show'){if(CC.flag)ccFlagOff();else ccFlagOn()}}
 function ccClick(x,y){
@@ -201,6 +232,8 @@ function ccStage(t){const ox=ccOX(),x0=CCX0+ox,x1=CCX1+ox,b=ccBeat(),kick=b.f<.1
   ccFlag(CCPOLE+ox,t);
   // the star
   const st=CC.star;if(!st.hide){const k=FINE,sx=Math.round((st.x+ox)*2)/2,fy=CCY-Math.round(st.lift);FINE=true;
+    const form=T<(CC.swapT||0)?(CC.form==='buff'?'star':'buff'):CC.form;
+    if(form==='buff'){const b=ccBeat();ccBuff(sx,fy,t,CC.flag?0:((b.i>>1)%3+3)%3);FINE=k}else{
     pzDrawPerson(CCSTAR,sx,fy,st.fr!=null?st.fr:st.moving?Math.floor(t*9)%2:0,st.dir<0,1.6,st.pose||'idle',t);FINE=k;
     // sequins twinkle on the suit
     for(let i=0;i<7;i++){const g=Math.sin(t*5+i*2.3);if(g>.5){S.globalAlpha=(g-.5)*1.8;R(sx-3+((i*5)%7),fy-12+((i*3)%9),1,1,'#ffffff');S.globalAlpha=1}}
@@ -210,6 +243,7 @@ function ccStage(t){const ox=ccOX(),x0=CCX0+ox,x1=CCX1+ox,b=ccBeat(),kick=b.f<.1
     S.fillStyle='#ffffff';S.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+sp+i*Math.PI/5,r=i%2?1.2:3;S.lineTo(hx-.6+Math.cos(a)*r,hy-.6+Math.sin(a)*r)}S.closePath();S.fill();
     // singing: little notes float up
     if(CC.ph==='show')for(let i=0;i<3;i++){const u=((t*.7+i/3)%1),nx=sx+(st.dir<0?-6:6)+Math.sin(u*6+i)*3,ny=fy-24-u*16;S.globalAlpha=1-u;R(Math.round(nx),Math.round(ny),1,3,'#ffffff');R(Math.round(nx)-1,Math.round(ny)+2,2,1,'#ffffff');R(Math.round(nx)+1,Math.round(ny),1,1,'#ffffff');S.globalAlpha=1}}
+    ccBoomFX(sx,fy)}
   // deck, LED strip and a tinsel skirt
   R(x0,CCY,x1-x0,4,'#2a2a3a');R(x0,CCY,x1-x0,1,'#55556e');
   for(let i=0;i<(x1-x0)/2;i++){const c=CC.flag?(i%2?'#ff3a2a':'#5a0c0c'):LIGHTC[(i+Math.floor(t*8))%5];R(x0+i*2,CCY+4,2,1,c)}
