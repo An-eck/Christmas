@@ -213,7 +213,7 @@ function hiSideCaseClick(x,y){const v=(y-wy(x,0))/(wy(x,1)-wy(x,0)),k=cl(Math.fl
   ()=>{const s=hiS();if(T-s.sideWave<3)return;s.sideWave=T;for(let i=0;i<8;i++)hiNoise('sw'+i,.04,.04,'bandpass',900+i*50,1,i*.09);setTimeout(()=>{if(ROOM&&ROOM.h.id==='head'){hiNoise('thud',.15,.09,'lowpass',260,1);hiSay('book','Бум! 📕',70,150,1.4)}},1600)})}
 
 /* A hunt: 6 little snowflakes are hidden around the room (a soft glint every few seconds gives them away).
-   Each click picks one up (pop + counter); all 6 → Alina hands out the «Найуважніша команда» award with confetti. */
+   Each click picks one up (pop + counter); all 6 → Vitaliia hands out the «Найуважніша команда» award with confetti. */
 const HIFLAKES=[[205,145],[172,39],[240,132],[60,33],[352,151],[24,187]];
 function hiFlakes(t){const s=hiS();HIFLAKES.forEach(([x,y],i)=>{const f=s.found[i];if(f&&T-f>.5)return;
   if(f){const u=(T-f)/.5;S.globalAlpha=1-u;for(const [dx,dy] of [[0,-1],[0,1],[-1,0],[1,0]])R(x+dx*(1+u*6),y+dy*(1+u*6),1,1,'#ffffff');S.globalAlpha=1;return}
@@ -222,7 +222,7 @@ function hiFlakes(t){const s=hiS();HIFLAKES.forEach(([x,y],i)=>{const f=s.found[
 function hiFlakeHit(x,y){const s=hiS();for(let i=0;i<HIFLAKES.length;i++){if(s.found[i])continue;const [fx,fy]=HIFLAKES[i];if(Math.abs(x-fx)<=4&&Math.abs(y-fy)<=4)return i}return-1}
 function hiFlakeClick(x,y){const i=hiFlakeHit(x,y);if(i<0)return;const s=hiS();s.found[i]=T;const n=Object.keys(s.found).length;
   hiTone('fl'+n,880*Math.pow(1.122,n),.18,'sine',.05);hiSay('flake','❄️ '+n+'/'+HIFLAKES.length,HIFLAKES[i][0],HIFLAKES[i][1]-8,1.4);
-  if(n===HIFLAKES.length&&!s.huntDone){s.huntDone=true;s.huntT=T;sfx.chime();const al=hsE('Alina'),b=al&&(al.box||[al.x-7,al.y-30,al.x+7,al.y]);hiSay('al','Найуважніша команда! 🏆',b?(b[0]+b[2])/2:196,b?b[1]-6:60,3)}}
+  if(n===HIFLAKES.length&&!s.huntDone){s.huntDone=true;s.huntT=T;sfx.chime();const al=hsE('Vitaliia'),b=al&&(al.box||[al.x-7,al.y-30,al.x+7,al.y]);if(al)al.waveT=T;hiSay('vit','Найуважніша команда! 🏆',b?(b[0]+b[2])/2:196,b?b[1]-6:60,3)}}
 
 /* A thank-you jar on the window sill: 1× drop a heart in (the jar fills up and remembers it between visits),
    2× Alina reads one of the notes aloud. */
