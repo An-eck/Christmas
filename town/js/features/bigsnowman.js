@@ -1,6 +1,6 @@
 /* Big snowman: on the first visit to the tree plaza a crew rolls a snowman as tall as the tree (left of it).
    Base ball (with an unlucky colleague rolled into it and rescued), middle + head rolled up planks, then a ladder
-   and decorations. Runs ~1.5 min; the finished snowman stays until the page is reloaded.
+   and decorations. Runs ~70 s (22.12: shorter waits and brisker work, was ~95 s); the finished snowman stays until the page is reloaded.
    Everything here is prefixed bs/BS: classic scripts share one global scope. */
 'use strict';
 const SNM={x:58,b:168,r:[30,21,15],c:[{x:58,y:138},{x:58,y:92},{x:58,y:59}]};
@@ -9,13 +9,13 @@ const BSTOP=[{x:82,y:118},{x:75,y:79}];                       // plank tops: bas
 const BSL={g:{x:100,y:186},top:{x:74,y:64}};                  // ladder foot / top
 const BSPTS={base:[{x:22,y:184},{x:70,y:194},{x:140,y:195},{x:152,y:186},{x:112,y:178},{x:58,y:168}],
   mid:[{x:18,y:186},{x:58,y:193},{x:104,y:193},{x:135.2,y:180}],head:[{x:150,y:197},{x:198,y:198},{x:212,y:192},{x:168,y:190}]};
-const BSV=24,BSVS=97;                                        // top rolling speed; where the unlucky one stands (distance along the base path)
+const BSV=36,BSVS=97;                                        // top rolling speed; where the unlucky one stands (distance along the base path)
 const BSANG=[Math.atan2(BSTOP[0].y-BSG.y,BSTOP[0].x-BSG.x)+2*Math.PI,Math.atan2(BSTOP[1].y-BSG.y,BSTOP[1].x-BSG.x)+2*Math.PI];
 const BSLEN=[Math.hypot(BSTOP[0].x-BSG.x,BSTOP[0].y-BSG.y),Math.hypot(BSTOP[1].x-BSG.x,BSTOP[1].y-BSG.y)];
 const BSLANG=Math.atan2(BSL.top.y-BSL.g.y,BSL.top.x-BSL.g.x)+2*Math.PI,BSLLEN=Math.hypot(BSL.top.x-BSL.g.x,BSL.top.y-BSL.g.y);
 const BSSPOT=Array.from({length:26},()=>({a:Math.random()*6.283,d:.25+Math.random()*.68,z:Math.random()<.3?2:1,c:Math.random()<.5?'#c3cde6':'#d6deef'}));
-const BS={ph:'idle',pt:0,wait:2.2,done:0,crew:[],team:[],balls:[],built:[0,0,0],deco:{},garl:0,planks:null,ladder:null,fly:[],parts:[],foot:null,vic:null,victim:null,talkT:0,ev:{}};
-function bsReset(){for(const p of BS.crew)bsLeave(p,1);Object.assign(BS,{ph:'idle',pt:0,wait:2.2,done:0,crew:[],team:[],balls:[],built:[0,0,0],deco:{},garl:0,planks:null,ladder:null,fly:[],parts:[],foot:null,vic:null,victim:null,talkT:0,ev:{},mid:null,head:null,thrower:null,climber:null,holder:null,task:0,tst:'',fl:null,crew0:null,flash:0,fwN:0,pose:[],photo:null,vicDone:0});bsHideSay()}
+const BS={ph:'idle',pt:0,wait:1.5,done:0,crew:[],team:[],balls:[],built:[0,0,0],deco:{},garl:0,planks:null,ladder:null,fly:[],parts:[],foot:null,vic:null,victim:null,talkT:0,ev:{}};
+function bsReset(){for(const p of BS.crew)bsLeave(p,1);Object.assign(BS,{ph:'idle',pt:0,wait:1.5,done:0,crew:[],team:[],balls:[],built:[0,0,0],deco:{},garl:0,planks:null,ladder:null,fly:[],parts:[],foot:null,vic:null,victim:null,talkT:0,ev:{},mid:null,head:null,thrower:null,climber:null,holder:null,task:0,tst:'',fl:null,crew0:null,flash:0,fwN:0,pose:[],photo:null,vicDone:0});bsHideSay()}
 function bsOnOpen(){if(!BS.done)bsReset();else{BS.crew=[];BS.team=[];bsHideSay()}}
 const bsPick=a=>a[Math.floor(rnd()*a.length)];
 
@@ -51,12 +51,12 @@ function bsJoin(p,role){if(p.act&&p.act.k==='pair')endPair(p.act.M);p.act={k:'bs
   if(!BS.crew.includes(p))BS.crew.push(p);if(!BS.team.includes(p))BS.team.push(p);return p}
 function bsLeave(p,quiet){p.bsOn=0;p.role=null;p.act=null;p.idle=.05+rnd()*.3;p.path=null;p.lift=0;p.jx=0;p.aspd=0;p.hidden=false;p.eng=0;p.rampOn=0;const i=BS.crew.indexOf(p);if(i>=0)BS.crew.splice(i,1);if(!quiet){const s=randSpot();pzRoute(p,s.x,s.y);p.act={k:'wander'}}}
 function bsDraft(n,x,y){const c=PZ.people.filter(p=>!p.bsOn&&!p.dpOn&&p!==BS.victim&&!(p.act&&p.act.k==='feed'));c.sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y));return c.slice(0,n).map(p=>bsJoin(p,'push'))}
-function bsMove(p,tx,ty,dt,mult=1.3){const ox=p.x,oy=p.y,d=Math.hypot(tx-p.x,ty-p.y);p.lift=0;
+function bsMove(p,tx,ty,dt,mult=1.5){const ox=p.x,oy=p.y,d=Math.hypot(tx-p.x,ty-p.y);p.lift=0;
   if(d<1){p.x=tx;p.y=ty;p.moving=false;p.path=null;return true}
   if(d>40){p.bsRT=(p.bsRT||0)-dt;const e=p.path&&p.path[p.path.length-1];if(!p.path||p.bsRT<=0||!e||Math.hypot(e.x-tx,e.y-ty)>8){p.bsRT=.6;pzRoute(p,tx,ty)}walkPath(p,dt,mult)}
   else{p.path=null;const sp=Math.min(d,p.spd*mult*(.45+.55*dsc(p.y)/2)*dt);p.x+=(tx-p.x)/d*sp;p.y+=(ty-p.y)/d*sp;if(Math.abs(tx-ox)>.15)p.dir=tx>ox?1:-1;p.moving=true}
   trackSteps(p,ox,oy);return Math.hypot(tx-p.x,ty-p.y)<1.2}
-function bsGo(p,tx,ty,dt,pose='idle',mult=1.3){const ok=bsMove(p,tx,ty,dt,mult);p.pose=ok?pose:(p.carry?'give':'walk');if(ok)p.moving=false;return ok}
+function bsGo(p,tx,ty,dt,pose='idle',mult=1.5){const ok=bsMove(p,tx,ty,dt,mult);p.pose=ok?pose:(p.carry?'give':'walk');if(ok)p.moving=false;return ok}
 function bsFace(p,x){p.dir=x>p.x?1:-1}
 function bsBurst(x,y,n,c='#ffffff',sp=40){for(let i=0;i<n;i++)BS.parts.push({x,y,vx:(rnd()-.5)*sp*2,vy:-rnd()*sp,t0:T,c,life:.9+rnd()*.4,g:70})}
 function bsSweat(p){const s=dsc(p.y);BS.parts.push({x:p.x+(rnd()-.5)*4,y:p.y-(p.lift||0)-15*s,vx:(rnd()-.5)*24,vy:-22-rnd()*16,t0:T,c:'#bfe9ff',life:.6,g:110,drop:1})}
@@ -75,8 +75,8 @@ function bsTalk(b){if(T<BS.talkT)return;const e=b.crew.filter(p=>p.eng);if(!e.le
 function bsRoll(b,dt,talk=true){let eng=0;
   b.crew.forEach((p,k)=>{const sl=bsSlotG(b,k),d=Math.hypot(sl.x-p.x,sl.y-p.y);p.lift=0;
     if(d<3.5||(p.eng&&d<9)){const ox=p.x,oy=p.y;p.x=sl.x;p.y=sl.y;trackSteps(p,ox,oy);p.path=null;eng++;p.eng=1;p.pose='push';p.dir=b.dx>.2?1:b.dx<-.2?-1:(b.x>p.x?1:-1)}
-    else{p.eng=0;bsMove(p,sl.x,sl.y,dt,1.6);p.pose='walk'}});
-  b.diff=b.r*b.r/(Math.max(1,eng)*55);const v=eng?BSV/(1+b.diff)*b.slow:0;b.v=v;
+    else{p.eng=0;bsMove(p,sl.x,sl.y,dt,1.9);p.pose='walk'}});
+  b.diff=b.r*b.r/(Math.max(1,eng)*60);const v=eng?BSV/(1+b.diff)*b.slow:0;b.v=v;
   for(const p of b.crew)if(p.eng){p.moving=v>.4;p.aspd=2+7*Math.min(1,v/BSV);if(b.diff>.5&&rnd()<dt*1.6)bsSweat(p)}
   if(v>0){const s0=b.s;b.s=Math.min(b.P.L,b.s+v*dt);b.r=b.r0+(b.R-b.r0)*(b.s/b.P.L);const ox=b.x;bsBallPos(b);b.rot+=Math.sign(b.dx||1)*(b.s-s0)/Math.max(2,b.rv);bsTrack(b,b.s-s0)}
   if(talk)bsTalk(b);return b.s>=b.P.L-.01}
@@ -86,7 +86,7 @@ function bsRampPos(b){const {d,n,f}=bsPl();b.cx=f.x+d.x*b.u+n.x*b.r;b.cy=f.y+d.y
 function bsRampCrew(b,dt){const {d,f}=bsPl();let on=0;
   b.crew.forEach((p,k)=>{if(k<2){const uk=b.u-b.r*.85-2-k*7,px=uk>0?f.x+d.x*uk:f.x-uk*.9,py=uk>0?f.y+d.y*uk:f.y;
       if(!p.rampOn){if(bsGo(p,px+1,181+k*.1,dt,'push',1.5))p.rampOn=1;return}
-      on++;const ox=p.x;p.x=px+1;p.y=181+k*.1;p.lift=Math.max(0,f.y-py);p.dir=-1;p.pose='push';p.moving=Math.abs(b.v)>.3;p.aspd=4;p.eng=1;if(rnd()<dt*1.2)bsSweat(p)}
+      on++;const ox=p.x;p.x=px+1;p.y=181+k*.1;p.lift=Math.max(0,f.y-py);p.dir=-1;p.pose='push';p.moving=Math.abs(b.v)>.3;p.aspd=5;p.eng=1;if(rnd()<dt*1.2)bsSweat(p)}
     else{const tx=f.x+14+(k-2)*8,ty=186+(k%2)*4;if(bsGo(p,tx,ty,dt,'idle')){p.dir=-1;p.pose=Math.floor(T*2+k)%2?'thumb':'idle'}}});
   return on>=Math.min(2,b.crew.length)}
 const BSCHEER=['Давай-давай!','Ще трохи!!','Котіть!','Ви зможете!'];
@@ -95,12 +95,12 @@ const BSCHEER=['Давай-давай!','Ще трохи!!','Котіть!','В�
 // obj: {foot,ang,len,lift,c:[front,back]} ; lying objects point left (ang=PI) from the foot
 function bsCarryPos(o){const fr=o.c[0],bk=o.c[1];return[{x:o.foot.x+2,y:o.foot.y+1.2},{x:o.foot.x+Math.cos(o.ang)*o.len*.86,y:o.foot.y+1.3}]}
 function bsCarry(o,dt,tx){const [a,b]=bsCarryPos(o),fr=o.c[0],bk=o.c[1];
-  if(!o.on){const ok1=bsGo(fr,a.x,a.y,dt,'give',1.5),ok2=bsGo(bk,b.x,b.y,dt,'give',1.5);if(ok1&&ok2)o.on=1;return false}
-  const dx=tx-o.foot.x,st=Math.sign(dx)*Math.min(Math.abs(dx),40*dt);o.foot.x+=st;o.lift=Math.min(12,o.lift+dt*30);
+  if(!o.on){const ok1=bsGo(fr,a.x,a.y,dt,'give',1.8),ok2=bsGo(bk,b.x,b.y,dt,'give',1.8);if(ok1&&ok2)o.on=1;return false}
+  const dx=tx-o.foot.x,st=Math.sign(dx)*Math.min(Math.abs(dx),62*dt);o.foot.x+=st;o.lift=Math.min(12,o.lift+dt*30);
   const [a2,b2]=bsCarryPos(o);for(const [p,q] of [[fr,a2],[bk,b2]]){const ox=p.x,oy=p.y;p.x=q.x;p.y=q.y;p.dir=dx>=0?1:-1;p.moving=Math.abs(st)>0;p.pose='give';trackSteps(p,ox,oy)}
   return Math.abs(tx-o.foot.x)<.5}
 function bsFetch(o,dt,y){// both carriers walk off the left edge to fetch the thing
-  const ok1=bsGo(o.c[0],-14,y,dt,'idle',1.5),ok2=bsGo(o.c[1],-24,y+2,dt,'idle',1.5);return ok1&&ok2}
+  const ok1=bsGo(o.c[0],-14,y,dt,'idle',1.9),ok2=bsGo(o.c[1],-24,y+2,dt,'idle',1.9);return ok1&&ok2}
 
 /* ---------- the script ---------- */
 function bsBegin(){BS.ph='base';BS.pt=0;const b=bsMkBall(0,BSPTS.base,3,30);
@@ -110,7 +110,7 @@ function bsBegin(){BS.ph='base';BS.pt=0;const b=bsMkBall(0,BSPTS.base,3,30);
 const BSRECRUIT=['Я з вами!','Допоможу!','Тримайтесь, біжу!','Чекайте мене!'];
 function bsPhBase(dt){const b=BS.balls[0],v=BS.victim;
   const need=b.r>22?9:b.r>16?8:b.r>10?6:4;if(b.crew.length<need&&T>(BS.ev.rec||0)){BS.ev.rec=T+.5;const n=bsDraft(1,b.x,b.y)[0];if(n){b.crew.push(n);bsSay(n,bsPick(BSRECRUIT),1.6)}}
-  if(v&&!BS.vic){const vp=bsAt(b.P,BSVS);const ok=bsGo(v,vp.x,vp.y,dt,'phone',1.4);if(ok){v.dir=1;v.pose='phone';if(rnd()<dt*.4)pzSay(v,'dots',1.2)}
+  if(v&&!BS.vic){const vp=bsAt(b.P,BSVS);const ok=bsGo(v,vp.x,vp.y,dt,'phone',1.8);if(ok){v.dir=1;v.pose='phone';if(rnd()<dt*.4)pzSay(v,'dots',1.2)}
     b.slow=(!ok&&b.s>BSVS-b.rv-45)?.12:1;
     if(ok&&b.s>=BSVS-b.rv*.45){BS.ph='oops';BS.pt=0;BS.vic={rot0:b.rot,ext:0,ev:{}};v.hidden=true;sfxSafe('chime')}}
   if(bsRoll(b,dt)){b.mode='placed';BS.built[0]=1;BS.foot={x:SNM.x,y:SNM.b,rx:34,ry:8};BS.balls.splice(BS.balls.indexOf(b),1);
@@ -147,14 +147,14 @@ function bsPhOops(dt){const b=BS.balls[0],v=BS.victim,V=BS.vic,t=BS.pt,E=V.ev,cr
   bsClearFront(b);
   if(!V.out){const s=dsc(b.y);let ok=0;rs.forEach((p,i)=>{const tx=b.cx+b.rv+5*s/2+i*7,ty=b.y+(i?-2.5:2);if(V.pull){p.x=tx+Math.sin(T*28+i)*.8;p.y=ty;p.pose='pull';p.dir=-1;p.moving=false}else if(bsGo(p,tx,ty,dt,'pull',1.6)){ok++;p.dir=-1}});
     if(!V.pull&&(ok===rs.length||t>4.8)){V.pull=t;bsSay(rs[0],'Тягни за ноги!',1.2)}
-    if(V.pull&&t-V.pull>.8)once('h',()=>{if(rs[1])bsSay(rs[1],'Раз-два — ТЯГНИ!',1.2)})
-    if(V.pull){V.ext=cl((t-V.pull)/1.5,0,1);if(t-V.pull>=1.5){V.out=t;v.hidden=false;v.x=b.cx+b.rv+1;v.y=b.y+1;v.dir=-1;v.snowy=T+6;v.pose='scold';pzSay(v,'curse',2.6);bsSay(v,'Ви що, сліпі?! 😤',2.4);
+    if(V.pull&&t-V.pull>.6)once('h',()=>{if(rs[1])bsSay(rs[1],'Раз-два — ТЯГНИ!',1.2)})
+    if(V.pull){V.ext=cl((t-V.pull)/1.2,0,1);if(t-V.pull>=1.2){V.out=t;v.hidden=false;v.x=b.cx+b.rv+1;v.y=b.y+1;v.dir=-1;v.snowy=T+6;v.pose='scold';pzSay(v,'curse',2.6);bsSay(v,'Ви що, сліпі?! 😤',2.4);
       bsBurst(v.x,v.y-12,26);rs.forEach((p,i)=>{p.x+=16+i*6;p.y-=3})}}
     return}
   const u=t-V.out,s=dsc(v.y);v.moving=false;
-  if(u<2.2){v.pose=Math.floor(T*6)%2?'scold':'idle';v.dir=1;if(u>.3)once('e',()=>bsSay(rs[0],'Вибач!!! 🙏',1.4));if(u>1.1)once('e2',()=>{if(rs[1])bsSay(rs[1],'Ми тебе не бачили!',1.4)});rs.forEach(p=>{p.pose='idle';bsFace(p,v.x)});return}
+  if(u<1.8){v.pose=Math.floor(T*6)%2?'scold':'idle';v.dir=1;if(u>.3)once('e',()=>bsSay(rs[0],'Вибач!!! 🙏',1.4));if(u>.9)once('e2',()=>{if(rs[1])bsSay(rs[1],'Ми тебе не бачили!',1.4)});rs.forEach(p=>{p.pose='idle';bsFace(p,v.x)});return}
   once('f',()=>bsSay(v,'Ну добре… йди сюди 🤗',1.6));const h=rs[0];
-  if(u<4){if(bsGo(h,v.x+9*s/2+2,v.y,dt,'hug',1.2)){h.dir=-1;v.dir=1;v.pose='hug';once('g',()=>{pzSay(v,'heart',1.6);pzSay(h,'heart',1.6)})}return}
+  if(u<3.2){if(bsGo(h,v.x+9*s/2+2,v.y,dt,'hug',1.2)){h.dir=-1;v.dir=1;v.pose='hug';once('g',()=>{pzSay(v,'heart',1.6);pzSay(h,'heart',1.6)})}return}
   // back to work, the rescued one pushes too
   v.role='push';v.bsOn=1;if(!BS.crew.includes(v))BS.crew.push(v);b.crew.push(v);BS.vic.done=1;BS.vic=null;BS.victim=null;bsSay(v,'Котимо далі! 💪',1.6);BS.ph='base';BS.vicDone=1}
 function bsMid(){BS.ph='mid';BS.pt=0;const cr=BS.crew.slice(),m=bsMkBall(1,BSPTS.mid,3,21),h=bsMkBall(2,BSPTS.head,3,15);
@@ -174,20 +174,20 @@ function bsHeadWait(h,dt){bsSnowFight(h.crew,h,dt);bsPlanks(dt)}
 function bsPlanks(dt){const pl=BS.planks;if(!pl)return;pl.t+=dt;
   if(pl.st==='fetch'){if(bsFetch(pl,dt,BSG.y+2)){pl.st='in';pl.on=0;pl.foot.x=-6;bsSay(pl.c[0],'Несемо дошки!',1.6)}return}
   if(pl.st==='in'){if(bsCarry(pl,dt,BSG.x)){pl.st='raise';pl.t=0;bsSay(pl.c[1],'Раз-два — ставимо!',1.5)}return}
-  if(pl.st==='raise'){const u=cl(pl.t/1.2,0,1);pl.lift=12*(1-Math.min(1,pl.t/.3));pl.ang=lerp(Math.PI,BSANG[0],ez(u));const [a]=bsCarryPos(pl),fr=pl.c[0],bk=pl.c[1];fr.pose='push';fr.dir=-1;fr.moving=false;
+  if(pl.st==='raise'){const u=cl(pl.t/1,0,1);pl.lift=12*(1-Math.min(1,pl.t/.3));pl.ang=lerp(Math.PI,BSANG[0],ez(u));const [a]=bsCarryPos(pl),fr=pl.c[0],bk=pl.c[1];fr.pose='push';fr.dir=-1;fr.moving=false;
     bk.x=lerp(bk.x,BSG.x-16,dt*3);bk.y=lerp(bk.y,BSG.y+3,dt*3);bk.pose='push';bk.dir=1;bk.moving=true;if(u>=1){pl.st='up';for(const p of pl.c)p.carry=0}}}
 function bsPhRamp1(dt){const m=BS.mid,h=BS.head;bsHeadWait(h,dt);bsRampBall(m,dt,0,1)}
 // push a ball up the planks and over onto the ball below; k: which plank top; slip: whether it rolls back once
 function bsRampBall(b,dt,k,slip){const len=BS.planks.len;
   if(b.mode==='ramp'){const ready=bsRampCrew(b,dt);let v=0;
-    if(slip&&!b.slipped&&b.u>len*.55){b.slipped=1;b.slip=T+.75;bsSay(b.crew[0],'ТРИМАЙТЕ!!!',1.6);if(b.crew[1])bsSay(b.crew[1],'Котиться назад!!!',1.6);if(b.crew[2])bsSay(b.crew[2],'АААА!',1.4)}
-    if(b.slip&&T<b.slip)v=-20;else if(ready)v=(b.slipped?10:13)*(k?1.3:1);
+    if(slip&&!b.slipped&&b.u>len*.55){b.slipped=1;b.slip=T+.65;bsSay(b.crew[0],'ТРИМАЙТЕ!!!',1.6);if(b.crew[1])bsSay(b.crew[1],'Котиться назад!!!',1.6);if(b.crew[2])bsSay(b.crew[2],'АААА!',1.4)}
+    if(b.slip&&T<b.slip)v=-20;else if(ready)v=(b.slipped?14:17)*(k?1.25:1);
     if(b.slip&&T>=b.slip&&!b.said){b.said=1;bsSay(b.crew[0],'Навалились!!!',1.6)}
     b.v=v;b.u=cl(b.u+v*dt,4,len);b.rot-=v*dt/b.r;bsRampPos(b);
     if(T>(BS.ev.cheer||0)&&b.crew.length>2){BS.ev.cheer=T+2.2;bsSay(b.crew[2+Math.floor(rnd()*(b.crew.length-2))],bsPick(BSCHEER),1.6)}
     if(b.u>=len-.01){b.mode='top';b.tt=0;const c=SNM.c[k];b.a0=Math.atan2(b.cy-c.y,b.cx-c.x);b.d0=Math.hypot(b.cx-c.x,b.cy-c.y);bsSay(b.crew[0],'Ще чуть-чуть!',1.4)}
     return false}
-  if(b.mode==='top'){b.tt+=dt;const u=ez(cl(b.tt/1.1,0,1)),c=SNM.c[k],a=lerp(b.a0,-Math.PI/2,u),d=lerp(b.d0,SNM.r[k]+SNM.r[k+1]-(k?3:5),u);
+  if(b.mode==='top'){b.tt+=dt;const u=ez(cl(b.tt/.95,0,1)),c=SNM.c[k],a=lerp(b.a0,-Math.PI/2,u),d=lerp(b.d0,SNM.r[k]+SNM.r[k+1]-(k?3:5),u);
     b.cx=c.x+Math.cos(a)*d;b.cy=c.y+Math.sin(a)*d;b.rot-=dt*2.5;bsRampCrew(b,0);
     if(u>=1){BS.built[k+1]=1;BS.balls.splice(BS.balls.indexOf(b),1);for(const p of b.crew){p.lift=0;p.rampOn=0}bsBurst(c.x,c.y-SNM.r[k],10);return true}}
   return false}
@@ -195,7 +195,7 @@ function bsPhAfterRamp1(){const m=BS.mid;bsSay(m.crew[0],'ПІДНЯЛИ!!! 🎉
   BS.ph='swap';BS.pt=0}
 function bsPhSwap(dt){const m=BS.mid,h=BS.head,pl=BS.planks,t=BS.pt;bsHeadWait(h,dt);
   m.crew.forEach((p,i)=>{if(i<2){if(bsGo(p,BSG.x+5+i*7,BSG.y+2+i*3,dt,'push')){p.dir=-1;p.pose='push'}}else if(bsGo(p,BSG.x+28+i*6,188+(i%2)*5,dt,'idle')){p.dir=-1;p.pose=Math.floor(T*2+i)%2?'thumb':'idle'}});
-  if(t>.6){const u=ez(cl((t-.6)/1.6,0,1));pl.ang=lerp(BSANG[0],BSANG[1],u);pl.len=lerp(BSLEN[0],BSLEN[1],u);if(!BS.ev.sw){BS.ev.sw=1;bsSay(m.crew[0],'Висуваємо дошки вище!',1.8)}
+  if(t>.4){const u=ez(cl((t-.4)/1.3,0,1));pl.ang=lerp(BSANG[0],BSANG[1],u);pl.len=lerp(BSLEN[0],BSLEN[1],u);if(!BS.ev.sw){BS.ev.sw=1;bsSay(m.crew[0],'Висуваємо дошки вище!',1.8)}
     if(u>=1){BS.ph='ramp2';BS.pt=0;h.mode='ground';h.P=bsPath([{x:h.x,y:h.y},{x:133.4,y:180}]);h.s=0;h.r0=h.R=15;h.crew.forEach(p=>{p.carry=0});bsSay(h.crew[0],'Наша черга! Котимо!',1.8)}}}
 function bsPhRamp2(dt){const m=BS.mid,h=BS.head;if(!BS.ladder)bsStartLadder(m.crew);bsLadderStep(dt,false);
   m.crew.forEach((p,i)=>{if(p.carry)return;if(bsGo(p,BSG.x+26+i*7,189+(i%2)*5,dt,'idle')){p.dir=-1;p.pose=Math.floor(T*2+i)%2?'thumb':'idle'}});
@@ -204,7 +204,7 @@ function bsPhRamp2(dt){const m=BS.mid,h=BS.head;if(!BS.ladder)bsStartLadder(m.cr
 function bsLadderStep(dt,canRaise){const L=BS.ladder;if(!L)return false;if(L.st==='up')return true;L.t+=dt;
   if(L.st==='fetch'){if(bsFetch(L,dt,BSL.g.y+3)){L.st='in';L.on=0;L.foot.x=-6;bsSay(L.c[0],'Несемо драбину!',1.6)}return false}
   if(L.st==='in'){if(!L.on||L.foot.x<BSL.g.x-.5){bsCarry(L,dt,BSL.g.x);return false}if(!canRaise){for(const p of L.c){p.moving=false;p.pose='give'}return false}L.st='raise';L.t=0;bsSay(L.c[1],'Раз-два — піднімаємо!',1.6);return false}
-  if(L.st==='raise'){const u=cl(L.t/1.2,0,1);L.lift=12*(1-Math.min(1,L.t/.3));L.ang=lerp(Math.PI,BSLANG,ez(u));const fr=L.c[0],bk=L.c[1];fr.pose='push';fr.dir=-1;fr.moving=false;
+  if(L.st==='raise'){const u=cl(L.t/1,0,1);L.lift=12*(1-Math.min(1,L.t/.3));L.ang=lerp(Math.PI,BSLANG,ez(u));const fr=L.c[0],bk=L.c[1];fr.pose='push';fr.dir=-1;fr.moving=false;
     bk.x=lerp(bk.x,BSL.g.x-14,dt*3);bk.y=lerp(bk.y,BSL.g.y+2,dt*3);bk.pose='push';bk.dir=1;bk.moving=true;if(u>=1){L.st='up';return true}}
   return false}
 function bsStartLadder(cr){const lc=cr.filter(p=>!p.carry).slice(-2);if(lc.length<2)lc.push(...bsDraft(2-lc.length,0,186));lc.forEach(p=>{p.carry=1;p.lift=0});
@@ -231,37 +231,37 @@ function bsPhDecor(dt){bsPlanksOut(dt);const c=BS.climber,th=BS.thrower,hd=BS.ho
   if(bsGo(hd,BSL.g.x+7,BSL.g.y+2.5,dt,'push')){hd.dir=-1;hd.pose='push';hd.jx=L.wob>T?Math.sin(T*30)*1:0}
   if(th&&bsGo(th,BSL.g.x+18,192,dt,'idle')){th.dir=-1;th.pose=th.poseT&&T<th.poseT?'throw':'idle'}
   if(!tk){// all decorated: climb down
-    const v=Math.max(0,c.v-dt*.6);bsClimberAt(c,v);c.pose=Math.floor(T*5)%2?'pat':'idle';c.moving=true;if(v<=0){c.lift=0;c.x=BSL.g.x+2;BS.ph='final';BS.pt=0}return}
-  if(BS.tst==='climb'){const tv=tk.v,v=c.v<tv?Math.min(tv,c.v+dt*.45):Math.max(tv,c.v-dt*.45);bsClimberAt(c,v);c.pose=Math.floor(T*5)%2?'pat':'thumb';c.moving=true;
+    const v=Math.max(0,c.v-dt*.75);bsClimberAt(c,v);c.pose=Math.floor(T*5)%2?'pat':'idle';c.moving=true;if(v<=0){c.lift=0;c.x=BSL.g.x+2;BS.ph='final';BS.pt=0}return}
+  if(BS.tst==='climb'){const tv=tk.v,v=c.v<tv?Math.min(tv,c.v+dt*.7):Math.max(tv,c.v-dt*.7);bsClimberAt(c,v);c.pose=Math.floor(T*5)%2?'pat':'thumb';c.moving=true;
     if(Math.abs(v-tv)<.001){BS.tst='throw';BS.tt=0;c.moving=false;c.pose='idle'}return}
   bsClimberAt(c,c.v);
-  if(BS.tst==='throw'){BS.tt+=dt;if(BS.tt>.15&&!BS.fl){const a=bsHand(th),b=tk.direct?bsDecoPt(tk.it):bsHand(c);th.poseT=T+.35;th.dir=-1;bsSay(th,tk.say,1.4);sfxSafe('chime');
-      BS.fl={it:tk.it,x0:a.x,y0:a.y,x1:b.x,y1:b.y,t0:T,d:.5,h:18};BS.fly.push(BS.fl)}
+  if(BS.tst==='throw'){BS.tt+=dt;if(BS.tt>.1&&!BS.fl){const a=bsHand(th),b=tk.direct?bsDecoPt(tk.it):bsHand(c);th.poseT=T+.35;th.dir=-1;bsSay(th,tk.say,1.4);sfxSafe('chime');
+      BS.fl={it:tk.it,x0:a.x,y0:a.y,x1:b.x,y1:b.y,t0:T,d:.42,h:18};BS.fly.push(BS.fl)}
     if(BS.fl&&T-BS.fl.t0>=BS.fl.d){BS.fly.splice(BS.fly.indexOf(BS.fl),1);BS.fl=null;BS.tst='place';BS.tt=0;
       if(tk.direct){BS.deco[tk.it]=1;const q=bsDecoPt(tk.it);bsBurst(q.x,q.y,8);bsSay(c,'Влучив! 🎯',1.4);c.pose='thumb'}}
     c.pose=BS.fl?'idle':c.pose;return}
   if(BS.tst==='place'){BS.tt+=dt;
-    if(tk.wrap){c.pose='give';const u=cl(BS.tt/2.2,0,1);BS.garl=u;bsClimberAt(c,lerp(.9,.3,u));c.moving=true;if(u>=1){BS.deco.garland=1;BS.task++;BS.tst='climb'}return}
-    if(!tk.direct)c.pose=BS.tt<.45?'give':'thumb';
-    if(BS.tt>.4&&!BS.deco[tk.it]){BS.deco[tk.it]=1;const q=bsDecoPt(tk.it);for(let i=0;i<6;i++)BS.parts.push({x:q.x,y:q.y,vx:(rnd()-.5)*40,vy:-rnd()*30,t0:T,c:'#ffd166',life:.7,g:40})}
-    if(tk.wob&&BS.tt>.6&&!BS.ev.wob){BS.ev.wob=1;L.wob=T+1.4;bsSay(c,'Тримайте драбину!!! 😱',1.8);bsSay(hd,'Тримаю-тримаю!',1.8)}
-    if(BS.tt>(tk.wob?1.9:.6)){BS.task++;BS.tst='climb';if(BS.task===4)bsSay(c,'Як гарно виходить!',1.4)}}}
+    if(tk.wrap){c.pose='give';const u=cl(BS.tt/1.7,0,1);BS.garl=u;bsClimberAt(c,lerp(.9,.3,u));c.moving=true;if(u>=1){BS.deco.garland=1;BS.task++;BS.tst='climb'}return}
+    if(!tk.direct)c.pose=BS.tt<.32?'give':'thumb';
+    if(BS.tt>.28&&!BS.deco[tk.it]){BS.deco[tk.it]=1;const q=bsDecoPt(tk.it);for(let i=0;i<6;i++)BS.parts.push({x:q.x,y:q.y,vx:(rnd()-.5)*40,vy:-rnd()*30,t0:T,c:'#ffd166',life:.7,g:40})}
+    if(tk.wob&&BS.tt>.45&&!BS.ev.wob){BS.ev.wob=1;L.wob=T+1.4;bsSay(c,'Тримайте драбину!!! 😱',1.8);bsSay(hd,'Тримаю-тримаю!',1.8)}
+    if(BS.tt>(tk.wob?1.6:.48)){BS.task++;BS.tst='climb';if(BS.task===4)bsSay(c,'Як гарно виходить!',1.4)}}}
 function bsPhFinal(dt){bsPlanksOut(dt);const t=BS.pt,c=BS.climber,hd=BS.holder,L=BS.ladder;
   if(!BS.ev.fin){BS.ev.fin=1;L.c=[c,hd];c.carry=1;hd.carry=1;L.st='down';L.t=0;L.on=0;
     BS.pose=[];BS.team.forEach(p=>{if(p===c||p===hd||(p.act&&p.act.k==='feed'))return;if(!p.bsOn)bsJoin(p,'pose');BS.pose.push(p)});
     BS.pose.sort((a,b)=>a.x-b.x);BS.photo=BS.thrower&&BS.pose.includes(BS.thrower)?BS.thrower:BS.pose[BS.pose.length-1];BS.pose=BS.pose.filter(p=>p!==BS.photo);
     bsSay(BS.photo,'Всі сюди — фото на пам’ять! 📸',2.2)}
-  if(L){L.t+=dt;if(L.st==='down'){const [a]=bsCarryPos(L);bsGo(L.c[0],a.x,a.y,dt,'push');const u=cl(L.t/1.1,0,1);L.ang=lerp(BSLANG,Math.PI,ez(u));
+  if(L){L.t+=dt;if(L.st==='down'){const [a]=bsCarryPos(L);bsGo(L.c[0],a.x,a.y,dt,'push');const u=cl(L.t/.95,0,1);L.ang=lerp(BSLANG,Math.PI,ez(u));
       if(u>=1){const [,b]=bsCarryPos(L);if(bsGo(L.c[1],b.x,b.y,dt,'give',1.6)){L.st='out';L.on=1}}}
     else if(L.st==='out'&&bsCarry(L,dt,-160)){L.c.forEach(p=>{p.carry=0;bsLeave(p)});BS.ladder=null}}
-  let ok=0;BS.pose.forEach((p,i)=>{const tx=22+i*(108/Math.max(1,BS.pose.length-1)),ty=i%2?186:192;if(bsGo(p,tx,ty,dt,'idle',1.6)){ok++;p.dir=1;p.pose=BS.flash&&T>BS.flash?'thumb':'idle'}});
-  const ph=BS.photo;if(ph&&bsGo(ph,150,190,dt,'phone',1.6)){ph.dir=-1;ph.pose='phone';ok++}
-  if(!BS.flash&&(ok>=BS.pose.length+1||t>6.5)){BS.flash=T+.9;bsSay(ph,'Скажіть «сир»! 🧀',1)}
+  let ok=0;BS.pose.forEach((p,i)=>{const tx=22+i*(108/Math.max(1,BS.pose.length-1)),ty=i%2?186:192;if(bsGo(p,tx,ty,dt,'idle',1.9)){ok++;p.dir=1;p.pose=BS.flash&&T>BS.flash?'thumb':'idle'}});
+  const ph=BS.photo;if(ph&&bsGo(ph,150,190,dt,'phone',1.9)){ph.dir=-1;ph.pose='phone';ok++}
+  if(!BS.flash&&(ok>=BS.pose.length+1||t>5)){BS.flash=T+.9;bsSay(ph,'Скажіть «сир»! 🧀',1)}
   if(BS.flash&&T>BS.flash&&!BS.ev.fl){BS.ev.fl=1;PZ.flash={x:90,y:150,t0:T};sfxSafe('chime');const sh=BS.pose.slice().sort(()=>rnd()-.5);
     ['Ура!!! 🎉','Він вищий за ялинку!','Найкращий сніговик!'].forEach((s,i)=>{if(sh[i])bsSay(sh[i],s,2.4)});bsSay('snow','З Різдвом! ❄️',3);BS.fwN=6;BS.fwT=T}
   if(BS.fwN>0&&T>BS.fwT){BS.fwN--;BS.fwT=T+.42;PZ.rockets.push({x:20+rnd()*200,y:150,ty:20+rnd()*50,vy:-130-rnd()*40,c:LIGHTC[Math.floor(rnd()*5)],c2:LIGHTC[Math.floor(rnd()*5)]})}
-  if(BS.ev.fl&&T>BS.flash+3.6&&!BS.ladder&&!BS.planks){for(const p of BS.crew.slice())bsLeave(p);BS.done=1;BS.ph='idle';BS.flash=0}}
-const BSPH={base:bsPhBase,oops:bsPhOops,base2:dt=>{const cr=BS.crew0||[];for(const p of cr){p.moving=false}if(BS.pt>1.3)bsMid()},mid:bsPhMid,
+  if(BS.ev.fl&&T>BS.flash+3&&!BS.ladder&&!BS.planks){for(const p of BS.crew.slice())bsLeave(p);BS.done=1;BS.ph='idle';BS.flash=0}}
+const BSPH={base:bsPhBase,oops:bsPhOops,base2:dt=>{const cr=BS.crew0||[];for(const p of cr){p.moving=false}if(BS.pt>1)bsMid()},mid:bsPhMid,
   ramp1:dt=>{bsPhRamp1(dt);if(BS.built[1])bsPhAfterRamp1()},swap:bsPhSwap,ramp2:bsPhRamp2,kit:bsPhKit,decor:bsPhDecor,final:bsPhFinal};
 function bsStep(dt){if(PZ.mode==='on'&&!fwHold()){if(BS.ph==='idle'){if(!BS.done&&!PZ.round){BS.wait-=dt;if(BS.wait<=0)bsBegin()}}else{BS.pt+=dt;BSPH[BS.ph](dt)}}
   bsPushOut();BS.parts=BS.parts.filter(q=>T-q.t0<q.life);for(const q of BS.parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=q.g*dt}}
