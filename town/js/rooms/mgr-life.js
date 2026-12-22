@@ -150,8 +150,17 @@ function mlAnast(e){const k=mlNext('Anastasiia');if(k%2){if(!mlRun('report',7))r
     const q=mlPick(140,196,[e]);if(q)mlGo(q,138,196,{face:-1,dur:3.6,pose:(e,u)=>u<2.4?'thumb':'lieB',done:()=>mlSayE(q,'Я теж так можу… ой 😵',1.6)})}}
 // April: the Odesa market (her other 2-tap scene, the first is the blackout)
 const MLODESA=['Шо ви хочете, це Одеса 🌊','Світло дали? Ні? Ну ладно 🕯️','Я вас умоляю 😌','Не делайте мне нервы 🙄','Бички? Ні, мандарини 🍊'];
-function mlMarket(e){if(mlBusy()||!mlFree(e))return;mlSayE(e,'Я на Привоз, скоро буду 🧺');
-  mlGo(e,RDOOR.x+14,RDOOR.y,{face:-1,dur:1.4,pose:'idle',end:()=>{{if(!mlOwn()||!mlFree(e))return;mlGo(e,196,190,{face:-1,dur:3,pose:'give',hold:(e,t,ph)=>{const x=Math.round(e.x)+((e.dir||1)<0?-9:5),y=Math.round(e.y)-12;R(x,y,6,4,'#c8945a');R(x+1,y-1,2,2,'#ff9a2a');R(x+3,y-1,2,2,'#ff9a2a')},
+/* April's tangerines (23.12, owner): the basket stands outside, right behind the door. April walks to the door, it opens,
+   she takes tangerines from the basket, the door closes behind her, then she hands them out. The basket is seen whenever the door is open. */
+const MLMAND={x:31,y:170,took:-99};
+function mlMandBasket(t){if(!ROOM||(ROOM.door||0)<.85)return;const a=Math.min(1,((ROOM.door||0)-.85)/.12),{x,y}=MLMAND,few=T-MLMAND.took<90;S.globalAlpha=a;
+  S.globalAlpha=a*.3;R(x-6,y,12,2,'#7a8aa8');S.globalAlpha=a;R(x-5,y-5,10,5,'#b07a42');R(x-5,y-5,10,1,'#d6a060');R(x-5,y-3,10,1,'#8a5a2c');R(x-4,y-9,1,4,'#8a5a2c');R(x+3,y-9,1,4,'#8a5a2c');R(x-4,y-10,8,1,'#8a5a2c');
+  const M=few?[[-2,-6]]:[[-3,-6],[0,-7],[2,-6],[-1,-6],[1,-8]];for(const [dx,dy] of M){R(x+dx,y+dy,2,2,'#ff9a2a');R(x+dx,y+dy,1,1,'#ffc06a')}if(!few)R(x,y-8,1,1,'#3c8a48');S.globalAlpha=1}
+MGRFURN.push({y:150,draw:t=>{if(mlOwn())mlMandBasket(t)}});
+const mlBox3=(e)=>{const x=Math.round(e.x)+((e.dir||1)<0?-9:5),y=Math.round(e.y)-12;R(x,y,6,4,'#c8945a');R(x+1,y-1,2,2,'#ff9a2a');R(x+3,y-1,2,2,'#ff9a2a')};
+function mlMarket(e){if(mlBusy()||!mlFree(e))return;mlSayE(e,'Зараз принесу мандаринки 🍊');
+  let got=0;mlGo(e,RDOOR.x+12,RDOOR.y+2,{face:-1,dur:2.6,pose:(e,u)=>u>.5&&u<1.3?'give':'idle',at:()=>{ROOM.doorUntil=T+2.1;if(typeof sfx!=='undefined'&&sfx.click)sfx.click();
+      mlLater(.9,()=>{got=1;MLMAND.took=T;mlT(660,.06,'triangle',.03)})},hold:(e,t,ph)=>{if(got)mlBox3(e)},end:()=>{{if(!mlOwn()||!mlFree(e))return;mlGo(e,196,190,{face:-1,dur:3,pose:'give',hold:(e,t,ph)=>mlBox3(e),
     at:()=>{mlSayE(e,'Ну шо, хто буде? 🍊',2);mlMandAll(e)}})}}})}
 function mlMandAll(from){mlAll().forEach((p,i)=>{if(p===from)return;const h=mlHead(p),f=from?mlHead(from):{x:MLBOWL.x,y:MLBOWL.y};mlLater2(()=>{mlFly(f.x,f.y+10,h.x,h.y+8,.7,(x,y)=>{R(x-1,y-1,3,3,'#ff9a2a');R(x,y-2,1,1,'#3c8a48')},()=>mlSayE(p,'🍊',1.2))},i*250)})}
 function mlPersonTwo(e){if(mlBusy()||!mlFree(e)){mlSayE(e,'Зараз не до того 🙂',1.4);return}const n=e.a.name;if(n==='Sophia')mlSophia(e);else if(n==='Melissa')mlMelissa(e);else if(n==='Anna')mlAnna(e);else if(n==='Anastasiia')mlAnast(e)}
