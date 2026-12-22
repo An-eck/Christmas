@@ -6,7 +6,7 @@
    Prefix sk/SK (classic scripts share one global scope). */
 'use strict';
 const SKLAP=[[292,196],[262,178],[214,172],[164,176],[130,188],[168,201],[236,203]].map(([x,y])=>({x,y}));
-const SKSPOT={x:358,y:208},SKCHAIR={x:100,y:207},SK={sc:null};
+const SKSPOT={x:364,y:206},SKCHAIR={x:100,y:207},SK={sc:null};
 const skSay=(k,txt,x,y,d=2)=>speak('sk-'+k,txt,x,y,d);
 function skSnd(f,d,type='sine',v=.05,w=0){tone(f*(.97+Math.random()*.06),d,type,v,w)}
 // a pair of white skates (on the floor) / on her feet
@@ -68,21 +68,33 @@ DOGFURN.push({y:SKSPOT.y,draw:t=>skFloor(t)},{y:197,draw:t=>skBook(t)});
 DOGCLICKS.unshift({box:[SKSPOT.x-8,SKSPOT.y-8,SKSPOT.x+8,SKSPOT.y+3],on:skClick});
 {const e0=endRoom;endRoom=function(){SK.sc=null;return e0.apply(this,arguments)}}
 
-/* the hatch to the basement under Ave's skates (22.12, owner): a metal plate instead of one floor tile in the bottom-right corner,
-   the skates stand on it. Any click (1 or 2 or more): the metal ring handle rattles, the hatch doesn't open — it lifts a hair
-   and two glowing eyes peek out of the crack, blink and hide again. */
-const SKH={a:[343,199],b:[371,199],c:[376,214],d:[340,214]};
-function skHatch(t){const u=SK.hatch!=null?T-SK.hatch:9,lift=u<.5?Math.round(Math.abs(Math.sin(u*40))*1):0;
-  poly([SKH.a,SKH.b,SKH.c,SKH.d],'#1a1c22');
-  const P=[[SKH.a[0],SKH.a[1]-lift],[SKH.b[0],SKH.b[1]-lift],SKH.c,SKH.d];poly(P,'#3a3e48');poly([[344,200-lift],[370,200-lift],[374,213],[342,213]],'#454a56');
-  for(let y=202;y<213;y+=3)R(346,y-(y<206?lift:0),26,1,'#3a3e48');                         // tread lines
-  for(const [x,y] of [[345,201],[369,201],[342,212],[373,212]])R(x,y-(y<206?lift:0),1,1,'#8a8e98');   // rivets
-  R(341,205,2,3,'#2a2c32');R(341,209,2,3,'#2a2c32');                                                // hinges
-  // the ring handle (rattles on a click)
-  const j=u<.6?Math.round(Math.sin(u*45)*1.5):0;R(349+j,206,1,3,'#9aa0aa');R(351+j,206,1,3,'#9aa0aa');R(349+j,205,3,1,'#c8ccd4');R(349+j,209,3,1,'#6a6e78');
-  // eyes in the crack under the lid
-  if(u>.15&&u<2.2){const k=u<.35?(u-.15)/.2:u>1.9?(2.2-u)/.3:1,blink=u>1.1&&u<1.22;R(352,199,14,1,'#000');if(!blink){S.globalAlpha=k;R(355,199,2,1,'#ffe066');R(361,199,2,1,'#ffe066');S.globalAlpha=k*.35;R(354,198,4,1,'#fff3a0');R(360,198,4,1,'#fff3a0');S.globalAlpha=1}}}
-function skHatchClick(){SK.hatch=T;for(let i=0;i<4;i++)noise(.04,.07,'bandpass',2200+i*150,3,i*.07);tone(180,.12,'square',.03,.05);
-  setTimeout(()=>{if(ROOM&&ROOM.h.id==='dog')skSay('hatch','👀',358,186,1.4)},250)}
-DOGFURN.push({y:198.5,draw:t=>skHatch(t)});
-{const i=DOGCLICKS.findIndex(c=>c.on===skClick);DOGCLICKS.splice(i<0?0:i+1,0,{hit:(x,y)=>y>=198&&y<=215&&x>=lerp(343,340,(y-199)/15)&&x<=lerp(371,376,(y-199)/15),on:skHatchClick})}
+/* the hatch to the basement under Ave's skates (22.12, owner): it IS one floor tile — the last tile of the bottom row by the right wall,
+   built in the floor's own perspective (shell.js: rows y=128+88·(k/9)², columns lerp(72+240·i/14 → 384·i/14)) — made of wooden planks
+   with a frame, and a metal ring handle near the front. Any click (1, 2, more): the ring flips up and drops, knocking on the lid a few times,
+   each knock smaller and quieter; the hatch doesn't open — the lid only twitches and two eyes peek out of the back crack. */
+const SKH=(()=>{const yb=128+88*(8/9)**2,u=(yb-128)/88,x13=u2=>lerp(72+240*13/14,384*13/14,u2),xr=u2=>312+72*u2;return{a:[x13(u),yb],b:[xr(u),yb],c:[384,216],d:[x13(1),216]}})();
+const skHL=(p,q,f)=>[lerp(p[0],q[0],f),lerp(p[1],q[1],f)];
+const skHQ=(fx,fy)=>{const top=skHL(SKH.a,SKH.b,fx),bot=skHL(SKH.d,SKH.c,fx);return skHL(top,bot,fy)};   // a point on the lid (fx across, fy front-back)
+const SKRING={fx:.68,fy:.72},SKKNOCK=[0,.3,.5,.64,.74];
+function skHatch(t){const u=SK.hatch!=null?T-SK.hatch:9,tw=u<.8?Math.round(Math.abs(Math.sin(u*30))*(1-u/.8)):0;
+  // the lid: planks in the floor's perspective + a darker frame and two battens
+  poly([SKH.a,SKH.b,SKH.c,SKH.d],'#7a4a26');
+  for(let k=0;k<4;k++){const f0=k/4,f1=(k+1)/4;poly([skHQ(f0,0),skHQ(f1,0),skHQ(f1,1),skHQ(f0,1)],k%2?'#8a5630':'#946036')}
+  for(let k=1;k<4;k++){const p=skHQ(k/4,0),q=skHQ(k/4,1);for(let j=0;j<=20;j++){const f=j/20;R(Math.round(lerp(p[0],q[0],f)),Math.round(lerp(p[1],q[1],f)),1,1,'#4e2e16')}}
+  for(let g=0;g<14;g++){const fx=((g*37)%100)/100,fy=((g*53)%90)/100+.05,p=skHQ(fx,fy),q=skHQ(fx+.01,fy+.12);R(Math.round(p[0]),Math.round(p[1]),1,Math.max(1,Math.round(q[1]-p[1])),'#6a3e1e')}   // grain
+  for(const fy of [.18,.86]){const p=skHQ(.02,fy),q=skHQ(.98,fy);for(let j=0;j<=24;j++){const f=j/24;R(Math.round(lerp(p[0],q[0],f)),Math.round(lerp(p[1],q[1],f)),1,1,'#5a341a')}}   // battens
+  // frame (the gap round the lid)
+  for(const [p,q] of [[SKH.a,SKH.b],[SKH.b,SKH.c],[SKH.c,SKH.d],[SKH.d,SKH.a]])for(let j=0;j<=30;j++){const f=j/30;R(Math.round(lerp(p[0],q[0],f)),Math.round(lerp(p[1],q[1],f)),1,1,'#2a180c')}
+  // the back crack lifts a hair when it's knocked — and the eyes peek out
+  if(tw||(u>.2&&u<2)){const p=skHQ(.3,0),q=skHQ(.75,0);R(Math.round(p[0]),Math.round(p[1])-1,Math.round(q[0]-p[0]),1+tw,'#000');
+    if(u>.25&&u<1.9&&!(u>1.05&&u<1.17)){const e1=skHQ(.42,0),e2=skHQ(.6,0);S.globalAlpha=Math.min(1,(u-.25)/.2,(1.9-u)/.3);R(Math.round(e1[0]),Math.round(e1[1])-1,2,1,'#ffe066');R(Math.round(e2[0]),Math.round(e2[1])-1,2,1,'#ffe066');S.globalAlpha=1}}
+  // the metal ring handle: a base plate and a ring lying flat; on a click it flips up and drops, bouncing smaller and smaller
+  const c=skHQ(SKRING.fx,SKRING.fy),cx=Math.round(c[0]),cy=Math.round(c[1]);R(cx-2,cy-1,5,2,'#5a5e68');R(cx-1,cy-1,3,1,'#8a8e98');
+  let lift=0;if(u<1){for(let i=0;i<SKKNOCK.length-1;i++){const a=SKKNOCK[i],b=SKKNOCK[i+1];if(u>=a&&u<b){const amp=[1,.55,.3,.15][i]||.1;lift=Math.sin((u-a)/(b-a)*Math.PI)*amp}}}
+  const h=Math.round(lift*6);if(h<=0){R(cx-3,cy+1,7,1,'#9aa0aa');R(cx-3,cy+2,7,1,'#6a6e78');R(cx-3,cy+1,1,2,'#9aa0aa');R(cx+3,cy+1,1,2,'#9aa0aa')}
+  else{const top=cy-h;R(cx-3,top,1,cy-top+1,'#9aa0aa');R(cx+3,top,1,cy-top+1,'#9aa0aa');R(cx-2,top-1,5,1,'#c8ccd4');R(cx-2,top,5,1,'#6a6e78')}}
+function skHatchClick(){SK.hatch=T;SKKNOCK.slice(1).forEach((w,i)=>{const v=[.11,.07,.045,.03][i];noise(.05,v,'bandpass',1700+i*120,4,w);tone(420-i*15,.05,'square',v*.25,w)});
+  setTimeout(()=>{if(ROOM&&ROOM.h.id==='dog')skSay('hatch','👀',364,186,1.4)},300)}
+DOGFURN.push({y:-40,draw:t=>skHatch(t)});   // with the floor: all furniture (the PC tower, the skates) stands on top of it
+{const i=Math.max(DOGCLICKS.findIndex(c=>c.on===skClick),DOGCLICKS.findIndex(c=>c.on===(typeof pcClick!=='undefined'?pcClick:0))),inQ=(x,y)=>{const fy=(y-SKH.a[1])/(216-SKH.a[1]);if(fy<0||fy>1)return false;const l=lerp(SKH.a[0],SKH.d[0],fy),r=lerp(SKH.b[0],SKH.c[0],fy);return x>=l&&x<=r};
+  DOGCLICKS.splice(i<0?0:i+1,0,{hit:inQ,on:skHatchClick})}
