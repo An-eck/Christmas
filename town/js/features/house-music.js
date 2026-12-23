@@ -25,34 +25,96 @@ const HMCAROL={
     mel:[[0,72,1],[1,71,.75],[1.75,69,.25],[2,67,1.5],[3.5,65,.5],[4,64,1],[5,62,1],[6,60,1.5],[7.5,67,.5],[8,69,1.5],[9.5,69,.5],[10,71,1.5],[11.5,71,.5],[12,72,3],
       [16,72,.5],[16.5,72,.5],[17,71,.5],[17.5,69,.5],[18,67,.5],[18.5,67,.75],[19.25,65,.25],[19.5,64,.5],[20,72,.5],[20.5,72,.5],[21,71,.5],[21.5,69,.5],[22,67,.5],[22.5,67,.75],[23.25,65,.25],[23.5,64,.5],
       [24,64,.5],[24.5,64,.5],[25,64,.5],[25.5,64,.5],[26,64,.25],[26.25,65,.25],[26.5,67,1.5],[28,65,.5],[28.5,64,.5],[29,62,1],[30,60,2.5]]},
-  shchedryk:{bpm:110,bar:3,minor:1,ch:['Gm','Gm','Gm','Gm','Gm','Gm','Gm','Gm','Gm','Gm','Gm','Gm'],
-    mel:(()=>{const m=[],mot=(b,p)=>{m.push([b,70+p,1],[b+1,69+p,.5],[b+1.5,70+p,.5],[b+2,67+p,1])};for(let i=0;i<4;i++)mot(i*3,0);for(let i=4;i<8;i++){const b=i*3;m.push([b,74,1],[b+1,72,.5],[b+1.5,74,.5],[b+2,70,1])}
-      for(let i=8;i<12;i++)mot(i*3,0);return m})()}};
+  /* «Щедрик» (М. Леонтович, 1916 — народна щедрівка; the arrangement is in the public domain), 3/4, G minor, close to the choral original:
+     the four-note ostinato (B♭–A–B♭–G) runs through the whole piece; the other voices come in one by one over the descending bass
+     G–F–E♭–D; then the ostinato a third higher (D–C–D–B♭, «Вийди, вийди, господарю»), the falling eighth-note lines
+     («В тебе товар весь хороший»), and at the end the ostinato alone, fading away, on the low G. Built in hmShchedryk(). */
+  shchedryk:{bpm:112,bar:3,minor:1,custom:1}};
 const HMROOT={C:48,'C#':49,D:50,E:52,F:53,G:55,A:57,B:59};
 function hmChord(c){const minor=c.endsWith('m'),r=HMROOT[c.replace('m','')]||48;return[r,r+(minor?3:4),r+7]}
-function hmCarol(name,t0,timbre){const C=HMCAROL[name],b=60/C.bpm,bus=vnBus(.3,.3,3800),pk=C.pick||0;
-  C.ch.forEach((c,i)=>{const t=t0+(pk+i*C.bar)*b,tri=hmChord(c);vnNote(bus,tri[0]-12,t,C.bar*b,{type:'sine',vol:.085,a:.04});
-    for(let q=0;q<C.bar;q++){vnCeleste(bus,tri[q%3]+12,t+q*b,.022,1);vnJingle(bus,t+q*b+(q%2?0:b/2),q===0?.03:.02)}});
-  for(const [s,m,l] of C.mel){vnBell(bus,m+12,t0+s*b,l*b,timbre==='robot'?.05:.07,timbre==='music-box'?1:1.6);if(timbre==='robot')vnNote(bus,m,t0+s*b,l*b*.8,{type:'square',vol:.018,lp:2200});else vnBell(bus,m,t0+s*b,l*b,.03,1.4)}
-  const end=Math.max(...C.mel.map(([s,,l])=>s+l));return{bus,dur:end*b+1.4}}
+/* ---------- arrangement engine (23.12, owner: «нормальна» музика замість простих дзвіночків) ----------
+   Every carol is a list of timed events (bells for the tune, a soft choir pad, celesta, a plucked bass, a light shaker / sleigh bells),
+   scheduled a second ahead while it plays (so a long carol doesn't create thousands of oscillators at once). */
+const HMV={};   // voices
+HMV.bell=(bus,t,e)=>vnBell(bus,e.m,t,e.l,e.v||.06,e.r||1.6);
+HMV.cel=(bus,t,e)=>vnCeleste(bus,e.m,t,e.v||.03,e.r||1.2);
+HMV.choir=(bus,t,e)=>{for(const m of e.ms){vnNote(bus,m,t,e.l,{type:'sine',vol:e.v||.016,a:.25,vib:7});vnNote(bus,m,t,e.l,{type:'triangle',vol:(e.v||.016)*.45,a:.3,detune:8,lp:1800})}};
+HMV.bass=(bus,t,e)=>vnNote(bus,e.m,t,e.l,{type:'triangle',vol:e.v||.07,a:.008,lp:700});
+HMV.shake=(bus,t,e)=>vnNoise(bus,t,.05,e.v||.012,'highpass',7000);
+HMV.jing=(bus,t,e)=>vnJingle(bus,t,e.v||.022);
+HMV.robo=(bus,t,e)=>vnNote(bus,e.m,t,e.l,{type:'square',vol:e.v||.016,lp:2200});
+function hmEvents(name,timbre){const C=HMCAROL[name],b=60/C.bpm,pk=C.pick||0,E=[],add=(k,beat,o)=>E.push(Object.assign({k,t:beat*b},o));
+  if(C.custom)return{E,dur:hmShchedryk(C,add,b)};
+  const four=C.bar===4,mus=timbre==='music-box',robot=timbre==='robot';
+  C.ch.forEach((c,i)=>{const t=pk+i*C.bar,tri=hmChord(c);
+    add('bass',t,{m:tri[0]-12,l:C.bar*b*(four?.48:.9)});if(four)add('bass',t+2,{m:tri[2]-12,l:b*1.8,v:.05});
+    add('choir',t,{ms:[tri[0]+12,tri[1]+12,tri[2]+12],l:C.bar*b*.96,v:mus?.009:.014});
+    for(let q=0;q<C.bar;q++){add('cel',t+q,{m:tri[q%3]+24,v:.014});if(!mus){add('shake',t+q+.5,{});if(name==='jingle'||name==='wewish')add('jing',t+q+(q%2?0:.5),{v:q===0?.026:.016})}}});
+  for(const [st,m,l] of C.mel){add('bell',st,{m:m+12,l:l*b,v:robot?.05:mus?.075:.065,r:mus?1:1.6});
+    if(robot)add('robo',st,{m,l:l*b*.8});else add(mus?'cel':'bell',st,mus?{m:m+12,v:.02}:{m,l:l*b,v:.026,r:1.3})}
+  const end=Math.max(...C.mel.map(([st,,l])=>st+l));return{E,dur:end*b+1.6}}
+// «Щедрик»: 8 sections of 4 bars (3/4)
+function hmShchedryk(C,add,b){const OST=[[0,70,1],[1,69,.5],[1.5,70,.5],[2,67,1]],UP=[[0,74,1],[1,72,.5],[1.5,74,.5],[2,70,1]];
+  const BASS=[43,41,39,38],FALL=[[79,77,75,74,72,70],[77,75,74,72,70,69],[75,74,72,70,69,67],[74,72,70,69,67,66]];
+  const motif=(bar,M,o={})=>{for(const [d,m,l] of M)add(o.k||'bell',bar*3+d,{m:m+(o.sh||0),l:l*b,v:o.v||.07,r:o.r||1.6})};
+  let bar=0;const sec=(f)=>{for(let i=0;i<4;i++){f(bar,i);bar++}};
+  // 1: the ostinato alone (sopranos)
+  sec((n)=>motif(n,OST,{sh:12,v:.07}));
+  // 2: + altos: the same rhythm on repeated notes going down G–F–E♭–D
+  sec((n,i)=>{motif(n,OST,{sh:12});const a=[67,65,63,62][i];for(const [d,,l] of OST)add('cel',n*3+d,{m:a+12,v:.03})});
+  // 3: + basses & tenors: the descending bass and a soft choir
+  sec((n,i)=>{motif(n,OST,{sh:12});const a=[67,65,63,62][i];for(const [d] of OST)add('cel',n*3+d,{m:a+12,v:.028});
+    add('bass',n*3,{m:BASS[i],l:3*b*.95,v:.075});add('choir',n*3,{ms:[[55,58,62],[53,57,60],[51,55,58],[50,54,57]][i].map(m=>m+12),l:3*b*.95,v:.012})});
+  // 4–5: «Вийди, вийди, господарю» — the ostinato a third higher on top, the old one moves to the altos
+  for(let r=0;r<2;r++)sec((n,i)=>{motif(n,UP,{sh:12,v:.075});motif(n,OST,{k:'cel',sh:12,v:.028});
+    add('bass',n*3,{m:BASS[i],l:3*b*.95,v:.08});add('choir',n*3,{ms:[[55,58,62],[53,57,60],[51,55,58],[50,54,57]][i].map(m=>m+12),l:3*b*.95,v:.014});add('shake',n*3+1.5,{v:.008})});
+  // 6: «В тебе товар весь хороший» — falling eighth-note lines over the ostinato
+  sec((n,i)=>{FALL[i].forEach((m,k)=>add('bell',n*3+k*.5,{m:m+12,l:b*.5,v:.055,r:1.2}));motif(n,OST,{k:'cel',sh:12,v:.03});
+    add('bass',n*3,{m:BASS[i],l:3*b*.95,v:.08});add('choir',n*3,{ms:[[55,58,62],[53,57,60],[51,55,58],[50,54,57]][i].map(m=>m+12),l:3*b*.95,v:.014})});
+  // 7: the ostinato in octaves (sopranos + tenors), the full choir
+  sec((n,i)=>{motif(n,OST,{sh:12,v:.07});motif(n,OST,{v:.04,r:1.3});add('bass',n*3,{m:BASS[i],l:3*b*.95,v:.08});
+    add('choir',n*3,{ms:[[55,58,62],[53,57,60],[51,55,58],[50,54,57]][i].map(m=>m+12),l:3*b*.95,v:.014})});
+  // 8: the ostinato alone again, fading away, and the low G at the very end
+  sec((n,i)=>motif(n,OST,{sh:12,v:.07*(1-i*.2)}));
+  add('bell',bar*3,{m:67,l:b*3,v:.04,r:2.4});add('bass',bar*3,{m:43,l:b*3,v:.05});
+  return(bar*3+3)*b+1.6}
+// plays the events a second ahead; stops itself when the bus is replaced or faded out (vnStop)
+const HMS={iv:null,bus:null};
+function hmStart(name,timbre){const C=SND.ctx,bus=vnBus(.32,.32,3600),r=hmEvents(name,timbre),t0=C.currentTime+.1,E=r.E.sort((p,q)=>p.t-q.t);let i=0;
+  if(HMS.iv)clearInterval(HMS.iv);HMS.bus=bus;
+  const pump=()=>{if(HMS.bus!==bus||VN.bus!==bus){clearInterval(iv);if(HMS.iv===iv)HMS.iv=null;return}const lim=C.currentTime+1.2;
+    while(i<E.length&&t0+E[i].t<lim){const e=E[i++];try{HMV[e.k](bus,Math.max(C.currentTime,t0+e.t),e)}catch(err){}}if(i>=E.length){clearInterval(iv);if(HMS.iv===iv)HMS.iv=null}};
+  const iv=setInterval(pump,250);HMS.iv=iv;VN.bus=bus;pump();
+  bus.gain.setValueAtTime(1,t0+r.dur-1.2);bus.gain.linearRampToValueAtTime(0,t0+r.dur);return r.dur}
 // the music object of each house: where it is, what it plays
+const HMT={
+  jingle:'🔔 «Jingle Bells»',wewish:'🔔 «We Wish You a Merry Christmas»',deck:'🔔 «Deck the Halls»',silent:'🔔 «Тиха ніч» (Silent Night)',
+  joy:'🔔 «Joy to the World»',shchedryk:'🔔 «Щедрик» (М. Леонтович)'};
+const hmTr=(c,timbre,pre='')=>({title:(pre||'')+HMT[c]+(timbre==='robot'?' — робо-версія':timbre==='music-box'?' — музична скринька':''),carol:c,timbre});
+// every house plays its own little playlist (CX keeps its records): a click plays, the next click — the next carol, after the last — stop;
+// a carol that ends goes on to the next one by itself, once round the list
 const HMUSIC={
-  dog:{at:[216,108],tracks:[{title:'🔔 «Jingle Bells» на дзвіночках',carol:'jingle'}]},
-  gs:{at:[137,74],tracks:[{title:'🔔 «We Wish You a Merry Christmas» на дзвіночках',carol:'wewish'}]},
-  ai:{at:[139,70],tracks:[{title:'🤖🔔 «Deck the Halls» (робо-версія)',carol:'deck',timbre:'robot'}]},
-  rep:{at:[137,68],tracks:[{title:'🔔 «Silent Night» на дзвіночках',carol:'silent'}]},
-  mgr:{at:[137,74],tracks:[{title:'🔔 «Joy to the World» на дзвіночках',carol:'joy'}]},
-  head:{at:[226,48],tracks:[{title:'🔔 «Щедрик» — музична скринька',carol:'shchedryk',timbre:'music-box'}]}};
+  dog:{at:[216,108],tracks:[hmTr('jingle'),hmTr('shchedryk'),hmTr('deck'),hmTr('silent')]},
+  gs:{at:[137,74],tracks:[hmTr('wewish'),hmTr('jingle'),hmTr('shchedryk'),hmTr('joy')]},
+  ai:{at:[139,70],tracks:[hmTr('deck','robot','🤖'),hmTr('shchedryk'),hmTr('jingle','robot','🤖'),hmTr('wewish','robot','🤖')]},
+  rep:{at:[137,68],tracks:[hmTr('silent'),hmTr('shchedryk'),hmTr('joy'),hmTr('deck')]},
+  mgr:{at:[137,74],tracks:[hmTr('joy'),hmTr('shchedryk'),hmTr('wewish'),hmTr('silent')]},
+  head:{at:[226,48],tracks:[hmTr('shchedryk','music-box'),hmTr('silent','music-box'),hmTr('deck','music-box'),hmTr('joy','music-box')]}};
 const HMK={};
 const hmOn=hid=>VN.end>T&&VN.house===hid;
-function hmPlay(hid){const H=HMUSIC[hid];if(!H)return;if(!SND.on)setSound(true);if(!SND.ctx)return;
-  if(hmOn(hid)&&H.tracks.length===1){vnStop();sfx.click();return}           // a click while it plays: stop
-  vnStop();const k=HMK[hid]||0;HMK[hid]=k+1;const tr=H.tracks[k%H.tracks.length];
+function hmPlay(hid,auto){const H=HMUSIC[hid];if(!H)return;if(!SND.on)setSound(true);if(!SND.ctx)return;
+  const playing=hmOn(hid);let k=HMK[hid]==null?0:HMK[hid];
+  if(!auto&&playing){k++;if(k>=H.tracks.length){vnStop();HMK[hid]=null;sfx.click();return}}      // a click while it plays: the next carol; after the last one — stop
+  else if(!auto)k=0;
+  if(auto){k++;if(k>=H.tracks.length){HMK[hid]=null;return}}
+  HMK[hid]=k;vnStop();const tr=H.tracks[k];
   VN.house=hid;VN.mode=-1;VN.i=hid;VN.t0=T;SND.snip=true;stopMusic();if(hid==='dog')fxOf('dog').music=false;
   let dur=tr.dur||20;
   if(tr.file){const els=VN.els||(VN.els={}),el=els[tr.file]||(els[tr.file]=new Audio(tr.file));el.pause();el.currentTime=0;el.volume=.85;el.play().catch(()=>{});VN.el=el;VN.bus=null}
-  else{const C=SND.ctx,t0=C.currentTime+.08,r=hmCarol(tr.carol,t0,tr.timbre);dur=r.dur;r.bus.gain.setValueAtTime(1,t0+dur-1.2);r.bus.gain.linearRampToValueAtTime(0,t0+dur);VN.bus=r.bus}
-  VN.end=T+dur;say(tr.title,H.at[0],H.at[1]-12)}
+  else dur=hmStart(tr.carol,tr.timbre);
+  VN.end=T+dur;say(tr.title+' ('+(k+1)+'/'+H.tracks.length+')',H.at[0],H.at[1]-12)}
+// when a carol ends inside its house, the next one starts by itself
+{const vt0=vnTick;vnTick=function(){const hid=VN.house;if(VN.end&&T>VN.end&&HMUSIC[hid]&&HMK[hid]!=null&&mode==='inside'&&cur&&cur.id===hid&&SND.on){hmPlay(hid,true);if(VN.end>T)return}vt0()}}
 /* ---------- the objects ---------- */
 function hmNotes(x,y,t,col){if(!(VN.end>T))return;const fade=cl((VN.end-T)/1,0,1);
   for(let k=0;k<3;k++){const ph=(t*.55+k/3)%1;S.globalAlpha=(1-ph)*fade;const nx=Math.round(x+k*4+Math.sin(ph*6+k)*3),ny=Math.round(y-ph*22);R(nx,ny,2,2,col);R(nx+2,ny-4,1,5,col);if(k===1)R(nx+3,ny-4,2,1,col);S.globalAlpha=1}}
