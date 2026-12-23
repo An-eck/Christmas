@@ -117,8 +117,8 @@ function rpSofaDraw(){const a=rpSofaU();S.save();S.translate(0,a);sofaBack(98,14
 const rpSofaClick=()=>rpTap('sofa',()=>rpRun('sofa1',.4,()=>{gnz('sofa',.18,.07,'lowpass',380);rpSay('sofa','Пуф!',156,108,1)}),()=>rpRun('sofa2',3.4,()=>{gsnd('fs',1175,.2,'triangle',.06,.3);rpSay('sofa','Ось п\'ята! ⭐',156,112,2.4)}));
 /* poufs: 1× hop, 2× swap places */
 const RPPF=[166,214];
-const rpPoufTaken=i=>!!ROOM&&ROOM.list.some(e=>!e.out&&e.seat&&e.seat.side&&Math.abs(e.seat.x-RPPF[i])<2&&Math.abs(e.x-e.seat.x)<4);
-function rpPoufs(){const f=rpf(),s=rs(),u=rpAgo('pfs',1);if(s.pfAt&&T>=s.pfAt){f.pswap=f.pswap?0:1;s.pfAt=0}
+const rpPoufTaken=i=>poufOcc([RPPF[i]]);
+function rpPoufs(){const f=rpf(),s=rs(),u=rpAgo('pfs',1);if(s.pfAt&&T>=s.pfAt){if(!poufOcc(RPPF))f.pswap=f.pswap?0:1;s.pfAt=0}
   for(let i=0;i<2;i++){const c=['#f0c64a','#c86b8a'][(i+(f.pswap?1:0))%2];let x=RPPF[i],y=208+hopY(rpAgo('pf'+i,.5),.5,4);if(u>=0){x=Math.round(lerp(RPPF[i],RPPF[1-i],ez(u)));y-=Math.round(Math.abs(Math.sin(u*9.4))*3)}pouf(x,y,c,shade(c,-.35))}}
 function rpPoufClick(i){const no=()=>rpSay('pf','Зайнято 🙃',RPPF[i],180,1.2);rpTap('pf'+i,()=>rpPoufTaken(i)?no():rpRun('pf'+i,.5,()=>gsnd('pouf',110,.18,'sine',.08)),()=>rpPoufTaken(0)||rpPoufTaken(1)?no():rpRun('pfs',1,()=>{rs().pfAt=T+1;gnz('roll',1,.05,'lowpass',220);rpSay('pf','Міняємось! 🔄',190,188,1.2)}))}
 /* plant: 1× wiggles, 2× watering, then a star-shaped flower grows */

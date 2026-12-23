@@ -10,6 +10,8 @@ Object.assign(PAL,{
 function roomWindow(x,y,w,h,frame,t){R(x-2,y-2,w+4,h+4,frame);windowView(x,y,w,h,t,{trees:1});R(x+Math.floor(w/2)-1,y,2,h,frame);R(x,y+Math.floor(h/2)-1,w,2,frame);depthBack(x-4,y+h+2,w+8,3,8,'#b8c4e0','#ffffff');R(x-4,y+h+2,w+8,3,'#eef3ff')}
 function swag(x0,x1,y,sag,col,t){for(let x=x0;x<=x1;x++){const yy=y+Math.round(sag*Math.sin((x-x0)/(x1-x0)*Math.PI));R(x,yy,1,2,col);if(x%7===0)R(x,yy+2,1,1,BUL[(x/7|0)%5])}}
 const stdSeats=()=>[{x:122,sy:134,key:148,cup:1},{x:156,sy:134,key:148},{x:190,sy:134,key:148,cup:1},{x:166,sy:196,key:207,side:1,face:1},{x:214,sy:196,key:207,side:1,face:-1}];
+// is anyone sitting (or standing) on one of these poufs? (23.12: poufs never swap places under people)
+function poufOcc(xs,y=208){return !!ROOM&&ROOM.list.some(e=>!e.out&&xs.some(x=>(e.seat&&e.seat.side&&Math.abs(e.seat.x-x)<2&&Math.abs(e.x-e.seat.x)<6&&e.y>186)||(Math.abs(e.x-x)<8&&e.y>=190&&e.y<=216)))}
 const stdTree=(cx=292)=>({y:150,draw:t=>{const fx=curFx();xmasTree(cx,150,66,t,fx.tree);gifts(cx-8,150,fx.gifts)}});
 const stdSofa=(c,cd,cl2)=>[{y:140,draw:t=>sofaBack(98,148,c,cd,cl2)},{y:149,draw:t=>sofaArms(98,148,shade(c,-.1),cd,cl2)}];
 const stdPoufs=(a,b)=>({y:206.5,draw:t=>{pouf(166,208,a,shade(a,-.35));pouf(214,208,b,shade(b,-.35))}});

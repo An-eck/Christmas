@@ -157,7 +157,7 @@ function hiPoufs(t){const u=hiAgo('ph',.6),w=hiAgo('pswap',1.2),a=['#a8202a','#2
   if(u>=0){y1+=hiHop(u,.6,3);y2+=hiHop(u-.08,.52,3)}
   if(w>=0){const k=ez(w/1.2);x1=lerp(166,214,k);x2=lerp(214,166,k);y1-=Math.round(Math.sin(k*Math.PI)*8);y2-=Math.round(Math.sin(k*Math.PI)*3)}
   const sw=hiS().pswap;pouf(Math.round(x1),y1,sw?a[1]:a[0],shade(sw?a[1]:a[0],-.35));pouf(Math.round(x2),y2,sw?a[0]:a[1],shade(sw?a[0]:a[1],-.35))}
-function hiPoufClick(){hsTap('hi-pouf',()=>{if(hiRun('ph',.6))hiTone('ph',220,.12,'sine',.06)},()=>{if(hiRun('pswap',1.2)){sfx.whoosh();setTimeout(()=>{const s=hiS();s.pswap=!s.pswap;s.st.pswap=-9},1200)}})}
+function hiPoufClick(){hsTap('hi-pouf',()=>{if(hiRun('ph',.6))hiTone('ph',220,.12,'sine',.06)},()=>{if(poufOcc([166,214])){hiSay('pouf','Зайнято 🙃',190,186,1.2);return}if(hiRun('pswap',1.2)){sfx.whoosh();setTimeout(()=>{const s=hiS();if(poufOcc([166,214])){s.st.pswap=-9;return}s.pswap=!s.pswap;s.st.pswap=-9},1200)}})}
 // rug: 1× a wave runs across, 2× Nastya lies down and makes a snow angel
 function hiRug(t){const u=hiAgo('rug',1);if(u<0)return;const p=lerp(124,268,u);S.globalAlpha=.25*(1-u);for(let y=168;y<198;y++){const w=Math.sqrt(Math.max(0,1-((y-182)/16)**2))*74;if(Math.abs(p-196)<w)R(Math.round(p),y,3,1,'#ffe8b0')}S.globalAlpha=1}
 function hiRugClick(){hsTap('hi-rug',()=>{if(hiRun('rug',1))hiNoise('rug',.3,.04,'lowpass',500,1)},()=>{
