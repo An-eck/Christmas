@@ -3,7 +3,7 @@
    GC_CODE = the GoatCounter site code (https://<code>.goatcounter.com); empty = counting is off.
    count.js itself ignores localhost and file://, so local testing doesn't add visits. Prefix gc. */
 'use strict';
-const GC_CODE='';
+const GC_CODE='pawchamp-town';
 const gcOn=()=>!!GC_CODE&&location.protocol.startsWith('http')&&!/^(localhost|127\.)/.test(location.hostname);
 function gcEvent(path,title){if(!gcOn())return;try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path,title,event:true})}catch(e){}}
 if(gcOn()){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://'+GC_CODE+'.goatcounter.com/count';document.head.appendChild(s)}
