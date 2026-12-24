@@ -263,7 +263,7 @@ const REPPRE=[...[0,1,2,3].map(i=>({when:()=>!(ROOM&&ROOM.party),hit:(x,y)=>inBo
   {when:()=>!!rpMatIn(),hit:(x,y)=>{const p=rpSkullPos(rpMatIn(),T);return x>=p.x-1.5&&x<=p.x+7.5&&y>=p.y-1.5&&y<=p.y+6.5},on:()=>rpSkullClick()},
   {when:()=>!!rpLilyIn()&&rpAgo('quiet',14)<0,box:[297,129,308,138],on:()=>rpPhoneClick()},{when:()=>!!rpLilyIn(),box:[277,132,291,143],on:()=>rpNovelClick()},
   {box:[101,196,109,203],on:()=>rpGemsClick()},{box:[56,196,101,208],on:()=>rpMosaicClick()},
-  {box:[120,66,144,91],on:()=>rpTap('gram',()=>hmPlay('rep'),rpGramStuck)},{box:[91,79,106,91],on:()=>rpSantaClick()},{box:[72,28,166,37],on:()=>rpTinselClick()},{box:[218,28,246,37],on:()=>rpTinselClick()},{box:[262,28,312,33],on:()=>rpTinselClick()}];
+  {box:[120,66,144,91],on:()=>rpTap('gram',()=>hmPlay('rep'),()=>hmStop('rep'))},{box:[91,79,106,91],on:()=>rpSantaClick()},{box:[72,28,166,37],on:()=>rpTinselClick()},{box:[218,28,246,37],on:()=>rpTinselClick()},{box:[262,28,312,33],on:()=>rpTinselClick()}];
 const rpTinselClick=()=>rpTap('tin',()=>rpRun('tin1',1.4,()=>gnz('tin',.5,.025,'highpass',4500)),()=>rpRun('tin2',4,()=>{sfx.chime();rpSay('tin','Блищить! ✨',192,60,1.4)}));
 const rpFairyClick=()=>rpTap('fairy',()=>{rpf().fairy++;sfx.click()},()=>rpRun('fair2',2.4,()=>rpShutter(6)));
 const REPCLICKS=[

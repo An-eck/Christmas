@@ -568,7 +568,7 @@ const DOGCLICKS=[
   {hit:(x,y)=>inBox([68,plantTop()-2,84,147],x,y),on:plantClick},
   {box:[80,164,93,192],on:plaidClick},
   {box:[78,160,122,206],on:armchairClick},
-  {box:[206,112,230,140],on:()=>tap2('rec',()=>hmPlay('dog'),scratchClick)},
+  {box:[206,112,230,140],on:()=>tap2('rec',()=>hmPlay('dog'),()=>{if(hmOn('dog'))scratchClick();hmStop('dog')})},
   {gifts:[230,150]},
   {box:[90,110,212,150],on:()=>tap2('sofa',sofaFound,sofaBounce)},
   {hit:suitcaseHit,on:suitcaseClick},

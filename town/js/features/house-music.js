@@ -119,6 +119,10 @@ function hmPlay(hid,auto){const H=HMUSIC[hid];if(!H)return;if(!SND.on)setSound(t
   if(tr.file){const els=VN.els||(VN.els={}),el=els[tr.file]||(els[tr.file]=new Audio(tr.file));el.pause();el.currentTime=0;el.volume=.85;el.play().catch(()=>{});VN.el=el;VN.bus=null}
   else dur=hmStart(tr.carol,tr.timbre);
   VN.end=T+dur;say(tr.title+' ('+(k+1)+'/'+H.tracks.length+')',H.at[0],H.at[1]-12)}
+// 2 clicks on the player: the music stops (24.12, owner: 1 click — play / next carol, 2 clicks — off; every house but CX)
+function hmStop(hid){if(hmOn(hid)){vnStop();say('🔇 Музику вимкнено',HMUSIC[hid].at[0],HMUSIC[hid].at[1]-12)}HMK[hid]=null;sfx.click()}
+const HMTAPS={};
+function hmTap(hid){if(HMTAPS[hid]){clearTimeout(HMTAPS[hid]);HMTAPS[hid]=0;hmStop(hid);return}HMTAPS[hid]=setTimeout(()=>{HMTAPS[hid]=0;if(mode==='inside'&&cur&&cur.id===hid)hmPlay(hid)},280)}
 // when a carol ends inside its house, the next one starts by itself
 {const vt0=vnTick;vnTick=function(){const hid=VN.house;if(VN.end&&T>VN.end&&HMUSIC[hid]&&HMK[hid]!=null&&mode==='inside'&&cur&&cur.id===hid&&SND.on){hmPlay(hid,true);if(VN.end>T)return}vt0()}}
 /* ---------- the objects ---------- */
@@ -155,4 +159,4 @@ const HMDRAW={gs:hmBoombox,ai:hmSpeaker,rep:hmGramophone,mgr:hmRadio,head:hmMusi
 const HMBOX={dog:[206,112,230,140],gs:[126,74,148,91],ai:[131,72,146,91],rep:[120,66,144,91],mgr:[126,78,148,91],head:[217,52,235,67]};
 // hook the objects into each room's background and clicks (first in the list, so they win over the window / the fireplace lights)
 for(const [hid,fn] of Object.entries(HMDRAW)){const D=ROOMDEF[hid];if(!D)continue;const ob=D.bg;D.bg=(h,t)=>{ob(h,t);fn(t)};
-  if(D.clicks)D.clicks.unshift({box:HMBOX[hid],on:()=>hmPlay(hid)})}
+  if(D.clicks)D.clicks.unshift({box:HMBOX[hid],on:()=>hmTap(hid)})}

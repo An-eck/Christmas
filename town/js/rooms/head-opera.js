@@ -33,7 +33,8 @@ function lacMicClick(){hsTap('mic',()=>{LAC.wob=T;sfx.click();hsSay('mic','🎤'
   lacStart(al)})}
 
 /* ---------- the scene ---------- */
-function lacStart(al){const fx=fxOf('head'),s=hsStart('opera',[al],{wasDark:!!fx.dark,cam0:0,u0:0,done:0,song:1,sw:null});fx.dark=true;
+function lacStart(al){if(typeof vnStop==='function'&&VN.end&&VN.house==='head'){vnStop();if(typeof HMK!=='undefined')HMK.head=null}   // 24.12: the music box stops for the opera
+  const fx=fxOf('head'),s=hsStart('opera',[al],{wasDark:!!fx.dark,cam0:0,u0:0,done:0,song:1,sw:null});fx.dark=true;
   al.hs.tx=LACSINGER.x;al.hs.ty=LACSINGER.y;al.hs.arr=false;al.hs.sp=58;al.hs.snap={x:LACSINGER.x,y:LACSINGER.y};
   al.hs.extra=(e,t)=>{if(e.hs&&e.hs.arr){const a=Math.sin(t*2)*.4;S.globalAlpha=.5;disc(e.x+6,e.y-15+a,1,'#fff1d6');S.globalAlpha=1}};
   s.cleanup=()=>{fxOf('head').dark=s.wasDark;lacMusic(0);lacHide(false)}}
