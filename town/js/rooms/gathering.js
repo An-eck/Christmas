@@ -19,7 +19,7 @@ function summon(h){
 function endRoom(){if(!ROOM)return;for(const a of AGENTS){if(a.hkCalled){a.hkCalled=false;a.busy=false;a.stay=2+rnd()*6}if(a.cxCalled){a.cxCalled=false;a.busy=false;a.stay=2+rnd()*6}}for(const a of ROOM.members){a.busy=false;a.stay=2+rnd()*10}ROOM=null}
 function roomPresent(){return ROOM?ROOM.list.filter(e=>!e.out):[]}
 function newEntry(a,h,snap){const st=STATIONS[a.name],e={a,x:RDOOR.x,y:RDOOR.y,born:snap?-9:T,out:false,snap,st:st&&st.house===h.id?st:null};
-  if(e.st&&e.st.pet){e.pet={x:RDOOR.x-10,y:RDOOR.y,dir:1,moving:true,born:snap?-9:T+.15};if(e.st.pet.rand)e.pet.pal=DOGPAL[Math.floor(Math.random()*DOGPAL.length)]}
+  if(e.st&&e.st.pet){e.pet={x:RDOOR.x-10,y:RDOOR.y,dir:1,moving:true,born:snap?-9:T+.15};if(e.st.pet.pal)e.pet.pal=e.st.pet.pal;else if(e.st.pet.rand)e.pet.pal=DOGPAL[Math.floor(Math.random()*DOGPAL.length)]}
   if(!e.st){const D=ROOMDEF[h.id]||ROOMDEF.def,used=ROOM.list.filter(q=>!q.out&&q.seat).map(q=>q.seat),guest=a.team!==h.id,order=guest?[...D.seats].sort((p,q)=>(q.side?1:0)-(p.side?1:0)):D.seats.filter(s=>!s.side).concat(D.seats.filter(s=>s.side));e.seat=order.find(s=>!used.includes(s)&&!(h.id==='qc'&&typeof cxSeatBlocked==='function'&&cxSeatBlocked(s)))||null;e.guest=guest}
   if(a.hkCalled&&typeof hkGuest==='function'){e.ovr=hkGuest;e.ovrDraw=hkDraw;e.seat=null;e.st=null}
   if(a.cxCalled&&typeof cxLisaStep==='function'){e.ovr=cxLisaStep;e.ovrDraw=cxLisaDraw;e.seat=null;e.st=null}   // Lisa visiting CX (cx-interactive.js)

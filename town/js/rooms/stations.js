@@ -39,10 +39,10 @@ const STATIONS={
       const k=Math.floor((T-ROOM.lisaT)/2.2)%TRIPK.length,ic=TRIPK[k],bx=x-4,by=y-62;
       R(x+1,y-38,2,2,'#ffffff');disc(x+3,y-43,2,'#ffffff');cloud(bx,by,26,16);
       const ap=seg(((T-ROOM.lisaT)%2.2),0,.25);S.globalAlpha*=ap;sprite(TRIP[ic],{'#':TRIPC[ic]},bx+8,by+5);S.globalAlpha/=Math.max(ap,.001)}},
-  // Teresa (Olya): chases a dog around the rug for a few seconds, the dog runs out the door,
+  // Teresa (Olya): chases a dog around the rug (25.12, owner: the dog is always black — only black) for a few seconds, the dog runs out the door,
   // she sits down on the sofa and the cat comes down from the window for butt pats (see cat.js)
   Teresa:{house:'dog',x:134,y:184,key:184,
-    pet:{x:0,y:0,rand:1,draw:smallDog,at:e=>{const r=e.rt||0;if(!e.fleeAt)return ELL(Math.PI+.22+r*.95);const u=cl((r-e.fleeAt)/1.3,0,1),f=e.fleeFrom;return{x:lerp(f.x,RDOOR.x,u),y:lerp(f.y,RDOOR.y,u)}}},
+    pet:{x:0,y:0,pal:{'#':'#17171c','d':'#2a2a33','k':'#a9a9b8'},draw:smallDog,at:e=>{const r=e.rt||0;if(!e.fleeAt)return ELL(Math.PI+.22+r*.95);const u=cl((r-e.fleeAt)/1.3,0,1),f=e.fleeFrom;return{x:lerp(f.x,RDOOR.x,u),y:lerp(f.y,RDOOR.y,u)}}},
     roam(e,dt,t){e.rt=(e.rt||0)+dt;const r=e.rt;
       if(r<TCHASE){const caught=e.catchT&&T-e.catchT<2,gap=caught?.12:.6+.38*Math.sin(r*.8-1.5708),dp=Math.PI+.22+r*.95,q=ELL(dp-gap);
         if(Math.abs(q.x-e.x)>.05)e.dir=q.x>e.x?1:-1;e.x=q.x;e.y=q.y;e.close=gap<.3;e.ph='chase';return}
