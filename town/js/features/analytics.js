@@ -10,4 +10,5 @@ if(gcOn()){const s=document.createElement('script');s.async=true;s.src='https://
 window.addEventListener('load',()=>{
   {const e0=enter;enter=function(h){const was=mode;e0.apply(this,arguments);if(was==='town'&&mode!=='town'&&h)gcEvent('house-'+h.id,'Будиночок: '+(TEAMN[h.id]||h.id))}}
   {const p0=openPlaza;openPlaza=function(){const was=PZ.mode;p0.apply(this,arguments);if(was==='off'&&PZ.mode!=='off')gcEvent('plaza','Площа з ялинкою')}}
-  {const b=document.getElementById('hbBtn');if(b)b.addEventListener('click',()=>gcEvent('hint-book','Книжечка-підказка'))}});
+  // the hint book counts itself (opened again by hand with «Є» / the touch button) — hint-book.js calls gcEvent
+});

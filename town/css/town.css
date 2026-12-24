@@ -51,21 +51,31 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 /* «На вулицю» lives in the top-left corner, not in the middle of the room where it covered the bookcase and the window */
 .room{inset:0 0 auto 0;padding-top:7.9%}
 #out{position:absolute;left:1.2%;top:2.2%;box-shadow:0 2px 0 rgba(0,0,0,.35)}
-/* hint book (js/features/hint-book.js) */
-.hb-btn{position:absolute;right:1.4%;top:calc(2% + 40px);z-index:6;display:grid;place-items:center;width:36px;height:34px;padding:0;border-radius:6px;border:2px solid #fff6e0;background:linear-gradient(#ffe08a,#ffc24a);cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 0 0 rgba(255,209,102,.6);transition:transform .15s;animation:hbGlow 3.2s ease-in-out infinite}
-.hb-btn svg{display:block;image-rendering:pixelated;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
-.hb-btn:hover{transform:translateY(-1px) rotate(-8deg);animation:none}
-.hb-btn:active{transform:scale(.92)}
-@keyframes hbGlow{0%,70%,100%{box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 0 0 rgba(255,209,102,0)}80%{box-shadow:0 2px 0 rgba(0,0,0,.35),0 0 10px 3px rgba(255,209,102,.7)}}
-@media (prefers-reduced-motion:reduce){.hb-btn{animation:none}}
-.hb-card{position:absolute;right:1.4%;top:calc(2% + 82px);z-index:7;width:min(310px,70%);max-height:72%;overflow:auto;background:#1a1430f2;color:#fff6e0;border:2px solid #fff6e0;border-radius:10px;padding:10px 12px 12px;font-family:Rubik,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);text-align:left}
-.hb-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hb-card h3{margin:0;font-size:15px;color:#ffd166;font-weight:600}
-.hb-x{background:none;border:0;color:#fff6e0;font-size:16px;cursor:pointer;min-width:28px;min-height:28px}
-.hb-sub{margin:4px 0 8px;font-size:12px;opacity:.75}
-.hb-card ol{margin:0;padding:0;list-style:none;display:grid;gap:5px}
-.hb-card li{font-size:13px;line-height:1.3}
-.hb-card li b{display:inline-block;min-width:26px;text-align:center;margin-right:6px;padding:1px 4px;border-radius:4px;background:#ffd166;color:#1a1430;font-size:12px}
-.hb-btn.hide,.hb-card.hide{display:none}
-@media (max-width:900px){.hb-btn{top:calc(2% + 38px)}.hb-card{top:calc(2% + 78px)}.hb-card li{font-size:12px}}
-.hb-card li.now i{font-style:normal;font-size:10px;padding:1px 5px;border-radius:8px;background:#6fdc8c;color:#12301e;vertical-align:1px}
+/* hint book (js/features/hint-book.js): a full-screen open book, «Є» closes / opens it */
+.hb-wrap{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(12,8,24,.62);backdrop-filter:blur(2px);font-family:Rubik,system-ui,sans-serif}
+.hb-wrap.hide,.hb-touch.hide{display:none}
+.hb-book{position:relative;width:min(1100px,94%);height:min(640px,90%);display:grid;grid-template-columns:1fr 1fr;padding:22px 22px 46px;border-radius:14px;
+  background:linear-gradient(#8a2230,#6a1724);box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 0 3px #b8343f,inset 0 0 0 6px #ffd166;box-sizing:border-box}
+.hb-page{position:relative;overflow:auto;padding:26px 30px 18px;color:#3a2614;background:#fbf1da;box-shadow:inset 0 0 30px rgba(140,100,40,.18)}
+.hb-l{border-radius:8px 2px 2px 8px;background:linear-gradient(90deg,#fbf1da 88%,#ead9b2)}
+.hb-r{border-radius:2px 8px 8px 2px;background:linear-gradient(90deg,#e6d3a8,#fbf1da 12%)}
+.hb-book::after{content:'';position:absolute;left:50%;top:18px;bottom:42px;width:4px;margin-left:-2px;background:linear-gradient(#5a1520,#8a2230);border-radius:2px}
+.hb-kick{margin:0;font-size:clamp(13px,1.4vw,17px);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#a8862a}
+.hb-book h3{margin:2px 0 6px;font-size:clamp(24px,3vw,38px);line-height:1.1;font-weight:700;color:#8a1f2e}
+.hb-sub{margin:0 0 14px;font-size:clamp(13px,1.3vw,16px);color:#6a5236}
+.hb-sub b{padding:0 5px;border-radius:4px;background:#ffd166;color:#3a2614}
+.hb-book ol{margin:0;padding:0;list-style:none;display:grid;gap:clamp(6px,1vh,10px)}
+.hb-book li{font-size:clamp(15px,1.55vw,20px);line-height:1.3;color:#3a2614}
+.hb-book li b{display:inline-block;min-width:34px;margin-right:8px;padding:1px 6px;border-radius:5px;text-align:center;background:#8a1f2e;color:#fff6e0;font-size:.85em}
+.hb-book li.now i{font-style:normal;font-size:.7em;padding:1px 7px;border-radius:9px;background:#2e9a5e;color:#fff;vertical-align:2px}
+.hb-x{position:absolute;right:10px;top:6px;z-index:1;min-width:36px;min-height:36px;border:0;border-radius:8px;background:none;color:#ffd166;font-size:22px;cursor:pointer}
+.hb-x:hover{background:rgba(255,255,255,.12)}
+.hb-foot{position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;font-size:clamp(13px,1.3vw,16px);color:#fff6e0}
+.hb-foot kbd{display:inline-block;min-width:22px;padding:1px 7px;border-radius:5px;background:#fff6e0;color:#8a1f2e;font:700 1em Rubik,system-ui,sans-serif;box-shadow:0 2px 0 #c9a24a}
+.hb-pop{animation:hbPop .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes hbPop{from{transform:scale(.86) rotate(-1.5deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.hb-pop{animation:none}}
+.hb-touch{position:absolute;left:12px;bottom:12px;z-index:6;width:46px;height:46px;border-radius:10px;border:2px solid #fff6e0;background:#c8323f;font-size:24px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+@media (max-width:700px),(max-height:480px){.hb-book{grid-template-columns:1fr;height:92%;padding:14px 14px 40px}.hb-book::after{display:none}.hb-l,.hb-r{border-radius:0}.hb-l{border-radius:8px 8px 0 0}.hb-r{border-radius:0 0 8px 8px;padding-top:4px}.hb-page{overflow:visible;padding:18px 18px 12px}.hb-book{overflow:auto;display:block;padding-bottom:14px}.hb-foot{position:static;margin-top:10px}.hb-x{color:#8a1f2e;right:16px;top:12px}}
+.hb-touchtxt{display:none}
+@media (hover:none) and (pointer:coarse){.hb-keytxt{display:none}.hb-touchtxt{display:inline}}

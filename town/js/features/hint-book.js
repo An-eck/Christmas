@@ -1,6 +1,8 @@
-/* Hint book (22.12, owner): a tiny book in the top-right corner inside every house and on the tree plaza.
-   A tap opens a short list of what to tap to find the scenes and mechanics — only WHERE to tap and how many times,
-   not what happens (so colleagues still get the surprise). Close with ✕, Esc or a tap outside the card.
+/* Hint book (22.12, owner; full-screen since 24.12): every time you enter a house or come to the tree plaza / concert stage,
+   an open book fills the screen with the list of what to tap there — only WHERE to tap and how many times, not what
+   happens (so colleagues still get the surprise). The key «Є» closes it and opens it again (on an English layout it's
+   the same key, «'»); ✕, Esc or a tap beside the book close it too. No button in the corner any more (owner, 24.12);
+   on a touch screen without a keyboard a small book stays at the bottom-left to open it again.
    The lists come from future-updates/*.md (22.12). Prefix hb/HB (one global scope). */
 'use strict';
 /* conditional hints: a third element = when it's shown (the hint appears only once that mechanic is available) */
@@ -78,7 +80,7 @@ const HB_HINTS={
     ['1','ялинка в кімнаті'],
     ['2','April — кілька разів, сценки йдуть по черзі'],
     ['2','Sophia, Melissa, Anna, Anastasiia — кожна по черзі'],
-    ['2','станція ЕКО-ФЛОП',()=>typeof BO!=='undefined'&&BO.st!=='on'],
+    ['2','станція ЕКО-ФЛОП',()=>typeof BO!=='undefined'&&BO.st!=='on',0],
     ['2','плита з борщем на кухні'],
     ['2','годинник'],
     ['1','мішок Санти біля ялинки'],
@@ -165,26 +167,48 @@ const HB_HINTS={
   ],
 };
 const HBT={plaza:'Площа з ялинкою'};
-let hbBtn,hbCard;
+let hbWrap,hbBook,hbTouch,hbLast=null;
 function hbWhere(){if(typeof PZ!=='undefined'&&PZ.mode==='on')return'plaza';if(mode==='inside'&&cur&&HB_HINTS[cur.id])return cur.id;return null}
-function hbOpen(){const w=hbWhere();if(!w)return;const list=hbCard.querySelector('ol');list.innerHTML='';
-  hbCard.querySelector('h3').textContent='Що спробувати: '+(HBT[w]||TEAMN[w]||'');
-  const items=HB_HINTS[w].filter(h=>{try{return !h[2]||h[2]()}catch(e){return false}});items.sort((p,q)=>((q[2]&&q[3]!==0)?1:0)-((p[2]&&p[3]!==0)?1:0));hbCard.dataset.sig=items.map(h=>h[1]).join('|');
-  for(const [n,txt,c,badge] of items){const li=document.createElement('li'),b=document.createElement('b');b.textContent=n==='✨'?'✨':n+'×';li.append(b,' '+txt);if(c&&badge!==0){li.className='now';const i=document.createElement('i');i.textContent='зараз';li.append(' ',i)}list.append(li)}
-  const was=!hbCard.classList.contains('hide');hbCard.classList.remove('hide');hbCard.dataset.w=w;if(!was&&typeof tone==='function'){tone(880,.06,'triangle',.03);tone(1175,.08,'triangle',.025,.05)}}
-function hbClose(){hbCard.classList.add('hide')}
+const hbItems=w=>HB_HINTS[w].filter(h=>{try{return !h[2]||h[2]()}catch(e){return false}});
+const hbIsOpen=()=>hbWrap&&!hbWrap.classList.contains('hide');
+function hbLi(n,txt,c,badge){const li=document.createElement('li'),b=document.createElement('b');b.textContent=n==='✨'?'✨':n+'×';li.append(b,' '+txt);
+  if(c&&badge!==0){li.className='now';const i=document.createElement('i');i.textContent='зараз';li.append(' ',i)}return li}
+function hbFill(w){const items=hbItems(w),sig=items.map(h=>h[1]).join('|');items.sort((p,q)=>((q[2]&&q[3]!==0)?1:0)-((p[2]&&p[3]!==0)?1:0));hbBook.dataset.sig=sig;   // signature before sorting, like the loop's
+  hbBook.querySelector('h3').textContent=HBT[w]||TEAMN[w]||'';
+  // two pages: the first one also carries the title, so it takes a few fewer lines
+  const L=hbBook.querySelector('.hb-l ol'),Rr=hbBook.querySelector('.hb-r ol');L.innerHTML='';Rr.innerHTML='';
+  const cut=Math.max(0,Math.ceil((items.length-3)/2));items.forEach((h,k)=>(k<cut?L:Rr).append(hbLi(...h)));
+  Rr.start=cut+1;hbBook.dataset.w=w}
+function hbOpen(){const w=hbWhere();if(!w)return;hbFill(w);const was=hbIsOpen();hbWrap.classList.remove('hide');
+  if(!was){hbBook.querySelector('.hb-x').focus({preventScroll:true});hbBook.classList.remove('hb-pop');void hbBook.offsetWidth;hbBook.classList.add('hb-pop');
+    if(typeof noise==='function')noise(.28,.05,'bandpass',2400,.9);if(typeof tone==='function'){tone(660,.07,'triangle',.025,.06);tone(990,.09,'triangle',.02,.12)}}}
+function hbClose(){if(!hbIsOpen())return;hbWrap.classList.add('hide');{const b=document.getElementById(typeof PZ!=='undefined'&&PZ.mode==='on'?'pzBack':'out');if(b&&hbWrap.contains(document.activeElement))b.focus({preventScroll:true})}if(typeof noise==='function')noise(.2,.04,'bandpass',1800,.9)}
+const hbCount=()=>{if(typeof gcEvent==='function')gcEvent('hint-book','Книжечка-підказка')};   // only opens by hand, not the automatic one on entry
+function hbToggle(){if(hbIsOpen())hbClose();else{hbOpen();hbCount()}}
 window.addEventListener('load',()=>{const stage=document.getElementById('stage');
-  hbBtn=document.createElement('button');hbBtn.id='hbBtn';hbBtn.type='button';hbBtn.className='hb-btn hide';hbBtn.title='Підказки: на що натиснути';hbBtn.setAttribute('aria-label','Підказки: на що натиснути');hbBtn.innerHTML='<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="2" width="11" height="12" fill="#7a1f2b"/><rect x="3" y="2" width="10" height="11" fill="#c8323f"/><rect x="3" y="13" width="10" height="1" fill="#fff6e0"/><rect x="12" y="3" width="1" height="10" fill="#f2e6c8"/><rect x="2" y="2" width="1" height="12" fill="#5a1520"/><rect x="5" y="4" width="6" height="4" fill="#ffd166"/><rect x="6" y="5" width="4" height="2" fill="#c8323f"/><rect x="7" y="5" width="2" height="2" fill="#fff6e0"/><rect x="5" y="9" width="6" height="1" fill="#ffd166"/><rect x="9" y="13" width="2" height="3" fill="#ffd166"/><rect x="9" y="15" width="1" height="1" fill="#c8323f"/><rect x="13" y="1" width="1" height="1" fill="#fff6e0"/><rect x="14" y="3" width="1" height="1" fill="#ffd166"/></svg>';
-  hbCard=document.createElement('div');hbCard.className='hb-card hide';hbCard.setAttribute('role','dialog');hbCard.setAttribute('aria-label','Підказки');
-  hbCard.innerHTML='<div class="hb-head"><h3></h3><button type="button" class="hb-x" aria-label="Закрити">✕</button></div><p class="hb-sub">1× — один клік, 2× — швидкий подвійний. Спробуй усе!</p><ol></ol>';
-  stage.append(hbBtn,hbCard);
-  hbBtn.addEventListener('click',e=>{e.stopPropagation();hbCard.classList.contains('hide')?hbOpen():hbClose()});
-  hbCard.querySelector('.hb-x').addEventListener('click',e=>{e.stopPropagation();hbClose()});
-  hbCard.addEventListener('click',e=>e.stopPropagation());
-  document.addEventListener('pointerdown',e=>{if(!hbCard.classList.contains('hide')&&!hbCard.contains(e.target)&&e.target!==hbBtn)hbClose()},true);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')hbClose()});
-  // show the book only inside a house / on the plaza, and only while the camera isn't in a close-up
-  (function loop(){const w=hbWhere(),cam=w&&w!=='plaza'&&typeof roomCam==='function'&&roomCam();const show=!!w&&!cam;hbBtn.classList.toggle('hide',!show);
-    if(!show||(hbCard.dataset.w&&hbCard.dataset.w!==w))hbClose();
-    else if(!hbCard.classList.contains('hide')&&T-(hbCard._t||0)>.4){hbCard._t=T;const sig=HB_HINTS[w].filter(h=>{try{return !h[2]||h[2]()}catch(e){return false}}).map(h=>h[1]).join('|');if(sig!==hbCard.dataset.sig)hbOpen()}
+  hbWrap=document.createElement('div');hbWrap.className='hb-wrap hide';hbWrap.setAttribute('role','dialog');hbWrap.setAttribute('aria-label','Що спробувати');
+  hbWrap.innerHTML='<div class="hb-book"><button type="button" class="hb-x" aria-label="Закрити">✕</button>'+
+    '<div class="hb-page hb-l"><p class="hb-kick">Що спробувати тут</p><h3></h3><p class="hb-sub"><b>1×</b> — один клік, <b>2×</b> — швидкий подвійний. Спробуй усе!</p><ol></ol></div>'+
+    '<div class="hb-page hb-r"><ol></ol></div>'+
+    '<p class="hb-foot"><span class="hb-keytxt">Натисни <kbd>Є</kbd>, щоб закрити книжку, і ще раз <kbd>Є</kbd>, щоб відкрити</span><span class="hb-touchtxt">Закрити — ✕; відкрити знову — 📖 унизу ліворуч</span></p></div>';
+  hbBook=hbWrap.firstChild;
+  hbTouch=document.createElement('button');hbTouch.type='button';hbTouch.className='hb-touch hide';hbTouch.setAttribute('aria-label','Відкрити книжку з підказками');hbTouch.textContent='📖';
+  stage.append(hbWrap,hbTouch);
+  hbWrap.addEventListener('pointerdown',e=>e.stopPropagation());
+  hbWrap.addEventListener('click',e=>{e.stopPropagation();if(e.target===hbWrap)hbClose()});   // on click, so a tap beside the book doesn't fall through to the room
+  hbBook.querySelector('.hb-x').addEventListener('click',e=>{e.stopPropagation();hbClose()});
+  hbTouch.addEventListener('click',e=>{e.stopPropagation();hbOpen();hbCount()});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){if(hbIsOpen()){e.preventDefault();e.stopPropagation();hbClose()}return}   // Esc closes only the book, not the house
+    const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;   // typing a name in the search
+    if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='є'||e.key==='Є'||e.code==='Quote'){const w=hbWhere();if(!w||(w!=='plaza'&&typeof roomCam==='function'&&roomCam()))return;e.preventDefault();hbToggle()}});
+  const touchOnly=matchMedia('(hover:none) and (pointer:coarse)').matches;
+  // opens by itself on every entry into a house / onto the plaza; hides during a camera close-up
+  (function loop(){const w=hbWhere(),cam=w&&w!=='plaza'&&typeof roomCam==='function'&&roomCam(),show=!!w&&!cam;
+    const key=w==='plaza'&&hbCC()==='show'?'concert':w;   // the concert starting on the plaza opens the book again
+    if(key!==hbLast){hbLast=key;if(w&&!cam)hbOpen();else hbClose()}
+    if(!show)hbClose();
+    else if(hbIsOpen()&&T-(hbBook._t||0)>.4){hbBook._t=T;const sig=hbItems(w).map(h=>h[1]).join('|');if(sig!==hbBook.dataset.sig)hbFill(w)}
+    hbTouch.classList.toggle('hide',!(touchOnly&&show&&!hbIsOpen()));
     requestAnimationFrame(loop)})()});
